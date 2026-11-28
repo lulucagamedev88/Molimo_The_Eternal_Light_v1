@@ -25,8 +25,8 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _FadePower: 2.84
-    - _Intensity: 0.34
+    - _FadePower: 3.56
+    - _Intensity: 0.97
     - _RayDensity: 1.5
     - _RaySpeed: 0
     - _RayWidth: 0.1

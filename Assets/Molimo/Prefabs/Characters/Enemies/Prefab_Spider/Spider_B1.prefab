@@ -1697,15 +1697,15 @@ MonoBehaviour:
   dashMaxDuration: 0.2
   dashRecoilForce: 50
   dashMinDistanceBeforeHit: 1.5
-  attackDamage: 25
-  attackHitboxRadius: 0.5
-  attackHitboxForwardOffset: 0.15
+  attackDamage: 40
+  attackHitboxRadius: 0.6
+  attackHitboxForwardOffset: 0.3
   attackCooldown: 2
   playerLayers:
     serializedVersion: 2
     m_Bits: 8
-  maxHealth: 300
-  currentHealth: 300
+  maxHealth: 500
+  currentHealth: 500
   staggerDuration: 0.2
   hitVfxParticle: {fileID: 0}
   hitVfxPrefab: {fileID: 8823248894449607716, guid: 15705a0d4c45a454c87719ced63944b7, type: 3}
@@ -1718,10 +1718,10 @@ MonoBehaviour:
   destroyDelayOnDeath: 0.1
   parentObjectToDestroy: {fileID: 0}
   destroyParentInsteadOfSelf: 0
-  ignorePlayerCollision: 1
+  ignorePlayerCollision: 0
   playerBodyLayers:
     serializedVersion: 2
-    m_Bits: 8
+    m_Bits: 0
   animWalk: Spider_Walk
   animWaitAttack: Spider_WaitAttack
   animAttack: Spider_Attack

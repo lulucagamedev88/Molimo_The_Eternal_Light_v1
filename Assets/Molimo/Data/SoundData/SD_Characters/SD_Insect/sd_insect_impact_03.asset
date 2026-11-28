@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Molimo::MolimoByLulucaGameDev.SoundData
   soundName: sd_insect_impact_03
   clip: {fileID: 8300000, guid: b934c16ab1cd10243a37e859dd21a0cb, type: 3}
-  volume: 0.15
+  volume: 0.1
   pitch: 1.2
   pitchRandomness: 0
   loop: 0
