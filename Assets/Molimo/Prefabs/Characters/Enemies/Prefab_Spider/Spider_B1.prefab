@@ -487,7 +487,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 1589fa2014ca2164f9e08237fde95310, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 40.4
+      value: 41.22
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 1589fa2014ca2164f9e08237fde95310, type: 3}
       propertyPath: m_LocalPosition.y
@@ -495,7 +495,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 1589fa2014ca2164f9e08237fde95310, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -22
+      value: -19.65
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 1589fa2014ca2164f9e08237fde95310, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1684,6 +1684,9 @@ MonoBehaviour:
   detectionRadius: 15
   disengageRadius: 14
   chaseSpeed: 4
+  returnToOriginOnPlayerDeath: 1
+  returnToOriginSpeed: 2.5
+  returnArriveDistance: 0.25
   attackInitiationRange: 6
   groundAttackRange: 2.5
   attackWindup: 1
@@ -1718,10 +1721,10 @@ MonoBehaviour:
   destroyDelayOnDeath: 0.1
   parentObjectToDestroy: {fileID: 0}
   destroyParentInsteadOfSelf: 0
-  ignorePlayerCollision: 0
+  ignorePlayerCollision: 1
   playerBodyLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 8
   animWalk: Spider_Walk
   animWaitAttack: Spider_WaitAttack
   animAttack: Spider_Attack
