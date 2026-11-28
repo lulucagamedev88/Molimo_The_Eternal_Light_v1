@@ -160,7 +160,7 @@ MonoBehaviour:
   damage: 15
   hitLayers:
     serializedVersion: 2
-    m_Bits: 409992
+    m_Bits: 409864
   impactVfxPrefab: {fileID: 8974203713140315807, guid: a733f4d3ec05bd94d95b1a811ae97847, type: 3}
   impactVfxLifetime: 3
   continuousSound: {fileID: 8300000, guid: 9e247201bb98b0342b8dfa1c1b7c8d35, type: 3}
