@@ -611,7 +611,9 @@ namespace MolimoByLulucaGameDev
                 bool wasSprinting = isSprinting;
                 SetSprintingState(false);
 
-                if (wasSprinting) TryTriggerSkid();
+                // Skid só quando o input de movimento parou (largar ambos, ou o
+                // analógico primeiro). Largar o Sprint e continuar a correr não derrapa.
+                if (wasSprinting && moveInput.sqrMagnitude <= 0.01f) TryTriggerSkid();
             }
         }
 
