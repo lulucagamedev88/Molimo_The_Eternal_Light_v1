@@ -1697,7 +1697,7 @@ MonoBehaviour:
   dashMaxDuration: 0.2
   dashRecoilForce: 50
   dashMinDistanceBeforeHit: 1.5
-  attackDamage: 15
+  attackDamage: 25
   attackHitboxRadius: 0.5
   attackHitboxForwardOffset: 0.15
   attackCooldown: 2
@@ -1771,7 +1771,7 @@ MonoBehaviour:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    ImpulseDuration: 0.1
+    ImpulseDuration: 0.2
     ImpulseType: 0
     DissipationRate: 0.25
     RawSignal: {fileID: 0}
