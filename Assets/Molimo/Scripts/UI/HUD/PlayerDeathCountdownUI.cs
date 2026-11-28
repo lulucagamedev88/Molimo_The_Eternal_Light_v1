@@ -76,7 +76,7 @@ namespace MolimoByLulucaGameDev
         public UnityEvent onCountdownFinished;
         public UnityEvent onRevived;
 
-        private const string DefeatMessage = "DESLIGADO!";
+        private const string DefeatMessage = "GAME OVER";
         private const string GameOverMessage = "GAME OVER";
 
         private static readonly string[] TwoDigitText = BuildTwoDigitCache();

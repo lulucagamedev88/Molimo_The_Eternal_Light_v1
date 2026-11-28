@@ -65,7 +65,7 @@ Material:
     - _CloudShadowCenterZ: 0
     - _CloudShadowEnable: 1
     - _CloudShadowInvert: 0
-    - _CloudShadowStrength: 0.866
+    - _CloudShadowStrength: 1
     - _CloudShadowTiling: 1
     - _CloudShadowWorldSize: 100
     - _Cutoff: 0.5
