@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,12 +7,13 @@ namespace MolimoByLulucaGameDev
     /// <summary>
     /// Hitbox reutilizável para armas corpo a corpo de inimigos (lâminas, machados, etc.).
     ///
-    /// Colocar num filho do osso da arma. A caixa de deteção acompanha a Transform da arma
-    /// e só causa dano enquanto estiver ativa (BeginSwing até EndSwing).
-    /// Cada alvo é atingido no máximo UMA vez por golpe.
+    /// Colocar num filho do osso da arma, juntamente com um Collider em modo Trigger
+    /// (desenhado manualmente por quem configura a arma — o tamanho/forma vem desse Collider).
+    /// A deteção usa OnTriggerEnter/OnTriggerStay: só causa dano enquanto a janela de dano
+    /// estiver aberta (BeginSwing até EndSwing). Cada alvo é atingido no máximo UMA vez por golpe.
     ///
-    /// A deteção usa Physics.OverlapBox no FixedUpdate: não precisa de Rigidbody nem de
-    /// collider trigger na arma, e não depende da Layer Collision Matrix.
+    /// Nota: eventos de trigger exigem um Rigidbody em pelo menos um dos dois objetos
+    /// (o Player já tem Rigidbody, por isso basta o Collider trigger na arma).
     /// </summary>
     [DisallowMultipleComponent]
     public class EnemyWeaponHitbox : MonoBehaviour
@@ -25,22 +26,13 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Inimigo dono da arma. É enviado ao PlayerHealth como origem do dano. Se vazio, usa a raiz deste objeto.")]
         [SerializeField] private Transform owner;
 
-        [Header("Forma da hitbox (espaço local deste objeto)")]
-        [Tooltip("Centro da caixa, relativo a este objeto.")]
-        [SerializeField] private Vector3 center = Vector3.zero;
-
-        [Tooltip("Tamanho da caixa (X = largura, Y = altura, Z = comprimento), antes da escala do objeto.")]
-        [SerializeField] private Vector3 size = new Vector3(0.3f, 0.3f, 1.2f);
-
         [Header("Dano")]
         [Tooltip("Dano aplicado a cada alvo atingido.")]
         [Min(0f)][SerializeField] private float damage = 10f;
 
-        [Tooltip("Layers que podem ser atingidas (normalmente só a layer do Player).")]
+        [Tooltip("Layers que podem ser atingidas (normalmente só a layer do Player). " +
+                 "Se ficar em Nothing, qualquer collider que tenha PlayerHealth pode ser atingido.")]
         [SerializeField] private LayerMask targetLayers;
-
-        [Tooltip("Se ativo, também deteta colliders marcados como Trigger.")]
-        [SerializeField] private bool includeTriggers;
 
         // ---------------------------------------------------------------
         // EVENTOS E PROPRIEDADES
@@ -56,9 +48,6 @@ namespace MolimoByLulucaGameDev
         // ESTADO INTERNO
         // ---------------------------------------------------------------
 
-        private const int MaxOverlaps = 16;
-
-        private readonly Collider[] _buffer = new Collider[MaxOverlaps];
         private readonly HashSet<PlayerHealth> _alreadyHit = new HashSet<PlayerHealth>();
 
         private GameObject _ownerObject;
@@ -76,6 +65,10 @@ namespace MolimoByLulucaGameDev
         private void Awake()
         {
             _ownerObject = owner != null ? owner.gameObject : transform.root.gameObject;
+
+            if (!HasTriggerCollider())
+                Debug.LogWarning($"[{nameof(EnemyWeaponHitbox)}] '{name}' não tem nenhum Collider em modo Trigger " +
+                                 "nele ou nos filhos — a hitbox não vai causar dano.", this);
         }
 
         private void OnDisable()
@@ -83,30 +76,39 @@ namespace MolimoByLulucaGameDev
             EndSwing();
         }
 
-        private void FixedUpdate()
+        // ---------------------------------------------------------------
+        // DETEÇÃO (colliders trigger colocados manualmente na arma)
+        // ---------------------------------------------------------------
+
+        private void OnTriggerEnter(Collider other)
+        {
+            TryHit(other);
+        }
+
+        private void OnTriggerStay(Collider other)
+        {
+            // Cobre o caso da arma já estar sobreposta ao alvo quando o golpe começa.
+            TryHit(other);
+        }
+
+        private void TryHit(Collider col)
         {
             if (!_active) return;
+            if (col == null) return;
+            if (!MatchesTargetLayers(col)) return;
 
-            Transform t = transform;
-            Vector3 worldCenter = t.TransformPoint(center);
+            PlayerHealth health = ResolveHealth(col);
+            if (health == null || !_alreadyHit.Add(health)) return;
 
-            QueryTriggerInteraction triggers = includeTriggers
-                ? QueryTriggerInteraction.Collide
-                : QueryTriggerInteraction.Ignore;
+            health.TakeDamage(damage, _ownerObject);
+            Hit?.Invoke(health, col.bounds.ClosestPoint(transform.position));
+        }
 
-            int count = Physics.OverlapBoxNonAlloc(worldCenter, GetHalfExtents(), _buffer, t.rotation, targetLayers, triggers);
-
-            for (int i = 0; i < count; i++)
-            {
-                Collider col = _buffer[i];
-                if (col == null) continue;
-
-                PlayerHealth health = ResolveHealth(col);
-                if (health == null || !_alreadyHit.Add(health)) continue;
-
-                health.TakeDamage(damage, _ownerObject);
-                Hit?.Invoke(health, col.bounds.ClosestPoint(worldCenter));
-            }
+        private bool MatchesTargetLayers(Collider col)
+        {
+            // Máscara vazia (Nothing) = aceitar qualquer collider que resolva para PlayerHealth.
+            if (targetLayers == 0) return true;
+            return (targetLayers.value & (1 << col.gameObject.layer)) != 0;
         }
 
         // ---------------------------------------------------------------
@@ -136,14 +138,14 @@ namespace MolimoByLulucaGameDev
         // INTERNO
         // ---------------------------------------------------------------
 
-        private Vector3 GetHalfExtents()
+        private bool HasTriggerCollider()
         {
-            Vector3 scale = transform.lossyScale;
-
-            return new Vector3(
-                Mathf.Abs(size.x * scale.x),
-                Mathf.Abs(size.y * scale.y),
-                Mathf.Abs(size.z * scale.z)) * 0.5f;
+            Collider[] colliders = GetComponentsInChildren<Collider>();
+            for (int i = 0; i < colliders.Length; i++)
+            {
+                if (colliders[i] != null && colliders[i].isTrigger) return true;
+            }
+            return false;
         }
 
         private static PlayerHealth ResolveHealth(Collider col)
@@ -154,19 +156,6 @@ namespace MolimoByLulucaGameDev
                 health = col.attachedRigidbody.GetComponentInChildren<PlayerHealth>();
 
             return health;
-        }
-
-        // ---------------------------------------------------------------
-        // GIZMOS
-        // ---------------------------------------------------------------
-
-        private void OnDrawGizmosSelected()
-        {
-            Transform t = transform;
-
-            Gizmos.matrix = Matrix4x4.TRS(t.TransformPoint(center), t.rotation, Vector3.one);
-            Gizmos.color = _active ? Color.red : new Color(1f, 0.6f, 0f, 1f);
-            Gizmos.DrawWireCube(Vector3.zero, GetHalfExtents() * 2f);
         }
     }
 }

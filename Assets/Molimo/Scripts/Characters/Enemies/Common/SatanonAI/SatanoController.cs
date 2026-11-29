@@ -78,10 +78,21 @@ namespace MolimoByLulucaGameDev
         [SerializeField, Min(0.1f)] private float attackRadius = 2f;
         [Tooltip("Tempo de espera entre o fim de um ataque e o início do seguinte (s).")]
         [SerializeField, Min(0f)] private float attackCooldown = 1f;
-        [Tooltip("Duração do ataque 1 (s): o Satanon fica parado este tempo. Iguala ao comprimento do clip.")]
+        [Tooltip("Duração de fallback do ataque 1 (s), usada apenas se o clip não for encontrado no Animator. " +
+                 "Quando o clip é encontrado, a duração REAL do clip é usada (o ataque só termina quando a " +
+                 "animação acabar, nunca antes).")]
         [SerializeField, Min(0.1f)] private float attack1Duration = 0.8f;
-        [Tooltip("Duração do ataque 2 (s): o Satanon fica parado este tempo. Iguala ao comprimento do clip.")]
+        [Tooltip("Duração de fallback do ataque 2 (s), usada apenas se o clip não for encontrado no Animator.")]
         [SerializeField, Min(0.1f)] private float attack2Duration = 0.8f;
+        [Tooltip("Nome (total ou parcial) do clip de animação do ataque 1, usado para ler a duração real.")]
+        [SerializeField] private string attack1ClipName = "Attack1";
+        [Tooltip("Nome (total ou parcial) do clip de animação do ataque 2, usado para ler a duração real.")]
+        [SerializeField] private string attack2ClipName = "Attack2";
+
+        [Header("Weapon Hitbox")]
+        [Tooltip("Hitbox da arma (na espada). Ativa a janela de dano no início do ataque e desativa no fim. " +
+                 "Auto-resolvida em children se vazio.")]
+        [SerializeField] private EnemyWeaponHitbox weaponHitbox;
 
         [Header("Facing (Este / Oeste)")]
         [Tooltip("Lado para onde o Satanon olha ao iniciar: ativo = Este (direita), inativo = Oeste (esquerda).")]
@@ -137,6 +148,8 @@ namespace MolimoByLulucaGameDev
         private float nextPlayerLookupTime;
         private float attackTimer;
         private float attackCooldownTimer;
+        private float attack1ClipLength;
+        private float attack2ClipLength;
 
         private int attack1Hash;
         private int attack2Hash;
@@ -171,6 +184,7 @@ namespace MolimoByLulucaGameDev
         {
             body = GetComponent<Rigidbody>();
             animator = GetComponentInChildren<Animator>();
+            weaponHitbox = GetComponentInChildren<EnemyWeaponHitbox>();
         }
 
         private void OnValidate()
@@ -187,12 +201,14 @@ namespace MolimoByLulucaGameDev
         {
             if (body == null) body = GetComponent<Rigidbody>();
             if (animator == null) animator = GetComponentInChildren<Animator>();
+            if (weaponHitbox == null) weaponHitbox = GetComponentInChildren<EnemyWeaponHitbox>();
 
             facingDirection = initialFacingEast ? Vector3.right : Vector3.left;
 
             ConfigureBody();
             ApplyFacingRotation();
             CacheAnimatorParameters();
+            CacheAttackClipLengths();
         }
 
         private void Start()
@@ -337,9 +353,12 @@ namespace MolimoByLulucaGameDev
             ApplyStopMovement();
             FacePlayer();
 
-            // Aleatório: 0 = Attack1, 1 = Attack2.
+            // Aleatório: 0 = Attack1, 1 = Attack2. Duração real do clip (nunca sai do ataque antes da animação acabar).
             int index = Random.Range(0, 2);
-            attackTimer = index == 0 ? attack1Duration : attack2Duration;
+            attackTimer = index == 0 ? attack1ClipLength : attack2ClipLength;
+
+            if (weaponHitbox != null)
+                weaponHitbox.BeginSwing();
 
             if (animator != null)
             {
@@ -357,6 +376,9 @@ namespace MolimoByLulucaGameDev
         private void ExitAttack()
         {
             attackCooldownTimer = attackCooldown;
+
+            if (weaponHitbox != null)
+                weaponHitbox.EndSwing();
 
             if (!HasPlayer())
             {
@@ -393,6 +415,9 @@ namespace MolimoByLulucaGameDev
         private void AbandonChase()
         {
             chaseHoldActive = false;
+
+            if (state == SatanoState.Attack && weaponHitbox != null)
+                weaponHitbox.EndSwing();
 
             if (HasValidPatrol() && patrolIndex >= 0)
                 EnterWalk();
@@ -596,6 +621,48 @@ namespace MolimoByLulucaGameDev
             body.constraints = RigidbodyConstraints.FreezeRotation;
             body.interpolation = RigidbodyInterpolation.Interpolate;
             body.maxDepenetrationVelocity = maxDepenetrationVelocity;
+
+            // Root motion desativado: o movimento é 100% controlado pelo Rigidbody.
+            if (animator != null && animator.applyRootMotion)
+                animator.applyRootMotion = false;
+        }
+
+        // Lê as durações REAIS dos clips de ataque no Animator. Se um clip não for encontrado,
+        // usa a duração serializada como fallback. Garante que o ataque dura exatamente a animação.
+        private void CacheAttackClipLengths()
+        {
+            attack1ClipLength = attack1Duration;
+            attack2ClipLength = attack2Duration;
+
+            if (animator == null || animator.runtimeAnimatorController == null) return;
+
+            AnimationClip[] clips = animator.runtimeAnimatorController.animationClips;
+            if (clips == null) return;
+
+            for (int i = 0; i < clips.Length; i++)
+            {
+                AnimationClip clip = clips[i];
+                if (clip == null) continue;
+
+                string clipName = clip.name;
+
+                if (!string.IsNullOrEmpty(attack1ClipName) &&
+                    clipName.Contains(attack1ClipName) &&
+                    clip.length > 0f)
+                {
+                    attack1ClipLength = clip.length;
+                }
+                else if (!string.IsNullOrEmpty(attack2ClipName) &&
+                         clipName.Contains(attack2ClipName) &&
+                         clip.length > 0f)
+                {
+                    attack2ClipLength = clip.length;
+                }
+            }
+
+            if (enableDebugLogs)
+                Debug.Log($"[{nameof(SatanoController)}] Durações de ataque: Attack1={attack1ClipLength:F2}s, " +
+                          $"Attack2={attack2ClipLength:F2}s.", this);
         }
 
         // ---------------------------------------------------------------
