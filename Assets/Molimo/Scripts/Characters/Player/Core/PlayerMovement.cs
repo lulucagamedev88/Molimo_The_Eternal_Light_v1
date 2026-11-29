@@ -611,6 +611,13 @@ namespace MolimoByLulucaGameDev
             if (blockReason == null)
             {
                 skidPending = false;
+
+                // Consome um trigger Skid preso no Animator (latched de um ciclo
+                // anterior que não foi consumido pela transição) para que não
+                // dispare a derrapagem no momento em que o Sprint arranca.
+                if (hasSkidTriggerParameter && animator != null)
+                    animator.ResetTrigger(skidTriggerParameterHash);
+
                 SetSprintingState(true);
                 brain.ConsumeSprintStamina(Time.deltaTime);
             }
