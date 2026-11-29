@@ -21,9 +21,12 @@ namespace MolimoByLulucaGameDev
     /// Hurt (Trigger): enquanto o state de Hurt estiver a tocar, o Satanon fica parado (stagger).
     /// Death (Trigger): a IA desliga no início do state; quando a animação de Death termina, o corpo
     /// assenta — Colliders ficam em Trigger e o Rigidbody passa a Kinematic.
+    ///
+    /// Implementa IDamageable: leva dano do Player (WeaponHitBox/DashAttack via interface).
+    /// Dano com vida restante → TriggerHurt (stagger). Vida a zero → Die() (Trigger Death).
     /// </summary>
     [DisallowMultipleComponent]
-    public class SatanoController : MonoBehaviour
+    public class SatanoController : MonoBehaviour, IDamageable
     {
         public enum SatanoState { Idle, Walk, Chase, Attack }
 
@@ -114,6 +117,10 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Parâmetro Trigger da Death (usado por Die()).")]
         [SerializeField] private string deathParameterName = "Death";
 
+        [Header("Health Settings")]
+        [Tooltip("Vida máxima do Satanon. A arma do Player causa dano via IDamageable.")]
+        [SerializeField, Min(1f)] private float maxHealth = 100f;
+
         [Header("Facing (Este / Oeste)")]
         [Tooltip("Lado inicial: ativo = Este (direita), inativo = Oeste (esquerda).")]
         [SerializeField] private bool initialFacingEast = true;
@@ -182,6 +189,7 @@ namespace MolimoByLulucaGameDev
         // (Colliders → Trigger, Rigidbody → Kinematic) no fim da animação.
         private bool isDead;
         private bool corpseSettled;
+        private float currentHealth;
 
         // true = Idle parado junto do Player (Idle2), à espera do cooldown para atacar.
         private bool chaseHoldActive;
@@ -226,6 +234,33 @@ namespace MolimoByLulucaGameDev
         public float DetectionRadius => detectionRadius;
         public float AttackRadius => attackRadius;
         public float DistanceToPlayerRange => distanceToPlayer;
+
+        public float CurrentHealth => currentHealth;
+        public float MaxHealth => maxHealth;
+        public bool IsAlive => !isDead && currentHealth > 0f;
+
+        // ---------------------------------------------------------------
+        // DANO (IDamageable — usado pela arma do Player)
+        // ---------------------------------------------------------------
+
+        /// <summary>Recebe dano do Player. Com vida restante faz stagger (Hurt); a zero morre (Death).</summary>
+        public void TakeDamage(float amount, float knockbackDistance = -1f)
+        {
+            if (isDead || amount <= 0f) return;
+
+            currentHealth = Mathf.Max(0f, currentHealth - amount);
+
+            if (enableDebugLogs)
+                Debug.Log($"[{nameof(SatanoController)}] Levou {amount:F1} de dano. HP: {currentHealth:F0}/{maxHealth:F0}.", this);
+
+            if (currentHealth <= 0f)
+            {
+                Die();
+                return;
+            }
+
+            TriggerHurt();
+        }
 
         // ---------------------------------------------------------------
         // WEAPON HITBOX (Animation Events)
@@ -274,6 +309,7 @@ namespace MolimoByLulucaGameDev
             if (weaponHitbox == null) weaponHitbox = GetComponentInChildren<EnemyWeaponHitbox>();
 
             facingDirection = initialFacingEast ? Vector3.right : Vector3.left;
+            currentHealth = maxHealth;
 
             attack1StateHash = Animator.StringToHash(attack1StateName);
             attack2StateHash = Animator.StringToHash(attack2StateName);
@@ -677,6 +713,7 @@ namespace MolimoByLulucaGameDev
         /// <summary>Dispara o Trigger de Hurt no Animator (stagger — fica parado durante a animação).</summary>
         public void TriggerHurt()
         {
+            if (isDead) return;
             if (animator != null && hasHurt)
                 animator.SetTrigger(hurtHash);
         }
@@ -684,6 +721,11 @@ namespace MolimoByLulucaGameDev
         /// <summary>Dispara o Trigger de Death no Animator (morte do Satanon).</summary>
         public void Die()
         {
+            if (isDead) return;
+
+            isDead = true;
+            EnterDeath();
+
             if (animator != null && hasDeath)
                 animator.SetTrigger(deathHash);
         }
