@@ -128,6 +128,23 @@ namespace MolimoByLulucaGameDev
                  "Se vazio, auto-resolvido no próprio GameObject.")]
         [SerializeField] private CinemachineImpulseSource impulseSource;
 
+        [Header("Audio Settings (SoundData — Element + para variar)")]
+        [Tooltip("AudioSource do Satanon. Se vazio, é adicionado automaticamente (3D, playOnAwake off).")]
+        [SerializeField] private AudioSource audioSource;
+        [Tooltip("Sons de passos (Element +): tocados pelos Animation Events FootR / FootL nos clips.")]
+        [SerializeField] private SoundData[] footstepSounds;
+        [Tooltip("Sons de raiva (Element +): tocados quando o Satanon entra em Chase (deteção do Player).")]
+        [SerializeField] private SoundData[] angerSounds;
+        [Tooltip("Sons de impacto (Element +): tocados no impacto do corpo ao chão na morte " +
+                 "(Animation Event GenerateDeathImpact).")]
+        [SerializeField] private SoundData[] impactSounds;
+        [Tooltip("Sons de dor (Element +): tocados quando o Satanon leva dano e sobrevive (Hurt).")]
+        [SerializeField] private SoundData[] hurtSounds;
+        [Tooltip("Sons de morte (Element +): tocados no momento da morte (Trigger Death).")]
+        [SerializeField] private SoundData[] deathSounds;
+        [Tooltip("Sons da espada (Element +): tocados no início do ataque (swing).")]
+        [SerializeField] private SoundData[] swordSounds;
+
         [Header("Facing (Este / Oeste)")]
         [Tooltip("Lado inicial: ativo = Este (direita), inativo = Oeste (esquerda).")]
         [SerializeField] private bool initialFacingEast = true;
@@ -274,6 +291,7 @@ namespace MolimoByLulucaGameDev
                 return;
             }
 
+            PlayRandomSound(hurtSounds);
             TriggerHurt();
         }
 
@@ -323,6 +341,7 @@ namespace MolimoByLulucaGameDev
             if (animator == null) animator = GetComponentInChildren<Animator>();
             if (weaponHitbox == null) weaponHitbox = GetComponentInChildren<EnemyWeaponHitbox>();
             if (impulseSource == null) impulseSource = GetComponent<CinemachineImpulseSource>();
+            EnsureAudioSources();
 
             facingDirection = initialFacingEast ? Vector3.right : Vector3.left;
             currentHealth = maxHealth;
@@ -584,6 +603,8 @@ namespace MolimoByLulucaGameDev
             currentAttackStateHash = index == 0 ? attack1StateHash : attack2StateHash;
             attackElapsed = 0f;
 
+            PlaySwordSound();
+
             // A janela de dano NÃO abre aqui: abre via Animation Event (WeaponHitboxEnable)
             // na frame exata em que a lâmina começa a ferir.
 
@@ -745,6 +766,8 @@ namespace MolimoByLulucaGameDev
             if (animator != null && hasDeath)
                 animator.SetTrigger(deathHash);
 
+            PlayRandomSound(deathSounds);
+
             OnDeath?.Invoke();
         }
 
@@ -755,6 +778,7 @@ namespace MolimoByLulucaGameDev
         public void GenerateDeathImpact()
         {
             GenerateImpulse();
+            PlayRandomSound(impactSounds);
         }
 
         /// <summary>Impulso de câmara (Cinemachine Impulse Source). Sem componente, não faz nada.</summary>
@@ -768,10 +792,66 @@ namespace MolimoByLulucaGameDev
                 Debug.Log($"[{nameof(SatanoController)}] Impulso de câmara gerado.", this);
         }
 
+        // ---------------------------------------------------------------
+        // ÁUDIO (SoundData — Element + para variar)
+        // ---------------------------------------------------------------
+
+        /// <summary>Som de passo (pé direito) — Animation Event nos clips de andar/atacar.</summary>
+        public void FootR()
+        {
+            PlayRandomSound(footstepSounds);
+        }
+
+        /// <summary>Som de passo (pé esquerdo) — Animation Event nos clips de andar/atacar.</summary>
+        public void FootL()
+        {
+            PlayRandomSound(footstepSounds);
+        }
+
+        /// <summary>Som da espada (swing) — tocado no início de cada ataque.</summary>
+        private void PlaySwordSound()
+        {
+            PlayRandomSound(swordSounds);
+        }
+
+        // Cria a AudioSource se não existir (3D, playOnAwake off) — mesmo padrão da EnemySpiderAI.
+        private void EnsureAudioSources()
+        {
+            if (audioSource != null) return;
+
+            audioSource = GetComponent<AudioSource>();
+            if (audioSource == null)
+            {
+                audioSource = gameObject.AddComponent<AudioSource>();
+                audioSource.playOnAwake = false;
+                audioSource.spatialBlend = 1f;
+            }
+        }
+
+        // Escolhe um SoundData ao acaso e toca-o com pitch/volume/alcance próprios.
+        private void PlayRandomSound(SoundData[] sounds)
+        {
+            if (sounds == null || sounds.Length == 0) return;
+            if (audioSource == null) return;
+
+            SoundData selectedSound = sounds[Random.Range(0, sounds.Length)];
+            if (selectedSound == null || selectedSound.clip == null) return;
+
+            audioSource.pitch = selectedSound.GetPitch();
+            audioSource.minDistance = selectedSound.minDistance;
+            audioSource.maxDistance = selectedSound.maxDistance;
+            audioSource.PlayOneShot(selectedSound.clip, selectedSound.volume);
+
+            if (enableDebugLogs)
+                Debug.Log($"[{nameof(SatanoController)}] Som: '{selectedSound.clip.name}'.", this);
+        }
+
         private void EnterChase()
         {
             chaseHoldActive = false;
             state = SatanoState.Chase;
+
+            PlayRandomSound(angerSounds);
 
             if (enableDebugLogs)
                 Debug.Log("[SatanoController] Chase (Run) — a perseguir o Player.", this);
