@@ -49,11 +49,17 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Velocidade física mínima no momento em que o Sprint termina para disparar o trigger Skid.")]
         [SerializeField, Min(0f)] private float skidMinSpeed = 6f;
 
+        [Tooltip("Desaceleração (unidades/s²) durante o Skid: a velocidade do sprint desce até 0 a esta taxa, por isso o personagem desliza em vez de parar de imediato. Maior = pára mais depressa (ex.: 20 com sprint 8 = ~0.4s e ~1.6 unidades de deslize). 0 = sem deslize (pára instantaneamente).")]
+        [SerializeField, Min(0f)] private float skidDeceleration = 20f;
+
         [Tooltip("Intervalo mínimo entre triggers Skid (segundos). 0 = sem limite.")]
         [SerializeField, Min(0f)] private float skidCooldown = 0.5f;
 
-        [Tooltip("Tempo (s) que o input de movimento tem de permanecer solto após o fim do Sprint para confirmar a derrapagem. Evita skid nas variações momentâneas do analógico (ex: ao começar a empurrar o stick).")]
-        [SerializeField, Min(0f)] private float skidReleaseConfirmDelay = 0.1f;
+        [Tooltip("Janela (s) a seguir ao fim do Sprint em que o analógico ainda pode ser largado para contar como 'largar ambos'. Largar Sprint e analógico nunca acontece no mesmo frame: sem esta janela o jogo vê primeiro o Sprint a acabar (com o analógico ainda inclinado) e descarta o Skid. Se o analógico continuar inclinado depois da janela, não há Skid (continua a correr).")]
+        [SerializeField, Min(0f)] private float skidReleaseWindow = 0.15f;
+
+        [Tooltip("Tempo (s) que o analógico tem de permanecer solto, dentro da janela, para confirmar a derrapagem. Filtra o zero momentâneo do stick. Valor recomendado: 0.05.")]
+        [SerializeField, Min(0f)] private float skidReleaseConfirmDelay = 0.05f;
 
         [Header("Sprint VFX")]
         [Tooltip("Ghost trail gerado continuamente while the Player is in Sprint.")]
@@ -101,6 +107,9 @@ namespace MolimoByLulucaGameDev
         [Header("Debug")]
         [Tooltip("writes in the Console the motivo by which the Sprint not arranca (only when the motivo changes).")]
         [SerializeField] private bool debugSprint = false;
+
+        [Tooltip("Escreve na Console cada passo do Skid (janela aberta, confirmado, cancelado, bloqueado e porquê).")]
+        [SerializeField] private bool debugSkid = false;
 
         private string lastSprintDebugReason = null;
 
@@ -155,9 +164,15 @@ namespace MolimoByLulucaGameDev
         private int skidTriggerParameterHash;
         private bool hasSkidTriggerParameter;
         private float lastSkidTime = -Mathf.Infinity;
-        private bool skidPending;
-        private float skidPendingSpeed;
-        private float skidPendingTime;
+        private bool skidWindowOpen;
+        private float skidWindowEndTime;
+        private float skidStickZeroSince = -1f;
+        private float lastSprintSpeed;
+        private int skidAnimatorHoldFrames;
+        private bool skidSlideActive;
+        private float skidSlideSpeed;
+        private Vector3 skidSlideDirection;
+        private Vector3 lastSprintDirection;
         private int isRollingParameterHash;
         private int isExhaustedParameterHash;
 
@@ -181,6 +196,7 @@ namespace MolimoByLulucaGameDev
         public bool IsFalling => isFalling;
         public bool IsLanding => isLanding;
         public bool IsSprinting => isSprinting;
+        public bool IsSkidding => skidSlideActive;
 
         public bool IsRolling => isRolling;
         public float RollCooldownRemaining => rollCooldownTimer;
@@ -270,7 +286,7 @@ namespace MolimoByLulucaGameDev
                 isLandingParameterHash = Animator.StringToHash(isLandingParameterName);
                 isSprintingParameterHash = Animator.StringToHash(isSprintingParameterName);
                 skidTriggerParameterHash = Animator.StringToHash(skidTriggerParameterName);
-                hasSkidTriggerParameter = HasAnimatorParameter(skidTriggerParameterHash);
+                hasSkidTriggerParameter = HasAnimatorTriggerParameter(skidTriggerParameterHash);
                 isRollingParameterHash = Animator.StringToHash(isRollingParameterName);
                 isExhaustedParameterHash = Animator.StringToHash(isExhaustedParameterName);
             }
@@ -395,6 +411,7 @@ namespace MolimoByLulucaGameDev
 
                 sprintInputPressed = false;
                 SetSprintingState(false);
+                CancelSkidWindow();
 
                 isRolling = false;
                 rollTimer = 0f;
@@ -453,6 +470,7 @@ namespace MolimoByLulucaGameDev
                 isLanding = false;
                 landingTimer = 0f;
                 SetSprintingState(false);
+                CancelSkidWindow();
                 isDashAttacking = false;
                 currentAnimatorSpeed = 0f;
                 currentPhysicalSpeed = 0f;
@@ -483,6 +501,7 @@ namespace MolimoByLulucaGameDev
         {
             moveInput = Vector2.zero;
             sprintInputPressed = false;
+            CancelSkidWindow();
 
             isJumping = false;
             isFalling = false;
@@ -518,7 +537,7 @@ namespace MolimoByLulucaGameDev
             UpdateJumpState();
             UpdateLandingState();
             UpdateSprintState();
-            UpdatePendingSkid();
+            UpdateSkidWindow();
 
             UpdateRollCooldown();
             UpdateRollTimer();
@@ -533,6 +552,8 @@ namespace MolimoByLulucaGameDev
         {
             if (!isInitialized || !isActive || isSuspended) return;
             if (brain == null || !brain.IsAlive) return;
+
+            if (skidSlideActive && ShouldAbortSkidSlide()) EndSkidSlide();
 
             if (isDashAttacking) return;
 
@@ -551,8 +572,15 @@ namespace MolimoByLulucaGameDev
                 currentAnimatorSpeed = CalculateDiscreteSpeed();
                 currentPhysicalSpeed = CalculatePhysicalSpeed();
 
-                ApplyMovement();
-                ApplyRotation();
+                if (skidSlideActive)
+                {
+                    ApplySkidSlide();
+                }
+                else
+                {
+                    ApplyMovement();
+                    ApplyRotation();
+                }
             }
         }
 
@@ -598,6 +626,11 @@ namespace MolimoByLulucaGameDev
                 ghostTrail.StopGhostTrail();
         }
 
+        // O Animator recebe IsSprinting=true enquanto a janela do Skid está aberta (e 2 frames
+        // depois do disparo) para a transição Sprint -> Skid ter tempo de consumir o trigger
+        // antes de Sprint -> Locomotion sair do estado. O gameplay continua a usar isSprinting.
+        private bool AnimatorSprintFlag => isSprinting || skidWindowOpen || skidAnimatorHoldFrames > 0;
+
         private void UpdateSprintState()
         {
             string blockReason = GetSprintBlockReason();
@@ -605,12 +638,12 @@ namespace MolimoByLulucaGameDev
             if (debugSprint && blockReason != lastSprintDebugReason)
             {
                 lastSprintDebugReason = blockReason;
-                Debug.Log("[Movement] Sprint: " + (blockReason ?? "OK, the correr in sprint"), this);
+                Debug.Log("[Movement] Sprint: " + (blockReason ?? "OK, a correr em sprint"), this);
             }
 
             if (blockReason == null)
             {
-                skidPending = false;
+                CancelSkidWindow();
 
                 // Consome um trigger Skid preso no Animator (latched de um ciclo
                 // anterior que não foi consumido pela transição) para que não
@@ -619,65 +652,199 @@ namespace MolimoByLulucaGameDev
                     animator.ResetTrigger(skidTriggerParameterHash);
 
                 SetSprintingState(true);
+
+                // Velocidade do sprint guardada enquanto ainda é fiável. Quando o Sprint
+                // acaba, currentPhysicalSpeed já pode ter sido zerada pelo TickPhysics.
+                lastSprintSpeed = sprintSpeed;
+
+                Vector3 sprintDir = GetEightDirection(GetInputDirection());
+                if (sprintDir != Vector3.zero) lastSprintDirection = sprintDir;
+
                 brain.ConsumeSprintStamina(Time.deltaTime);
-            }
-            else
-            {
-                bool wasSprinting = isSprinting;
-                SetSprintingState(false);
-
-                // Skid só quando o input de movimento parou (largar ambos, ou o
-                // analógico primeiro). Largar o Sprint e continuar a correr não derrapa.
-                // O disparo é confirmado em UpdatePendingSkid: se o analógico voltar
-                // dentro da janela (variação momentânea do stick), o skid é cancelado.
-                if (wasSprinting && moveInput.sqrMagnitude <= 0.01f)
-                {
-                    skidPending = true;
-                    skidPendingSpeed = currentPhysicalSpeed;
-                    skidPendingTime = Time.time;
-                }
-                else if (wasSprinting)
-                {
-                    skidPending = false;
-                }
-            }
-        }
-
-        private void UpdatePendingSkid()
-        {
-            if (!skidPending) return;
-
-            if (moveInput.sqrMagnitude > 0.01f)
-            {
-                skidPending = false;
                 return;
             }
 
-            if (Time.time - skidPendingTime < skidReleaseConfirmDelay) return;
+            bool wasSprinting = isSprinting;
+            SetSprintingState(false);
 
-            float speedAtSprintEnd = skidPendingSpeed;
-            skidPending = false;
-            TryTriggerSkid(speedAtSprintEnd);
+            // O Sprint acabou porque o jogador largou algo (botão e/ou analógico).
+            // Não se decide já: abre-se uma janela para ver se o analógico também é largado.
+            if (wasSprinting && SprintEndedByInputRelease())
+                OpenSkidWindow();
+        }
+
+        private bool SprintEndedByInputRelease()
+        {
+            if (isMovementInputLocked || isExhausted || isRolling || isJumping ||
+                isKnockedBack || isDashAttacking || !isGrounded) return false;
+
+            return !IsSprintHeld() || moveInput.sqrMagnitude <= 0.01f;
+        }
+
+        private void OpenSkidWindow()
+        {
+            skidWindowOpen = true;
+            skidWindowEndTime = Time.time + skidReleaseWindow;
+            skidStickZeroSince = moveInput.sqrMagnitude <= 0.01f ? Time.time : -1f;
+
+            // O deslize começa já, sem esperar pela confirmação, para não haver um
+            // "travão seco" de alguns frames antes da derrapagem.
+            if (skidStickZeroSince >= 0f) BeginSkidSlide();
+
+            if (debugSkid)
+                Debug.Log("[Skid] Janela aberta (" + skidReleaseWindow.ToString("0.00") + "s). Analógico solto: " +
+                          (skidStickZeroSince >= 0f), this);
+        }
+
+        private void CancelSkidWindow(string reason = null)
+        {
+            if (skidWindowOpen && debugSkid && reason != null)
+                Debug.Log("[Skid] Janela cancelada: " + reason, this);
+
+            skidWindowOpen = false;
+            skidStickZeroSince = -1f;
+            skidAnimatorHoldFrames = 0;
+            EndSkidSlide();
+        }
+
+        private void UpdateSkidWindow()
+        {
+            if (skidAnimatorHoldFrames > 0) skidAnimatorHoldFrames--;
+
+            if (!skidWindowOpen) return;
+
+            if (isRolling || isJumping || isKnockedBack || isDashAttacking ||
+                isMovementInputLocked || !isGrounded)
+            {
+                CancelSkidWindow("estado bloqueante (roll/jump/knockback/dash/locked/no ar)");
+                return;
+            }
+
+            if (moveInput.sqrMagnitude <= 0.01f)
+            {
+                if (skidStickZeroSince < 0f)
+                {
+                    skidStickZeroSince = Time.time;
+                    BeginSkidSlide();
+                }
+
+                // Analógico solto de forma estável -> confirma. Pode terminar depois do fim
+                // da janela se o stick já estava a voltar ao centro.
+                if (Time.time - skidStickZeroSince >= skidReleaseConfirmDelay)
+                {
+                    skidWindowOpen = false;
+                    skidStickZeroSince = -1f;
+                    TryTriggerSkid(lastSprintSpeed);
+                }
+                return;
+            }
+
+            // Analógico voltou a inclinar antes de confirmar: era só um zero momentâneo.
+            skidStickZeroSince = -1f;
+            EndSkidSlide();
+
+            if (Time.time >= skidWindowEndTime)
+                CancelSkidWindow("analógico continuou inclinado depois da janela (segue para Locomotion)");
         }
 
         private void TryTriggerSkid(float speedAtSprintEnd)
         {
-            if (!hasSkidTriggerParameter) return;
-            if (skidCooldown > 0f && Time.time - lastSkidTime < skidCooldown) return;
-            if (!isGrounded) return;
-            if (isRolling || isJumping || isKnockedBack) return;
-            if (isMovementInputLocked) return;
-            if (speedAtSprintEnd < skidMinSpeed) return;
+            if (skidTriggerParameterHash == 0)
+                skidTriggerParameterHash = Animator.StringToHash(skidTriggerParameterName);
+
+            if (!hasSkidTriggerParameter)
+                hasSkidTriggerParameter = HasAnimatorTriggerParameter(skidTriggerParameterHash);
+
+            string blockedBy = null;
+
+            if (!hasSkidTriggerParameter)
+                blockedBy = "o Animator não tem um parâmetro do tipo TRIGGER chamado '" + skidTriggerParameterName + "'";
+            else if (skidCooldown > 0f && Time.time - lastSkidTime < skidCooldown)
+                blockedBy = "cooldown";
+            else if (!isGrounded)
+                blockedBy = "isGrounded = false";
+            else if (isRolling || isJumping || isKnockedBack)
+                blockedBy = "isRolling/isJumping/isKnockedBack";
+            else if (isMovementInputLocked)
+                blockedBy = "isMovementInputLocked";
+            else if (speedAtSprintEnd < skidMinSpeed)
+                blockedBy = "velocidade " + speedAtSprintEnd.ToString("0.0") + " < skidMinSpeed " + skidMinSpeed.ToString("0.0");
+
+            if (blockedBy != null)
+            {
+                if (debugSkid) Debug.Log("[Skid] Bloqueado: " + blockedBy, this);
+                EndSkidSlide();
+                return;
+            }
 
             lastSkidTime = Time.time;
             animator.SetTrigger(skidTriggerParameterHash);
+
+            // Mantém IsSprinting=true no Animator mais 2 frames: o Animator avalia o trigger
+            // enquanto ainda está no Sprint, e Sprint -> Locomotion não compete com Sprint -> Skid.
+            skidAnimatorHoldFrames = 2;
+
+            BeginSkidSlide();
+
+            if (debugSkid) Debug.Log("[Skid] Trigger '" + skidTriggerParameterName + "' disparado.", this);
         }
 
-        private bool HasAnimatorParameter(int parameterHash)
+        // ---- Deslize do Skid (desaceleração) ----
+
+        private void BeginSkidSlide()
         {
-            if (animator == null) return false;
+            if (skidSlideActive || skidDeceleration <= 0f) return;
+
+            skidSlideSpeed = lastSprintSpeed;
+            skidSlideDirection = lastSprintDirection.sqrMagnitude > 0.01f
+                ? lastSprintDirection
+                : GetEightDirection(transform.forward);
+
+            skidSlideActive = skidSlideSpeed > 0f && skidSlideDirection != Vector3.zero;
+
+            if (skidSlideActive && debugSkid)
+                Debug.Log("[Skid] Deslize iniciado: " + skidSlideSpeed.ToString("0.0") + " u/s, desaceleração " +
+                          skidDeceleration.ToString("0.0") + " u/s²", this);
+        }
+
+        private void EndSkidSlide()
+        {
+            skidSlideActive = false;
+            skidSlideSpeed = 0f;
+            skidSlideDirection = Vector3.zero;
+        }
+
+        private bool ShouldAbortSkidSlide()
+        {
+            return isRolling || isKnockedBack || isDashAttacking || isJumping || isFalling ||
+                   !isGrounded || isMovementInputLocked || moveInput.sqrMagnitude > 0.01f;
+        }
+
+        private void ApplySkidSlide()
+        {
+            if (rb == null || rb.isKinematic) return;
+
+            skidSlideSpeed = Mathf.MoveTowards(skidSlideSpeed, 0f, skidDeceleration * Time.fixedDeltaTime);
+
+            float currentY = rb.linearVelocity.y;
+            if (!isJumping && currentY > 0f) currentY = 0f;
+
+            rb.linearVelocity = new Vector3(
+                skidSlideDirection.x * skidSlideSpeed,
+                currentY,
+                skidSlideDirection.z * skidSlideSpeed);
+
+            if (skidSlideSpeed <= 0f) EndSkidSlide();
+        }
+
+        private bool HasAnimatorTriggerParameter(int parameterHash)
+        {
+            if (animator == null || animator.runtimeAnimatorController == null) return false;
+
             foreach (AnimatorControllerParameter parameter in animator.parameters)
-                if (parameter.nameHash == parameterHash) return true;
+                if (parameter.nameHash == parameterHash &&
+                    parameter.type == AnimatorControllerParameterType.Trigger) return true;
+
             return false;
         }
 
@@ -770,7 +937,7 @@ namespace MolimoByLulucaGameDev
             animator.SetBool(isJumpingParameterHash, isJumping);
             animator.SetBool(isFallingParameterHash, isFalling);
             animator.SetBool(isLandingParameterHash, isLanding);
-            animator.SetBool(isSprintingParameterHash, isSprinting);
+            animator.SetBool(isSprintingParameterHash, AnimatorSprintFlag);
             animator.SetBool(isExhaustedParameterHash, isExhausted);
         }
 
