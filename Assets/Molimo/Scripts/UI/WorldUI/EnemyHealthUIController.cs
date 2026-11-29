@@ -55,8 +55,14 @@ namespace MolimoByLulucaGameDev
 
             enemy.OnHealthChanged += UpdateHealthBar;
             enemy.OnDeath += HandleEnemyDeath;
+        }
 
-            UpdateHealthBar(enemy.CurrentHealth, enemy.MaxHealth);
+        private void Start()
+        {
+            // Sincronização inicial aqui (e não no OnEnable): o Start corre depois de TODOS os Awake,
+            // garantindo que currentHealth do SatanoController já está definida (evita barra a começar em 0).
+            if (enemy != null)
+                UpdateHealthBar(enemy.CurrentHealth, enemy.MaxHealth);
         }
 
         private void OnDisable()
