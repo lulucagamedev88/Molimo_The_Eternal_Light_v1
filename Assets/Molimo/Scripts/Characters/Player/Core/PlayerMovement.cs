@@ -25,6 +25,7 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private string isFallingParameterName = "IsFalling";
         [SerializeField] private string isLandingParameterName = "IsLanding";
         [SerializeField] private string isSprintingParameterName = "IsSprinting";
+        [SerializeField] private string skidTriggerParameterName = "Skid";
         [SerializeField] private string isRollingParameterName = "IsRolling";
         [SerializeField] private string isExhaustedParameterName = "IsExhausted";
 
@@ -43,6 +44,13 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private float walkSpeed = 3f;
         [SerializeField] private float runSpeed = 5f;
         [SerializeField] private float sprintSpeed = 8f;
+
+        [Header("Skid (derrapagem pós-sprint)")]
+        [Tooltip("Velocidade física mínima no momento em que o Sprint termina para disparar o trigger Skid.")]
+        [SerializeField, Min(0f)] private float skidMinSpeed = 6f;
+
+        [Tooltip("Intervalo mínimo entre triggers Skid (segundos). 0 = sem limite.")]
+        [SerializeField, Min(0f)] private float skidCooldown = 0.5f;
 
         [Header("Sprint VFX")]
         [Tooltip("Ghost trail gerado continuamente while the Player is in Sprint.")]
@@ -141,6 +149,9 @@ namespace MolimoByLulucaGameDev
         private int isFallingParameterHash;
         private int isLandingParameterHash;
         private int isSprintingParameterHash;
+        private int skidTriggerParameterHash;
+        private bool hasSkidTriggerParameter;
+        private float lastSkidTime = -Mathf.Infinity;
         private int isRollingParameterHash;
         private int isExhaustedParameterHash;
 
@@ -252,6 +263,8 @@ namespace MolimoByLulucaGameDev
                 isFallingParameterHash = Animator.StringToHash(isFallingParameterName);
                 isLandingParameterHash = Animator.StringToHash(isLandingParameterName);
                 isSprintingParameterHash = Animator.StringToHash(isSprintingParameterName);
+                skidTriggerParameterHash = Animator.StringToHash(skidTriggerParameterName);
+                hasSkidTriggerParameter = HasAnimatorParameter(skidTriggerParameterHash);
                 isRollingParameterHash = Animator.StringToHash(isRollingParameterName);
                 isExhaustedParameterHash = Animator.StringToHash(isExhaustedParameterName);
             }
@@ -595,8 +608,32 @@ namespace MolimoByLulucaGameDev
             }
             else
             {
+                bool wasSprinting = isSprinting;
                 SetSprintingState(false);
+
+                if (wasSprinting) TryTriggerSkid();
             }
+        }
+
+        private void TryTriggerSkid()
+        {
+            if (!hasSkidTriggerParameter) return;
+            if (skidCooldown > 0f && Time.time - lastSkidTime < skidCooldown) return;
+            if (!isGrounded) return;
+            if (isRolling || isJumping || isKnockedBack) return;
+            if (isMovementInputLocked) return;
+            if (currentPhysicalSpeed < skidMinSpeed) return;
+
+            lastSkidTime = Time.time;
+            animator.SetTrigger(skidTriggerParameterHash);
+        }
+
+        private bool HasAnimatorParameter(int parameterHash)
+        {
+            if (animator == null) return false;
+            foreach (AnimatorControllerParameter parameter in animator.parameters)
+                if (parameter.nameHash == parameterHash) return true;
+            return false;
         }
 
         private Vector3 GetInputDirection()
