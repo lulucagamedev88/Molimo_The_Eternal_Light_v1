@@ -6,8 +6,9 @@ namespace MolimoByLulucaGameDev
     /// IA do Satanon — três estados: Idle, Walk (patrulha por waypoints) e Chase (perseguição).
     /// Movimento retrô em 8 direções no plano XZ via Rigidbody (velocidade direta, sem rampas),
     /// com orientação visual apenas em 4 direções cardeais (snap determinístico).
-    /// Deteção por Raycast (com obstáculos) e proximidade por Raycast independente (stopDistance).
-    /// Sem combate, dano ou NavMesh. Estrutura preparada para novos estados.
+    /// Deteção do Player é uma réplica do EnemySpiderAI: distância com histerese
+    /// (detectionRadius / disengageRadius) + validação de vida via PlayerBrain — sem raycasts.
+    /// Durante o Chase a animação Walk é acelerada (animator.speed). Sem combate ou NavMesh.
     /// </summary>
     public class SatanoController : MonoBehaviour
     {
@@ -35,36 +36,25 @@ namespace MolimoByLulucaGameDev
         [Header("Chase Settings")]
         [Tooltip("Transform do Player. Se vazio, é resolvido automaticamente pela tag abaixo.")]
         [SerializeField] private Transform playerTarget;
-        [Tooltip("Layers que contêm o Player (usadas pelos Raycasts de deteção e proximidade).")]
-        [SerializeField] private LayerMask playerLayerMask;
         [Tooltip("Tag usada para resolver o Player automaticamente quando o campo acima está vazio " +
                  "(o Player do projeto usa tag e layer 'Player').")]
         [SerializeField] private string playerTag = "Player";
         [Tooltip("Velocidade durante a perseguição — deve ser superior à de patrulha. " +
                  "Continua a usar a animação Walk (não existe animação Run).")]
         [SerializeField, Min(0.1f)] private float chaseSpeed = 4.5f;
+        [Tooltip("Multiplicador do animator.speed durante o Chase — acelera a animação Walk " +
+                 "na perseguição (1 = sem aceleração).")]
+        [SerializeField, Min(1f)] private float chaseAnimationSpeed = 1.5f;
         [Tooltip("Distância mínima ao Player durante a perseguição. Ao alcançá-la, o Satanon para " +
                  "e fica em Idle virado para o Player até este se afastar.")]
         [SerializeField, Min(0.1f)] private float stopDistance = 1.5f;
 
-        [Header("Detection Raycast Settings")]
-        [Tooltip("Offset da origem do Raycast de deteção a partir do pivot (ex.: (0, 1, 0) = altura dos olhos).")]
-        [SerializeField] private Vector3 detectionOriginOffset = new Vector3(0f, 1f, 0f);
-        [Tooltip("Alcance de deteção (unidades). O Player só pode ser detetado dentro deste raio.")]
-        [SerializeField, Min(0.5f)] private float detectionRange = 12f;
-        [Tooltip("Layers que bloqueiam a linha de visão (paredes, props). Não incluir aqui o chão " +
-                 "nem a layer do Player.")]
-        [SerializeField] private LayerMask obstacleLayerMask;
-        [Tooltip("Desenha o Raycast de deteção: verde = Player detetado, vermelho = não detetado.")]
-        [SerializeField] private bool debugDetectionRay = false;
-
-        [Header("Proximity Raycast Settings")]
-        [Tooltip("Offset da origem do Raycast de proximidade a partir do pivot (independente do de deteção).")]
-        [SerializeField] private Vector3 proximityOriginOffset = new Vector3(0f, 0.9f, 0f);
-        [Tooltip("Comprimento máximo do Raycast de proximidade (deve ser > stopDistance).")]
-        [SerializeField, Min(0.1f)] private float proximityRaycastDistance = 3f;
-        [Tooltip("Desenha o Raycast de proximidade (amarelo) enquanto verifica a distância de segurança.")]
-        [SerializeField] private bool debugProximityRay = false;
+        [Header("Detection Settings (réplica EnemySpiderAI)")]
+        [Tooltip("Entra em Chase quando a distância ao Player for <= detectionRadius (como no EnemySpiderAI).")]
+        [SerializeField, Min(0.5f)] private float detectionRadius = 12f;
+        [Tooltip("Histerese de saída (como no EnemySpiderAI): só perde o Chase quando a distância for " +
+                 "> disengageRadius — evita oscilar no limite. Deve ser <= detectionRadius.")]
+        [SerializeField, Min(0.5f)] private float disengageRadius = 10.5f;
 
         [Header("Direction Snapping")]
         [Tooltip("Se ativo, num empate de eixo (45° exatos, ex.: NE) o facing mantém o cardeal atual " +
@@ -85,8 +75,11 @@ namespace MolimoByLulucaGameDev
 
         [Header("Debug Settings")]
         [SerializeField] private bool enableDebugLogs = false;
-        [Tooltip("Desenha os waypoints, as ligações da patrulha e os raios de deteção/proximidade na Scene view.")]
+        [Tooltip("Desenha os waypoints, as ligações da patrulha e os raios de deteção/paragem na Scene view.")]
         [SerializeField] private bool drawPatrolGizmos = true;
+
+        // Margem de histerese sobre stopDistance para retomar o Chase sem oscilar no limite.
+        private const float ResumeChaseHysteresis = 1.15f;
 
         private static readonly Vector3[] EightDirections =
         {
@@ -100,16 +93,13 @@ namespace MolimoByLulucaGameDev
             new Vector3(-1f, 0f, 1f).normalized
         };
 
-        // Margem de histerese sobre stopDistance para retomar o Chase sem oscilar no limite.
-        private const float ResumeChaseHysteresis = 1.15f;
-
         private SatanoState state = SatanoState.Idle;
         private int patrolIndex = -1;
         private float idleTimer;
         private Vector3 moveDirection;
         private Vector3 facingDirection = Vector3.forward;
         private Transform player;
-        private Collider playerCollider;
+        private PlayerBrain playerBrain;
         private bool chaseHoldActive;
 
         private int movingHash;
@@ -194,21 +184,16 @@ namespace MolimoByLulucaGameDev
 
         private void TickChase()
         {
-            if (body == null || player == null)
+            if (!HasPlayer() || body == null)
             {
                 AbandonChase();
                 return;
             }
 
-            Vector3 toPlayer = player.position - body.position;
-            toPlayer.y = 0f;
-
-            moveDirection = SnapToEightDirections(toPlayer);
+            moveDirection = SnapToEightDirections(player.position - body.position);
             UpdateFacing(moveDirection);
 
-            // Raycast de proximidade: para mais cedo se o raio atingir o Player
-            // dentro da distância de segurança (a distância plana é a rede de segurança).
-            if (toPlayer.sqrMagnitude <= stopDistance * stopDistance || IsPlayerRayTooClose())
+            if (DistanceToPlayer() <= stopDistance)
             {
                 EnterChaseHold();
                 return;
@@ -307,7 +292,7 @@ namespace MolimoByLulucaGameDev
         }
 
         // ---------------------------------------------------------------
-        // DETEÇÃO (Raycast 1) E PROXIMIDADE (Raycast 2)
+        // DETEÇÃO — réplica do EnemySpiderAI (distância + histerese)
         // ---------------------------------------------------------------
 
         private void UpdatePlayerReference()
@@ -329,109 +314,59 @@ namespace MolimoByLulucaGameDev
             if (player == target) return;
 
             player = target;
-            playerCollider = target != null ? target.GetComponentInChildren<Collider>() : null;
+            playerBrain = target != null ? target.GetComponentInParent<PlayerBrain>() : null;
+        }
+
+        /// <summary>Réplica de EnemySpiderAI.HasPlayer: target válido e (se existir Brain) vivo.</summary>
+        private bool HasPlayer()
+        {
+            if (player == null) return false;
+            if (playerBrain != null && !playerBrain.IsAlive) return false;
+            return true;
+        }
+
+        /// <summary>Réplica de EnemySpiderAI.DistanceToPlayer (Vector3.Distance ao pivot).</summary>
+        private float DistanceToPlayer()
+        {
+            return player == null ? Mathf.Infinity : Vector3.Distance(transform.position, player.position);
         }
 
         private void UpdateDetection()
         {
-            bool detected = DetectPlayer();
+            bool chasing = state == SatanoState.Chase || chaseHoldActive;
 
-            if (!detected)
+            if (!HasPlayer())
             {
-                if (state == SatanoState.Chase || chaseHoldActive)
+                if (chasing)
                 {
                     if (enableDebugLogs)
-                        Debug.Log("[SatanoController] Deteção perdida — regressar à patrulha.", this);
+                        Debug.Log("[SatanoController] Player inválido — regressar à patrulha.", this);
                     AbandonChase();
                 }
                 return;
             }
 
-            if (state == SatanoState.Chase || chaseHoldActive)
+            float distance = DistanceToPlayer();
+
+            if (chasing)
             {
-                if (chaseHoldActive && FlatDistance(player.position) > stopDistance * ResumeChaseHysteresis)
+                // Réplica do TickChase do EnemySpiderAI: só desengaja para além do disengageRadius.
+                if (distance > disengageRadius)
+                {
+                    if (enableDebugLogs)
+                        Debug.Log("[SatanoController] Deteção perdida — regressar à patrulha.", this);
+                    AbandonChase();
+                    return;
+                }
+
+                if (chaseHoldActive && distance > stopDistance * ResumeChaseHysteresis)
                     EnterChase();
                 return;
             }
 
-            EnterChase();
-        }
-
-        private bool DetectPlayer()
-        {
-            if (player == null) return false;
-
-            Vector3 origin = transform.position + detectionOriginOffset;
-            Vector3 toPlayer = GetPlayerAimPoint() - origin;
-            float distance = toPlayer.magnitude;
-
-            if (distance > detectionRange || distance < 0.0001f)
-            {
-                DrawDetectionRay(origin, toPlayer.normalized, detectionRange, false);
-                return false;
-            }
-
-            Vector3 direction = toPlayer / distance;
-            LayerMask mask = playerLayerMask | obstacleLayerMask;
-
-            bool detected = Physics.Raycast(origin, direction, out RaycastHit hit, detectionRange, mask,
-                                            QueryTriggerInteraction.Ignore) &&
-                            IsInLayerMask(hit.collider.gameObject.layer, playerLayerMask);
-
-            DrawDetectionRay(origin, direction, detected ? hit.distance : detectionRange, detected);
-            return detected;
-        }
-
-        private bool IsPlayerRayTooClose()
-        {
-            if (player == null) return false;
-
-            Vector3 origin = transform.position + proximityOriginOffset;
-            Vector3 toPlayer = GetPlayerAimPoint() - origin;
-            float distance = toPlayer.magnitude;
-            if (distance < 0.0001f) return false;
-
-            Vector3 direction = toPlayer / distance;
-            float rayLength = Mathf.Min(proximityRaycastDistance, distance);
-
-            bool tooClose = Physics.Raycast(origin, direction, out RaycastHit hit, rayLength,
-                                            playerLayerMask | obstacleLayerMask,
-                                            QueryTriggerInteraction.Ignore) &&
-                            hit.distance <= stopDistance &&
-                            IsInLayerMask(hit.collider.gameObject.layer, playerLayerMask);
-
-            DrawProximityRay(origin, direction, rayLength, tooClose);
-            return tooClose;
-        }
-
-        private Vector3 GetPlayerAimPoint()
-        {
-            if (playerCollider != null) return playerCollider.bounds.center;
-            return player.position + Vector3.up * 0.5f;
-        }
-
-        private void DrawDetectionRay(Vector3 origin, Vector3 direction, float length, bool detected)
-        {
-            if (!debugDetectionRay) return;
-            Debug.DrawRay(origin, direction.normalized * length, detected ? Color.green : Color.red);
-        }
-
-        private void DrawProximityRay(Vector3 origin, Vector3 direction, float length, bool tooClose)
-        {
-            if (!debugProximityRay) return;
-            Debug.DrawRay(origin, direction.normalized * length, tooClose ? Color.red : Color.yellow);
-        }
-
-        private float FlatDistance(Vector3 position)
-        {
-            Vector3 offset = position - transform.position;
-            offset.y = 0f;
-            return offset.magnitude;
-        }
-
-        private static bool IsInLayerMask(int layer, LayerMask mask)
-        {
-            return (mask.value & (1 << layer)) != 0;
+            // Réplica do TickIdle do EnemySpiderAI: deteção por raio.
+            if (distance <= detectionRadius)
+                EnterChase();
         }
 
         // ---------------------------------------------------------------
@@ -565,7 +500,7 @@ namespace MolimoByLulucaGameDev
         }
 
         // ---------------------------------------------------------------
-        // ANIMATOR (Moving / Velocity)
+        // ANIMATOR (Moving / Velocity + velocidade da animação)
         // ---------------------------------------------------------------
 
         private void CacheAnimatorParameters()
@@ -620,6 +555,20 @@ namespace MolimoByLulucaGameDev
                 animator.SetBool(movingHash, moving);
                 lastSentMoving = moving;
             }
+
+            UpdateAnimationSpeed();
+        }
+
+        /// <summary>
+        /// Acelera a animação Walk durante a perseguição: animator.speed sobe para
+        /// chaseAnimationSpeed no Chase e volta a 1 fora dele (parado por proximidade incluído).
+        /// </summary>
+        private void UpdateAnimationSpeed()
+        {
+            float target = state == SatanoState.Chase && !chaseHoldActive ? chaseAnimationSpeed : 1f;
+
+            if (Mathf.Abs(animator.speed - target) > 0.001f)
+                animator.speed = target;
         }
 
         // ---------------------------------------------------------------
@@ -630,8 +579,11 @@ namespace MolimoByLulucaGameDev
         {
             if (!drawPatrolGizmos) return;
 
-            if (detectionRange > 0f)
-                DrawFlatCircle(transform.position, detectionRange, new Color(1f, 0.5f, 0f, 0.8f));
+            if (detectionRadius > 0f)
+                DrawFlatCircle(transform.position, detectionRadius, new Color(1f, 0.5f, 0f, 0.8f));
+
+            if (disengageRadius > 0f)
+                DrawFlatCircle(transform.position, disengageRadius, new Color(1f, 0.85f, 0.2f, 0.5f));
 
             if (stopDistance > 0f)
                 DrawFlatCircle(transform.position, stopDistance, new Color(1f, 0.2f, 0.2f, 0.8f));
