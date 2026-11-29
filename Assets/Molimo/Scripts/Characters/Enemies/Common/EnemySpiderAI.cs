@@ -65,6 +65,11 @@ namespace MolimoByLulucaGameDev
         [Header("movement")]
         [SerializeField] private float chaseSpeed = 3.5f;
 
+        [Header("estabilidade de física")]
+        [Tooltip("Limita a velocidade que o solver de física usa para separar colliders sobrepostos. " +
+                 "Evita que os inimigos 'saltem' quando colidem uns com os outros.")]
+        [SerializeField, Min(0.1f)] private float maxDepenetrationVelocity = 2f;
+
         [Header("Return to Origin (Player Morto)")]
         [Tooltip("Se ON, quando o Player morre o inimigo caminha de volta à posição inicial (spawn) em vez de ficar parado junto ao cadáver. Chegando, volta ao Idle/patrulha.")]
         [SerializeField] private bool returnToOriginOnPlayerDeath = true;
@@ -240,6 +245,7 @@ namespace MolimoByLulucaGameDev
             rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
             rb.interpolation = RigidbodyInterpolation.Interpolate;
             rb.linearDamping = 0f;
+            rb.maxDepenetrationVelocity = maxDepenetrationVelocity;
 
             _snappedRotation = SnapQuaternion(rb.rotation);
             rb.MoveRotation(_snappedRotation);
@@ -334,14 +340,14 @@ namespace MolimoByLulucaGameDev
                 if (rb != null && !rb.isKinematic)
                 {
                     Vector3 v = rb.linearVelocity;
-                    rb.linearVelocity = new Vector3(_dashDirection.x * dashSpeed, v.y, _dashDirection.z * dashSpeed);
+                    rb.linearVelocity = new Vector3(_dashDirection.x * dashSpeed, Mathf.Min(v.y, 0f), _dashDirection.z * dashSpeed);
                 }
             }
             else if (_state != State.JumpAttack && rb != null && !rb.isKinematic)
             {
                 Vector3 v = rb.linearVelocity;
                 if (Mathf.Abs(v.x) > 0.0001f || Mathf.Abs(v.z) > 0.0001f)
-                    rb.linearVelocity = new Vector3(0f, v.y, 0f);
+                    rb.linearVelocity = new Vector3(0f, Mathf.Min(v.y, 0f), 0f);
             }
         }
 
@@ -653,7 +659,7 @@ namespace MolimoByLulucaGameDev
         {
             if (rb == null || rb.isKinematic) return;
             Vector3 v = rb.linearVelocity;
-            rb.linearVelocity = new Vector3(0f, v.y, 0f);
+            rb.linearVelocity = new Vector3(0f, Mathf.Min(v.y, 0f), 0f);
             rb.AddForce(dir * force, ForceMode.VelocityChange);
         }
 
@@ -844,7 +850,7 @@ namespace MolimoByLulucaGameDev
 
             Vector3 v = rb.linearVelocity;
             Vector3 flat = _chaseDir * speed;
-            rb.linearVelocity = new Vector3(flat.x, v.y, flat.z);
+            rb.linearVelocity = new Vector3(flat.x, Mathf.Min(v.y, 0f), flat.z);
         }
 
         private void UpdateChaseDirection()
@@ -879,7 +885,7 @@ namespace MolimoByLulucaGameDev
             if (IsKnockedBack) return;
             if (rb == null || rb.isKinematic) return;
             Vector3 v = rb.linearVelocity;
-            rb.linearVelocity = new Vector3(0f, v.y, 0f);
+            rb.linearVelocity = new Vector3(0f, Mathf.Min(v.y, 0f), 0f);
         }
 
         private void ResolvePlayer()
