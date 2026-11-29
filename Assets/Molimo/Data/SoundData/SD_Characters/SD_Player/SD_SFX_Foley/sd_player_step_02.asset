@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: sd_player_step_02
   m_EditorClassIdentifier: Molimo::MolimoByLulucaGameDev.SoundData
   soundName: sd_step_player_02
-  clip: {fileID: 8300000, guid: 7ca5a9710db4327439c9f8cb8204615e, type: 3}
-  volume: 0.5
+  clip: {fileID: 8300000, guid: 6d8cbeae1cc5dcb40bd1064681211059, type: 3}
+  volume: 0.4
   pitch: 1.5
   pitchRandomness: 0.15
   loop: 0
