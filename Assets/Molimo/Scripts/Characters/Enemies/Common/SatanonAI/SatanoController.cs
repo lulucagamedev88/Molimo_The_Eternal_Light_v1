@@ -4,9 +4,10 @@ namespace MolimoByLulucaGameDev
 {
     /// <summary>
     /// IA inicial do Satanon — apenas dois estados: Idle e Walk (patrulha por waypoints).
-    /// Movimento retrô em 8 direções no plano XZ via Rigidbody, com aceleração/desaceleração
-    /// configuráveis e orientação visual apenas em 4 direções cardeais (snap determinístico).
-    /// Sem combate, deteção, dano ou NavMesh. Estrutura preparada para novos estados.
+    /// Movimento retrô em 8 direções no plano XZ via Rigidbody (velocidade direta, sem rampas),
+    /// com orientação visual apenas em 4 direções cardeais (snap determinístico).
+    /// Quando o Player entra no raio de deteção, para e olha para ele (também em cardeal).
+    /// Sem combate, dano ou NavMesh. Estrutura preparada para novos estados.
     /// </summary>
     public class SatanoController : MonoBehaviour
     {
@@ -27,13 +28,17 @@ namespace MolimoByLulucaGameDev
         [Header("Movement Settings")]
         [Tooltip("Velocidade de patrulha (unidades por segundo).")]
         [SerializeField, Min(0.1f)] private float walkSpeed = 2.5f;
-        [Tooltip("Aceleração ao entrar em Walk (unidades/s²).")]
-        [SerializeField, Min(0.1f)] private float acceleration = 12f;
-        [Tooltip("Desaceleração ao entrar em Idle (unidades/s²). Valores altos evitam derrapagem.")]
-        [SerializeField, Min(0.1f)] private float deceleration = 20f;
         [Tooltip("Limita a velocidade que o solver de física usa para separar colliders sobrepostos " +
                  "(evita 'saltos' ao colidir com outros objetos com física).")]
         [SerializeField, Min(0.1f)] private float maxDepenetrationVelocity = 2f;
+
+        [Header("Player Look (Detection)")]
+        [Tooltip("Se ativo, o Satanon para e olha para o Player enquanto ele estiver dentro deste raio " +
+                 "(distância plana XZ). 0 = desativado. A retoma da patrulha usa 1.2× este raio " +
+                 "para evitar oscilação no limite.")]
+        [SerializeField, Min(0f)] private float lookAtPlayerRadius = 6f;
+        [Tooltip("Tag usada para encontrar o Player (o Player do projeto usa tag e layer 'Player').")]
+        [SerializeField] private string playerTag = "Player";
 
         [Header("Direction Snapping")]
         [Tooltip("Se ativo, num empate de eixo (45° exatos, ex.: NE) o facing mantém o cardeal atual " +
@@ -74,6 +79,8 @@ namespace MolimoByLulucaGameDev
         private float idleTimer;
         private Vector3 moveDirection;
         private Vector3 facingDirection = Vector3.forward;
+        private Transform player;
+        private bool playerHold;
 
         private int movingHash;
         private int velocityHash;
@@ -111,7 +118,9 @@ namespace MolimoByLulucaGameDev
 
         private void Update()
         {
-            if (state != SatanoState.Idle) return;
+            UpdatePlayerLook();
+
+            if (state != SatanoState.Idle || playerHold) return;
 
             idleTimer -= Time.deltaTime;
             if (idleTimer <= 0f && HasValidPatrol())
@@ -120,14 +129,22 @@ namespace MolimoByLulucaGameDev
 
         private void FixedUpdate()
         {
-            switch (state)
+            if (playerHold)
             {
-                case SatanoState.Walk:
-                    TickWalk();
-                    break;
-                case SatanoState.Idle:
-                    TickIdle();
-                    break;
+                ApplyStopMovement();
+                FacePlayer();
+            }
+            else
+            {
+                switch (state)
+                {
+                    case SatanoState.Walk:
+                        TickWalk();
+                        break;
+                    case SatanoState.Idle:
+                        TickIdle();
+                        break;
+                }
             }
 
             UpdateAnimator();
@@ -139,6 +156,12 @@ namespace MolimoByLulucaGameDev
 
         private void TickWalk()
         {
+            if (body == null)
+            {
+                EnterIdle();
+                return;
+            }
+
             Transform target = GetPatrolTarget();
             if (target == null)
             {
@@ -243,13 +266,11 @@ namespace MolimoByLulucaGameDev
                 return;
             }
 
-            Vector3 v = body.linearVelocity;
-            Vector3 horizontal = new Vector3(v.x, 0f, v.z);
-            horizontal = Vector3.MoveTowards(horizontal, desired, acceleration * Time.fixedDeltaTime);
-
+            // Movimento retrô: velocidade direta, sem rampas de aceleração.
             // Preserva a física vertical (gravidade) e corta impulsos ascendentes
             // de despenetração para o corpo não 'saltar' ao colidir.
-            body.linearVelocity = new Vector3(horizontal.x, Mathf.Min(v.y, 0f), horizontal.z);
+            Vector3 v = body.linearVelocity;
+            body.linearVelocity = new Vector3(desired.x, Mathf.Min(v.y, 0f), desired.z);
         }
 
         private void ApplyStopMovement()
@@ -257,12 +278,10 @@ namespace MolimoByLulucaGameDev
             if (body == null || body.isKinematic) return;
 
             Vector3 v = body.linearVelocity;
-            Vector3 horizontal = new Vector3(v.x, 0f, v.z);
+            if (Mathf.Abs(v.x) < 0.0001f && Mathf.Abs(v.z) < 0.0001f) return;
 
-            if (horizontal.sqrMagnitude < 0.0001f) return;
-
-            horizontal = Vector3.MoveTowards(horizontal, Vector3.zero, deceleration * Time.fixedDeltaTime);
-            body.linearVelocity = new Vector3(horizontal.x, Mathf.Min(v.y, 0f), horizontal.z);
+            // Paragem imediata no plano XZ — sem derrapagem.
+            body.linearVelocity = new Vector3(0f, Mathf.Min(v.y, 0f), 0f);
         }
 
         private void ConfigureBody()
@@ -315,6 +334,71 @@ namespace MolimoByLulucaGameDev
         }
 
         // ---------------------------------------------------------------
+        // PLAYER LOOK (parar e olhar para o Player)
+        // ---------------------------------------------------------------
+
+        private void UpdatePlayerLook()
+        {
+            if (lookAtPlayerRadius <= 0f)
+            {
+                SetPlayerHold(false);
+                return;
+            }
+
+            ResolvePlayer();
+            if (player == null)
+            {
+                SetPlayerHold(false);
+                return;
+            }
+
+            float distance = FlatDistance(player.position);
+            bool inRange = playerHold
+                ? distance <= lookAtPlayerRadius * 1.2f
+                : distance <= lookAtPlayerRadius;
+
+            SetPlayerHold(inRange);
+        }
+
+        private void SetPlayerHold(bool value)
+        {
+            if (playerHold == value) return;
+
+            playerHold = value;
+
+            if (enableDebugLogs)
+                Debug.Log(value
+                    ? "[SatanoController] Player detetado — parar e olhar."
+                    : "[SatanoController] Player saiu do raio — retomar comportamento.", this);
+        }
+
+        private void ResolvePlayer()
+        {
+            if (player != null) return;
+
+            GameObject candidate = GameObject.FindGameObjectWithTag(playerTag);
+            if (candidate != null) player = candidate.transform;
+        }
+
+        private void FacePlayer()
+        {
+            if (body == null || player == null) return;
+
+            Vector3 toPlayer = player.position - body.position;
+            toPlayer.y = 0f;
+            if (toPlayer.sqrMagnitude < 0.0001f) return;
+
+            UpdateFacing(toPlayer);
+        }
+
+        private float FlatDistance(Vector3 position)
+        {
+            Vector3 offset = position - transform.position;
+            offset.y = 0f;
+            return offset.magnitude;
+        }
+
+        // ---------------------------------------------------------------
         // ANIMATOR (Moving / Velocity)
         // ---------------------------------------------------------------
 
@@ -364,7 +448,7 @@ namespace MolimoByLulucaGameDev
                 lastSentVelocity = speed;
             }
 
-            bool moving = state == SatanoState.Walk;
+            bool moving = state == SatanoState.Walk && !playerHold;
             if (hasMoving && moving != lastSentMoving)
             {
                 animator.SetBool(movingHash, moving);
@@ -378,7 +462,12 @@ namespace MolimoByLulucaGameDev
 
         private void OnDrawGizmosSelected()
         {
-            if (!drawPatrolGizmos || patrolPoints == null || patrolPoints.Length == 0) return;
+            if (!drawPatrolGizmos) return;
+
+            if (lookAtPlayerRadius > 0f)
+                DrawFlatCircle(transform.position, lookAtPlayerRadius, new Color(1f, 0.5f, 0f, 0.8f));
+
+            if (patrolPoints == null || patrolPoints.Length == 0) return;
 
             Vector3 first = Vector3.zero;
             Vector3 previous = Vector3.zero;
@@ -411,6 +500,21 @@ namespace MolimoByLulucaGameDev
             {
                 Gizmos.color = new Color(0f, 1f, 1f, 0.35f);
                 Gizmos.DrawLine(previous, first);
+            }
+        }
+
+        private void DrawFlatCircle(Vector3 center, float radius, Color color)
+        {
+            const int segments = 32;
+            Vector3 previousPoint = center + new Vector3(radius, 0f, 0f);
+
+            Gizmos.color = color;
+            for (int i = 1; i <= segments; i++)
+            {
+                float angle = (i / (float)segments) * Mathf.PI * 2f;
+                Vector3 point = center + new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius);
+                Gizmos.DrawLine(previousPoint, point);
+                previousPoint = point;
             }
         }
     }
