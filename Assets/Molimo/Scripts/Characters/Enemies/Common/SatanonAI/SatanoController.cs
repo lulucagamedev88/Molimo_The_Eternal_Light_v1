@@ -1,18 +1,27 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace MolimoByLulucaGameDev
 {
     /// <summary>
     /// IA do Satanon — três estados: Idle, Walk (patrulha por waypoints) e Chase (perseguição).
     /// Movimento retrô em 8 direções no plano XZ via Rigidbody (velocidade direta, sem rampas),
-    /// com orientação visual apenas em 4 direções cardeais (snap determinístico).
-    /// Deteção do Player é uma réplica do EnemySpiderAI: distância com histerese
-    /// (detectionRadius / disengageRadius) + validação de vida via PlayerBrain — sem raycasts.
-    /// Durante o Chase a animação Walk é acelerada (animator.speed). Sem combate ou NavMesh.
+    /// com orientação visual apenas Este/Oeste (esquerda/direita) — Norte/Sul não existem como facing,
+    /// ao estilo retro 2D: ao mover-se em Norte/Sul o Satanon mantém o último lado para onde olhava.
+    ///
+    /// Raios configuráveis (todos medidos no plano XZ):
+    ///   detectionRadius  → entra em Chase.
+    ///   disengageRadius  → sai de Chase (histerese).
+    ///   stopRadius       → distância mínima ao Player: ao alcançá-la o Satanon para e olha para ele.
+    ///   attackRadius     → zona de ataque: dentro dela ataca (Attack1 ou Attack2, à sorte). Deve ser >= stopRadius.
+    ///
+    /// Animator: Moving (Bool, Walk e Chase), Run (Bool, só durante a perseguição em movimento),
+    /// Velocity (Float, velocidade horizontal real).
     /// </summary>
+    [DisallowMultipleComponent]
     public class SatanoController : MonoBehaviour
     {
-        public enum SatanoState { Idle, Walk, Chase }
+        public enum SatanoState { Idle, Walk, Chase, Attack }
 
         [Header("References")]
         [Tooltip("Rigidbody do Satanon (auto-resolvido se vazio). Movimento é feito por aqui.")]
@@ -25,6 +34,8 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private Transform[] patrolPoints;
         [Tooltip("Distância plana (XZ) ao waypoint considerada 'chegou'.")]
         [SerializeField, Min(0.05f)] private float waypointStopDistance = 0.35f;
+        [Tooltip("Duração da pausa em Idle depois de alcançar cada waypoint (s).")]
+        [SerializeField, Min(0f)] private float idleDuration = 1.5f;
 
         [Header("Movement Settings")]
         [Tooltip("Velocidade de patrulha (unidades por segundo).")]
@@ -36,50 +47,72 @@ namespace MolimoByLulucaGameDev
         [Header("Chase Settings")]
         [Tooltip("Transform do Player. Se vazio, é resolvido automaticamente pela tag abaixo.")]
         [SerializeField] private Transform playerTarget;
-        [Tooltip("Tag usada para resolver o Player automaticamente quando o campo acima está vazio " +
-                 "(o Player do projeto usa tag e layer 'Player').")]
+        [Tooltip("Tag usada para resolver o Player automaticamente quando o campo acima está vazio.")]
         [SerializeField] private string playerTag = "Player";
-        [Tooltip("Velocidade durante a perseguição — deve ser superior à de patrulha. " +
-                 "Continua a usar a animação Walk (não existe animação Run).")]
+        [Tooltip("Velocidade durante a perseguição (animação Run).")]
         [SerializeField, Min(0.1f)] private float chaseSpeed = 4.5f;
-        [Tooltip("Multiplicador do animator.speed durante o Chase — acelera a animação Walk " +
-                 "na perseguição (1 = sem aceleração).")]
-        [SerializeField, Min(1f)] private float chaseAnimationSpeed = 1.5f;
-        [Tooltip("Distância mínima ao Player durante a perseguição. Ao alcançá-la, o Satanon para " +
-                 "e fica em Idle virado para o Player até este se afastar.")]
-        [SerializeField, Min(0.1f)] private float stopDistance = 1.5f;
+        [Tooltip("Só é usado se o Animator NÃO tiver o parâmetro Run: acelera a animação Walk " +
+                 "durante o Chase (1 = sem aceleração).")]
+        [SerializeField, Min(1f)] private float chaseAnimationSpeedFallback = 1.5f;
 
-        [Header("Detection Settings (réplica EnemySpiderAI)")]
-        [Tooltip("Entra em Chase quando a distância ao Player for <= detectionRadius (como no EnemySpiderAI).")]
+        [Header("Detection Radii (plano XZ)")]
+        [Tooltip("Entra em Chase quando a distância ao Player for <= detectionRadius.")]
         [SerializeField, Min(0.5f)] private float detectionRadius = 12f;
-        [Tooltip("Histerese de saída (como no EnemySpiderAI): só perde o Chase quando a distância for " +
-                 "> disengageRadius — evita oscilar no limite. Deve ser <= detectionRadius.")]
+        [Tooltip("Histerese de saída: só perde o Chase quando a distância for > disengageRadius. " +
+                 "Deve ser <= detectionRadius.")]
         [SerializeField, Min(0.5f)] private float disengageRadius = 10.5f;
 
-        [Header("Direction Snapping")]
-        [Tooltip("Se ativo, num empate de eixo (45° exatos, ex.: NE) o facing mantém o cardeal atual " +
-                 "para não oscilar entre dois cardeais. Se inativo, o empate prefere sempre o eixo X.")]
-        [SerializeField] private bool preferCurrentFacingOnTie = true;
+        [Header("Distance To Player")]
+        [Tooltip("Raio de distância mínima ao Player. Ao alcançá-lo, o Satanon para, fica em Idle " +
+                 "virado para o Player e só retoma a perseguição quando o Player sair deste raio + margem. " +
+                 "Deve ser < disengageRadius.")]
+        [FormerlySerializedAs("stopDistance")]
+        [SerializeField, Min(0.1f)] private float stopRadius = 1.5f;
+        [Tooltip("Margem extra sobre o attackRadius: parado junto do Player (Idle2), o Satanon só retoma a " +
+                 "perseguição quando o Player sair de attackRadius + margem (evita oscilar no limite).")]
+        [SerializeField, Min(0f)] private float resumeChaseMargin = 0.25f;
 
-        [Header("Idle Settings")]
-        [Tooltip("Duração da pausa em Idle depois de alcançar cada waypoint (s).")]
-        [SerializeField, Min(0f)] private float idleDuration = 1.5f;
+        [Header("Attack Settings")]
+        [Tooltip("Zona de ataque: quando o Player está dentro deste raio (e o cooldown terminou) o Satanon " +
+                 "ataca. Deve ser >= stopRadius, senão ele para antes de poder atacar.")]
+        [SerializeField, Min(0.1f)] private float attackRadius = 2f;
+        [Tooltip("Tempo de espera entre o fim de um ataque e o início do seguinte (s).")]
+        [SerializeField, Min(0f)] private float attackCooldown = 1f;
+        [Tooltip("Duração do ataque 1 (s): o Satanon fica parado este tempo. Iguala ao comprimento do clip.")]
+        [SerializeField, Min(0.1f)] private float attack1Duration = 0.8f;
+        [Tooltip("Duração do ataque 2 (s): o Satanon fica parado este tempo. Iguala ao comprimento do clip.")]
+        [SerializeField, Min(0.1f)] private float attack2Duration = 0.8f;
+
+        [Header("Facing (Este / Oeste)")]
+        [Tooltip("Lado para onde o Satanon olha ao iniciar: ativo = Este (direita), inativo = Oeste (esquerda).")]
+        [SerializeField] private bool initialFacingEast = true;
+        [Tooltip("Componente X mínima (em unidades) para trocar de lado. Evita que o Satanon vire de um " +
+                 "lado para o outro por pequenas variações quando o alvo está quase em linha vertical (Norte/Sul).")]
+        [SerializeField, Min(0f)] private float facingDeadZone = 0.1f;
 
         [Header("Animator Settings")]
-        [Tooltip("Parâmetro Bool do Animator que indica movimento (Walk/Chase ativos, Idle parado).")]
+        [Tooltip("Parâmetro Bool: Walk e Chase ativos = true, parado = false.")]
         [SerializeField] private string movingParameterName = "Moving";
-        [Tooltip("Parâmetro Float do Animator com a velocidade horizontal real do Rigidbody.")]
+        [Tooltip("Parâmetro Bool: true apenas durante a perseguição em movimento.")]
+        [SerializeField] private string runParameterName = "Run";
+        [Tooltip("Parâmetro Float com a velocidade horizontal real do Rigidbody.")]
         [SerializeField] private string velocityParameterName = "Velocity";
-        [Tooltip("Variação mínima de Velocity para reescrever o parâmetro (evita escritas redundantes por frame).")]
+        [Tooltip("Parâmetro Trigger do primeiro ataque.")]
+        [SerializeField] private string attack1ParameterName = "Attack1";
+        [Tooltip("Parâmetro Trigger do segundo ataque.")]
+        [SerializeField] private string attack2ParameterName = "Attack2";
+        [Tooltip("Parâmetro Bool: true enquanto o Satanon está parado junto do Player (após atacar, Player " +
+                 "ainda na zona de ataque). Ao ficar false, o Animator sai de Idle2 para Idle1.")]
+        [SerializeField] private string idle2ParameterName = "Idle2";
+        [Tooltip("Variação mínima de Velocity para reescrever o parâmetro.")]
         [SerializeField, Min(0f)] private float velocityWriteEpsilon = 0.01f;
 
         [Header("Debug Settings")]
         [SerializeField] private bool enableDebugLogs = false;
-        [Tooltip("Desenha os waypoints, as ligações da patrulha e os raios de deteção/paragem na Scene view.")]
-        [SerializeField] private bool drawPatrolGizmos = true;
+        [Tooltip("Desenha waypoints, ligações da patrulha e raios na Scene view.")]
+        [SerializeField] private bool drawGizmos = true;
 
-        // Margem de histerese sobre stopDistance para retomar o Chase sem oscilar no limite.
-        private const float ResumeChaseHysteresis = 1.15f;
+        private const float PlayerLookupInterval = 0.5f;
 
         private static readonly Vector3[] EightDirections =
         {
@@ -97,28 +130,68 @@ namespace MolimoByLulucaGameDev
         private int patrolIndex = -1;
         private float idleTimer;
         private Vector3 moveDirection;
-        private Vector3 facingDirection = Vector3.forward;
+        private Vector3 facingDirection = Vector3.right;
         private Transform player;
         private PlayerBrain playerBrain;
         private bool chaseHoldActive;
+        private float nextPlayerLookupTime;
+        private float attackTimer;
+        private float attackCooldownTimer;
+
+        private int attack1Hash;
+        private int attack2Hash;
+        private bool hasAttack1;
+        private bool hasAttack2;
+        private int idle2Hash;
+        private bool hasIdle2;
+        private bool lastSentIdle2;
 
         private int movingHash;
+        private int runHash;
         private int velocityHash;
         private bool hasMoving;
+        private bool hasRun;
         private bool hasVelocity;
         private bool lastSentMoving;
+        private bool lastSentRun;
         private float lastSentVelocity = -1f;
 
         public SatanoState CurrentState => state;
         public bool IsWalking => state == SatanoState.Walk;
         public bool IsChasing => state == SatanoState.Chase;
+        public bool IsAttacking => state == SatanoState.Attack;
+        public bool IsHoldingAtPlayer => chaseHoldActive;
+
+        public float DetectionRadius => detectionRadius;
+        public float DisengageRadius => disengageRadius;
+        public float StopRadius => stopRadius;
+        public float AttackRadius => attackRadius;
+
+        private void Reset()
+        {
+            body = GetComponent<Rigidbody>();
+            animator = GetComponentInChildren<Animator>();
+        }
+
+        private void OnValidate()
+        {
+            // Mantém a hierarquia coerente: stopRadius < disengageRadius <= detectionRadius.
+            if (disengageRadius > detectionRadius) disengageRadius = detectionRadius;
+            if (stopRadius >= disengageRadius) stopRadius = Mathf.Max(0.1f, disengageRadius - 0.1f);
+            if (attackRadius < stopRadius) attackRadius = stopRadius;
+            if (attackRadius >= disengageRadius) attackRadius = Mathf.Max(stopRadius, disengageRadius - 0.1f);
+            if (chaseSpeed < walkSpeed) chaseSpeed = walkSpeed;
+        }
 
         private void Awake()
         {
             if (body == null) body = GetComponent<Rigidbody>();
             if (animator == null) animator = GetComponentInChildren<Animator>();
 
+            facingDirection = initialFacingEast ? Vector3.right : Vector3.left;
+
             ConfigureBody();
+            ApplyFacingRotation();
             CacheAnimatorParameters();
         }
 
@@ -126,7 +199,6 @@ namespace MolimoByLulucaGameDev
         {
             if (HasValidPatrol())
             {
-                patrolIndex = -1;
                 AdvancePatrol();
             }
             else
@@ -137,23 +209,15 @@ namespace MolimoByLulucaGameDev
             }
         }
 
-        private void Update()
+        // Toda a lógica corre no FixedUpdate: decisões e física no mesmo passo (determinístico).
+        private void FixedUpdate()
         {
+            if (attackCooldownTimer > 0f)
+                attackCooldownTimer -= Time.fixedDeltaTime;
+
             UpdatePlayerReference();
             UpdateDetection();
 
-            if (state == SatanoState.Chase || chaseHoldActive) return;
-
-            if (state == SatanoState.Idle)
-            {
-                idleTimer -= Time.deltaTime;
-                if (idleTimer <= 0f && HasValidPatrol())
-                    AdvancePatrol();
-            }
-        }
-
-        private void FixedUpdate()
-        {
             switch (state)
             {
                 case SatanoState.Chase:
@@ -163,15 +227,10 @@ namespace MolimoByLulucaGameDev
                     TickWalk();
                     break;
                 case SatanoState.Idle:
-                    if (chaseHoldActive)
-                    {
-                        ApplyStopMovement();
-                        FacePlayer();
-                    }
-                    else
-                    {
-                        TickIdle();
-                    }
+                    TickIdle();
+                    break;
+                case SatanoState.Attack:
+                    TickAttack();
                     break;
             }
 
@@ -190,15 +249,22 @@ namespace MolimoByLulucaGameDev
                 return;
             }
 
-            moveDirection = SnapToEightDirections(player.position - body.position);
-            UpdateFacing(moveDirection);
+            Vector3 toPlayer = FlatVector(player.position - body.position);
 
-            if (DistanceToPlayer() <= stopDistance)
+            if (CanAttack() && toPlayer.sqrMagnitude <= attackRadius * attackRadius)
+            {
+                EnterAttack();
+                return;
+            }
+
+            if (toPlayer.sqrMagnitude <= stopRadius * stopRadius)
             {
                 EnterChaseHold();
                 return;
             }
 
+            moveDirection = SnapToEightDirections(toPlayer);
+            UpdateFacing(moveDirection);
             ApplyMovementAtSpeed(chaseSpeed);
         }
 
@@ -217,8 +283,7 @@ namespace MolimoByLulucaGameDev
                 return;
             }
 
-            Vector3 toTarget = target.position - body.position;
-            toTarget.y = 0f;
+            Vector3 toTarget = FlatVector(target.position - body.position);
 
             if (toTarget.sqrMagnitude <= waypointStopDistance * waypointStopDistance)
             {
@@ -234,6 +299,76 @@ namespace MolimoByLulucaGameDev
         private void TickIdle()
         {
             ApplyStopMovement();
+
+            if (chaseHoldActive)
+            {
+                FacePlayer();
+
+                if (CanAttack() && DistanceToPlayer() <= attackRadius)
+                    EnterAttack();
+                return;
+            }
+
+            idleTimer -= Time.fixedDeltaTime;
+            if (idleTimer <= 0f && HasValidPatrol())
+                AdvancePatrol();
+        }
+
+        private bool CanAttack()
+        {
+            return attackCooldownTimer <= 0f && HasPlayer();
+        }
+
+        private void TickAttack()
+        {
+            ApplyStopMovement();
+
+            attackTimer -= Time.fixedDeltaTime;
+            if (attackTimer <= 0f)
+                ExitAttack();
+        }
+
+        private void EnterAttack()
+        {
+            state = SatanoState.Attack;
+            chaseHoldActive = false;
+            moveDirection = Vector3.zero;
+
+            ApplyStopMovement();
+            FacePlayer();
+
+            // Aleatório: 0 = Attack1, 1 = Attack2.
+            int index = Random.Range(0, 2);
+            attackTimer = index == 0 ? attack1Duration : attack2Duration;
+
+            if (animator != null)
+            {
+                if (hasAttack1) animator.ResetTrigger(attack1Hash);
+                if (hasAttack2) animator.ResetTrigger(attack2Hash);
+
+                if (index == 0 && hasAttack1) animator.SetTrigger(attack1Hash);
+                else if (index == 1 && hasAttack2) animator.SetTrigger(attack2Hash);
+            }
+
+            if (enableDebugLogs)
+                Debug.Log($"[SatanoController] Attack{index + 1} ({attackTimer:F2}s).", this);
+        }
+
+        private void ExitAttack()
+        {
+            attackCooldownTimer = attackCooldown;
+
+            if (!HasPlayer())
+            {
+                AbandonChase();
+                return;
+            }
+
+            // Player ainda na zona de ataque → fica parado em Idle2 (à espera do cooldown).
+            if (DistanceToPlayer() <= attackRadius)
+                EnterChaseHold();
+            else
+                EnterChase();
         }
 
         private void EnterChase()
@@ -252,13 +387,17 @@ namespace MolimoByLulucaGameDev
             moveDirection = Vector3.zero;
 
             if (enableDebugLogs)
-                Debug.Log($"[SatanoController] Distância mínima ({stopDistance:F2}) — Idle virado para o Player.", this);
+                Debug.Log($"[SatanoController] Raio mínimo ({stopRadius:F2}) — Idle virado para o Player.", this);
         }
 
         private void AbandonChase()
         {
             chaseHoldActive = false;
-            EnterWalk();
+
+            if (HasValidPatrol() && patrolIndex >= 0)
+                EnterWalk();
+            else
+                EnterIdle();
         }
 
         private void EnterWalk()
@@ -292,7 +431,7 @@ namespace MolimoByLulucaGameDev
         }
 
         // ---------------------------------------------------------------
-        // DETEÇÃO — réplica do EnemySpiderAI (distância + histerese)
+        // DETEÇÃO (distância plana + histerese, sem raycasts)
         // ---------------------------------------------------------------
 
         private void UpdatePlayerReference()
@@ -304,6 +443,10 @@ namespace MolimoByLulucaGameDev
             }
 
             if (player != null) return;
+
+            // Evita FindGameObjectWithTag a cada passo de física quando o Player ainda não existe.
+            if (Time.time < nextPlayerLookupTime) return;
+            nextPlayerLookupTime = Time.time + PlayerLookupInterval;
 
             GameObject candidate = GameObject.FindGameObjectWithTag(playerTag);
             if (candidate != null) SetPlayer(candidate.transform);
@@ -317,7 +460,6 @@ namespace MolimoByLulucaGameDev
             playerBrain = target != null ? target.GetComponentInParent<PlayerBrain>() : null;
         }
 
-        /// <summary>Réplica de EnemySpiderAI.HasPlayer: target válido e (se existir Brain) vivo.</summary>
         private bool HasPlayer()
         {
             if (player == null) return false;
@@ -325,14 +467,25 @@ namespace MolimoByLulucaGameDev
             return true;
         }
 
-        /// <summary>Réplica de EnemySpiderAI.DistanceToPlayer (Vector3.Distance ao pivot).</summary>
+        /// <summary>Distância no plano XZ entre o Satanon e o Player (ignora diferenças de altura).</summary>
         private float DistanceToPlayer()
         {
-            return player == null ? Mathf.Infinity : Vector3.Distance(transform.position, player.position);
+            if (player == null) return Mathf.Infinity;
+
+            Vector3 origin = body != null ? body.position : transform.position;
+            return FlatVector(player.position - origin).magnitude;
         }
 
         private void UpdateDetection()
         {
+            // Durante o ataque a deteção não interrompe a animação; só um Player inválido cancela.
+            if (state == SatanoState.Attack)
+            {
+                if (!HasPlayer())
+                    AbandonChase();
+                return;
+            }
+
             bool chasing = state == SatanoState.Chase || chaseHoldActive;
 
             if (!HasPlayer())
@@ -350,7 +503,6 @@ namespace MolimoByLulucaGameDev
 
             if (chasing)
             {
-                // Réplica do TickChase do EnemySpiderAI: só desengaja para além do disengageRadius.
                 if (distance > disengageRadius)
                 {
                     if (enableDebugLogs)
@@ -359,12 +511,11 @@ namespace MolimoByLulucaGameDev
                     return;
                 }
 
-                if (chaseHoldActive && distance > stopDistance * ResumeChaseHysteresis)
+                if (chaseHoldActive && distance > attackRadius + resumeChaseMargin)
                     EnterChase();
                 return;
             }
 
-            // Réplica do TickIdle do EnemySpiderAI: deteção por raio.
             if (distance <= detectionRadius)
                 EnterChase();
         }
@@ -405,6 +556,12 @@ namespace MolimoByLulucaGameDev
         // MOVIMENTO (Rigidbody, plano XZ)
         // ---------------------------------------------------------------
 
+        private static Vector3 FlatVector(Vector3 v)
+        {
+            v.y = 0f;
+            return v;
+        }
+
         private void ApplyMovementAtSpeed(float speed)
         {
             if (body == null) return;
@@ -417,9 +574,7 @@ namespace MolimoByLulucaGameDev
                 return;
             }
 
-            // Movimento retrô: velocidade direta, sem rampas de aceleração.
-            // Preserva a física vertical (gravidade) e corta impulsos ascendentes
-            // de despenetração para o corpo não 'saltar' ao colidir.
+            // Velocidade direta (retrô). Preserva gravidade e corta impulsos ascendentes de despenetração.
             Vector3 v = body.linearVelocity;
             body.linearVelocity = new Vector3(desired.x, Mathf.Min(v.y, 0f), desired.z);
         }
@@ -431,7 +586,6 @@ namespace MolimoByLulucaGameDev
             Vector3 v = body.linearVelocity;
             if (Mathf.Abs(v.x) < 0.0001f && Mathf.Abs(v.z) < 0.0001f) return;
 
-            // Paragem imediata no plano XZ — sem derrapagem.
             body.linearVelocity = new Vector3(0f, Mathf.Min(v.y, 0f), 0f);
         }
 
@@ -439,14 +593,13 @@ namespace MolimoByLulucaGameDev
         {
             if (body == null) return;
 
-            // A rotação é controlada por este script (snap de 90°); a física fica com o resto.
             body.constraints = RigidbodyConstraints.FreezeRotation;
             body.interpolation = RigidbodyInterpolation.Interpolate;
             body.maxDepenetrationVelocity = maxDepenetrationVelocity;
         }
 
         // ---------------------------------------------------------------
-        // SNAP DE DIREÇÕES (8 movimento / 4 facing)
+        // SNAP DE DIREÇÕES (8 movimento / 2 facing: Este-Oeste)
         // ---------------------------------------------------------------
 
         private static Vector3 SnapToEightDirections(Vector3 direction)
@@ -457,31 +610,34 @@ namespace MolimoByLulucaGameDev
             return EightDirections[index];
         }
 
-        private Vector3 SnapToCardinal(Vector3 direction)
+        /// <summary>
+        /// Facing retro de 2 lados: só Este (+X) ou Oeste (-X). Se a componente X for desprezável
+        /// (movimento Norte/Sul), mantém o lado atual.
+        /// </summary>
+        private Vector3 SnapToHorizontalFacing(Vector3 direction)
         {
-            float absX = Mathf.Abs(direction.x);
-            float absZ = Mathf.Abs(direction.z);
-
-            bool preferX;
-            if (absX > absZ) preferX = true;
-            else if (absZ > absX) preferX = false;
-            else preferX = preferCurrentFacingOnTie ? IsFacingOnXAxis() : true;
-
-            return preferX
-                ? new Vector3(Mathf.Sign(direction.x), 0f, 0f)
-                : new Vector3(0f, 0f, Mathf.Sign(direction.z));
+            if (direction.x > facingDeadZone) return Vector3.right;
+            if (direction.x < -facingDeadZone) return Vector3.left;
+            return facingDirection;
         }
-
-        private bool IsFacingOnXAxis() => Mathf.Abs(facingDirection.x) > 0.5f;
 
         private void UpdateFacing(Vector3 direction)
         {
-            if (direction.sqrMagnitude < 0.0001f) return;
+            Vector3 newFacing = SnapToHorizontalFacing(direction);
+            if (newFacing == facingDirection) return;
 
-            facingDirection = SnapToCardinal(direction);
+            facingDirection = newFacing;
+            ApplyFacingRotation();
+        }
+
+        private void ApplyFacingRotation()
+        {
+            Quaternion rotation = Quaternion.LookRotation(facingDirection, Vector3.up);
 
             if (body != null)
-                body.MoveRotation(Quaternion.LookRotation(facingDirection, Vector3.up));
+                body.MoveRotation(rotation);
+            else
+                transform.rotation = rotation;
         }
 
         // ---------------------------------------------------------------
@@ -492,23 +648,26 @@ namespace MolimoByLulucaGameDev
         {
             if (body == null || player == null) return;
 
-            Vector3 toPlayer = player.position - body.position;
-            toPlayer.y = 0f;
+            Vector3 toPlayer = FlatVector(player.position - body.position);
             if (toPlayer.sqrMagnitude < 0.0001f) return;
 
             UpdateFacing(toPlayer);
         }
 
         // ---------------------------------------------------------------
-        // ANIMATOR (Moving / Velocity + velocidade da animação)
+        // ANIMATOR (Moving / Run / Velocity)
         // ---------------------------------------------------------------
 
         private void CacheAnimatorParameters()
         {
-            hasMoving = hasVelocity = false;
+            hasMoving = hasRun = hasVelocity = hasAttack1 = hasAttack2 = hasIdle2 = false;
 
             movingHash = Animator.StringToHash(movingParameterName);
+            runHash = Animator.StringToHash(runParameterName);
             velocityHash = Animator.StringToHash(velocityParameterName);
+            attack1Hash = Animator.StringToHash(attack1ParameterName);
+            attack2Hash = Animator.StringToHash(attack2ParameterName);
+            idle2Hash = Animator.StringToHash(idle2ParameterName);
 
             if (animator == null || animator.runtimeAnimatorController == null)
             {
@@ -520,16 +679,37 @@ namespace MolimoByLulucaGameDev
             AnimatorControllerParameter[] parameters = animator.parameters;
             for (int i = 0; i < parameters.Length; i++)
             {
-                AnimatorControllerParameter parameter = parameters[i];
-                if (parameter.nameHash == movingHash && parameter.type == AnimatorControllerParameterType.Bool)
+                AnimatorControllerParameter p = parameters[i];
+
+                if (p.nameHash == movingHash && p.type == AnimatorControllerParameterType.Bool)
                     hasMoving = true;
-                else if (parameter.nameHash == velocityHash && parameter.type == AnimatorControllerParameterType.Float)
+                else if (p.nameHash == runHash && p.type == AnimatorControllerParameterType.Bool)
+                    hasRun = true;
+                else if (p.nameHash == velocityHash && p.type == AnimatorControllerParameterType.Float)
                     hasVelocity = true;
+                else if (p.nameHash == attack1Hash && p.type == AnimatorControllerParameterType.Trigger)
+                    hasAttack1 = true;
+                else if (p.nameHash == attack2Hash && p.type == AnimatorControllerParameterType.Trigger)
+                    hasAttack2 = true;
+                else if (p.nameHash == idle2Hash && p.type == AnimatorControllerParameterType.Bool)
+                    hasIdle2 = true;
             }
 
             if (!hasMoving || !hasVelocity)
                 Debug.LogWarning($"[{nameof(SatanoController)}] Animator sem os parâmetros " +
                                  $"'{movingParameterName}' (Bool) e/ou '{velocityParameterName}' (Float).", this);
+
+            if (!hasAttack1 || !hasAttack2)
+                Debug.LogWarning($"[{nameof(SatanoController)}] Animator sem os Triggers " +
+                                 $"'{attack1ParameterName}' e/ou '{attack2ParameterName}'.", this);
+
+            if (!hasIdle2)
+                Debug.LogWarning($"[{nameof(SatanoController)}] Animator sem o parâmetro " +
+                                 $"'{idle2ParameterName}' (Bool).", this);
+
+            if (!hasRun && enableDebugLogs)
+                Debug.Log($"[{nameof(SatanoController)}] Parâmetro '{runParameterName}' (Bool) não encontrado — " +
+                          "o Chase usa a animação Walk acelerada.", this);
         }
 
         private void UpdateAnimator()
@@ -549,23 +729,36 @@ namespace MolimoByLulucaGameDev
                 lastSentVelocity = speed;
             }
 
-            bool moving = state == SatanoState.Walk || state == SatanoState.Chase;
+            bool chasingInMotion = state == SatanoState.Chase && !chaseHoldActive;
+            bool moving = state == SatanoState.Walk || chasingInMotion;
+
             if (hasMoving && moving != lastSentMoving)
             {
                 animator.SetBool(movingHash, moving);
                 lastSentMoving = moving;
             }
 
-            UpdateAnimationSpeed();
+            if (hasRun && chasingInMotion != lastSentRun)
+            {
+                animator.SetBool(runHash, chasingInMotion);
+                lastSentRun = chasingInMotion;
+            }
+
+            // Idle2 = parado junto do Player, dentro da zona de ataque (pós-ataque / cooldown).
+            bool idle2 = state == SatanoState.Idle && chaseHoldActive;
+            if (hasIdle2 && idle2 != lastSentIdle2)
+            {
+                animator.SetBool(idle2Hash, idle2);
+                lastSentIdle2 = idle2;
+            }
+
+            UpdateAnimationSpeed(chasingInMotion);
         }
 
-        /// <summary>
-        /// Acelera a animação Walk durante a perseguição: animator.speed sobe para
-        /// chaseAnimationSpeed no Chase e volta a 1 fora dele (parado por proximidade incluído).
-        /// </summary>
-        private void UpdateAnimationSpeed()
+        /// <summary>Fallback: sem parâmetro Run, acelera a animação Walk durante o Chase.</summary>
+        private void UpdateAnimationSpeed(bool chasingInMotion)
         {
-            float target = state == SatanoState.Chase && !chaseHoldActive ? chaseAnimationSpeed : 1f;
+            float target = (!hasRun && chasingInMotion) ? chaseAnimationSpeedFallback : 1f;
 
             if (Mathf.Abs(animator.speed - target) > 0.001f)
                 animator.speed = target;
@@ -577,16 +770,15 @@ namespace MolimoByLulucaGameDev
 
         private void OnDrawGizmosSelected()
         {
-            if (!drawPatrolGizmos) return;
+            if (!drawGizmos) return;
 
-            if (detectionRadius > 0f)
-                DrawFlatCircle(transform.position, detectionRadius, new Color(1f, 0.5f, 0f, 0.8f));
+            Vector3 center = transform.position;
 
-            if (disengageRadius > 0f)
-                DrawFlatCircle(transform.position, disengageRadius, new Color(1f, 0.85f, 0.2f, 0.5f));
-
-            if (stopDistance > 0f)
-                DrawFlatCircle(transform.position, stopDistance, new Color(1f, 0.2f, 0.2f, 0.8f));
+            DrawFlatCircle(center, detectionRadius, new Color(1f, 0.5f, 0f, 0.8f));
+            DrawFlatCircle(center, disengageRadius, new Color(1f, 0.85f, 0.2f, 0.5f));
+            DrawFlatCircle(center, stopRadius, new Color(1f, 0.2f, 0.2f, 0.8f));
+            DrawFlatCircle(center, attackRadius + resumeChaseMargin, new Color(1f, 0f, 1f, 0.3f));
+            DrawFlatCircle(center, attackRadius, new Color(1f, 0f, 1f, 0.8f));
 
             if (patrolPoints == null || patrolPoints.Length == 0) return;
 
@@ -617,15 +809,17 @@ namespace MolimoByLulucaGameDev
                 hasPrevious = true;
             }
 
-            if (hasPrevious && (first != previous))
+            if (hasPrevious && first != previous)
             {
                 Gizmos.color = new Color(0f, 1f, 1f, 0.35f);
                 Gizmos.DrawLine(previous, first);
             }
         }
 
-        private void DrawFlatCircle(Vector3 center, float radius, Color color)
+        private static void DrawFlatCircle(Vector3 center, float radius, Color color)
         {
+            if (radius <= 0f) return;
+
             const int segments = 32;
             Vector3 previousPoint = center + new Vector3(radius, 0f, 0f);
 
