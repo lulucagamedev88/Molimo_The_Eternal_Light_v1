@@ -121,6 +121,10 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Velocidade de rotação em graus por segundo.")]
         [Min(0f)][SerializeField] private float turnSpeed = 540f;
 
+        [Tooltip("Limita a velocidade que o solver de física usa para separar colliders sobrepostos. " +
+                 "Evita que o corpo 'salte' quando colide com outros objetos com física.")]
+        [Min(0.1f)][SerializeField] private float maxDepenetrationVelocity = 2f;
+
         // ---------------------------------------------------------------
         // ATAQUE
         // ---------------------------------------------------------------
@@ -324,6 +328,7 @@ namespace MolimoByLulucaGameDev
             // Só roda em torno do eixo Y; a rotação é controlada por este script.
             body.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
             body.interpolation = RigidbodyInterpolation.Interpolate;
+            body.maxDepenetrationVelocity = maxDepenetrationVelocity;
         }
 
         private void CacheAnimatorParameters()
@@ -428,7 +433,7 @@ namespace MolimoByLulucaGameDev
             {
                 // Pára no plano XZ e impede que o corpo seja empurrado; a gravidade continua a atuar.
                 Vector3 v = body.linearVelocity;
-                body.linearVelocity = new Vector3(0f, v.y, 0f);
+                body.linearVelocity = new Vector3(0f, Mathf.Min(v.y, 0f), 0f);
                 body.constraints = RigidbodyConstraints.FreezePositionX
                                  | RigidbodyConstraints.FreezePositionZ
                                  | RigidbodyConstraints.FreezeRotation;
@@ -700,8 +705,9 @@ namespace MolimoByLulucaGameDev
 
             horizontal = Vector3.MoveTowards(horizontal, desired, acceleration * Time.fixedDeltaTime);
 
-            // Mantém a componente vertical (gravidade) intacta.
-            body.linearVelocity = new Vector3(horizontal.x, current.y, horizontal.z);
+            // Mantém a componente vertical (gravidade) intacta; corta impulsos ascendentes
+            // de despenetração para o corpo não 'saltar' ao colidir com outros objetos.
+            body.linearVelocity = new Vector3(horizontal.x, Mathf.Min(current.y, 0f), horizontal.z);
         }
 
         private void ApplyRotation()
