@@ -14,7 +14,9 @@ namespace MolimoByLulucaGameDev
     ///
     /// REGRA RÍGIDA: durante o Attack a física fica CONGELADA (Freeze Position X/Z) e o Satanon não vira.
     /// O ataque só termina quando (a) passaram os 24 frames (frames / (fps * motionSpeed)) E
-    /// (b) o Animator já saiu do state de ataque. Sem AnimationEvents.
+    /// (b) o Animator já saiu do state de ataque. O TIMING não usa AnimationEvents; a janela de dano
+    /// da espada sim: Animation Events nos clips de ataque chamam WeaponHitboxEnable / WeaponHitboxDisable
+    /// (definidos aqui, no mesmo GameObject do Animator).
     /// </summary>
     [DisallowMultipleComponent]
     public class SatanoController : MonoBehaviour
@@ -92,7 +94,8 @@ namespace MolimoByLulucaGameDev
         [SerializeField, Min(0f)] private float attackSafetyMargin = 0.5f;
 
         [Header("Weapon Hitbox")]
-        [Tooltip("Hitbox da arma. Ativa a janela de dano no início do ataque e desativa no fim. " +
+        [Tooltip("Hitbox da espada. A janela de dano abre/fecha via Animation Events nos clips de ataque " +
+                 "(funções WeaponHitboxEnable / WeaponHitboxDisable deste componente). " +
                  "Auto-resolvida em children se vazio.")]
         [SerializeField] private EnemyWeaponHitbox weaponHitbox;
 
@@ -197,6 +200,27 @@ namespace MolimoByLulucaGameDev
         public float DetectionRadius => detectionRadius;
         public float AttackRadius => attackRadius;
         public float DistanceToPlayerRange => distanceToPlayer;
+
+        // ---------------------------------------------------------------
+        // WEAPON HITBOX (Animation Events)
+        // ---------------------------------------------------------------
+
+        // Animation Events só chamam métodos no mesmo GameObject do Animator (Satanon).
+        // A hitbox está na espada (filho), por isso estes wrappers públicos fazem a ponte:
+        // colocar nos clips Sat_Attack1/Sat_Attack2 na frame certa de cada golpe.
+
+        /// <summary>Abre a janela de dano da espada. Chamar por Animation Event na frame em que a lâmina começa a ferir.</summary>
+        public void WeaponHitboxEnable()
+        {
+            if (weaponHitbox == null) weaponHitbox = GetComponentInChildren<EnemyWeaponHitbox>();
+            if (weaponHitbox != null) weaponHitbox.BeginSwing();
+        }
+
+        /// <summary>Fecha a janela de dano da espada. Chamar por Animation Event na frame em que o golpe deixa de ferir.</summary>
+        public void WeaponHitboxDisable()
+        {
+            if (weaponHitbox != null) weaponHitbox.EndSwing();
+        }
 
         private void Reset()
         {
@@ -461,8 +485,8 @@ namespace MolimoByLulucaGameDev
             currentAttackStateHash = index == 0 ? attack1StateHash : attack2StateHash;
             attackElapsed = 0f;
 
-            if (weaponHitbox != null)
-                weaponHitbox.BeginSwing();
+            // A janela de dano NÃO abre aqui: abre via Animation Event (WeaponHitboxEnable)
+            // na frame exata em que a lâmina começa a ferir.
 
             if (animator != null)
             {
