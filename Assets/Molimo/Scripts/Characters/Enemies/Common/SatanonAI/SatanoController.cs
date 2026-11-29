@@ -57,7 +57,7 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Tag usada para resolver o Player automaticamente quando o campo acima está vazio.")]
         [SerializeField] private string playerTag = "Player";
         [Tooltip("Velocidade durante a perseguição (animação Run).")]
-        [SerializeField, Min(0.1f)] private float chaseSpeed = 4.5f;
+        [SerializeField, Min(0.1f)] private float chaseSpeed = 5f;
         [Tooltip("Só é usado se o Animator NÃO tiver o parâmetro Run: acelera a animação Walk durante o Chase.")]
         [SerializeField, Min(1f)] private float chaseAnimationSpeedFallback = 1.5f;
 
@@ -76,7 +76,7 @@ namespace MolimoByLulucaGameDev
 
         [Header("Attack Timing (sem AnimationEvents)")]
         [Tooltip("Tempo de espera entre o fim de um ataque e o início do seguinte (s).")]
-        [SerializeField, Min(0f)] private float attackCooldown = 1f;
+        [SerializeField, Min(0f)] private float attackCooldown = 0.8f;
         [Tooltip("Número de frames dos clips de ataque (Attack1 e Attack2).")]
         [SerializeField, Min(1)] private int attackFrames = 24;
         [Tooltip("Frame rate de fallback, usado só se o clip não for encontrado no Animator.")]
@@ -107,6 +107,12 @@ namespace MolimoByLulucaGameDev
                  "Auto-resolvida em children se vazio.")]
         [SerializeField] private EnemyWeaponHitbox weaponHitbox;
 
+        [Header("Sword VFX (Animation Events)")]
+        [Tooltip("ParticleSystem do efeito da espada (na lâmina). PlaySwordVFX / StopSwordVFX via " +
+                 "Animation Events nos clips de ataque — Play na frame do golpe, Stop no fim, sem loop. " +
+                 "Se vazio, auto-resolvido em children.")]
+        [SerializeField] private ParticleSystem swordVFX;
+
         [Header("Hurt & Death (Animator)")]
         [Tooltip("Nome EXATO do STATE de Hurt no Animator. Enquanto estiver a tocar, o Satanon fica parado (stagger).")]
         [SerializeField] private string hurtStateName = "Sat_Hurt";
@@ -120,7 +126,9 @@ namespace MolimoByLulucaGameDev
 
         [Header("Health Settings")]
         [Tooltip("Vida máxima do Satanon. A arma do Player causa dano via IDamageable.")]
-        [SerializeField, Min(1f)] private float maxHealth = 100f;
+        [SerializeField, Min(1f)] private float maxHealth = 250f;
+        [Tooltip("Dano do golpe da espada, aplicado à EnemyWeaponHitbox no Awake (SetDamage).")]
+        [SerializeField, Min(0f)] private float attackDamage = 18f;
 
         [Header("Camera Shake (Cinemachine Impulse)")]
         [Tooltip("Componente CinemachineImpulseSource anexado ao Satanon. Gera impulso quando o Satanon " +
@@ -346,6 +354,12 @@ namespace MolimoByLulucaGameDev
             if (animator == null) animator = GetComponentInChildren<Animator>();
             if (weaponHitbox == null) weaponHitbox = GetComponentInChildren<EnemyWeaponHitbox>();
             if (impulseSource == null) impulseSource = GetComponent<CinemachineImpulseSource>();
+            if (swordVFX == null) swordVFX = GetComponentInChildren<ParticleSystem>();
+
+            if (weaponHitbox != null)
+                weaponHitbox.SetDamage(attackDamage);
+
+            ConfigureSwordVFX();
 
             knockback = GetComponent<KnockbackReceiver>();
             if (knockback == null)
@@ -639,6 +653,9 @@ namespace MolimoByLulucaGameDev
             // Nunca deixar um trigger pendente: dispararia um ataque fora de hora.
             ClearAttackTriggers();
 
+            // Segurança: se faltar o Animation Event Stop, o VFX nunca fica a emitir.
+            StopSwordVFX();
+
             if (weaponHitbox != null)
                 weaponHitbox.EndSwing();
 
@@ -826,6 +843,39 @@ namespace MolimoByLulucaGameDev
         private void PlaySwordSound()
         {
             PlayRandomSound(swordSounds);
+        }
+
+        // Garante comportamento de burst por golpe: sem loop, sem auto-play.
+        private void ConfigureSwordVFX()
+        {
+            if (swordVFX == null) return;
+
+            var main = swordVFX.main;
+            main.playOnAwake = false;
+            main.loop = false;
+        }
+
+        /// <summary>
+        /// VFX DA ESPADA — chamar por Animation Event no clip de ataque, na frame em que a lâmina
+        /// começa a golpear. Limpa partículas antigas antes de tocar (burst sempre igual).
+        /// </summary>
+        public void PlaySwordVFX()
+        {
+            if (swordVFX == null) return;
+
+            swordVFX.Clear(true);
+            swordVFX.Play(true);
+        }
+
+        /// <summary>
+        /// VFX DA ESPADA — chamar por Animation Event no fim do golpe. Para de emitir e limpa,
+        /// garantindo que nunca fica em loop.
+        /// </summary>
+        public void StopSwordVFX()
+        {
+            if (swordVFX == null) return;
+
+            swordVFX.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         }
 
         // Cria a AudioSource se não existir (3D, playOnAwake off) — mesmo padrão da EnemySpiderAI.
