@@ -215,6 +215,11 @@ namespace MolimoByLulucaGameDev
         private bool corpseSettled;
         private float currentHealth;
 
+        // Recuo: componente KnockbackReceiver (na raiz) controla a velocidade enquanto IsStunned.
+        // Durante esse intervalo o controller NÃO escreve velocidade — senão cancelava o recuo.
+        private KnockbackReceiver knockback;
+        private bool IsKnockedBack => knockback != null && knockback.IsStunned;
+
         // true = Idle parado junto do Player (Idle2), à espera do cooldown para atacar.
         private bool chaseHoldActive;
 
@@ -341,6 +346,11 @@ namespace MolimoByLulucaGameDev
             if (animator == null) animator = GetComponentInChildren<Animator>();
             if (weaponHitbox == null) weaponHitbox = GetComponentInChildren<EnemyWeaponHitbox>();
             if (impulseSource == null) impulseSource = GetComponent<CinemachineImpulseSource>();
+
+            knockback = GetComponent<KnockbackReceiver>();
+            if (knockback == null)
+                knockback = gameObject.AddComponent<KnockbackReceiver>();
+
             EnsureAudioSources();
 
             facingDirection = initialFacingEast ? Vector3.right : Vector3.left;
@@ -697,6 +707,10 @@ namespace MolimoByLulucaGameDev
             moveDirection = Vector3.zero;
             movementLocked = true;
 
+            // Sem recuo no cadáver (o golpe que mata não empurra o corpo durante a animação de morte).
+            if (knockback != null)
+                knockback.enabled = false;
+
             ClearAttackTriggers();
 
             if (weaponHitbox != null)
@@ -1041,6 +1055,9 @@ namespace MolimoByLulucaGameDev
         {
             if (body == null) return;
 
+            // Recuo em curso: o KnockbackReceiver controla a velocidade neste intervalo.
+            if (IsKnockedBack) return;
+
             // Trava rígida: sem movimento enquanto o ataque não terminar.
             if (movementLocked || state == SatanoState.Attack)
             {
@@ -1064,6 +1081,9 @@ namespace MolimoByLulucaGameDev
         private void ApplyStopMovement()
         {
             if (body == null || body.isKinematic) return;
+
+            // Recuo em curso: não zerar a velocidade, senão o recuo não se move.
+            if (IsKnockedBack) return;
 
             Vector3 v = body.linearVelocity;
             if (Mathf.Abs(v.x) < 0.0001f && Mathf.Abs(v.z) < 0.0001f) return;
