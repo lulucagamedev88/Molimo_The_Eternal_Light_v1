@@ -40,6 +40,11 @@ namespace MolimoByLulucaGameDev
 
         private int groundAndRoofMask;
 
+        [Header("Estabilidade de Física")]
+        [Tooltip("Limita a velocidade que o solver de física usa para separar colliders sobrepostos. " +
+                 "Evita que o Player 'voe para cima' quando colide com inimigos ou objetos com física.")]
+        [SerializeField, Min(0.1f)] private float maxDepenetrationVelocity = 2f;
+
         [Header("Speed Settings")]
         [SerializeField] private float walkSpeed = 3f;
         [SerializeField] private float runSpeed = 5f;
@@ -221,6 +226,7 @@ namespace MolimoByLulucaGameDev
 
             brain = brainReference;
             rb = rigidbody;
+            rb.maxDepenetrationVelocity = maxDepenetrationVelocity;
             capsuleCollider = GetComponent<CapsuleCollider>();
 
             if (ghostTrail == null) ghostTrail = GetComponent<GhostTrail>();
@@ -554,6 +560,9 @@ namespace MolimoByLulucaGameDev
             if (brain == null || !brain.IsAlive) return;
 
             if (skidSlideActive && ShouldAbortSkidSlide()) EndSkidSlide();
+
+            if (rb != null && !rb.isKinematic && !isJumping && rb.linearVelocity.y > 0f)
+                rb.linearVelocity = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z);
 
             if (isDashAttacking) return;
 

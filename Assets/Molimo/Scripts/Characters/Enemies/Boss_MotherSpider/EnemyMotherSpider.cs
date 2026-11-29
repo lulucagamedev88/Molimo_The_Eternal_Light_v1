@@ -41,6 +41,11 @@ namespace MolimoByLulucaGameDev
         [Header("speed of Chase")]
         [SerializeField] private float chaseSpeed = 4.5f;
 
+        [Header("estabilidade de física")]
+        [Tooltip("Limita a velocidade que o solver de física usa para separar colliders sobrepostos. " +
+                 "Evita que o boss 'salte' quando colide com outros objetos com física.")]
+        [SerializeField, Min(0.1f)] private float maxDepenetrationVelocity = 2f;
+
         [Header("Idle")]
         [SerializeField] private float idleDuration = 1.5f;
 
@@ -222,6 +227,7 @@ namespace MolimoByLulucaGameDev
 
             rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
             rb.interpolation = RigidbodyInterpolation.Interpolate;
+            rb.maxDepenetrationVelocity = maxDepenetrationVelocity;
 
             if (enforceMovementPhysics) ApplyMovementPhysics();
 
