@@ -52,6 +52,9 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Intervalo mínimo entre triggers Skid (segundos). 0 = sem limite.")]
         [SerializeField, Min(0f)] private float skidCooldown = 0.5f;
 
+        [Tooltip("Tempo (s) que o input de movimento tem de permanecer solto após o fim do Sprint para confirmar a derrapagem. Evita skid nas variações momentâneas do analógico (ex: ao começar a empurrar o stick).")]
+        [SerializeField, Min(0f)] private float skidReleaseConfirmDelay = 0.1f;
+
         [Header("Sprint VFX")]
         [Tooltip("Ghost trail gerado continuamente while the Player is in Sprint.")]
         [SerializeField] private GhostTrail ghostTrail;
@@ -152,6 +155,9 @@ namespace MolimoByLulucaGameDev
         private int skidTriggerParameterHash;
         private bool hasSkidTriggerParameter;
         private float lastSkidTime = -Mathf.Infinity;
+        private bool skidPending;
+        private float skidPendingSpeed;
+        private float skidPendingTime;
         private int isRollingParameterHash;
         private int isExhaustedParameterHash;
 
@@ -512,6 +518,7 @@ namespace MolimoByLulucaGameDev
             UpdateJumpState();
             UpdateLandingState();
             UpdateSprintState();
+            UpdatePendingSkid();
 
             UpdateRollCooldown();
             UpdateRollTimer();
@@ -603,6 +610,7 @@ namespace MolimoByLulucaGameDev
 
             if (blockReason == null)
             {
+                skidPending = false;
                 SetSprintingState(true);
                 brain.ConsumeSprintStamina(Time.deltaTime);
             }
@@ -613,18 +621,46 @@ namespace MolimoByLulucaGameDev
 
                 // Skid só quando o input de movimento parou (largar ambos, ou o
                 // analógico primeiro). Largar o Sprint e continuar a correr não derrapa.
-                if (wasSprinting && moveInput.sqrMagnitude <= 0.01f) TryTriggerSkid();
+                // O disparo é confirmado em UpdatePendingSkid: se o analógico voltar
+                // dentro da janela (variação momentânea do stick), o skid é cancelado.
+                if (wasSprinting && moveInput.sqrMagnitude <= 0.01f)
+                {
+                    skidPending = true;
+                    skidPendingSpeed = currentPhysicalSpeed;
+                    skidPendingTime = Time.time;
+                }
+                else if (wasSprinting)
+                {
+                    skidPending = false;
+                }
             }
         }
 
-        private void TryTriggerSkid()
+        private void UpdatePendingSkid()
+        {
+            if (!skidPending) return;
+
+            if (moveInput.sqrMagnitude > 0.01f)
+            {
+                skidPending = false;
+                return;
+            }
+
+            if (Time.time - skidPendingTime < skidReleaseConfirmDelay) return;
+
+            float speedAtSprintEnd = skidPendingSpeed;
+            skidPending = false;
+            TryTriggerSkid(speedAtSprintEnd);
+        }
+
+        private void TryTriggerSkid(float speedAtSprintEnd)
         {
             if (!hasSkidTriggerParameter) return;
             if (skidCooldown > 0f && Time.time - lastSkidTime < skidCooldown) return;
             if (!isGrounded) return;
             if (isRolling || isJumping || isKnockedBack) return;
             if (isMovementInputLocked) return;
-            if (currentPhysicalSpeed < skidMinSpeed) return;
+            if (speedAtSprintEnd < skidMinSpeed) return;
 
             lastSkidTime = Time.time;
             animator.SetTrigger(skidTriggerParameterHash);
