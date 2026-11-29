@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Serialization;
+using Unity.Cinemachine;
 
 namespace MolimoByLulucaGameDev
 {
@@ -120,6 +121,12 @@ namespace MolimoByLulucaGameDev
         [Header("Health Settings")]
         [Tooltip("Vida máxima do Satanon. A arma do Player causa dano via IDamageable.")]
         [SerializeField, Min(1f)] private float maxHealth = 100f;
+
+        [Header("Camera Shake (Cinemachine Impulse)")]
+        [Tooltip("Componente CinemachineImpulseSource anexado ao Satanon. Gera impulso quando o Satanon " +
+                 "leva dano e no impacto do corpo ao chão na morte (via Animation Event GenerateDeathImpact). " +
+                 "Se vazio, auto-resolvido no próprio GameObject.")]
+        [SerializeField] private CinemachineImpulseSource impulseSource;
 
         [Header("Facing (Este / Oeste)")]
         [Tooltip("Lado inicial: ativo = Este (direita), inativo = Oeste (esquerda).")]
@@ -256,6 +263,8 @@ namespace MolimoByLulucaGameDev
 
             OnHealthChanged?.Invoke(currentHealth, maxHealth);
 
+            GenerateImpulse();
+
             if (enableDebugLogs)
                 Debug.Log($"[{nameof(SatanoController)}] Levou {amount:F1} de dano. HP: {currentHealth:F0}/{maxHealth:F0}.", this);
 
@@ -313,6 +322,7 @@ namespace MolimoByLulucaGameDev
             if (body == null) body = GetComponent<Rigidbody>();
             if (animator == null) animator = GetComponentInChildren<Animator>();
             if (weaponHitbox == null) weaponHitbox = GetComponentInChildren<EnemyWeaponHitbox>();
+            if (impulseSource == null) impulseSource = GetComponent<CinemachineImpulseSource>();
 
             facingDirection = initialFacingEast ? Vector3.right : Vector3.left;
             currentHealth = maxHealth;
@@ -736,6 +746,26 @@ namespace MolimoByLulucaGameDev
                 animator.SetTrigger(deathHash);
 
             OnDeath?.Invoke();
+        }
+
+        /// <summary>
+        /// IMPACTO DO CORPO AO CHÃO NA MORTE. Chamar por Animation Event no clip de Death,
+        /// na frame exata em que o corpo toca o chão — é o nome a escolher no evento.
+        /// </summary>
+        public void GenerateDeathImpact()
+        {
+            GenerateImpulse();
+        }
+
+        /// <summary>Impulso de câmara (Cinemachine Impulse Source). Sem componente, não faz nada.</summary>
+        private void GenerateImpulse()
+        {
+            if (impulseSource == null) return;
+
+            impulseSource.GenerateImpulse();
+
+            if (enableDebugLogs)
+                Debug.Log($"[{nameof(SatanoController)}] Impulso de câmara gerado.", this);
         }
 
         private void EnterChase()
