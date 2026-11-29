@@ -1700,7 +1700,7 @@ MonoBehaviour:
   dashMaxDuration: 0.2
   dashRecoilForce: 50
   dashMinDistanceBeforeHit: 1.5
-  attackDamage: 40
+  attackDamage: 30
   attackHitboxRadius: 0.6
   attackHitboxForwardOffset: 0.3
   attackCooldown: 2
