@@ -72,6 +72,11 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private bool enableReviveKey = false;
         [SerializeField] private Key reviveKey = Key.None;
 
+        [Header("Preview (Game View, Editor)")]
+        [Tooltip("Se ativo (só no Editor, fora de Play), mostra a contagem e o painel de derrota na janela Game " +
+                 "para pré-visualizar o layout sem precisar morrer no jogo. Desativa para esconder.")]
+        [SerializeField] private bool previewInGameView = false;
+
         [Header("Events")]
         public UnityEvent onCountdownFinished;
         public UnityEvent onRevived;
@@ -112,6 +117,11 @@ namespace MolimoByLulucaGameDev
         {
             ResetVisualState();
             state = CountdownState.Idle;
+
+#if UNITY_EDITOR
+            if (!Application.isPlaying && previewInGameView)
+                ShowEditorPreview();
+#endif
 
             if (playerHealth != null)
                 playerHealth.OnDeath += HandlePlayerDied;
@@ -208,6 +218,54 @@ namespace MolimoByLulucaGameDev
         {
             beatsPerMinute = Mathf.Clamp(bpm, 20f, 240f);
         }
+
+        // ---------------- Preview (Editor) ----------------
+
+#if UNITY_EDITOR
+        private void OnValidate()
+        {
+            if (Application.isPlaying) return;
+
+            if (previewInGameView) ShowEditorPreview();
+            else HideEditorPreview();
+        }
+
+        private void ShowEditorPreview()
+        {
+            if (countdownText != null)
+            {
+                countdownText.enabled = true;
+                ShowSecond(countdownStartValue);
+                countdownText.rectTransform.localScale = Vector3.one;
+            }
+
+            if (defeatText != null)
+                defeatText.text = useGameOverText ? GameOverMessage : DefeatMessage;
+
+            if (defeatPanel != null)
+            {
+                defeatPanel.alpha = 1f;
+                defeatPanel.blocksRaycasts = false;
+                defeatPanel.interactable = false;
+            }
+        }
+
+        private void HideEditorPreview()
+        {
+            if (countdownText != null)
+            {
+                countdownText.enabled = false;
+                countdownText.rectTransform.localScale = Vector3.one;
+            }
+
+            if (defeatPanel != null)
+            {
+                defeatPanel.alpha = 0f;
+                defeatPanel.blocksRaycasts = false;
+                defeatPanel.interactable = false;
+            }
+        }
+#endif
 
         // ---------------- Internals ----------------
 
