@@ -3,15 +3,15 @@ using UnityEngine;
 namespace MolimoByLulucaGameDev
 {
     /// <summary>
-    /// IA inicial do Satanon — apenas dois estados: Idle e Walk (patrulha por waypoints).
+    /// IA do Satanon — três estados: Idle, Walk (patrulha por waypoints) e Chase (perseguição).
     /// Movimento retrô em 8 direções no plano XZ via Rigidbody (velocidade direta, sem rampas),
     /// com orientação visual apenas em 4 direções cardeais (snap determinístico).
-    /// Quando o Player entra no raio de deteção, para e olha para ele (também em cardeal).
+    /// Deteção por Raycast (com obstáculos) e proximidade por Raycast independente (stopDistance).
     /// Sem combate, dano ou NavMesh. Estrutura preparada para novos estados.
     /// </summary>
     public class SatanoController : MonoBehaviour
     {
-        public enum SatanoState { Idle, Walk }
+        public enum SatanoState { Idle, Walk, Chase }
 
         [Header("References")]
         [Tooltip("Rigidbody do Satanon (auto-resolvido se vazio). Movimento é feito por aqui.")]
@@ -32,13 +32,39 @@ namespace MolimoByLulucaGameDev
                  "(evita 'saltos' ao colidir com outros objetos com física).")]
         [SerializeField, Min(0.1f)] private float maxDepenetrationVelocity = 2f;
 
-        [Header("Player Look (Detection)")]
-        [Tooltip("Se ativo, o Satanon para e olha para o Player enquanto ele estiver dentro deste raio " +
-                 "(distância plana XZ). 0 = desativado. A retoma da patrulha usa 1.2× este raio " +
-                 "para evitar oscilação no limite.")]
-        [SerializeField, Min(0f)] private float lookAtPlayerRadius = 6f;
-        [Tooltip("Tag usada para encontrar o Player (o Player do projeto usa tag e layer 'Player').")]
+        [Header("Chase Settings")]
+        [Tooltip("Transform do Player. Se vazio, é resolvido automaticamente pela tag abaixo.")]
+        [SerializeField] private Transform playerTarget;
+        [Tooltip("Layers que contêm o Player (usadas pelos Raycasts de deteção e proximidade).")]
+        [SerializeField] private LayerMask playerLayerMask;
+        [Tooltip("Tag usada para resolver o Player automaticamente quando o campo acima está vazio " +
+                 "(o Player do projeto usa tag e layer 'Player').")]
         [SerializeField] private string playerTag = "Player";
+        [Tooltip("Velocidade durante a perseguição — deve ser superior à de patrulha. " +
+                 "Continua a usar a animação Walk (não existe animação Run).")]
+        [SerializeField, Min(0.1f)] private float chaseSpeed = 4.5f;
+        [Tooltip("Distância mínima ao Player durante a perseguição. Ao alcançá-la, o Satanon para " +
+                 "e fica em Idle virado para o Player até este se afastar.")]
+        [SerializeField, Min(0.1f)] private float stopDistance = 1.5f;
+
+        [Header("Detection Raycast Settings")]
+        [Tooltip("Offset da origem do Raycast de deteção a partir do pivot (ex.: (0, 1, 0) = altura dos olhos).")]
+        [SerializeField] private Vector3 detectionOriginOffset = new Vector3(0f, 1f, 0f);
+        [Tooltip("Alcance de deteção (unidades). O Player só pode ser detetado dentro deste raio.")]
+        [SerializeField, Min(0.5f)] private float detectionRange = 12f;
+        [Tooltip("Layers que bloqueiam a linha de visão (paredes, props). Não incluir aqui o chão " +
+                 "nem a layer do Player.")]
+        [SerializeField] private LayerMask obstacleLayerMask;
+        [Tooltip("Desenha o Raycast de deteção: verde = Player detetado, vermelho = não detetado.")]
+        [SerializeField] private bool debugDetectionRay = false;
+
+        [Header("Proximity Raycast Settings")]
+        [Tooltip("Offset da origem do Raycast de proximidade a partir do pivot (independente do de deteção).")]
+        [SerializeField] private Vector3 proximityOriginOffset = new Vector3(0f, 0.9f, 0f);
+        [Tooltip("Comprimento máximo do Raycast de proximidade (deve ser > stopDistance).")]
+        [SerializeField, Min(0.1f)] private float proximityRaycastDistance = 3f;
+        [Tooltip("Desenha o Raycast de proximidade (amarelo) enquanto verifica a distância de segurança.")]
+        [SerializeField] private bool debugProximityRay = false;
 
         [Header("Direction Snapping")]
         [Tooltip("Se ativo, num empate de eixo (45° exatos, ex.: NE) o facing mantém o cardeal atual " +
@@ -50,16 +76,16 @@ namespace MolimoByLulucaGameDev
         [SerializeField, Min(0f)] private float idleDuration = 1.5f;
 
         [Header("Animator Settings")]
-        [Tooltip("Parâmetro Bool do Animator que indica movimento (Walk/Idle).")]
+        [Tooltip("Parâmetro Bool do Animator que indica movimento (Walk/Chase ativos, Idle parado).")]
         [SerializeField] private string movingParameterName = "Moving";
-        [Tooltip("Parâmetro Float do Animator com a velocidade horizontal atual.")]
+        [Tooltip("Parâmetro Float do Animator com a velocidade horizontal real do Rigidbody.")]
         [SerializeField] private string velocityParameterName = "Velocity";
         [Tooltip("Variação mínima de Velocity para reescrever o parâmetro (evita escritas redundantes por frame).")]
         [SerializeField, Min(0f)] private float velocityWriteEpsilon = 0.01f;
 
         [Header("Debug Settings")]
         [SerializeField] private bool enableDebugLogs = false;
-        [Tooltip("Desenha os waypoints e as ligações da patrulha na Scene view (com o objeto selecionado).")]
+        [Tooltip("Desenha os waypoints, as ligações da patrulha e os raios de deteção/proximidade na Scene view.")]
         [SerializeField] private bool drawPatrolGizmos = true;
 
         private static readonly Vector3[] EightDirections =
@@ -74,13 +100,17 @@ namespace MolimoByLulucaGameDev
             new Vector3(-1f, 0f, 1f).normalized
         };
 
+        // Margem de histerese sobre stopDistance para retomar o Chase sem oscilar no limite.
+        private const float ResumeChaseHysteresis = 1.15f;
+
         private SatanoState state = SatanoState.Idle;
         private int patrolIndex = -1;
         private float idleTimer;
         private Vector3 moveDirection;
         private Vector3 facingDirection = Vector3.forward;
         private Transform player;
-        private bool playerHold;
+        private Collider playerCollider;
+        private bool chaseHoldActive;
 
         private int movingHash;
         private int velocityHash;
@@ -91,6 +121,7 @@ namespace MolimoByLulucaGameDev
 
         public SatanoState CurrentState => state;
         public bool IsWalking => state == SatanoState.Walk;
+        public bool IsChasing => state == SatanoState.Chase;
 
         private void Awake()
         {
@@ -118,33 +149,40 @@ namespace MolimoByLulucaGameDev
 
         private void Update()
         {
-            UpdatePlayerLook();
+            UpdatePlayerReference();
+            UpdateDetection();
 
-            if (state != SatanoState.Idle || playerHold) return;
+            if (state == SatanoState.Chase || chaseHoldActive) return;
 
-            idleTimer -= Time.deltaTime;
-            if (idleTimer <= 0f && HasValidPatrol())
-                AdvancePatrol();
+            if (state == SatanoState.Idle)
+            {
+                idleTimer -= Time.deltaTime;
+                if (idleTimer <= 0f && HasValidPatrol())
+                    AdvancePatrol();
+            }
         }
 
         private void FixedUpdate()
         {
-            if (playerHold)
+            switch (state)
             {
-                ApplyStopMovement();
-                FacePlayer();
-            }
-            else
-            {
-                switch (state)
-                {
-                    case SatanoState.Walk:
-                        TickWalk();
-                        break;
-                    case SatanoState.Idle:
+                case SatanoState.Chase:
+                    TickChase();
+                    break;
+                case SatanoState.Walk:
+                    TickWalk();
+                    break;
+                case SatanoState.Idle:
+                    if (chaseHoldActive)
+                    {
+                        ApplyStopMovement();
+                        FacePlayer();
+                    }
+                    else
+                    {
                         TickIdle();
-                        break;
-                }
+                    }
+                    break;
             }
 
             UpdateAnimator();
@@ -153,6 +191,31 @@ namespace MolimoByLulucaGameDev
         // ---------------------------------------------------------------
         // ESTADOS
         // ---------------------------------------------------------------
+
+        private void TickChase()
+        {
+            if (body == null || player == null)
+            {
+                AbandonChase();
+                return;
+            }
+
+            Vector3 toPlayer = player.position - body.position;
+            toPlayer.y = 0f;
+
+            moveDirection = SnapToEightDirections(toPlayer);
+            UpdateFacing(moveDirection);
+
+            // Raycast de proximidade: para mais cedo se o raio atingir o Player
+            // dentro da distância de segurança (a distância plana é a rede de segurança).
+            if (toPlayer.sqrMagnitude <= stopDistance * stopDistance || IsPlayerRayTooClose())
+            {
+                EnterChaseHold();
+                return;
+            }
+
+            ApplyMovementAtSpeed(chaseSpeed);
+        }
 
         private void TickWalk()
         {
@@ -180,12 +243,37 @@ namespace MolimoByLulucaGameDev
 
             moveDirection = SnapToEightDirections(toTarget);
             UpdateFacing(moveDirection);
-            ApplyWalkMovement();
+            ApplyMovementAtSpeed(walkSpeed);
         }
 
         private void TickIdle()
         {
             ApplyStopMovement();
+        }
+
+        private void EnterChase()
+        {
+            chaseHoldActive = false;
+            state = SatanoState.Chase;
+
+            if (enableDebugLogs)
+                Debug.Log("[SatanoController] Chase — Player detetado.", this);
+        }
+
+        private void EnterChaseHold()
+        {
+            state = SatanoState.Idle;
+            chaseHoldActive = true;
+            moveDirection = Vector3.zero;
+
+            if (enableDebugLogs)
+                Debug.Log($"[SatanoController] Distância mínima ({stopDistance:F2}) — Idle virado para o Player.", this);
+        }
+
+        private void AbandonChase()
+        {
+            chaseHoldActive = false;
+            EnterWalk();
         }
 
         private void EnterWalk()
@@ -216,6 +304,134 @@ namespace MolimoByLulucaGameDev
             }
 
             EnterWalk();
+        }
+
+        // ---------------------------------------------------------------
+        // DETEÇÃO (Raycast 1) E PROXIMIDADE (Raycast 2)
+        // ---------------------------------------------------------------
+
+        private void UpdatePlayerReference()
+        {
+            if (playerTarget != null)
+            {
+                SetPlayer(playerTarget);
+                return;
+            }
+
+            if (player != null) return;
+
+            GameObject candidate = GameObject.FindGameObjectWithTag(playerTag);
+            if (candidate != null) SetPlayer(candidate.transform);
+        }
+
+        private void SetPlayer(Transform target)
+        {
+            if (player == target) return;
+
+            player = target;
+            playerCollider = target != null ? target.GetComponentInChildren<Collider>() : null;
+        }
+
+        private void UpdateDetection()
+        {
+            bool detected = DetectPlayer();
+
+            if (!detected)
+            {
+                if (state == SatanoState.Chase || chaseHoldActive)
+                {
+                    if (enableDebugLogs)
+                        Debug.Log("[SatanoController] Deteção perdida — regressar à patrulha.", this);
+                    AbandonChase();
+                }
+                return;
+            }
+
+            if (state == SatanoState.Chase || chaseHoldActive)
+            {
+                if (chaseHoldActive && FlatDistance(player.position) > stopDistance * ResumeChaseHysteresis)
+                    EnterChase();
+                return;
+            }
+
+            EnterChase();
+        }
+
+        private bool DetectPlayer()
+        {
+            if (player == null) return false;
+
+            Vector3 origin = transform.position + detectionOriginOffset;
+            Vector3 toPlayer = GetPlayerAimPoint() - origin;
+            float distance = toPlayer.magnitude;
+
+            if (distance > detectionRange || distance < 0.0001f)
+            {
+                DrawDetectionRay(origin, toPlayer.normalized, detectionRange, false);
+                return false;
+            }
+
+            Vector3 direction = toPlayer / distance;
+            LayerMask mask = playerLayerMask | obstacleLayerMask;
+
+            bool detected = Physics.Raycast(origin, direction, out RaycastHit hit, detectionRange, mask,
+                                            QueryTriggerInteraction.Ignore) &&
+                            IsInLayerMask(hit.collider.gameObject.layer, playerLayerMask);
+
+            DrawDetectionRay(origin, direction, detected ? hit.distance : detectionRange, detected);
+            return detected;
+        }
+
+        private bool IsPlayerRayTooClose()
+        {
+            if (player == null) return false;
+
+            Vector3 origin = transform.position + proximityOriginOffset;
+            Vector3 toPlayer = GetPlayerAimPoint() - origin;
+            float distance = toPlayer.magnitude;
+            if (distance < 0.0001f) return false;
+
+            Vector3 direction = toPlayer / distance;
+            float rayLength = Mathf.Min(proximityRaycastDistance, distance);
+
+            bool tooClose = Physics.Raycast(origin, direction, out RaycastHit hit, rayLength,
+                                            playerLayerMask | obstacleLayerMask,
+                                            QueryTriggerInteraction.Ignore) &&
+                            hit.distance <= stopDistance &&
+                            IsInLayerMask(hit.collider.gameObject.layer, playerLayerMask);
+
+            DrawProximityRay(origin, direction, rayLength, tooClose);
+            return tooClose;
+        }
+
+        private Vector3 GetPlayerAimPoint()
+        {
+            if (playerCollider != null) return playerCollider.bounds.center;
+            return player.position + Vector3.up * 0.5f;
+        }
+
+        private void DrawDetectionRay(Vector3 origin, Vector3 direction, float length, bool detected)
+        {
+            if (!debugDetectionRay) return;
+            Debug.DrawRay(origin, direction.normalized * length, detected ? Color.green : Color.red);
+        }
+
+        private void DrawProximityRay(Vector3 origin, Vector3 direction, float length, bool tooClose)
+        {
+            if (!debugProximityRay) return;
+            Debug.DrawRay(origin, direction.normalized * length, tooClose ? Color.red : Color.yellow);
+        }
+
+        private float FlatDistance(Vector3 position)
+        {
+            Vector3 offset = position - transform.position;
+            offset.y = 0f;
+            return offset.magnitude;
+        }
+
+        private static bool IsInLayerMask(int layer, LayerMask mask)
+        {
+            return (mask.value & (1 << layer)) != 0;
         }
 
         // ---------------------------------------------------------------
@@ -254,11 +470,11 @@ namespace MolimoByLulucaGameDev
         // MOVIMENTO (Rigidbody, plano XZ)
         // ---------------------------------------------------------------
 
-        private void ApplyWalkMovement()
+        private void ApplyMovementAtSpeed(float speed)
         {
             if (body == null) return;
 
-            Vector3 desired = moveDirection * walkSpeed;
+            Vector3 desired = moveDirection * speed;
 
             if (body.isKinematic)
             {
@@ -334,51 +550,8 @@ namespace MolimoByLulucaGameDev
         }
 
         // ---------------------------------------------------------------
-        // PLAYER LOOK (parar e olhar para o Player)
+        // PLAYER LOOK (parado por proximidade — mantém o facing no Player)
         // ---------------------------------------------------------------
-
-        private void UpdatePlayerLook()
-        {
-            if (lookAtPlayerRadius <= 0f)
-            {
-                SetPlayerHold(false);
-                return;
-            }
-
-            ResolvePlayer();
-            if (player == null)
-            {
-                SetPlayerHold(false);
-                return;
-            }
-
-            float distance = FlatDistance(player.position);
-            bool inRange = playerHold
-                ? distance <= lookAtPlayerRadius * 1.2f
-                : distance <= lookAtPlayerRadius;
-
-            SetPlayerHold(inRange);
-        }
-
-        private void SetPlayerHold(bool value)
-        {
-            if (playerHold == value) return;
-
-            playerHold = value;
-
-            if (enableDebugLogs)
-                Debug.Log(value
-                    ? "[SatanoController] Player detetado — parar e olhar."
-                    : "[SatanoController] Player saiu do raio — retomar comportamento.", this);
-        }
-
-        private void ResolvePlayer()
-        {
-            if (player != null) return;
-
-            GameObject candidate = GameObject.FindGameObjectWithTag(playerTag);
-            if (candidate != null) player = candidate.transform;
-        }
 
         private void FacePlayer()
         {
@@ -389,13 +562,6 @@ namespace MolimoByLulucaGameDev
             if (toPlayer.sqrMagnitude < 0.0001f) return;
 
             UpdateFacing(toPlayer);
-        }
-
-        private float FlatDistance(Vector3 position)
-        {
-            Vector3 offset = position - transform.position;
-            offset.y = 0f;
-            return offset.magnitude;
         }
 
         // ---------------------------------------------------------------
@@ -448,7 +614,7 @@ namespace MolimoByLulucaGameDev
                 lastSentVelocity = speed;
             }
 
-            bool moving = state == SatanoState.Walk && !playerHold;
+            bool moving = state == SatanoState.Walk || state == SatanoState.Chase;
             if (hasMoving && moving != lastSentMoving)
             {
                 animator.SetBool(movingHash, moving);
@@ -464,8 +630,11 @@ namespace MolimoByLulucaGameDev
         {
             if (!drawPatrolGizmos) return;
 
-            if (lookAtPlayerRadius > 0f)
-                DrawFlatCircle(transform.position, lookAtPlayerRadius, new Color(1f, 0.5f, 0f, 0.8f));
+            if (detectionRange > 0f)
+                DrawFlatCircle(transform.position, detectionRange, new Color(1f, 0.5f, 0f, 0.8f));
+
+            if (stopDistance > 0f)
+                DrawFlatCircle(transform.position, stopDistance, new Color(1f, 0.2f, 0.2f, 0.8f));
 
             if (patrolPoints == null || patrolPoints.Length == 0) return;
 
