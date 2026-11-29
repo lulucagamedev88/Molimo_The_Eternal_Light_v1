@@ -239,6 +239,10 @@ namespace MolimoByLulucaGameDev
         public float MaxHealth => maxHealth;
         public bool IsAlive => !isDead && currentHealth > 0f;
 
+        // Eventos para UI/sistemas externos (mesma assinatura da EnemySpiderAI).
+        public event System.Action<float, float> OnHealthChanged;
+        public event System.Action OnDeath;
+
         // ---------------------------------------------------------------
         // DANO (IDamageable — usado pela arma do Player)
         // ---------------------------------------------------------------
@@ -249,6 +253,8 @@ namespace MolimoByLulucaGameDev
             if (isDead || amount <= 0f) return;
 
             currentHealth = Mathf.Max(0f, currentHealth - amount);
+
+            OnHealthChanged?.Invoke(currentHealth, maxHealth);
 
             if (enableDebugLogs)
                 Debug.Log($"[{nameof(SatanoController)}] Levou {amount:F1} de dano. HP: {currentHealth:F0}/{maxHealth:F0}.", this);
@@ -728,6 +734,8 @@ namespace MolimoByLulucaGameDev
 
             if (animator != null && hasDeath)
                 animator.SetTrigger(deathHash);
+
+            OnDeath?.Invoke();
         }
 
         private void EnterChase()
