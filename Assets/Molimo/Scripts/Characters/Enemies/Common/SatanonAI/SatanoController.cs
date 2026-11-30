@@ -104,7 +104,8 @@ namespace MolimoByLulucaGameDev
         [Header("Weapon Hitbox")]
         [Tooltip("Hitbox da espada. A janela de dano abre/fecha via Animation Events nos clips de ataque " +
                  "(funções WeaponHitboxEnable / WeaponHitboxDisable deste componente). " +
-                 "Auto-resolvida em children se vazio.")]
+                 "Auto-resolvida em children se vazio. O DANO é configurado diretamente na EnemyWeaponHitbox " +
+                 "(campo Damage no Inspector dela) — quem causa dano ao Player é a hitbox, não este controller.")]
         [SerializeField] private EnemyWeaponHitbox weaponHitbox;
 
         [Header("Sword VFX (Animation Events)")]
@@ -127,8 +128,10 @@ namespace MolimoByLulucaGameDev
         [Header("Health Settings")]
         [Tooltip("Vida máxima do Satanon. A arma do Player causa dano via IDamageable.")]
         [SerializeField, Min(1f)] private float maxHealth = 250f;
-        [Tooltip("Dano do golpe da espada, aplicado à EnemyWeaponHitbox no Awake (SetDamage).")]
-        [SerializeField, Min(0f)] private float attackDamage = 18f;
+
+        // NOTA: o dano que o Satanon INFLIGE no Player vive exclusivamente na EnemyWeaponHitbox
+        // (campo Damage no Inspector da hitbox). Este controller apenas abre/fecha a janela de
+        // dano via Animation Events — não aplica dano a ninguém.
 
         [Header("Camera Shake (Cinemachine Impulse)")]
         [Tooltip("Componente CinemachineImpulseSource anexado ao Satanon. Gera impulso quando o Satanon " +
@@ -320,13 +323,29 @@ namespace MolimoByLulucaGameDev
         public void WeaponHitboxEnable()
         {
             if (weaponHitbox == null) weaponHitbox = GetComponentInChildren<EnemyWeaponHitbox>();
-            if (weaponHitbox != null) weaponHitbox.BeginSwing();
+            if (weaponHitbox != null)
+            {
+                weaponHitbox.BeginSwing();
+                if (enableDebugLogs)
+                    Debug.Log($"[{nameof(SatanoController)}] Janela de dano da espada ABERTA.", this);
+            }
+            else
+            {
+                Debug.LogWarning($"[{nameof(SatanoController)}] WeaponHitboxEnable: nenhuma EnemyWeaponHitbox " +
+                                 "encontrada — coloca o componente (com Collider em Trigger) na espada.", this);
+            }
         }
 
         /// <summary>Fecha a janela de dano da espada. Chamar por Animation Event na frame em que o golpe deixa de ferir.</summary>
         public void WeaponHitboxDisable()
         {
-            if (weaponHitbox != null) weaponHitbox.EndSwing();
+            if (weaponHitbox == null) weaponHitbox = GetComponentInChildren<EnemyWeaponHitbox>();
+            if (weaponHitbox != null)
+            {
+                weaponHitbox.EndSwing();
+                if (enableDebugLogs)
+                    Debug.Log($"[{nameof(SatanoController)}] Janela de dano da espada FECHADA.", this);
+            }
         }
 
         private void Reset()
@@ -356,8 +375,7 @@ namespace MolimoByLulucaGameDev
             if (impulseSource == null) impulseSource = GetComponent<CinemachineImpulseSource>();
             if (swordVFX == null) swordVFX = GetComponentInChildren<ParticleSystem>();
 
-            if (weaponHitbox != null)
-                weaponHitbox.SetDamage(attackDamage);
+            // Dano da espada: configurado na própria EnemyWeaponHitbox (Inspector).
 
             ConfigureSwordVFX();
 
@@ -812,8 +830,9 @@ namespace MolimoByLulucaGameDev
             PlayRandomSound(impactSounds);
         }
 
-        /// <summary>Impulso de câmara (Cinemachine Impulse Source). Sem componente, não faz nada.</summary>
-        private void GenerateImpulse()
+        /// <summary>Impulso de câmara (Cinemachine Impulse Source). Sem componente, não faz nada.
+        /// Público para poder ser chamado diretamente por Animation Events (ex.: impacto do golpe).</summary>
+        public void GenerateImpulse()
         {
             if (impulseSource == null) return;
 
@@ -821,6 +840,19 @@ namespace MolimoByLulucaGameDev
 
             if (enableDebugLogs)
                 Debug.Log($"[{nameof(SatanoController)}] Impulso de câmara gerado.", this);
+        }
+
+        /// <summary>Versão com força (para Animation Events com Float definido, ex.: GenerateImpulse 1.5).
+        /// O Unity Animation Event tenta primeiro a assinatura com o parâmetro do evento; com esta
+        /// sobrecarga o evento com Float funciona sem avisos na consola.</summary>
+        public void GenerateImpulse(float strength)
+        {
+            if (impulseSource == null) return;
+
+            impulseSource.GenerateImpulse(Mathf.Max(0f, strength));
+
+            if (enableDebugLogs)
+                Debug.Log($"[{nameof(SatanoController)}] Impulso de câmara gerado (força {strength:F2}).", this);
         }
 
         // ---------------------------------------------------------------
