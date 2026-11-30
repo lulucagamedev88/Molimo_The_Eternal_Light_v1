@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 namespace MolimoByLulucaGameDev
 {
 
-    public class PlayerCombat : MonoBehaviour
+    public class PlayerCombat : MonoBehaviour, IClashInterruptible
     {
 
         [System.Serializable]
@@ -398,7 +398,13 @@ namespace MolimoByLulucaGameDev
             }
         }
 
-        public void InterruptAttack() => CancelAttack();
+        /// <summary>
+        /// Interrupção via Clash (IClashInterruptible): liberta os locks de movimento e o
+        /// estado de ataque em código, mas NÃO força CrossFade para locomotion — é o Trigger
+        /// "Clash" disparado pelo SwordClashController que decide a próxima animação
+        /// (estado de Clash recuo → Exit Time → Idle/Move).
+        /// </summary>
+        public void InterruptAttack() => CancelAttack(forceReturnToLocomotion: false);
 
         private void ApplyEquipmentState()
         {
