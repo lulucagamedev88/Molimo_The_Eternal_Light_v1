@@ -68,6 +68,10 @@ namespace MolimoByLulucaGameDev
         private GameObject _ownerObject;
         private bool _active;
 
+        // Ataque pesado (opcional): se existir um EnemyHeavyAttack no enemy, o golpe atual
+        // pode ser pesado e o PlayerHealth causa knockdown + dano mesmo com block.
+        private EnemyHeavyAttack _heavyAttack;
+
         // ---------------------------------------------------------------
         // CICLO DE VIDA
         // ---------------------------------------------------------------
@@ -80,6 +84,7 @@ namespace MolimoByLulucaGameDev
         private void Awake()
         {
             _ownerObject = owner != null ? owner.gameObject : transform.root.gameObject;
+            _heavyAttack = GetComponentInParent<EnemyHeavyAttack>();
 
             // IMPORTANTE: os callbacks de trigger só chegam ao GameObject que TEM o Collider.
             // Se o Collider trigger estiver num filho (ex.: HitPoint), liga relays aos filhos.
@@ -178,10 +183,25 @@ namespace MolimoByLulucaGameDev
             PlayerHealth health = ResolveHealth(col);
             if (health == null || !_alreadyHit.Add(health)) return;
 
-            health.TakeDamage(damage, _ownerObject);
+            // Ponto de impacto aproximado (bounds do collider atingido vs. posição da arma).
+            Vector3 hitPoint = col.bounds.ClosestPoint(transform.position);
+
+            bool isHeavy = _heavyAttack != null && _heavyAttack.IsHeavyAttackActive;
+
+            health.TakeDamage(damage, _ownerObject, isHeavy);
+
+            // Som de impacto do escudo: a arma bateu no Player e ele está em block.
+            if (health.IsBlocking)
+            {
+                ShieldSoundController shieldSound = health.GetComponentInChildren<ShieldSoundController>();
+                shieldSound?.PlayBlockedImpact(hitPoint);
+            }
+
             if (debugLogs)
-                Debug.Log($"[{nameof(EnemyWeaponHitbox)}] HIT em '{health.name}' com {damage} de dano.", this);
-            Hit?.Invoke(health, col.bounds.ClosestPoint(transform.position));
+                Debug.Log($"[{nameof(EnemyWeaponHitbox)}] HIT em '{health.name}' com {damage} de dano" +
+                          (isHeavy ? " (ATAQUE PESADO)" : string.Empty) + ".", this);
+
+            Hit?.Invoke(health, hitPoint);
         }
 
         private bool MatchesTargetLayers(Collider col)
