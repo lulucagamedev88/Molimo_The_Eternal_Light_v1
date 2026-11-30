@@ -922,10 +922,15 @@ namespace MolimoByLulucaGameDev
         private void PlayRandomSound(SoundData[] sounds)
         {
             if (sounds == null || sounds.Length == 0) return;
-            if (audioSource == null) return;
 
-            SoundData selectedSound = sounds[Random.Range(0, sounds.Length)];
+            PlayOne(sounds[Random.Range(0, sounds.Length)]);
+        }
+
+        // Toca um único SoundData com pitch/volume/alcance próprios (via PlayOneShot).
+        private void PlayOne(SoundData selectedSound)
+        {
             if (selectedSound == null || selectedSound.clip == null) return;
+            if (audioSource == null) return;
 
             audioSource.pitch = selectedSound.GetPitch();
             audioSource.minDistance = selectedSound.minDistance;
@@ -934,6 +939,22 @@ namespace MolimoByLulucaGameDev
 
             if (enableDebugLogs)
                 Debug.Log($"[{nameof(SatanoController)}] Som: '{selectedSound.clip.name}'.", this);
+        }
+
+        /// <summary>
+        /// Toca DIRETAMENTE um asset SoundData (SFX) — para usar em Animation Events:
+        /// functionName: PlaySFX | Object Parameter: arrasta o asset SoundData para o campo Object.
+        /// Não usa os arrays Element(+) nem aleatoriedade — toca exatamente o SFX indicado.
+        /// </summary>
+        public void PlaySFX(SoundData sfx)
+        {
+            if (sfx == null)
+            {
+                Debug.LogWarning($"[{nameof(SatanoController)}] PlaySFX: nenhum SoundData no Object Parameter.", this);
+                return;
+            }
+
+            PlayOne(sfx);
         }
 
         private void EnterChase()
