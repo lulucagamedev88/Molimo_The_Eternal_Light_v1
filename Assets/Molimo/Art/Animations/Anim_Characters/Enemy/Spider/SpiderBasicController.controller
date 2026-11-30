@@ -123,16 +123,16 @@ AnimatorStateMachine:
     m_Position: {x: 0, y: 160, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 5890530266498414084}
-    m_Position: {x: 300, y: 30, z: 0}
+    m_Position: {x: 210, y: 30, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 7359029225421803771}
-    m_Position: {x: -510, y: -100, z: 0}
+    m_Position: {x: -400, y: -100, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 410128061997085381}
-    m_Position: {x: -510, y: 260, z: 0}
+    m_Position: {x: -400, y: 260, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -7713354882912182213}
-    m_Position: {x: -300, y: 30, z: 0}
+    m_Position: {x: -210, y: 30, z: 0}
   m_ChildStateMachines: []
   m_AnyStateTransitions:
   - {fileID: 6838018087177880085}
@@ -141,9 +141,9 @@ AnimatorStateMachine:
   m_EntryTransitions: []
   m_StateMachineTransitions: {}
   m_StateMachineBehaviours: []
-  m_AnyStatePosition: {x: -490, y: 160, z: 0}
+  m_AnyStatePosition: {x: -380, y: 160, z: 0}
   m_EntryPosition: {x: 20, y: -200, z: 0}
-  m_ExitPosition: {x: 880, y: -100, z: 0}
+  m_ExitPosition: {x: 20, y: -290, z: 0}
   m_ParentStateMachinePosition: {x: 800, y: 20, z: 0}
   m_DefaultState: {fileID: -170400136431280955}
 --- !u!1101 &-3831068183201392246
@@ -342,6 +342,18 @@ AnimatorController:
     m_Controller: {fileID: 9100000}
   - m_Name: IsGrounded
     m_Type: 4
+    m_DefaultFloat: 0
+    m_DefaultInt: 0
+    m_DefaultBool: 0
+    m_Controller: {fileID: 9100000}
+  - m_Name: Hurt
+    m_Type: 9
+    m_DefaultFloat: 0
+    m_DefaultInt: 0
+    m_DefaultBool: 0
+    m_Controller: {fileID: 9100000}
+  - m_Name: Death
+    m_Type: 9
     m_DefaultFloat: 0
     m_DefaultInt: 0
     m_DefaultBool: 0
