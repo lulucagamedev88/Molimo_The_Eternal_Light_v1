@@ -21303,13 +21303,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 159ed284dc8941d459af1d9ec99ffee3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.SwordClashController
-  clashSounds: []
+  clashSounds:
+  - {fileID: 11400000, guid: c0f419d7bb07cd7468ecca49ebb04a56, type: 2}
   sfxContainer: {fileID: 580429935}
-  clashKnockbackDistance: 0.8
-  directPushSpeed: 2.5
-  directPushDuration: 0.12
-  rewindDuration: 0.35
-  rewindSpeed: 0.5
+  clashTriggerName: Clash
   requireBothAttacking: 1
   clashCooldown: 0.5
   rescanInterval: 2
