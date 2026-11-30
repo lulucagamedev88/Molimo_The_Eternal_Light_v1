@@ -70,11 +70,22 @@ namespace MolimoByLulucaGameDev
         {
             if (other == null) return;
 
-            Vector3 point;
-            try { point = other.ClosestPoint(transform.position); }
-            catch { point = transform.position; }
+            Vector3 point = SupportsClosestPoint(other)
+                ? other.ClosestPoint(transform.position)
+                // MeshCollider não convexo (ex.: cenário) não suporta ClosestPoint — o Unity
+                // LOGA um erro (não lança exceção, por isso o try/catch antigo nunca apanha).
+                // bounds.ClosestPoint funciona com qualquer collider e chega para posicionar o som 3D.
+                : other.bounds.ClosestPoint(transform.position);
 
             ProcessContact(other, point);
+        }
+
+        private static bool SupportsClosestPoint(Collider col)
+        {
+            if (col is BoxCollider || col is SphereCollider || col is CapsuleCollider)
+                return true;
+
+            return col is MeshCollider mesh && mesh.convex;
         }
 
         private void ProcessContact(Collider other, Vector3 impactPoint)
