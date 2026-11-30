@@ -73,6 +73,10 @@ namespace MolimoByLulucaGameDev
                  "Deve ser <= Raio de Ataque.")]
         [FormerlySerializedAs("stopRadius")]
         [SerializeField, Min(0.1f)] private float distanceToPlayer = 1.5f;
+        [Tooltip("4 - Precisão de Ataque: margem extra além do Raio de Ataque em que o facing passa a seguir " +
+                 "o PLAYER (e não a direção de movimento) durante a perseguição — o Satanon chega ao golpe " +
+                 "já alinhado com o alvo.")]
+        [SerializeField, Min(0f)] private float attackPrecisionRadius = 1.5f;
 
         [Header("Attack Timing (sem AnimationEvents)")]
         [Tooltip("Tempo de espera entre o fim de um ataque e o início do seguinte (s).")]
@@ -89,12 +93,24 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private string attack1ClipName = "Attack1";
         [Tooltip("Nome (total ou parcial) do CLIP do ataque 2, usado para ler o frame rate.")]
         [SerializeField] private string attack2ClipName = "Attack2";
+        [Tooltip("Motion Speed (Speed do state) de Sat_Combo1 no Animator. Tem de coincidir com o state.")]
+        [SerializeField, Min(0.1f)] private float combo1MotionSpeed = 1.3f;
+        [Tooltip("Motion Speed (Speed do state) de Sat_Combo2 no Animator. Tem de coincidir com o state.")]
+        [SerializeField, Min(0.1f)] private float combo2MotionSpeed = 1.3f;
+        [Tooltip("Nome (total ou parcial) do CLIP do combo 1, usado para ler o frame rate.")]
+        [SerializeField] private string combo1ClipName = "Combo1";
+        [Tooltip("Nome (total ou parcial) do CLIP do combo 2, usado para ler o frame rate.")]
+        [SerializeField] private string combo2ClipName = "Combo2";
 
         [Header("Attack Animator Sync")]
         [Tooltip("Nome EXATO do STATE do ataque 1 no Animator. O Satanon só se move depois de o Animator sair deste state.")]
         [SerializeField] private string attack1StateName = "Sat_Attack1";
         [Tooltip("Nome EXATO do STATE do ataque 2 no Animator.")]
         [SerializeField] private string attack2StateName = "Sat_Attack2";
+        [Tooltip("Nome EXATO do STATE do combo 1 no Animator (usado no sync e no matching do EnemyHeavyAttack).")] 
+        [SerializeField] private string combo1StateName = "Sat_Combo1";
+        [Tooltip("Nome EXATO do STATE do combo 2 no Animator.")]
+        [SerializeField] private string combo2StateName = "Sat_Combo2";
         [Tooltip("Layer do Animator onde estão os states de ataque.")]
         [SerializeField, Min(0)] private int animatorLayer = 0;
         [Tooltip("Tempo máximo extra (s) a esperar que o Animator saia do state de ataque, depois dos 24 frames. " +
@@ -157,11 +173,10 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Sons da espada (Element +): tocados no início do ataque (swing).")]
         [SerializeField] private SoundData[] swordSounds;
 
-        [Header("Facing (Este / Oeste)")]
-        [Tooltip("Lado inicial: ativo = Este (direita), inativo = Oeste (esquerda).")]
+        [Header("Facing (8 Direções)")]
+        [Tooltip("Direção inicial: ativo = Este (direita), inativo = Oeste (esquerda). O facing segue " +
+                 "8 direções (snap de 45°) em movimento, patrulha e perseguição.")]
         [SerializeField] private bool initialFacingEast = true;
-        [Tooltip("Componente X mínima para trocar de lado (evita oscilar com alvo quase em linha vertical).")]
-        [SerializeField, Min(0f)] private float facingDeadZone = 0.1f;
 
         [Header("Animator Settings")]
         [SerializeField] private string movingParameterName = "Moving";
@@ -169,6 +184,9 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private string velocityParameterName = "Velocity";
         [SerializeField] private string attack1ParameterName = "Attack1";
         [SerializeField] private string attack2ParameterName = "Attack2";
+        [Tooltip("Parâmetros Trigger dos combos (adicionar Combo1/Combo2 ao Animator como Trigger).")]
+        [SerializeField] private string combo1ParameterName = "Combo1";
+        [SerializeField] private string combo2ParameterName = "Combo2";
         [Tooltip("Parâmetro Bool: true enquanto o Satanon está parado junto do Player (Idle2). " +
                  "Em false volta ao Idle1.")]
         [SerializeField] private string idle2ParameterName = "Idle2";
@@ -211,6 +229,8 @@ namespace MolimoByLulucaGameDev
         private float attackCooldownTimer;
         private float attack1Duration;
         private float attack2Duration;
+        private float combo1Duration;
+        private float combo2Duration;
 
         // Controlo do ataque em curso.
         private float attackElapsed;
@@ -218,6 +238,8 @@ namespace MolimoByLulucaGameDev
         private int currentAttackStateHash;
         private int attack1StateHash;
         private int attack2StateHash;
+        private int combo1StateHash;
+        private int combo2StateHash;
         private int hurtStateHash;
         private int deathStateHash;
 
@@ -253,6 +275,10 @@ namespace MolimoByLulucaGameDev
         private int attack2Hash;
         private bool hasAttack1;
         private bool hasAttack2;
+        private int combo1Hash;
+        private int combo2Hash;
+        private bool hasCombo1;
+        private bool hasCombo2;
         private int hurtHash;
         private int deathHash;
         private bool hasHurt;
@@ -401,6 +427,8 @@ namespace MolimoByLulucaGameDev
 
             attack1StateHash = Animator.StringToHash(attack1StateName);
             attack2StateHash = Animator.StringToHash(attack2StateName);
+            combo1StateHash = Animator.StringToHash(combo1StateName);
+            combo2StateHash = Animator.StringToHash(combo2StateName);
             hurtStateHash = Animator.StringToHash(hurtStateName);
             deathStateHash = Animator.StringToHash(deathStateName);
 
@@ -532,7 +560,14 @@ namespace MolimoByLulucaGameDev
             }
 
             moveDirection = SnapToEightDirections(toPlayer);
-            UpdateFacing(moveDirection);
+
+            // Precisão de ataque: perto da zona de ataque o facing segue o PLAYER
+            // (não a direção de movimento) — chega ao golpe já alinhado com o alvo.
+            if (distanceToPlayer <= attackRadius + attackPrecisionRadius)
+                FacePlayer();
+            else
+                UpdateFacing(moveDirection);
+
             ApplyMovementAtSpeed(chaseSpeed);
         }
 
@@ -658,15 +693,42 @@ namespace MolimoByLulucaGameDev
             movementLocked = true;
             SetPhysicsLock(true);
 
-            // Aleatório: 0 = Attack1, 1 = Attack2.
-            int index = Random.Range(0, 2);
-            attackMinDuration = index == 0 ? attack1Duration : attack2Duration;
-            currentAttackStateHash = index == 0 ? attack1StateHash : attack2StateHash;
+            // Golpe aleatório entre os que EXISTEM no Animator:
+            // 0 = Attack1, 1 = Attack2, 2 = Combo1, 3 = Combo2.
+            int[] triggerHashes = { attack1Hash, attack2Hash, combo1Hash, combo2Hash };
+            int[] stateHashes = { attack1StateHash, attack2StateHash, combo1StateHash, combo2StateHash };
+            string[] stateNames = { attack1StateName, attack2StateName, combo1StateName, combo2StateName };
+            float[] durations = { attack1Duration, attack2Duration, combo1Duration, combo2Duration };
+            bool[] hasFlags = { hasAttack1, hasAttack2, hasCombo1, hasCombo2 };
+
+            int count = 0;
+            for (int i = 0; i < hasFlags.Length; i++)
+                if (hasFlags[i]) count++;
+
+            if (count == 0)
+            {
+                if (enableDebugLogs)
+                    Debug.LogWarning("[SatanoController] Sem golpes disponíveis (nenhum Trigger " +
+                                     "Attack1/Attack2/Combo1/Combo2 no Animator).", this);
+                return;
+            }
+
+            int pick = Random.Range(0, count);
+            int option = -1;
+            for (int i = 0; i < hasFlags.Length; i++)
+            {
+                if (!hasFlags[i]) continue;
+                if (pick == 0) { option = i; break; }
+                pick--;
+            }
+
+            attackMinDuration = durations[option];
+            currentAttackStateHash = stateHashes[option];
             attackElapsed = 0f;
 
             // Avisa a EnemyHeavyAttack qual golpe começou (ela decide se é pesado
             // comparando com o array Heavy Attack Names configurado no Inspector).
-            heavyAttack?.SetAttackName(index == 0 ? attack1StateName : attack2StateName);
+            heavyAttack?.SetAttackName(stateNames[option]);
 
             PlaySwordSound();
 
@@ -676,13 +738,11 @@ namespace MolimoByLulucaGameDev
             if (animator != null)
             {
                 ClearAttackTriggers();
-
-                if (index == 0 && hasAttack1) animator.SetTrigger(attack1Hash);
-                else if (index == 1 && hasAttack2) animator.SetTrigger(attack2Hash);
+                animator.SetTrigger(triggerHashes[option]);
             }
 
             if (enableDebugLogs)
-                Debug.Log($"[SatanoController] Attack{index + 1} a {distance:F2}u (raio {attackRadius:F2}) — " +
+                Debug.Log($"[SatanoController] {stateNames[option]} a {distance:F2}u (raio {attackRadius:F2}) — " +
                           $"física travada no mínimo {attackMinDuration:F3}s.", this);
         }
 
@@ -733,6 +793,8 @@ namespace MolimoByLulucaGameDev
 
             if (hasAttack1) animator.ResetTrigger(attack1Hash);
             if (hasAttack2) animator.ResetTrigger(attack2Hash);
+            if (hasCombo1) animator.ResetTrigger(combo1Hash);
+            if (hasCombo2) animator.ResetTrigger(combo2Hash);
         }
 
         // ---------------------------------------------------------------
@@ -1294,14 +1356,20 @@ namespace MolimoByLulucaGameDev
         {
             float fps1 = FindClipFrameRate(attack1ClipName);
             float fps2 = FindClipFrameRate(attack2ClipName);
+            float fpsC1 = FindClipFrameRate(combo1ClipName);
+            float fpsC2 = FindClipFrameRate(combo2ClipName);
 
             attack1Duration = attackFrames / (fps1 * attack1MotionSpeed);
             attack2Duration = attackFrames / (fps2 * attack2MotionSpeed);
+            combo1Duration = attackFrames / (fpsC1 * combo1MotionSpeed);
+            combo2Duration = attackFrames / (fpsC2 * combo2MotionSpeed);
 
             if (enableDebugLogs)
                 Debug.Log($"[{nameof(SatanoController)}] Duração dos ataques: " +
                           $"Attack1={attack1Duration:F3}s ({attackFrames}f @ {fps1}fps x{attack1MotionSpeed}), " +
-                          $"Attack2={attack2Duration:F3}s ({attackFrames}f @ {fps2}fps x{attack2MotionSpeed}).", this);
+                          $"Attack2={attack2Duration:F3}s ({attackFrames}f @ {fps2}fps x{attack2MotionSpeed}), " +
+                          $"Combo1={combo1Duration:F3}s ({attackFrames}f @ {fpsC1}fps x{combo1MotionSpeed}), " +
+                          $"Combo2={combo2Duration:F3}s ({attackFrames}f @ {fpsC2}fps x{combo2MotionSpeed}).", this);
         }
 
         private float FindClipFrameRate(string clipName)
@@ -1325,7 +1393,7 @@ namespace MolimoByLulucaGameDev
         }
 
         // ---------------------------------------------------------------
-        // SNAP DE DIREÇÕES (8 movimento / 2 facing: Este-Oeste)
+        // SNAP DE DIREÇÕES (8 movimento / 8 facing)
         // ---------------------------------------------------------------
 
         private static Vector3 SnapToEightDirections(Vector3 direction)
@@ -1338,9 +1406,8 @@ namespace MolimoByLulucaGameDev
 
         private Vector3 SnapToHorizontalFacing(Vector3 direction)
         {
-            if (direction.x > facingDeadZone) return Vector3.right;
-            if (direction.x < -facingDeadZone) return Vector3.left;
-            return facingDirection;
+            // Facing agora em 8 direções (snap de 45°), igual ao movimento.
+            return SnapToEightDirections(direction);
         }
 
         private void UpdateFacing(Vector3 direction)
@@ -1386,13 +1453,16 @@ namespace MolimoByLulucaGameDev
 
         private void CacheAnimatorParameters()
         {
-            hasMoving = hasRun = hasVelocity = hasAttack1 = hasAttack2 = hasIdle2 = hasHurt = hasDeath = false;
+            hasMoving = hasRun = hasVelocity = hasAttack1 = hasAttack2 =
+                hasCombo1 = hasCombo2 = hasIdle2 = hasHurt = hasDeath = false;
 
             movingHash = Animator.StringToHash(movingParameterName);
             runHash = Animator.StringToHash(runParameterName);
             velocityHash = Animator.StringToHash(velocityParameterName);
             attack1Hash = Animator.StringToHash(attack1ParameterName);
             attack2Hash = Animator.StringToHash(attack2ParameterName);
+            combo1Hash = Animator.StringToHash(combo1ParameterName);
+            combo2Hash = Animator.StringToHash(combo2ParameterName);
             hurtHash = Animator.StringToHash(hurtParameterName);
             deathHash = Animator.StringToHash(deathParameterName);
             idle2Hash = Animator.StringToHash(idle2ParameterName);
@@ -1419,6 +1489,10 @@ namespace MolimoByLulucaGameDev
                     hasAttack1 = true;
                 else if (p.nameHash == attack2Hash && p.type == AnimatorControllerParameterType.Trigger)
                     hasAttack2 = true;
+                else if (p.nameHash == combo1Hash && p.type == AnimatorControllerParameterType.Trigger)
+                    hasCombo1 = true;
+                else if (p.nameHash == combo2Hash && p.type == AnimatorControllerParameterType.Trigger)
+                    hasCombo2 = true;
                 else if (p.nameHash == hurtHash && p.type == AnimatorControllerParameterType.Trigger)
                     hasHurt = true;
                 else if (p.nameHash == deathHash && p.type == AnimatorControllerParameterType.Trigger)
