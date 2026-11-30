@@ -114,6 +114,26 @@ namespace MolimoByLulucaGameDev
             return enemyLayerMask.value == 0 || (enemyLayerMask.value & (1 << layer)) != 0;
         }
 
+        /// <summary>
+        /// Toca o som de impacto do escudo quando a EnemyWeaponHitbox de um inimigo bate no
+        /// escudo do Player (a hitbox chama este método em runtime — não precisa de Animation Events).
+        /// O chamador já validou o block, por isso aqui NÃO se consulta IsBlocking nem a layer mask.
+        /// </summary>
+        public void PlayBlockedImpact(Vector3 impactPoint)
+        {
+            if (shieldImpactSounds == null || shieldImpactSounds.Length == 0) return;
+
+            if (Time.time - _lastPlayTime < minIntervalBetweenSounds)
+                return;
+
+            _lastPlayTime = Time.time;
+
+            if (debugLogs)
+                Debug.Log($"[ShieldSoundController] ShieldImpact via EnemyWeaponHitbox (block ativo) em {impactPoint}", this);
+
+            PlayRandomSound(impactPoint);
+        }
+
         private void PlayRandomSound(Vector3 spawnPosition)
         {
             SoundData soundData = shieldImpactSounds[Random.Range(0, shieldImpactSounds.Length)];
