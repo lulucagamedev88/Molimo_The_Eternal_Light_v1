@@ -31406,14 +31406,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineImpulseSource
   ImpulseDefinition:
     ImpulseChannel: 1
-    ImpulseShape: 4
+    ImpulseShape: 3
     CustomImpulseShape:
       serializedVersion: 2
       m_Curve: []
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    ImpulseDuration: 0.1
+    ImpulseDuration: 0.35
     ImpulseType: 0
     DissipationRate: 0.25
     RawSignal: {fileID: 0}
@@ -31444,7 +31444,7 @@ MonoBehaviour:
     DissipationMode: 2
     DissipationDistance: 100
     PropagationSpeed: 343
-  DefaultVelocity: {x: 1.5, y: -2, z: 0}
+  DefaultVelocity: {x: 0.1, y: -0.4, z: 0}
 --- !u!114 &657599897
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -31472,9 +31472,9 @@ MonoBehaviour:
   playerTag: Player
   chaseSpeed: 4.5
   chaseAnimationSpeedFallback: 1.5
-  detectionRadius: 12
-  attackRadius: 2
-  distanceToPlayer: 1.5
+  detectionRadius: 10
+  attackRadius: 2.3
+  distanceToPlayer: 2
   attackCooldown: 1
   attackFrames: 24
   fallbackFrameRate: 24
@@ -31492,8 +31492,8 @@ MonoBehaviour:
   deathStateName: Sat_Death
   hurtParameterName: Hurt
   deathParameterName: Death
-  maxHealth: 1000
-  attackDamage: 18
+  maxHealth: 2000
+  attackDamage: 20
   impulseSource: {fileID: 657599896}
   audioSource: {fileID: 657599900}
   footstepSounds:
@@ -140678,6 +140678,7 @@ GameObject:
   - component: {fileID: 1972657703}
   - component: {fileID: 1972657706}
   - component: {fileID: 1972657707}
+  - component: {fileID: 1972657708}
   m_Layer: 3
   m_Name: PrologueFreeLookCamera
   m_TagString: Untagged
@@ -140762,6 +140763,30 @@ MonoBehaviour:
     RotationDamping: {x: 1, y: 1, z: 1}
     QuaternionDamping: 1
   FollowOffset: {x: 0, y: 130, z: -155}
+--- !u!114 &1972657708
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1972657702}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00b2d199b96b516448144ab30fb26aed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineImpulseListener
+  ApplyAfter: 2
+  ChannelMask: 1
+  Gain: 1
+  Use2DDistance: 0
+  UseCameraSpace: 1
+  SignalCombinationMode: 0
+  ReactionSettings:
+    m_SecondaryNoise: {fileID: 0}
+    AmplitudeGain: 1
+    FrequencyGain: 1
+    Duration: 1
+    m_NoiseOffsets: {x: 0, y: 0, z: 0}
 --- !u!1001 &1979208683
 PrefabInstance:
   m_ObjectHideFlags: 0

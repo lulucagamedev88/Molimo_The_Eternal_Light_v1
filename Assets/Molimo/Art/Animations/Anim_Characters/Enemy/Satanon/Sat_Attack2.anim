@@ -31604,6 +31604,20 @@ AnimationClip:
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
+  - time: 0.9166667
+    functionName: GenerateImpulse
+    data: 
+    objectReferenceParameter: {fileID: 11400000, guid: 9e1f26426f244654a816ddfa43669646, type: 2}
+    floatParameter: 1.5
+    intParameter: 0
+    messageOptions: 0
+  - time: 1
+    functionName: PlaySFX
+    data: 
+    objectReferenceParameter: {fileID: 11400000, guid: 9e1f26426f244654a816ddfa43669646, type: 2}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
   - time: 1.1666666
     functionName: WeaponHitboxDisable
     data: 
