@@ -232,6 +232,11 @@ namespace MolimoByLulucaGameDev
         private KnockbackReceiver knockback;
         private bool IsKnockedBack => knockback != null && knockback.IsStunned;
 
+        // Ataque pesado (opcional): se existir um EnemyHeavyAttack na raiz, informa o nome
+        // do golpe escolhido em EnterAttack. O PlayerHealth usa isso para knockdown + dano
+        // mesmo com block. Qualquer enemy humanoid pode usar o mesmo padrão.
+        private EnemyHeavyAttack heavyAttack;
+
         // true = Idle parado junto do Player (Idle2), à espera do cooldown para atacar.
         private bool chaseHoldActive;
 
@@ -377,6 +382,7 @@ namespace MolimoByLulucaGameDev
             if (body == null) body = GetComponent<Rigidbody>();
             if (animator == null) animator = GetComponentInChildren<Animator>();
             if (weaponHitbox == null) weaponHitbox = GetComponentInChildren<EnemyWeaponHitbox>();
+            if (heavyAttack == null) heavyAttack = GetComponentInChildren<EnemyHeavyAttack>();
             if (impulseSource == null) impulseSource = GetComponent<CinemachineImpulseSource>();
             if (swordVFX == null) swordVFX = GetComponentInChildren<ParticleSystem>();
 
@@ -657,6 +663,10 @@ namespace MolimoByLulucaGameDev
             attackMinDuration = index == 0 ? attack1Duration : attack2Duration;
             currentAttackStateHash = index == 0 ? attack1StateHash : attack2StateHash;
             attackElapsed = 0f;
+
+            // Avisa a EnemyHeavyAttack qual golpe começou (ela decide se é pesado
+            // comparando com o array Heavy Attack Names configurado no Inspector).
+            heavyAttack?.SetAttackName(index == 0 ? attack1StateName : attack2StateName);
 
             PlaySwordSound();
 
