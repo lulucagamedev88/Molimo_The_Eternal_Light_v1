@@ -4100,6 +4100,7 @@ Transform:
   - {fileID: 1272744222}
   - {fileID: 503481231}
   - {fileID: 1507994177}
+  - {fileID: 418811763}
   - {fileID: 197364000}
   - {fileID: 844925722}
   - {fileID: 76344519}
@@ -21258,6 +21259,61 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4179063063659540, guid: 2084bb887da0385408a002be60121750, type: 3}
   m_PrefabInstance: {fileID: 422601925}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &418811762
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 418811763}
+  - component: {fileID: 418811764}
+  m_Layer: 0
+  m_Name: SwordClash_Manager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &418811763
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 418811762}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 153848844}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &418811764
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 418811762}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 159ed284dc8941d459af1d9ec99ffee3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.SwordClashController
+  clashSounds: []
+  sfxContainer: {fileID: 580429935}
+  clashKnockbackDistance: 0.8
+  directPushSpeed: 2.5
+  directPushDuration: 0.12
+  rewindDuration: 0.35
+  rewindSpeed: 0.5
+  requireBothAttacking: 1
+  clashCooldown: 0.5
+  rescanInterval: 2
+  debugLogs: 0
 --- !u!1001 &420045813
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -31470,12 +31526,12 @@ MonoBehaviour:
   maxDepenetrationVelocity: 2
   playerTarget: {fileID: 976523129}
   playerTag: Player
-  chaseSpeed: 4.5
-  chaseAnimationSpeedFallback: 1.5
+  chaseSpeed: 5
+  chaseAnimationSpeedFallback: 2
   detectionRadius: 10
   attackRadius: 2.3
   distanceToPlayer: 2
-  attackCooldown: 1
+  attackCooldown: 0.05
   attackFrames: 24
   fallbackFrameRate: 24
   attack1MotionSpeed: 1.3
@@ -31913,8 +31969,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.99, y: 1.77, z: 0.99}
-  m_Center: {x: 0, y: 0, z: -0.16}
+  m_Size: {x: 3.5, y: 3, z: 3.5}
+  m_Center: {x: 0, y: -0.14, z: 0}
 --- !u!1 &672213985
 GameObject:
   m_ObjectHideFlags: 0
@@ -67662,13 +67718,13 @@ MonoBehaviour:
   healthRecoveryRate: 25
   maxStamina: 700
   currentStamina: 700
-  staminaRegenRate: 20
+  staminaRegenRate: 10
   staminaRegenDelay: 1.5
   exhaustedStaminaRegenRate: 8
-  sprintStaminaCostPerSecond: 60
+  sprintStaminaCostPerSecond: 50
   rollStaminaCost: 40
-  blockStaminaCost: 25
-  jumpStaminaCost: 25
+  blockStaminaCost: 40
+  jumpStaminaCost: 30
   maxRage: 100
   currentRage: 0
   exhaustionRecoveryThreshold: 25
@@ -68935,7 +68991,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.EnemyWeaponHitbox
   owner: {fileID: 0}
-  damage: 10
+  damage: 20
   targetLayers:
     serializedVersion: 2
     m_Bits: 8
