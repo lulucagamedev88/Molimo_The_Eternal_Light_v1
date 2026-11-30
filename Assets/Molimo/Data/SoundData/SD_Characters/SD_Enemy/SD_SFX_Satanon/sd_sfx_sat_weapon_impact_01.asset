@@ -12,14 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ffc5232cefc1853499de407589595565, type: 3}
   m_Name: sd_sfx_sat_weapon_impact_01
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.SoundData
-  soundName: 
-  clip: {fileID: 0}
-  volume: 1
-  pitch: 1
-  pitchRandomness: 0.1
+  soundName: sd_sfx_sat_weapon_impact_01
+  clip: {fileID: 8300000, guid: 84b921a200a237f419bceeee41a42996, type: 3}
+  volume: 0.25
+  pitch: 0.7
+  pitchRandomness: 0.15
   loop: 0
   priority: 128
-  mixerGroup: {fileID: 0}
+  mixerGroup: {fileID: -8438475798879554559, guid: 1b571bd4103a46d429c5e97d4046b989, type: 2}
   spatialBlend: 0
   minDistance: 1
   maxDistance: 50
