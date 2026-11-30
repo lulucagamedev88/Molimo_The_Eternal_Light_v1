@@ -146,8 +146,9 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private SoundData[] footstepSounds;
         [Tooltip("Sons de raiva (Element +): tocados quando o Satanon entra em Chase (deteção do Player).")]
         [SerializeField] private SoundData[] angerSounds;
-        [Tooltip("Sons de impacto (Element +): tocados no impacto do corpo ao chão na morte " +
-                 "(Animation Event GenerateDeathImpact).")]
+        [Tooltip("Sons de impacto (Element +): tocados sempre que a espada do Player atinge o Satanon " +
+                 "(TakeDamage), no impacto do corpo ao chão na morte (Animation Event GenerateDeathImpact) " +
+                 "e via Animation Event PlaySound 'Impact'.")]
         [SerializeField] private SoundData[] impactSounds;
         [Tooltip("Sons de dor (Element +): tocados quando o Satanon leva dano e sobrevive (Hurt).")]
         [SerializeField] private SoundData[] hurtSounds;
@@ -297,6 +298,10 @@ namespace MolimoByLulucaGameDev
             OnHealthChanged?.Invoke(currentHealth, maxHealth);
 
             GenerateImpulse();
+
+            // Impacto da arma do Player no corpo do Satanon (toca em TODOS os hits,
+            // incluindo o golpe fatal). A voz de dor (hurtSounds) toca por cima, em seguida.
+            PlayRandomSound(impactSounds);
 
             if (enableDebugLogs)
                 Debug.Log($"[{nameof(SatanoController)}] Levou {amount:F1} de dano. HP: {currentHealth:F0}/{maxHealth:F0}.", this);
