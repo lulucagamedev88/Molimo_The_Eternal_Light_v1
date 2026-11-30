@@ -19093,15 +19093,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: a258ad2adf5cfbb46b899fa550c3fc55, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.625
+      value: 0.45
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a258ad2adf5cfbb46b899fa550c3fc55, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.625
+      value: 0.45
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a258ad2adf5cfbb46b899fa550c3fc55, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.625
+      value: 0.45
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a258ad2adf5cfbb46b899fa550c3fc55, type: 3}
       propertyPath: m_LocalPosition.x
@@ -31528,6 +31528,7 @@ MonoBehaviour:
   detectionRadius: 10
   attackRadius: 2.3
   distanceToPlayer: 2
+  attackPrecisionRadius: 1.5
   attackCooldown: 0.05
   attackFrames: 24
   fallbackFrameRate: 24
@@ -31535,8 +31536,14 @@ MonoBehaviour:
   attack2MotionSpeed: 1.3
   attack1ClipName: Attack1
   attack2ClipName: Attack2
+  combo1MotionSpeed: 1.3
+  combo2MotionSpeed: 1.3
+  combo1ClipName: Combo1
+  combo2ClipName: Combo2
   attack1StateName: Sat_Attack1
   attack2StateName: Sat_Attack2
+  combo1StateName: Sat_Combo1
+  combo2StateName: Sat_Combo2
   animatorLayer: 0
   attackSafetyMargin: 0.5
   weaponHitbox: {fileID: 1005984204}
@@ -31563,12 +31570,13 @@ MonoBehaviour:
   swordSounds:
   - {fileID: 11400000, guid: 8d85edc2c35ae5549b82da26f133801b, type: 2}
   initialFacingEast: 1
-  facingDeadZone: 0.1
   movingParameterName: Moving
   runParameterName: Run
   velocityParameterName: Velocity
   attack1ParameterName: Attack1
   attack2ParameterName: Attack2
+  combo1ParameterName: Combo1
+  combo2ParameterName: Combo2
   idle2ParameterName: Idle2
   velocityWriteEpsilon: 0.01
   enableDebugLogs: 0
@@ -31966,8 +31974,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 3.5, y: 3, z: 3.5}
-  m_Center: {x: 0, y: -0.14, z: 0}
+  m_Size: {x: 1, y: 1.78, z: 2.5}
+  m_Center: {x: 0, y: -0.04, z: 0}
 --- !u!1 &672213985
 GameObject:
   m_ObjectHideFlags: 0
@@ -63448,7 +63456,7 @@ MonoBehaviour:
   useInitialYAsGround: 1
   fixedGroundY: 0.01
   maxHeight: 5
-  normalScale: 0.5
+  normalScale: 0.45
   minScale: -0.8
   scaleSmoothness: 10
 --- !u!4 &824331100 stripped
@@ -95537,7 +95545,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 29.599976, y: 371.2}
+  m_AnchoredPosition: {x: 29.600098, y: 371.2}
   m_SizeDelta: {x: 21.400024, y: 22.2}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1612961277
@@ -150644,7 +150652,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       propertyPath: m_LocalPosition.y
@@ -150652,7 +150660,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -4.25
+      value: -11
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       propertyPath: m_LocalRotation.w
