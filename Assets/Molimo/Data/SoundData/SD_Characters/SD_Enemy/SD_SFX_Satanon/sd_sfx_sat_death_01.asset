@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.SoundData
   soundName: sd_sfx_sat_death_01
   clip: {fileID: 8300000, guid: 658a272a619ba4544ae935d4846fb2ca, type: 3}
-  volume: 0.197
+  volume: 0.08
   pitch: 0.97
   pitchRandomness: 0.194
   loop: 0

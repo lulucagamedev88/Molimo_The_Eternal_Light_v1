@@ -31667,6 +31667,25 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &657599901
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 657599893}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f4ee1b88188ada48bf24d2188a30151, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.KnockbackReceiver
+  rb: {fileID: 657599898}
+  defaultDuration: 0.2
+  maxDistance: 5
+  weight: 1
+  extraStun: 0.05
+  directionFromPlayer: 1
+  playerTarget: {fileID: 976523129}
 --- !u!4 &662003808 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6350536906506831557, guid: 6a21bcdc97a92c34690ee95129a7cd85, type: 3}
@@ -81126,7 +81145,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b1a0d248fb41ad94cb7be333d596270b, type: 2}
   enemyLayerMask:
     serializedVersion: 2
-    m_Bits: 32768
+    m_Bits: 98304
   onlyWhenBlocking: 1
   minIntervalBetweenSounds: 0.08
   preloadClipsOnStart: 1
@@ -150545,15 +150564,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.25
+      value: 1.26
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.25
+      value: 1.26
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1.25
+      value: 1.26
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       propertyPath: m_LocalPosition.x
@@ -150663,6 +150682,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 657599900}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 657599901}
     - targetCorrespondingSourceObject: {fileID: 641768647866812363, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1005984204}
