@@ -23,16 +23,23 @@ namespace MolimoByLulucaGameDev
         // ---------------------------------------------------------------
 
         [Header("Dono")]
-        [Tooltip("Inimigo dono da arma. É enviado ao PlayerHealth como origem do dano. Se vazio, usa a raiz deste objeto.")]
+        [Tooltip("Inimigo dono da arma. É enviado ao PlayerHealth como origem do dano. Se vazio, usa a raiz deste objeto. " +
+                 "REGRA: apontar para o CORPO do inimigo (raiz, ex.: Satanon) — nunca para o HitPoint ou outro filho da arma.")]
         [SerializeField] private Transform owner;
 
         [Header("Dano")]
-        [Tooltip("Dano aplicado a cada alvo atingido.")]
+        [Tooltip("Dano aplicado a cada alvo atingido. É ESTE valor que fere o Player — configurar aqui, não no controller.")]
         [Min(0f)][SerializeField] private float damage = 10f;
 
         [Tooltip("Layers que podem ser atingidas (normalmente só a layer do Player). " +
                  "Se ficar em Nothing, qualquer collider que tenha PlayerHealth pode ser atingido.")]
         [SerializeField] private LayerMask targetLayers;
+
+        [Header("Debug")]
+        [Tooltip("Escreve na consola quando a janela abre/fecha, quando um collider do Player é visto " +
+                 "com a janela fechada e quando o layer mask rejeita um alvo. Usar para diagnosticar " +
+                 "porque é que o Player não leva dano.")]
+        [SerializeField] private bool debugLogs = false;
 
         // ---------------------------------------------------------------
         // EVENTOS E PROPRIEDADES
@@ -49,6 +56,9 @@ namespace MolimoByLulucaGameDev
         // ---------------------------------------------------------------
 
         private readonly HashSet<PlayerHealth> _alreadyHit = new HashSet<PlayerHealth>();
+
+        // Colliders já reportados com a janela fechada (evita spam no OnTriggerStay).
+        private readonly HashSet<Collider> _reportedWhileClosed = new HashSet<Collider>();
 
         private GameObject _ownerObject;
         private bool _active;
@@ -68,7 +78,11 @@ namespace MolimoByLulucaGameDev
 
             if (!HasTriggerCollider())
                 Debug.LogWarning($"[{nameof(EnemyWeaponHitbox)}] '{name}' não tem nenhum Collider em modo Trigger " +
-                                 "nele ou nos filhos — a hitbox não vai causar dano.", this);
+                                 "nele ou nos filhos — a hitbox não vai causar dano. Adiciona um BoxCollider " +
+                                 "(ou outro) com IsTrigger ativo na arma.", this);
+            else if (debugLogs)
+                Debug.Log($"[{nameof(EnemyWeaponHitbox)}] '{name}' pronta (dano {damage}, owner " +
+                          $"'{_ownerObject.name}').");
         }
 
         private void OnDisable()
@@ -93,14 +107,33 @@ namespace MolimoByLulucaGameDev
 
         private void TryHit(Collider col)
         {
-            if (!_active) return;
             if (col == null) return;
-            if (!MatchesTargetLayers(col)) return;
+
+            if (!_active)
+            {
+                // Diagnóstico: há contacto com o alvo mas a janela está fechada
+                // (falta o Animation Event WeaponHitboxEnable no clip, ou está fora da frame).
+                if (debugLogs && _reportedWhileClosed.Add(col) && ResolveHealth(col) != null)
+                    Debug.Log($"[{nameof(EnemyWeaponHitbox)}] Contacto com '{col.name}' mas a janela de dano " +
+                              "está FECHADA — falta o Animation Event WeaponHitboxEnable (ou a frame do golpe " +
+                              "não coincide com o contacto).", this);
+                return;
+            }
+
+            if (!MatchesTargetLayers(col))
+            {
+                if (debugLogs && ResolveHealth(col) != null)
+                    Debug.Log($"[{nameof(EnemyWeaponHitbox)}] '{col.name}' (layer '{LayerMask.LayerToName(col.gameObject.layer)}') " +
+                              "rejeitado pelo Target Layers.", this);
+                return;
+            }
 
             PlayerHealth health = ResolveHealth(col);
             if (health == null || !_alreadyHit.Add(health)) return;
 
             health.TakeDamage(damage, _ownerObject);
+            if (debugLogs)
+                Debug.Log($"[{nameof(EnemyWeaponHitbox)}] HIT em '{health.name}' com {damage} de dano.", this);
             Hit?.Invoke(health, col.bounds.ClosestPoint(transform.position));
         }
 
@@ -119,13 +152,21 @@ namespace MolimoByLulucaGameDev
         public void BeginSwing()
         {
             _alreadyHit.Clear();
+            _reportedWhileClosed.Clear();
             _active = true;
+
+            if (debugLogs)
+                Debug.Log($"[{nameof(EnemyWeaponHitbox)}] Janela de dano ABERTA ('{name}').", this);
         }
 
         /// <summary>Fecha a janela de dano. Pode ser chamado várias vezes sem efeitos secundários.</summary>
         public void EndSwing()
         {
+            if (!_active && _reportedWhileClosed.Count == 0) return;
             _active = false;
+
+            if (debugLogs)
+                Debug.Log($"[{nameof(EnemyWeaponHitbox)}] Janela de dano FECHADA ('{name}').", this);
         }
 
         /// <summary>Altera o dano em tempo de execução (por exemplo, por tipo de ataque).</summary>
@@ -156,6 +197,32 @@ namespace MolimoByLulucaGameDev
                 health = col.attachedRigidbody.GetComponentInChildren<PlayerHealth>();
 
             return health;
+        }
+
+        // ---------------------------------------------------------------
+        // GIZMOS (setup: ver o volume real da hitbox na Scene view)
+        // ---------------------------------------------------------------
+
+        private void OnDrawGizmosSelected()
+        {
+            Collider[] colliders = GetComponentsInChildren<Collider>();
+            foreach (Collider c in colliders)
+            {
+                if (c == null || !c.enabled) continue;
+
+                Gizmos.color = c.isTrigger ? new Color(1f, 0.2f, 0.1f, 0.9f) : new Color(1f, 0.6f, 0f, 0.5f);
+                if (c is BoxCollider box)
+                {
+                    Gizmos.matrix = c.transform.localToWorldMatrix;
+                    Gizmos.DrawWireCube(box.center, box.size);
+                }
+                else
+                {
+                    Gizmos.matrix = Matrix4x4.identity;
+                    Gizmos.DrawWireCube(c.bounds.center, c.bounds.size);
+                }
+            }
+            Gizmos.matrix = Matrix4x4.identity;
         }
     }
 }
