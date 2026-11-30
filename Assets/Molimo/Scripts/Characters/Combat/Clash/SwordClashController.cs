@@ -365,7 +365,9 @@ namespace MolimoByLulucaGameDev
                 return;
             }
 
-            SoundData soundData = clashSounds[Random.Range(0, clashSounds.Length)];
+            // UnityEngine.Random qualificado: o 'using System;' (para o evento Action) traz o
+            // System.Random e criava ambiguidade (erro CS0104).
+            SoundData soundData = clashSounds[UnityEngine.Random.Range(0, clashSounds.Length)];
             if (soundData == null || soundData.GetClip() == null) return;
 
             EnsureSFXPool();
