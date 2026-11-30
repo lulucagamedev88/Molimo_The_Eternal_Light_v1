@@ -7,8 +7,13 @@ namespace MolimoByLulucaGameDev
     /// <summary>
     /// Hitbox reutilizável para armas corpo a corpo de inimigos (lâminas, machados, etc.).
     ///
-    /// Colocar num filho do osso da arma, juntamente com um Collider em modo Trigger
-    /// (desenhado manualmente por quem configura a arma — o tamanho/forma vem desse Collider).
+    /// Colocar no osso da arma (ou num filho dela). O Collider em modo Trigger é desenhado
+    /// manualmente por quem configura a arma e PODE estar:
+    ///   a) no MESMO GameObject que esta hitbox, ou
+    ///   b) num FILHO (ex.: um objeto "HitPoint" na ponta da lâmina).
+    /// No caso (b) a hitbox liga automaticamente um EnemyWeaponHitboxTriggerRelay ao filho
+    /// no Awake, porque o Unity só entrega callbacks de trigger ao GameObject que tem o Collider.
+    ///
     /// A deteção usa OnTriggerEnter/OnTriggerStay: só causa dano enquanto a janela de dano
     /// estiver aberta (BeginSwing até EndSwing). Cada alvo é atingido no máximo UMA vez por golpe.
     ///
@@ -76,6 +81,10 @@ namespace MolimoByLulucaGameDev
         {
             _ownerObject = owner != null ? owner.gameObject : transform.root.gameObject;
 
+            // IMPORTANTE: os callbacks de trigger só chegam ao GameObject que TEM o Collider.
+            // Se o Collider trigger estiver num filho (ex.: HitPoint), liga relays aos filhos.
+            BindChildTriggerRelays();
+
             if (!HasTriggerCollider())
                 Debug.LogWarning($"[{nameof(EnemyWeaponHitbox)}] '{name}' não tem nenhum Collider em modo Trigger " +
                                  "nele ou nos filhos — a hitbox não vai causar dano. Adiciona um BoxCollider " +
@@ -94,6 +103,7 @@ namespace MolimoByLulucaGameDev
         // DETEÇÃO (colliders trigger colocados manualmente na arma)
         // ---------------------------------------------------------------
 
+        // Callbacks diretos: cobrem o caso do Collider trigger estar no MESMO GameObject que a hitbox.
         private void OnTriggerEnter(Collider other)
         {
             TryHit(other);
@@ -103,6 +113,43 @@ namespace MolimoByLulucaGameDev
         {
             // Cobre o caso da arma já estar sobreposta ao alvo quando o golpe começa.
             TryHit(other);
+        }
+
+        // ---------------------------------------------------------------
+        // RELAY DE TRIGGERS DOS FILHOS (ex.: HitPoint)
+        // ---------------------------------------------------------------
+
+        /// <summary>Chamado pelo EnemyWeaponHitboxTriggerRelay num filho com Collider trigger.</summary>
+        public void NotifyTriggerEnter(Collider other)
+        {
+            TryHit(other);
+        }
+
+        /// <summary>Chamado pelo EnemyWeaponHitboxTriggerRelay num filho com Collider trigger.</summary>
+        public void NotifyTriggerStay(Collider other)
+        {
+            TryHit(other);
+        }
+
+        // Liga um relay a cada GameObject filho com Collider trigger, para os callbacks
+        // chegarem à hitbox mesmo quando o Collider não está neste GameObject.
+        private void BindChildTriggerRelays()
+        {
+            Collider[] colliders = GetComponentsInChildren<Collider>();
+            for (int i = 0; i < colliders.Length; i++)
+            {
+                Collider c = colliders[i];
+                if (c == null || !c.isTrigger || c.gameObject == gameObject) continue;
+
+                EnemyWeaponHitboxTriggerRelay relay = c.GetComponent<EnemyWeaponHitboxTriggerRelay>();
+                if (relay == null)
+                    relay = c.gameObject.AddComponent<EnemyWeaponHitboxTriggerRelay>();
+
+                relay.Bind(this);
+
+                if (debugLogs)
+                    Debug.Log($"[{nameof(EnemyWeaponHitbox)}] Relay ligado ao trigger '{c.gameObject.name}'.", this);
+            }
         }
 
         private void TryHit(Collider col)
