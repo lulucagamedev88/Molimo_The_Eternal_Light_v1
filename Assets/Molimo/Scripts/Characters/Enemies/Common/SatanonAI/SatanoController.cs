@@ -27,7 +27,7 @@ namespace MolimoByLulucaGameDev
     /// Dano com vida restante → TriggerHurt (stagger). Vida a zero → Die() (Trigger Death).
     /// </summary>
     [DisallowMultipleComponent]
-    public class SatanoController : MonoBehaviour, IDamageable
+    public class SatanoController : MonoBehaviour, IDamageable, IClashInterruptible
     {
         public enum SatanoState { Idle, Walk, Chase, Attack }
 
@@ -684,6 +684,17 @@ namespace MolimoByLulucaGameDev
             if (enableDebugLogs)
                 Debug.Log($"[SatanoController] Attack{index + 1} a {distance:F2}u (raio {attackRadius:F2}) — " +
                           $"física travada no mínimo {attackMinDuration:F3}s.", this);
+        }
+
+        /// <summary>
+        /// Interrompe o ataque em curso (chamado pelo Clash de espadas via IClashInterruptible).
+        /// Só age em Attack — fora dele não tem efeitos. Reaproveita o caminho normal de fim de
+        /// golpe: liberta movimento/física, fecha a janela de hit e retoma a IA.
+        /// </summary>
+        public void InterruptAttack()
+        {
+            if (state != SatanoState.Attack) return;
+            ExitAttack();
         }
 
         private void ExitAttack()
