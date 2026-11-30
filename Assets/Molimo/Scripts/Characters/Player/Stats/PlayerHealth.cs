@@ -195,10 +195,23 @@ namespace MolimoByLulucaGameDev
 
         public void TakeDamage(float amount)
         {
-            TakeDamage(amount, null);
+            TakeDamage(amount, null, false);
         }
 
         public void TakeDamage(float amount, GameObject damageSource)
+        {
+            TakeDamage(amount, damageSource, false);
+        }
+
+        /// <summary>Indica se o Player está em block neste momento (usado pela EnemyWeaponHitbox para o som do escudo).</summary>
+        public bool IsBlocking => combat != null && combat.IsBlocking;
+
+        /// <summary>
+        /// Dano completo. Quando isHeavyAttack é true (ataque pesado da EnemyHeavyAttack):
+        ///   - com block: NÃO anula o dano — aplica a redução BlockDamageReduction e causa KNOCKDOWN;
+        ///   - sem block: dano normal + KNOCKDOWN garantido.
+        /// </summary>
+        public void TakeDamage(float amount, GameObject damageSource, bool isHeavyAttack)
         {
             if (brain == null || !brain.IsAlive) return;
 
@@ -206,6 +219,30 @@ namespace MolimoByLulucaGameDev
 
             if (combat != null && combat.IsBlocking)
             {
+                if (isHeavyAttack)
+                {
+                    // Ataque pesado: o block não anula — reduz e causa knockdown.
+                    float reduction = Mathf.Clamp01(combat.BlockDamageReduction);
+                    currentHealth = Mathf.Clamp(currentHealth - amount * (1f - reduction), 0f, maxHealth);
+
+                    OnDamaged?.Invoke(amount * (1f - reduction));
+                    OnHealthChanged?.Invoke(currentHealth, maxHealth);
+
+                    if (currentHealth <= 0f)
+                    {
+                        StopHeal();
+                        brain.Die();
+                        OnDeath?.Invoke();
+                        return;
+                    }
+
+                    if (_haptics == null) _haptics = GetComponentInParent<PlayerHaptics>();
+                    _haptics?.PlayBlockImpact();
+
+                    brain.TriggerKnockdown();
+                    return;
+                }
+
                 if (isMotherSpiderDamage)
                 {
                     float reduction = Mathf.Clamp01(combat.BlockDamageReduction);
@@ -231,6 +268,12 @@ namespace MolimoByLulucaGameDev
                 brain.Die();
                 OnDeath?.Invoke();
                 return;
+            }
+
+            // Ataque pesado sem block: knockdown garantido, mesmo acima do threshold de vida.
+            if (isHeavyAttack)
+            {
+                brain.TriggerKnockdown();
             }
 
             float thresholdHP = maxHealth * knockdownHealthThreshold;
