@@ -3,7 +3,22 @@ guid: 5b1c707c57cd0464c826ad1ba27fd73e
 ModelImporter:
   serializedVersion: 24501
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Satanon
+    second: {fileID: 2100000, guid: dde1f60ff4d3da641acf838f8668038f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Sword_A
+    second: {fileID: 2100000, guid: 36af43971c8eeb34e900a97417086d37, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Sword_B
+    second: {fileID: 2100000, guid: f316ceef5413c84479cf0187eac0bd01, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
