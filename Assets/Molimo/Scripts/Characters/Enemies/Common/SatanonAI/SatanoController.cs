@@ -457,6 +457,13 @@ namespace MolimoByLulucaGameDev
             // Hurt: stagger — parado enquanto a animação de Hurt estiver a tocar.
             if (IsHurtStatePlaying())
             {
+                // O hit chegou possivelmente durante o ataque, que congelou X/Z. Com a trava
+                // ativa o KnockbackReceiver escreve velocidade mas o corpo NÃO se move — e o
+                // early-return abaixo impedia SetPhysicsLock(false) de correr. Soltar aqui
+                // para o recuo ter efeito durante o stagger.
+                if (physicsLocked)
+                    SetPhysicsLock(false);
+
                 ApplyStopMovement();
                 UpdateAnimator();
                 return;
@@ -468,8 +475,9 @@ namespace MolimoByLulucaGameDev
             UpdatePlayerReference();
             UpdateDetection();
 
-            // Física congelada exatamente enquanto o estado for Attack.
-            SetPhysicsLock(state == SatanoState.Attack);
+            // Física congelada exatamente enquanto o estado for Attack — mas NÃO durante o recuo,
+            // senão o KnockbackReceiver escreve velocidade e os constraints Freeze X/Z anulam-na.
+            SetPhysicsLock(state == SatanoState.Attack && !IsKnockedBack);
 
             switch (state)
             {
@@ -491,7 +499,7 @@ namespace MolimoByLulucaGameDev
             if (movementLocked)
                 ApplyStopMovement();
 
-            SetPhysicsLock(state == SatanoState.Attack);
+            SetPhysicsLock(state == SatanoState.Attack && !IsKnockedBack);
 
             UpdateAnimator();
         }
