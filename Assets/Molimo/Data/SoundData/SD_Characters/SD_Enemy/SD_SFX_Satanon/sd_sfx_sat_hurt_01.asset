@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.SoundData
   soundName: sd_sfx_sat_hurt_01
   clip: {fileID: 8300000, guid: 3c281b3baf7a2f341be6f3808d176340, type: 3}
-  volume: 0.2
+  volume: 0.03
   pitch: 0.75
   pitchRandomness: 0.1
   loop: 0

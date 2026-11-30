@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.SoundData
   soundName: sd_sfx_sat_weapon_swosh_01
   clip: {fileID: 8300000, guid: 3d26ffb3db962b1429891d67ad48603c, type: 3}
-  volume: 0.3
+  volume: 0.15
   pitch: 0.97
   pitchRandomness: 0.25
   loop: 0

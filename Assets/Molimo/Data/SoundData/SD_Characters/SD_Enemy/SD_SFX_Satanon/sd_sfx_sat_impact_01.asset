@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.SoundData
   soundName: sd_sfx_sat_impact_01
   clip: {fileID: 8300000, guid: b934c16ab1cd10243a37e859dd21a0cb, type: 3}
-  volume: 0.197
-  pitch: 0.75
-  pitchRandomness: 0.194
+  volume: 0.15
+  pitch: 1.05
+  pitchRandomness: 0.215
   loop: 0
   priority: 128
   mixerGroup: {fileID: -8438475798879554559, guid: 1b571bd4103a46d429c5e97d4046b989, type: 2}

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.SoundData
   soundName: sd_sfx_sat_voice_01
   clip: {fileID: 8300000, guid: 350c30cb0dd664d418e378034bfb050b, type: 3}
-  volume: 0.2
+  volume: 0.05
   pitch: 1.15
   pitchRandomness: 0.1
   loop: 0
