@@ -208,6 +208,13 @@ namespace MolimoByLulucaGameDev
             PlayClashReaction(playerHit.GetComponentInParent<Animator>());
             PlayClashReaction(enemyHit.GetComponentInParent<Animator>());
 
+            // 3) INTERROMPER o ataque em CÓDIGO em ambos os lados (IClashInterruptible).
+            //    O Clash interrompe a animação, mas os locks de movimento/física e os
+            //    timers do ataque continuavam a correr até ao fim do golpe original —
+            //    o personagem ficava parado em idle (vulnerável) depois do Clash.
+            playerHit.GetComponentInParent<IClashInterruptible>()?.InterruptAttack();
+            enemyHit.GetComponentInParent<IClashInterruptible>()?.InterruptAttack();
+
             if (debugLogs)
                 Debug.Log($"[{nameof(SwordClashController)}] CLASH em {clashPoint}!", this);
 
