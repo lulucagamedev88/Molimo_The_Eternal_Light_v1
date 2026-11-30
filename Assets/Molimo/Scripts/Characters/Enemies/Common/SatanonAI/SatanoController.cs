@@ -827,6 +827,32 @@ namespace MolimoByLulucaGameDev
         // ÁUDIO (SoundData — Element + para variar)
         // ---------------------------------------------------------------
 
+        /// <summary>
+        /// Toca um som do Satanon por NOME — para usar em Animation Events com parâmetro String.
+        /// functionName: PlaySound | String Parameter: Footstep, Anger, Impact, Hurt, Death ou Sword
+        /// (insensível a maiúsculas). Escolhe uma variação ao acaso no respetivo array Element(+).
+        /// </summary>
+        public void PlaySound(string soundName)
+        {
+            if (string.IsNullOrEmpty(soundName)) return;
+
+            if (string.Equals(soundName, "Footstep", System.StringComparison.OrdinalIgnoreCase))
+                PlayRandomSound(footstepSounds);
+            else if (string.Equals(soundName, "Anger", System.StringComparison.OrdinalIgnoreCase))
+                PlayRandomSound(angerSounds);
+            else if (string.Equals(soundName, "Impact", System.StringComparison.OrdinalIgnoreCase))
+                PlayRandomSound(impactSounds);
+            else if (string.Equals(soundName, "Hurt", System.StringComparison.OrdinalIgnoreCase))
+                PlayRandomSound(hurtSounds);
+            else if (string.Equals(soundName, "Death", System.StringComparison.OrdinalIgnoreCase))
+                PlayRandomSound(deathSounds);
+            else if (string.Equals(soundName, "Sword", System.StringComparison.OrdinalIgnoreCase))
+                PlayRandomSound(swordSounds);
+            else
+                Debug.LogWarning($"[{nameof(SatanoController)}] PlaySound: nome desconhecido '{soundName}'. " +
+                                 "Usa: Footstep, Anger, Impact, Hurt, Death ou Sword.", this);
+        }
+
         /// <summary>Som de passo (pé direito) — Animation Event nos clips de andar/atacar.</summary>
         public void FootR()
         {
