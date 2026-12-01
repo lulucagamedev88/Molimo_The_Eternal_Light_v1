@@ -41335,6 +41335,8 @@ MonoBehaviour:
   swordVfxRotationAttack2: {x: -17.3, y: 90, z: -350}
   swordVfxRotationCombo1: {x: -17.3, y: 90, z: -351}
   swordVfxRotationCombo2: {x: 70, y: 250, z: -186}
+  swordVfxRotationSpace: 0
+  swordVfxRotationReference: {fileID: 0}
   hurtStateName: Sat_Hurt
   deathStateName: Sat_Death
   hurtParameterName: Hurt

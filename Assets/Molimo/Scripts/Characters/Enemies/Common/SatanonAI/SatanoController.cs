@@ -31,6 +31,9 @@ namespace MolimoByLulucaGameDev
     {
         public enum SatanoState { Idle, Walk, Chase, Attack }
 
+        /// <summary>Espaço de aplicação da regra de rotação do VFX da espada.</summary>
+        public enum SwordVfxRotationSpace { Sword, World, SatanonRoot }
+
         [Header("References")]
         [Tooltip("Rigidbody do Satanon (auto-resolvido se vazio). Movimento é feito por aqui.")]
         [SerializeField] private Rigidbody body;
@@ -157,6 +160,14 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private Vector3 swordVfxRotationCombo1 = new Vector3(-17.3f, 90f, -351f);
         [Tooltip("Rotação local (Euler) do VFX_Sat_Sword no Combo2.")]
         [SerializeField] private Vector3 swordVfxRotationCombo2 = new Vector3(70f, 250f, -186f);
+        [Tooltip("Espaço onde a regra de rotação é aplicada: Sword = relativa à orientação da lâmina (HitPoint) — " +
+                 "projeção estável em qualquer rotação do corpo do Satanon (recomendado); World = rotação absoluta " +
+                 "no mundo; SatanonRoot = local à raiz (a rotação do corpo compõe com a regra e a projeção muda " +
+                 "quando ele vira).")]
+        [SerializeField] private SwordVfxRotationSpace swordVfxRotationSpace = SwordVfxRotationSpace.Sword;
+        [Tooltip("Transform de referência para o espaço Sword (lâmina). Auto-resolvido para o transform da " +
+                 "weaponHitbox se vazio.")]
+        [SerializeField] private Transform swordVfxRotationReference;
 
         [Header("Hurt & Death (Animator)")]
         [Tooltip("Nome EXATO do STATE de Hurt no Animator. Enquanto estiver a tocar, o Satanon fica parado (stagger).")]
@@ -448,6 +459,8 @@ namespace MolimoByLulucaGameDev
             if (impulseSource == null) impulseSource = GetComponent<CinemachineImpulseSource>();
             if (swordVFX == null) swordVFX = GetComponentInChildren<ParticleSystem>();
             if (vfxSwordObject == null) vfxSwordObject = FindChildByName("VFX_Sat_Sword");
+            if (swordVfxRotationReference == null && weaponHitbox != null)
+                swordVfxRotationReference = weaponHitbox.transform;
 
             // Dano da espada: configurado na própria EnemyWeaponHitbox (Inspector).
 
@@ -1160,7 +1173,20 @@ namespace MolimoByLulucaGameDev
         {
             if (vfxSwordObject == null) return;
 
-            vfxSwordObject.transform.localEulerAngles = rotation;
+            switch (swordVfxRotationSpace)
+            {
+                case SwordVfxRotationSpace.World:
+                    vfxSwordObject.transform.eulerAngles = rotation;
+                    break;
+                case SwordVfxRotationSpace.SatanonRoot:
+                    vfxSwordObject.transform.localEulerAngles = rotation;
+                    break;
+                default:
+                    var reference = swordVfxRotationReference != null ? swordVfxRotationReference : transform;
+                    vfxSwordObject.transform.rotation = reference.rotation * Quaternion.Euler(rotation);
+                    break;
+            }
+
             vfxSwordObject.SetActive(true);
 
             if (swordVFX == null)
