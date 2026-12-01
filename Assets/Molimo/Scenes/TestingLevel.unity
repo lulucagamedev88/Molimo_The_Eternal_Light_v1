@@ -23961,10 +23961,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2132246473}
+    m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
       insertIndex: -1
@@ -36412,6 +36409,11 @@ MonoBehaviour:
   attackSafetyMargin: 0.5
   weaponHitbox: {fileID: 1005984204}
   swordVFX: {fileID: 0}
+  vfxSwordObject: {fileID: 2132246472}
+  swordVfxRotationAttack1: {x: -90, y: 0, z: -270}
+  swordVfxRotationAttack2: {x: -17.3, y: 90, z: -350}
+  swordVfxRotationCombo1: {x: -17.3, y: 90, z: -351}
+  swordVfxRotationCombo2: {x: 70, y: 250, z: -186}
   hurtStateName: Sat_Hurt
   deathStateName: Sat_Death
   hurtParameterName: Hurt
@@ -36816,7 +36818,8 @@ Transform:
   m_LocalPosition: {x: 0, y: -1.405, z: -0.125}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 2132246473}
   m_Father: {fileID: 1005984201}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &671005365
@@ -155418,12 +155421,12 @@ GameObject:
   m_Component:
   - component: {fileID: 2132246473}
   m_Layer: 6
-  m_Name: VFXSword
+  m_Name: VFX_Sat_Sword
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &2132246473
 Transform:
   m_ObjectHideFlags: 0
@@ -155437,7 +155440,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1623992709}
+  m_Father: {fileID: 671005364}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &2139746551
 PrefabInstance:
