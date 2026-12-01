@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.Cinemachine;
 using UnityEngine;
 
 namespace MolimoByLulucaGameDev
@@ -53,6 +54,26 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Nome do STATE de Clash no Animator dos enemies (ex.: Sat_Clash).")]
         [SerializeField] private string enemyClashStateName = "Sat_Clash";
 
+        [Header("VFX do Clash (Element +)")]
+        [Tooltip("Particle Systems de faíscas (Sparks) tocados em cada Clash. Cada Clash faz " +
+                 "Stop (não acumular/loop) + Play, no ponto de impacto.")]
+        [SerializeField] private ParticleSystem[] clashVFX;
+
+        [Tooltip("Move o Particle System para o ponto de impacto ao tocar (desligue se o VFX " +
+                 "estiver preso a um osso da espada e quiseres que fique lá).")]
+        [SerializeField] private bool moveVFXToImpactPoint = true;
+
+        [Header("Camera Shake (Cinemachine Impulse)")]
+        [Tooltip("Componente CinemachineImpulseSource (neste objecto ou num filho). O tremor é " +
+                 "gerado NO PONTO DE IMPACTO do Clash (GenerateImpulseAt), por isso a câmara " +
+                 "sente o shake de acordo com a distância real ao impacto. Vazio = resolvido " +
+                 "automaticamente; a câmara ativa precisa de um CinemachineImpulseListener.")]
+        [SerializeField] private CinemachineImpulseSource impulseSource;
+
+        [Tooltip("Força do tremor de câmara no Clash (multiplica a velocidade do impulso; " +
+                 "a forma/duração configuram no próprio CinemachineImpulseSource).")]
+        [SerializeField, Min(0f)] private float clashShakeStrength = 1f;
+
         [Header("Regras do Clash")]
         [Tooltip("Só faz Clash se as DUAS janelas de ataque estiverem activas (golpes simultâneos).")]
         [SerializeField] private bool requireBothAttacking = true;
@@ -90,6 +111,8 @@ namespace MolimoByLulucaGameDev
         private void Awake()
         {
             _clashTriggerHash = Animator.StringToHash(clashTriggerName);
+            if (impulseSource == null) impulseSource = GetComponent<CinemachineImpulseSource>();
+            if (impulseSource == null) impulseSource = GetComponentInChildren<CinemachineImpulseSource>();
         }
 
         private void Start()
@@ -209,6 +232,10 @@ namespace MolimoByLulucaGameDev
             // 1) SOM do Clash (Element + para variar).
             PlayClashSound(clashPoint);
 
+            // 1.1) VFX de faíscas + tremor de câmara no ponto de impacto.
+            PlayClashVFX(clashPoint);
+            PlayClashShake(clashPoint);
+
             // 2) TRIGGER de animação de Clash em ambos os Animators — cada Animator
             //    transita para o seu estado de Clash (recuo/reverse das espadas).
             //    Nota: se o Animator ainda não tiver o Trigger/estado, o SetTrigger é
@@ -267,6 +294,58 @@ namespace MolimoByLulucaGameDev
             {
                 animator.Play(clashStateHash, 0, 0f);
             }
+        }
+
+        // ---------------------------------------------------------------
+        // VFX DO CLASH (Sparks) — também disponível para Animation Events
+        // ---------------------------------------------------------------
+
+        /// <summary>
+        /// Liga as faíscas (Sparks) do Clash: Stop (para não acumular/loop) + Play em cada
+        /// Particle System, movido para o ponto de impacto. Chamado automaticamente em cada
+        /// Clash, mas também pode ser usado por Animation Events.
+        /// </summary>
+        public void PlayClashVFX(Vector3 impactPoint)
+        {
+            if (clashVFX == null) return;
+
+            for (int i = 0; i < clashVFX.Length; i++)
+            {
+                ParticleSystem ps = clashVFX[i];
+                if (ps == null) continue;
+
+                if (moveVFXToImpactPoint)
+                    ps.transform.position = impactPoint;
+
+                ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                ps.Play(true);
+            }
+        }
+
+        /// <summary>Desliga as faíscas do Clash (Stop + Clear). Disponível para Animation Events.</summary>
+        public void StopClashVFX()
+        {
+            if (clashVFX == null) return;
+
+            for (int i = 0; i < clashVFX.Length; i++)
+                clashVFX[i]?.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        }
+
+        // ---------------------------------------------------------------
+        // CAMERA SHAKE (Cinemachine Impulse)
+        // ---------------------------------------------------------------
+
+        /// <summary>
+        /// Gera o tremor da câmara NO PONTO DE IMPACTO do Clash (GenerateImpulseAt),
+        /// com a força 'Clash Shake Strength'. Chamado automaticamente em cada Clash,
+        /// mas também pode ser usado por Animation Events. A câmara ativa precisa de
+        /// um CinemachineImpulseListener.
+        /// </summary>
+        public void PlayClashShake(Vector3 impactPoint)
+        {
+            if (impulseSource == null) return;
+
+            impulseSource.GenerateImpulseAt(impactPoint, Vector3.one * clashShakeStrength);
         }
 
         // ---------------------------------------------------------------
