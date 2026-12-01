@@ -239,7 +239,7 @@ namespace MolimoByLulucaGameDev
         #region Hitbox Events
 
         public void SetCustomDamage(float damage) => _currentDamage = damage;
-        /// <summary>true enquanto a janela de hit do Player está aberta (usado pelo PlayerSwordClashController).</summary>
+        /// <summary>true enquanto a janela de hit do Player está aberta (usado pelo SwordClashController).</summary>
         public bool IsHitWindowActive => _isHitWindowActive;
 
         public void SetKnockbackDistance(float dist) => _currentKnockbackDistance = dist;

@@ -3,9 +3,8 @@ namespace MolimoByLulucaGameDev
     /// <summary>
     /// Personagens que podem ser INTERROMPIDAS por um Clash de espadas.
     ///
-    /// O PlayerSwordClashController e o EnemySwordClashController (na espada de cada lutador)
-    /// disparam o Trigger "Clash" no Animator do SEU personagem, mas os locks de
-    /// movimento/física definidos em CÓDIGO durante o
+    /// O SwordClashController dispara o Trigger "Clash" nas animações de ambos os
+    /// lutadores, mas os locks de movimento/física definidos em CÓDIGO durante o
     /// ataque (PlayerCombat.movementLockTimer, SatanoController.movementLocked, etc.)
     /// continuariam a correr até ao fim do golpe original — o personagem ficava
     /// parado em idle e vulnerável depois do Clash.
