@@ -3,9 +3,14 @@ using UnityEngine;
 namespace MolimoByLulucaGameDev
 {
 
+    /// <summary>
+    /// FEEDBACK do escudo do Player: SFX de impacto + VFX de faíscas (Sparks) quando
+    /// o escudo recebe um impacto durante o block. Antes "ShieldSoundController" —
+    /// renomeado porque agora também controla a VFX da Shield.
+    /// </summary>
     [RequireComponent(typeof(Collider))]
     [DisallowMultipleComponent]
-    public class ShieldSoundController : MonoBehaviour
+    public class ShieldFeedbackController : MonoBehaviour
     {
         [Header("References")]
         [Tooltip("PlayerCombat consultado para saber se o Player está em Block. if empty, is searched automaticamente.")]
@@ -13,6 +18,15 @@ namespace MolimoByLulucaGameDev
 
         [Tooltip("Container of the sounds (Player_SFX). if empty, is localizado/created in the root shared com o PlayerSoundController.")]
         [SerializeField] private Transform sfxContainer;
+
+        [Header("Shield Impact VFX (elemento +)")]
+        [Tooltip("Particle Systems de faíscas (Sparks) tocados a cada impacto no escudo durante o block. " +
+                 "Cada impacto faz Stop (não acumular/loop) + Play.")]
+        [SerializeField] private ParticleSystem[] impactVFX;
+
+        [Tooltip("Move o Particle System para o ponto de impacto ao tocar (desligue se o VFX " +
+                 "estiver preso a um osso do escudo e quiseres que fique lá).")]
+        [SerializeField] private bool moveVFXToImpactPoint = true;
 
         [Header("Shield Impact (elemento +)")]
         [Tooltip("Variações de som de impacto no escudo. Só toca quando o Player está em Block.")]
@@ -90,8 +104,6 @@ namespace MolimoByLulucaGameDev
 
         private void ProcessContact(Collider other, Vector3 impactPoint)
         {
-            if (shieldImpactSounds == null || shieldImpactSounds.Length == 0) return;
-
             if (onlyWhenBlocking && (combat == null || !combat.IsBlocking))
                 return;
 
@@ -104,8 +116,9 @@ namespace MolimoByLulucaGameDev
             _lastPlayTime = Time.time;
 
             if (debugLogs)
-                Debug.Log($"[ShieldSoundController] ShieldImpact → {other.name} (Blocking={combat != null && combat.IsBlocking})", this);
+                Debug.Log($"[ShieldFeedbackController] ShieldImpact → {other.name} (Blocking={combat != null && combat.IsBlocking})", this);
 
+            PlayImpactVFX(impactPoint);
             PlayRandomSound(impactPoint);
         }
 
@@ -115,27 +128,63 @@ namespace MolimoByLulucaGameDev
         }
 
         /// <summary>
-        /// Toca o som de impacto do escudo quando a EnemyWeaponHitbox de um inimigo bate no
+        /// Toca o som + VFX de impacto do escudo quando a EnemyWeaponHitbox de um inimigo bate no
         /// escudo do Player (a hitbox chama este método em runtime — não precisa de Animation Events).
         /// O chamador já validou o block, por isso aqui NÃO se consulta IsBlocking nem a layer mask.
         /// </summary>
         public void PlayBlockedImpact(Vector3 impactPoint)
         {
-            if (shieldImpactSounds == null || shieldImpactSounds.Length == 0) return;
-
             if (Time.time - _lastPlayTime < minIntervalBetweenSounds)
                 return;
 
             _lastPlayTime = Time.time;
 
             if (debugLogs)
-                Debug.Log($"[ShieldSoundController] ShieldImpact via EnemyWeaponHitbox (block ativo) em {impactPoint}", this);
+                Debug.Log($"[ShieldFeedbackController] ShieldImpact via EnemyWeaponHitbox (block ativo) em {impactPoint}", this);
 
+            PlayImpactVFX(impactPoint);
             PlayRandomSound(impactPoint);
+        }
+
+        // ---------------------------------------------------------------
+        // VFX DO ESCUDO (Sparks) — também disponível para Animation Events
+        // ---------------------------------------------------------------
+
+        /// <summary>
+        /// Liga as faíscas (Sparks) do escudo: Stop (para não acumular/loop) + Play em cada
+        /// Particle System. Chamada automaticamente nos impactos durante o block, mas também
+        /// pode ser usada por Animation Events (com o ponto de impacto aproximado).
+        /// </summary>
+        public void PlayImpactVFX(Vector3 impactPoint)
+        {
+            if (impactVFX == null) return;
+
+            for (int i = 0; i < impactVFX.Length; i++)
+            {
+                ParticleSystem ps = impactVFX[i];
+                if (ps == null) continue;
+
+                if (moveVFXToImpactPoint)
+                    ps.transform.position = impactPoint;
+
+                ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                ps.Play(true);
+            }
+        }
+
+        /// <summary>Desliga as faíscas do escudo (Stop + Clear). Disponível para Animation Events.</summary>
+        public void StopImpactVFX()
+        {
+            if (impactVFX == null) return;
+
+            for (int i = 0; i < impactVFX.Length; i++)
+                impactVFX[i]?.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         }
 
         private void PlayRandomSound(Vector3 spawnPosition)
         {
+            if (shieldImpactSounds == null || shieldImpactSounds.Length == 0) return;
+
             SoundData soundData = shieldImpactSounds[Random.Range(0, shieldImpactSounds.Length)];
             if (soundData == null || soundData.GetClip() == null) return;
 
