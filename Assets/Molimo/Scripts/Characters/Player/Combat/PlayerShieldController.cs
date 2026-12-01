@@ -1,0 +1,275 @@
+using UnityEngine;
+
+namespace MolimoByLulucaGameDev
+{
+
+    /// <summary>
+    /// FONTE ÚNICA DE VERDADE do Block do Player.
+    ///
+    /// Todo o estado de bloqueio vive aqui: isBlocking, duração, ativação do Collider
+    /// do escudo, trigger do Animator e facing durante o block. O PlayerCombat apenas
+    /// encaminha o input e consulta IsBlocking — não tem lógica de block própria.
+    ///
+    /// Colocar no MESMO GameObject do ShieldFeedbackController (o objecto do escudo,
+    /// que tem o Collider). As referências resolvidas automaticamente se ficarem vazias.
+    ///
+    /// Interação com golpes:
+    /// - Ataques básicos: o Collider sólido do escudo intercepta (OnCollisionEnter do
+    ///   ShieldFeedbackController toca SFX/VFX) e o PlayerHealth aplica a redução
+    ///   BlockDamageReduction sem knockdown.
+    /// - Impactos fortes (EnemyHeavyAttack): continuam a funcionar — o PlayerHealth
+    ///   deteta IsHeavyAttackActive e aplica a redução + KNOCKDOWN mesmo em block.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public class PlayerShieldController : MonoBehaviour
+    {
+        [Header("References (vazio = resolvido automaticamente)")]
+        [Tooltip("PlayerCombat — usado para cancelar ataque/dash ao iniciar o block e para o facing.")]
+        [SerializeField] private PlayerCombat combat;
+
+        [Tooltip("PlayerBrain — usado para travar o input de movimento durante o block.")]
+        [SerializeField] private PlayerBrain brain;
+
+        [Tooltip("Animator do Player — dispara o Trigger de block (IsBlock).")]
+        [SerializeField] private Animator animator;
+
+        [Tooltip("PlayerHaptics — feedback háptico no início do block.")]
+        [SerializeField] private PlayerHaptics playerHaptics;
+
+        [Tooltip("Collider do escudo. Em Block fica SÓLIDO (isTrigger=false) para interceptar golpes; " +
+                 "fora do Block volta a Trigger (não interfere com a física do player).")]
+        [SerializeField] private Collider shieldCollider;
+
+        [Header("Block Settings")]
+        [Tooltip("Duração do block (s). Passado este tempo o block termina sozinho.")]
+        [SerializeField, Min(0.1f)] private float blockDuration = 0.5f;
+
+        [Tooltip("Fração do dano REDUZIDA quando bloqueia. 0 = nada, 1 = imunidade total. " +
+                 "Lida pelo PlayerHealth (ataques básicos E pesados).")]
+        [Range(0f, 1f)]
+        [SerializeField] private float blockDamageReduction = 0.7f;
+
+        [Tooltip("Parâmetro Trigger do Animator disparado no início do block.")]
+        [SerializeField] private string blockTriggerName = "IsBlock";
+
+        [Tooltip("Ao iniciar o block, virar-se para o inimigo vivo mais próximo.")]
+        [SerializeField] private bool faceClosestEnemyOnBlockStart = true;
+
+        [Tooltip("Enquanto estiver em block, continuar a virar-se para o inimigo mais próximo.")]
+        [SerializeField] private bool keepFacingEnemyDuringBlock = true;
+
+        [Tooltip("Smoothing da rotação durante o block. 0 = instantâneo.")]
+        [SerializeField] private float blockFacingSlerpSpeed = 20f;
+
+        [Header("Debug")]
+        [SerializeField] private bool debugLogs = false;
+
+        private bool hasShield;
+        private bool isBlocking;
+        private float blockTimer;
+        private int blockTriggerHash;
+        private bool hasBlockTriggerParameter;
+        private bool animatorValidated;
+
+        // ---------------------------------------------------------------
+        // API (lida por PlayerCombat, PlayerHealth, ShieldFeedbackController)
+        // ---------------------------------------------------------------
+
+        public bool IsBlocking => isBlocking;
+        public bool HasShield => hasShield;
+        public float BlockDamageReduction => blockDamageReduction;
+
+        /// <summary>Direção (horizontal) para onde o escudo está virado.</summary>
+        public Vector3 BlockFacingDirection
+        {
+            get
+            {
+                Vector3 fwd = transform.forward;
+                fwd.y = 0f;
+                return fwd.sqrMagnitude > 0.0001f ? fwd.normalized : Vector3.forward;
+            }
+        }
+
+        // ---------------------------------------------------------------
+        // LIFECYCLE
+        // ---------------------------------------------------------------
+
+        private void Awake()
+        {
+            if (combat == null) combat = GetComponentInParent<PlayerCombat>();
+            if (brain == null) brain = GetComponentInParent<PlayerBrain>();
+            if (animator == null) animator = GetComponentInParent<Animator>();
+            if (playerHaptics == null) playerHaptics = GetComponentInParent<PlayerHaptics>();
+            if (shieldCollider == null) shieldCollider = GetComponent<Collider>();
+
+            if (combat == null)
+                Debug.LogWarning("[Shield] PlayerCombat não encontrado nos pais — o block não consegue cancelar ataques.", this);
+            if (shieldCollider == null)
+                Debug.LogWarning("[Shield] Sem Collider — o escudo não consegue interceptar golpes. " +
+                                 "Coloca este componente no objecto que tem o Collider do escudo.", this);
+
+            // Fora do block o Collider é Trigger: não interfere com a física do player
+            // nem com outros colisores. O block é que o torna sólido.
+            if (shieldCollider != null)
+                shieldCollider.isTrigger = true;
+        }
+
+        private void Start()
+        {
+            ValidateAnimatorParameters();
+        }
+
+        private void OnDisable()
+        {
+            // Segurança: nunca ficar em block com o componente desligado.
+            CancelBlock();
+        }
+
+        private void Update()
+        {
+            if (!isBlocking) return;
+
+            // Morreu a meio do block: termina de imediato.
+            if (brain != null && !brain.IsAlive)
+            {
+                CancelBlock();
+                return;
+            }
+
+            // Facing contínuo para o inimigo mais próximo (decisão de block = daqui).
+            if (keepFacingEnemyDuringBlock && combat != null)
+                combat.FaceClosestEnemy(smooth: true, slerpSpeed: blockFacingSlerpSpeed);
+
+            // Duração: o block termina sozinho.
+            blockTimer -= Time.deltaTime;
+            if (blockTimer <= 0f)
+                EndBlock();
+        }
+
+        private void ValidateAnimatorParameters()
+        {
+            if (animatorValidated) return;
+            if (animator == null) return;
+
+            blockTriggerHash = Animator.StringToHash(blockTriggerName);
+            hasBlockTriggerParameter = false;
+            foreach (AnimatorControllerParameter parameter in animator.parameters)
+            {
+                if (parameter.nameHash == blockTriggerHash)
+                {
+                    hasBlockTriggerParameter = true;
+                    break;
+                }
+            }
+
+            if (!hasBlockTriggerParameter)
+                Debug.LogWarning($"[Shield] Parameter '{blockTriggerName}' não existe no Animator — sem animação de block.", this);
+
+            animatorValidated = true;
+        }
+
+        // ---------------------------------------------------------------
+        // INPUT (encaminhado pelo PlayerCombat, que é dono do InputActions)
+        // ---------------------------------------------------------------
+
+        /// <summary>
+        /// Chamado pelo PlayerCombat quando o input de Block é pressionado.
+        /// Todos os gates vivem aqui — o PlayerCombat não decide nada de block.
+        /// </summary>
+        public void HandleBlockInput()
+        {
+            if (isBlocking) return;
+            if (!hasShield) return;
+            if (combat == null || !combat.CanStartBlock) return;
+
+            // O block substitui o ataque/dash em curso (comportamento original).
+            combat.CancelDashAttack();
+            combat.CancelAttack();
+
+            StartBlock();
+        }
+
+        // ---------------------------------------------------------------
+        // EQUIPAMENTO
+        // ---------------------------------------------------------------
+
+        /// <summary>Chamado pelo PlayerCombat (SetHasShield) quando o escudo é equipado/retirado.</summary>
+        public void SetHasShield(bool equipped)
+        {
+            hasShield = equipped;
+            if (!hasShield)
+                CancelBlock();
+        }
+
+        // ---------------------------------------------------------------
+        // BLOCK
+        // ---------------------------------------------------------------
+
+        private void StartBlock()
+        {
+            ValidateAnimatorParameters();
+
+            // Facing no arranque (primitiva de rotação vive no PlayerCombat — partilha
+            // os alvos/buffers de deteção com o ataque; a DECISÃO de virar é daqui).
+            if (combat != null)
+            {
+                if (faceClosestEnemyOnBlockStart)
+                    combat.FaceClosestEnemy(smooth: false, slerpSpeed: blockFacingSlerpSpeed);
+                else
+                    combat.FaceTarget();
+            }
+
+            isBlocking = true;
+            blockTimer = blockDuration;
+
+            // Movimento do player travado durante o block (comportamento original).
+            if (brain != null)
+                brain.SetMovementInputLocked(true);
+
+            if (playerHaptics != null)
+                playerHaptics.PlayBlockStart();
+
+            // ATIVA o Collider: sólido (isTrigger=false) para interceptar golpes.
+            if (shieldCollider != null)
+                shieldCollider.isTrigger = false;
+
+            if (animator != null && hasBlockTriggerParameter)
+                animator.SetTrigger(blockTriggerHash);
+
+            if (debugLogs)
+                Debug.Log("[Shield] Block INICIADO — Collider do escudo SÓLIDO.", this);
+        }
+
+        private void EndBlock()
+        {
+            isBlocking = false;
+            blockTimer = 0f;
+
+            // DESATIVA o Collider: volta a Trigger.
+            if (shieldCollider != null)
+                shieldCollider.isTrigger = true;
+
+            if (brain != null)
+                brain.SetMovementInputLocked(false);
+
+            if (debugLogs)
+                Debug.Log("[Shield] Block TERMINADO — Collider do escudo em Trigger.", this);
+        }
+
+        /// <summary>Cancela o block (morte, escudo retirado, combat desativado, Disable).</summary>
+        public void CancelBlock()
+        {
+            if (isBlocking)
+                EndBlock();
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            if (!isBlocking) return;
+
+            Gizmos.color = Color.cyan;
+            Vector3 origin = transform.position + Vector3.up * 1.5f;
+            Gizmos.DrawRay(origin, BlockFacingDirection * 2f);
+        }
+    }
+}
