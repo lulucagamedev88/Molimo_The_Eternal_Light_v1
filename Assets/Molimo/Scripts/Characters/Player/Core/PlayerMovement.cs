@@ -109,6 +109,12 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private float blockRecoilSpeed = 3.5f;
         [SerializeField] private float blockRecoilDuration = 0.12f;
 
+        [Header("Clash Pushback Settings")]
+        [Tooltip("Empurrão leve no Player ao fazer Clash com a espada de um enemy — separa os " +
+                 "dois lutadores para não ficarem colados. Reusa o estado de knockback.")]
+        [SerializeField] private float clashPushbackSpeed = 5f;
+        [SerializeField] private float clashPushbackDuration = 0.2f;
+
         [Header("Roll Collision Ignore")]
         [Tooltip("during the Roll, the Player ignores collision physics with colliders nestas layers " +
                  "(ex.: 'Enemy'). Deixa empty is disable.")]
@@ -1311,6 +1317,37 @@ namespace MolimoByLulucaGameDev
 
             isKnockedBack = true;
             knockbackTimer = blockRecoilDuration;
+
+            isRolling = false;
+            isJumping = false;
+            isFalling = false;
+            isLanding = false;
+            landingTimer = 0f;
+        }
+
+        /// <summary>
+        /// Empurrão leve do Clash: empurra o Player para longe do enemy com quem fez Clash,
+        /// separando os dois lutadores (evita ficarem colados). Reusa o estado de knockback
+        /// com a velocidade/duração próprias do Clash (Clash Pushback Settings).
+        /// </summary>
+        public void ApplyClashPushback(Vector3 opponentPosition)
+        {
+            if (rb == null) return;
+
+            Vector3 dir = transform.position - opponentPosition;
+            dir.y = 0f;
+
+            if (dir.sqrMagnitude < 0.001f) dir = -transform.forward;
+            else dir.Normalize();
+
+            knockbackDirection = GetEightDirection(dir);
+            if (knockbackDirection == Vector3.zero) knockbackDirection = dir;
+
+            currentKnockbackMaxSpeed = clashPushbackSpeed;
+            currentKnockbackMaxDuration = clashPushbackDuration;
+
+            isKnockedBack = true;
+            knockbackTimer = clashPushbackDuration;
 
             isRolling = false;
             isJumping = false;

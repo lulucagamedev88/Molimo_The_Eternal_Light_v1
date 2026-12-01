@@ -14,7 +14,9 @@ namespace MolimoByLulucaGameDev
     /// Quando as DUAS janelas de ataque estão activas (ambos a meio do golpe), dispara o
     /// CLASH no SEU lado:
     ///   1) TRIGGER de animação "Clash" no Animator do enemy (estado de Clash com recuo);
-    ///   2) INTERROMPER o ataque em CÓDIGO (IClashInterruptible — ex.: SatanoController).
+    ///   2) INTERROMPER o ataque em CÓDIGO (IClashInterruptible — ex.: SatanoController);
+    ///   3) REPULSÃO: empurrão leve no enemy (KnockbackReceiver) que separa os dois
+    ///     lutadores no fim do Clash.
     ///
     /// O feedback mundial (SOM + VFX + camera shake) é tocado pelo PlayerSwordClashController
     /// na espada do Player — este componente trata apenas da animação/interrupção do enemy,
@@ -45,9 +47,18 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Intervalo mínimo entre Clashes (segundos). Evita disparar em todas as frames de sobreposição.")]
         [SerializeField, Min(0f)] private float clashCooldown = 0.5f;
 
+        [Header("Repulsão do Clash")]
+        [Tooltip("Empurrão leve no enemy ao fazer Clash — separa os dois lutadores. Aplicado " +
+                 "via KnockbackReceiver do enemy (se existir; sem ele, sem repulsão).")]
+        [SerializeField, Min(0f)] private float clashPushbackDistance = 0.6f;
+
+        [Tooltip("Duração do empurrão de repulsão (segundos).")]
+        [SerializeField, Min(0.01f)] private float clashPushbackDuration = 0.2f;
+
         [Header("Debug")]
         [SerializeField] private bool debugLogs = false;
 
+        private IKnockbackReceiver _knockbackReceiver;
         private float _lastClashTime = -Mathf.Infinity;
         private int _clashTriggerHash;
         private int _clashStateHash;
@@ -60,6 +71,7 @@ namespace MolimoByLulucaGameDev
             if (weaponHitbox == null) weaponHitbox = GetComponentInParent<EnemyWeaponHitbox>();
             if (weaponHitbox == null) weaponHitbox = GetComponentInChildren<EnemyWeaponHitbox>();
             if (animator == null) animator = GetComponentInParent<Animator>();
+            if (_knockbackReceiver == null) _knockbackReceiver = GetComponentInParent<IKnockbackReceiver>();
 
             if (weaponHitbox == null)
                 Debug.LogWarning($"[{nameof(EnemySwordClashController)}] EnemyWeaponHitbox não encontrada — " +
@@ -138,6 +150,14 @@ namespace MolimoByLulucaGameDev
 
         private void TriggerClash(WeaponHitBox playerHit, Vector3 clashPoint)
         {
+            // Repulsão: empurrão leve que separa os dois lutadores (KnockbackReceiver do enemy).
+            if (_knockbackReceiver != null)
+            {
+                Vector3 pushDirection = transform.root.position - playerHit.transform.root.position;
+                pushDirection.y = 0f;
+                _knockbackReceiver.ApplyKnockback(pushDirection, clashPushbackDistance, clashPushbackDuration);
+            }
+
             if (animator != null)
             {
                 animator.SetTrigger(_clashTriggerHash);
