@@ -28898,10 +28898,17 @@ PrefabInstance:
       addedObject: {fileID: 1623992714}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
       insertIndex: -1
+<<<<<<< Updated upstream
       addedObject: {fileID: 1623992719}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1623992718}
+=======
+      addedObject: {fileID: 1623992720}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1623992719}
+>>>>>>> Stashed changes
   m_SourcePrefab: {fileID: 100100000, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
 --- !u!1 &503481230
 GameObject:
@@ -78793,7 +78800,11 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   debugLogs: 0
+<<<<<<< Updated upstream
 --- !u!114 &1005984205
+=======
+--- !u!114 &1005984207
+>>>>>>> Stashed changes
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -78811,8 +78822,11 @@ MonoBehaviour:
   clashStateName: Clash
   requireBothAttacking: 1
   clashCooldown: 0.5
+<<<<<<< Updated upstream
   clashPushbackDistance: 0.6
   clashPushbackDuration: 0.2
+=======
+>>>>>>> Stashed changes
   debugLogs: 0
 --- !u!1001 &1008312861
 PrefabInstance:
@@ -106032,7 +106046,11 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.95
   m_Center: {x: 0.0000001122306, y: 0.5, z: 0.0013782595}
+<<<<<<< Updated upstream
 --- !u!114 &1623992718
+=======
+--- !u!114 &1623992719
+>>>>>>> Stashed changes
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -106046,7 +106064,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineImpulseSource
   ImpulseDefinition:
     ImpulseChannel: 1
+<<<<<<< Updated upstream
     ImpulseShape: 3
+=======
+    ImpulseShape: 2
+>>>>>>> Stashed changes
     CustomImpulseShape:
       serializedVersion: 2
       m_Curve: []
@@ -106084,8 +106106,13 @@ MonoBehaviour:
     DissipationMode: 2
     DissipationDistance: 100
     PropagationSpeed: 343
+<<<<<<< Updated upstream
   DefaultVelocity: {x: 0.08, y: -0.8, z: 0}
 --- !u!114 &1623992719
+=======
+  DefaultVelocity: {x: 0, y: -0.5, z: 0}
+--- !u!114 &1623992720
+>>>>>>> Stashed changes
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -106108,8 +106135,13 @@ MonoBehaviour:
   sfxContainer: {fileID: 580429935}
   clashVFX: []
   moveVFXToImpactPoint: 1
+<<<<<<< Updated upstream
   impulseSource: {fileID: 1623992718}
   playerMovement: {fileID: 0}
+=======
+  impulseSource: {fileID: 1623992719}
+  clashShakeStrength: 1
+>>>>>>> Stashed changes
   debugLogs: 0
 --- !u!1 &1624633886
 GameObject:
@@ -160746,7 +160778,11 @@ PrefabInstance:
       addedObject: {fileID: 1005984204}
     - targetCorrespondingSourceObject: {fileID: 641768647866812363, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       insertIndex: -1
+<<<<<<< Updated upstream
       addedObject: {fileID: 1005984205}
+=======
+      addedObject: {fileID: 1005984207}
+>>>>>>> Stashed changes
   m_SourcePrefab: {fileID: 100100000, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
 --- !u!1001 &2142153969
 PrefabInstance:
