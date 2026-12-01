@@ -1,3 +1,4 @@
+using Unity.Cinemachine;
 using UnityEngine;
 
 namespace MolimoByLulucaGameDev
@@ -28,6 +29,12 @@ namespace MolimoByLulucaGameDev
                  "estiver preso a um osso do escudo e quiseres que fique lá).")]
         [SerializeField] private bool moveVFXToImpactPoint = true;
 
+        [Header("Camera Shake (Cinemachine Impulse)")]
+        [Tooltip("Componente CinemachineImpulseSource no escudo (no mesmo GameObject deste componente). " +
+                 "Gera o tremor da câmara em cada impacto durante o block. Se ficar vazio, é resolvido " +
+                 "automaticamente neste GameObject.")]
+        [SerializeField] private CinemachineImpulseSource impulseSource;
+
         [Header("Shield Impact (elemento +)")]
         [Tooltip("Variações de som de impacto no escudo. Só toca quando o Player está em Block.")]
         [SerializeField] private SoundData[] shieldImpactSounds;
@@ -57,6 +64,7 @@ namespace MolimoByLulucaGameDev
         {
             if (combat == null) combat = GetComponentInParent<PlayerCombat>();
             if (combat == null) combat = GetComponentInChildren<PlayerCombat>();
+            if (impulseSource == null) impulseSource = GetComponent<CinemachineImpulseSource>();
         }
 
         private void Start()
@@ -120,6 +128,7 @@ namespace MolimoByLulucaGameDev
 
             PlayImpactVFX(impactPoint);
             PlayRandomSound(impactPoint);
+            PlayImpactShake();
         }
 
         private bool IsAllowedLayer(int layer)
@@ -144,6 +153,23 @@ namespace MolimoByLulucaGameDev
 
             PlayImpactVFX(impactPoint);
             PlayRandomSound(impactPoint);
+            PlayImpactShake();
+        }
+
+        // ---------------------------------------------------------------
+        // CAMERA SHAKE (Cinemachine Impulse)
+        // ---------------------------------------------------------------
+
+        /// <summary>
+        /// Gera o tremor da câmara via CinemachineImpulseSource (no escudo) em cada impacto.
+        /// Chamado automaticamente nos impactos durante o block, mas também pode ser usado
+        /// por Animation Events. A câmara ativa precisa de um CinemachineImpulseListener.
+        /// </summary>
+        public void PlayImpactShake()
+        {
+            if (impulseSource == null) return;
+
+            impulseSource.GenerateImpulse();
         }
 
         // ---------------------------------------------------------------
