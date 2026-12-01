@@ -87,6 +87,12 @@ namespace MolimoByLulucaGameDev
         [Header("Roll Settings")]
         [SerializeField] private float rollSpeed = 10f;
         [SerializeField] private float rollDuration = 0.3f;
+
+        [Tooltip("Nome do STATE da animação de Roll no Animator. O movimento do Roll termina quando esta animação termina (ou é interrompida), em vez do timer fixo — evita o Player continuar a deslizar depois da animação de Roll acabar.")]
+        [SerializeField] private string rollStateName = "Roll";
+
+        [Tooltip("Ponto (0-1) da animação de Roll em que o movimento termina. 1 = no fim exato da animação.")]
+        [SerializeField, Range(0.1f, 1f)] private float rollEndNormalizedTime = 0.95f;
         [SerializeField] private float rollCooldown = 1.5f;
         [Tooltip("window of time in seconds is registar the Roll if pressionado in the ar little before aterrar.")]
         [SerializeField] private float rollInputBufferTime = 0.25f;
@@ -179,6 +185,8 @@ namespace MolimoByLulucaGameDev
         private Vector3 skidSlideDirection;
         private Vector3 lastSprintDirection;
         private int isRollingParameterHash;
+        private int rollStateHash;
+        private bool rollAnimationReached;
         private int isExhaustedParameterHash;
 
         private Collider[] playerSolidColliders;
@@ -295,6 +303,7 @@ namespace MolimoByLulucaGameDev
                 hasSkidTriggerParameter = HasAnimatorTriggerParameter(skidTriggerParameterHash);
                 isRollingParameterHash = Animator.StringToHash(isRollingParameterName);
                 isExhaustedParameterHash = Animator.StringToHash(isExhaustedParameterName);
+                rollStateHash = Animator.StringToHash(rollStateName);
             }
         }
 
@@ -1124,6 +1133,7 @@ namespace MolimoByLulucaGameDev
             isRolling = true;
             rollTimer = rollDuration;
             rollCooldownTimer = rollCooldown;
+            rollAnimationReached = false;
 
             isJumping = false;
             isFalling = false;
@@ -1172,6 +1182,32 @@ namespace MolimoByLulucaGameDev
         private void UpdateRollTimer()
         {
             if (!isRolling) return;
+
+            // O movimento do Roll termina com a ANIMAÇÃO de Roll (e não só no timer fixo):
+            // se rollDuration era maior que o clip, o Player continuava a deslizar
+            // depois de a animação já ter terminado.
+            if (rollStateHash != 0 && animator != null && animator.runtimeAnimatorController != null)
+            {
+                AnimatorStateInfo rollInfo = animator.GetCurrentAnimatorStateInfo(0);
+                bool inRollState = rollInfo.shortNameHash == rollStateHash;
+
+                if (!rollAnimationReached)
+                {
+                    if (inRollState) rollAnimationReached = true;
+                }
+                else if (!inRollState)
+                {
+                    // A animação de Roll foi interrompida — o movimento também para.
+                    EndRoll();
+                    return;
+                }
+                else if (rollInfo.normalizedTime >= rollEndNormalizedTime)
+                {
+                    // A animação de Roll terminou — o movimento também para.
+                    EndRoll();
+                    return;
+                }
+            }
 
             rollTimer -= Time.deltaTime;
             if (rollTimer <= 0f) EndRoll();
