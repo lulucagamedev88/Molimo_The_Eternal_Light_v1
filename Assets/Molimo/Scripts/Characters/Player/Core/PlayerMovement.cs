@@ -332,7 +332,12 @@ namespace MolimoByLulucaGameDev
 
         private void SyncRollCollisionExclusion()
         {
-            bool shouldExclude = isRolling && rollIgnoreLayers.value != 0;
+            // A exclusão é mantida ENQUANTO houver sobreposição com as layers ignoradas:
+            // se o Roll acaba em cima de um inimigo/obstáculo (Roll repentino para escapar
+            // de um ataque), restaurar excludeLayers nesse instante fazia o solver de física
+            // separar os colliders bruscamente — o Player era EMPURRADO e deslizava.
+            bool shouldExclude = rollIgnoreLayers.value != 0 &&
+                                 (isRolling || (rollExclusionApplied && IsStillOverlappingIgnoredLayers()));
 
             if (shouldExclude == rollExclusionApplied) return;
 
@@ -365,6 +370,36 @@ namespace MolimoByLulucaGameDev
             }
 
             rollExclusionApplied = shouldExclude;
+        }
+
+        private static readonly Collider[] s_overlapBuffer = new Collider[16];
+
+        // True se algum collider sólido do Player ainda estiver a tocar um collider das
+        // layers ignoradas pelo Roll. Usado para adiar a restauração do excludeLayers.
+        private bool IsStillOverlappingIgnoredLayers()
+        {
+            if (playerSolidColliders == null) return false;
+
+            for (int i = 0; i < playerSolidColliders.Length; i++)
+            {
+                Collider c = playerSolidColliders[i];
+                if (c == null || !c.enabled) continue;
+
+                Bounds b = c.bounds;
+                int count = Physics.OverlapBoxNonAlloc(
+                    b.center, b.extents * 0.9f, s_overlapBuffer,
+                    c.transform.rotation, rollIgnoreLayers, QueryTriggerInteraction.Ignore);
+
+                for (int j = 0; j < count; j++)
+                {
+                    Collider other = s_overlapBuffer[j];
+                    if (other == null) continue;
+                    if (other.attachedRigidbody == rb) continue;
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void ForceRemoveRollCollisionExclusion()
