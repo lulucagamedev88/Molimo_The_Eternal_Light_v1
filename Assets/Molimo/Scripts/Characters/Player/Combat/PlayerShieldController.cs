@@ -6,19 +6,23 @@ namespace MolimoByLulucaGameDev
     /// <summary>
     /// FONTE ÚNICA DE VERDADE do Block do Player.
     ///
-    /// Todo o estado de bloqueio vive aqui: isBlocking, duração, ativação do Collider
-    /// do escudo, trigger do Animator e facing durante o block. O PlayerCombat apenas
-    /// encaminha o input e consulta IsBlocking — não tem lógica de block própria.
+    /// Todo o estado de bloqueio vive aqui: isBlocking, duração, trigger do Animator
+    /// e facing durante o block. O PlayerCombat apenas encaminha o input e consulta
+    /// IsBlocking — não tem lógica de block própria.
     ///
     /// Colocar no MESMO GameObject do ShieldFeedbackController (o objecto do escudo,
     /// que tem o Collider). As referências resolvidas automaticamente se ficarem vazias.
     ///
+    /// COLLIDER DO ESCUDO: fica SEMPRE em Trigger (este componente força isTrigger=true
+    /// no Awake e NUNCA o alterna). O escudo não bloqueia nada fisicamente — quando um
+    /// golpe de inimigo toca o Player, a EnemyWeaponHitbox envia o dano ao PlayerHealth,
+    /// que consulta IsBlocking (forwarding: PlayerCombat → este componente) e decide:
+    ///
     /// Interação com golpes:
-    /// - Ataques básicos: o Collider sólido do escudo intercepta (OnCollisionEnter do
-    ///   ShieldFeedbackController toca SFX/VFX) e o PlayerHealth aplica a redução
-    ///   BlockDamageReduction sem knockdown.
-    /// - Impactos fortes (EnemyHeavyAttack): continuam a funcionar — o PlayerHealth
-    ///   deteta IsHeavyAttackActive e aplica a redução + KNOCKDOWN mesmo em block.
+    /// - Ataques básicos: PlayerHealth NÃO desconta vida (aplica a redução
+    ///   BlockDamageReduction sem knockdown) e o ShieldFeedbackController toca SFX/VFX.
+    /// - Impactos fortes (EnemyHeavyAttack): o PlayerHealth deteta IsHeavyAttackActive
+    ///   e aplica a redução + KNOCKDOWN mesmo em block.
     /// </summary>
     [DisallowMultipleComponent]
     public class PlayerShieldController : MonoBehaviour
@@ -36,8 +40,9 @@ namespace MolimoByLulucaGameDev
         [Tooltip("PlayerHaptics — feedback háptico no início do block.")]
         [SerializeField] private PlayerHaptics playerHaptics;
 
-        [Tooltip("Collider do escudo. Em Block fica SÓLIDO (isTrigger=false) para interceptar golpes; " +
-                 "fora do Block volta a Trigger (não interfere com a física do player).")]
+        [Tooltip("Collider do escudo. Fica SEMPRE em Trigger (isTrigger=true) — este componente " +
+                 "força-o no Awake e nunca o alterna. O escudo não bloqueia fisicamente: o sinal " +
+                 "de dano vai sempre ao PlayerHealth, que decide pelo estado de block.")]
         [SerializeField] private Collider shieldCollider;
 
         [Header("Block Settings")]
@@ -105,11 +110,11 @@ namespace MolimoByLulucaGameDev
             if (combat == null)
                 Debug.LogWarning("[Shield] PlayerCombat não encontrado nos pais — o block não consegue cancelar ataques.", this);
             if (shieldCollider == null)
-                Debug.LogWarning("[Shield] Sem Collider — o escudo não consegue interceptar golpes. " +
-                                 "Coloca este componente no objecto que tem o Collider do escudo.", this);
+                Debug.LogWarning("[Shield] Sem Collider — o escudo não consegue reportar impactos " +
+                                 "(SFX/VFX). Coloca este componente no objecto que tem o Collider do escudo.", this);
 
-            // Fora do block o Collider é Trigger: não interfere com a física do player
-            // nem com outros colisores. O block é que o torna sólido.
+            // Collider do escudo SEMPRE em Trigger: nunca é sólido, nunca é alternado.
+            // O bloqueio de dano é lógico (PlayerHealth + IsBlocking), não físico.
             if (shieldCollider != null)
                 shieldCollider.isTrigger = true;
         }
@@ -229,15 +234,14 @@ namespace MolimoByLulucaGameDev
             if (playerHaptics != null)
                 playerHaptics.PlayBlockStart();
 
-            // ATIVA o Collider: sólido (isTrigger=false) para interceptar golpes.
-            if (shieldCollider != null)
-                shieldCollider.isTrigger = false;
+            // NOTA: o Collider do escudo NÃO é alternado — fica sempre em Trigger.
+            // O bloqueio é lógico (PlayerHealth consulta IsBlocking), não físico.
 
             if (animator != null && hasBlockTriggerParameter)
                 animator.SetTrigger(blockTriggerHash);
 
             if (debugLogs)
-                Debug.Log("[Shield] Block INICIADO — Collider do escudo SÓLIDO.", this);
+                Debug.Log("[Shield] Block INICIADO — bloqueio lógico ativo (Collider continua em Trigger).", this);
         }
 
         private void EndBlock()
@@ -245,15 +249,11 @@ namespace MolimoByLulucaGameDev
             isBlocking = false;
             blockTimer = 0f;
 
-            // DESATIVA o Collider: volta a Trigger.
-            if (shieldCollider != null)
-                shieldCollider.isTrigger = true;
-
             if (brain != null)
                 brain.SetMovementInputLocked(false);
 
             if (debugLogs)
-                Debug.Log("[Shield] Block TERMINADO — Collider do escudo em Trigger.", this);
+                Debug.Log("[Shield] Block TERMINADO.", this);
         }
 
         /// <summary>Cancela o block (morte, escudo retirado, combat desativado, Disable).</summary>
