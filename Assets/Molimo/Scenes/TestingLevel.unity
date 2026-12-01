@@ -21310,7 +21310,7 @@ MonoBehaviour:
   playerClashStateName: K_Clash_01
   enemyClashStateName: Sat_Clash
   requireBothAttacking: 1
-  clashCooldown: 0.5
+  clashCooldown: 1
   rescanInterval: 2
   debugLogs: 0
 --- !u!1001 &420045813
@@ -36402,7 +36402,7 @@ MonoBehaviour:
     DissipationMode: 2
     DissipationDistance: 100
     PropagationSpeed: 343
-  DefaultVelocity: {x: 0.1, y: -0.4, z: 0}
+  DefaultVelocity: {x: 0.06, y: -0.2, z: 0}
 --- !u!114 &657599897
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -36438,10 +36438,10 @@ MonoBehaviour:
   chaseSpeed: 5
   chaseAnimationSpeedFallback: 2
   detectionRadius: 10
-  attackRadius: 2.3
-  distanceToPlayer: 2
+  attackRadius: 2.5
+  distanceToPlayer: 2.3
   attackPrecisionRadius: 1.5
-  attackCooldown: 0.05
+  attackCooldown: 0.1
   attackFrames: 24
   fallbackFrameRate: 24
   attack1MotionSpeed: 2
@@ -36465,6 +36465,7 @@ MonoBehaviour:
   deathStateName: Sat_Death
   hurtParameterName: Hurt
   deathParameterName: Death
+  cancelAttackOnHurt: 1
   maxHealth: 2000
   impulseSource: {fileID: 657599896}
   audioSource: {fileID: 657599900}
@@ -155675,16 +155676,16 @@ PrefabInstance:
       addedObject: {fileID: 657599897}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 657599896}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 657599900}
+      addedObject: {fileID: 657599902}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 657599901}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 657599902}
+      addedObject: {fileID: 657599896}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 657599900}
     - targetCorrespondingSourceObject: {fileID: 641768647866812363, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1005984204}
