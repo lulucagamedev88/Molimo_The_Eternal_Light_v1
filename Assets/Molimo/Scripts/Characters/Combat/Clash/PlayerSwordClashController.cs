@@ -18,7 +18,9 @@ namespace MolimoByLulucaGameDev
     ///   2) INTERROMPER o ataque em CÓDIGO (IClashInterruptible — PlayerCombat);
     ///   3) FEEDBACK mundial do Clash: SOM + VFX de faíscas + camera shake no ponto de
     ///     impacto (só este componente toca o feedback — o EnemySwordClashController
-    ///     trata apenas da animação/interrupção do enemy, para não duplicar efeitos).
+    ///     trata apenas da animação/interrupção do enemy, para não duplicar efeitos);
+    ///   4) REPULSÃO: empurrão leve no Player (PlayerMovement.ApplyClashPushback) que
+    ///     separa os dois lutadores no fim do Clash.
     ///
     /// O lado do enemy reage por si próprio via EnemySwordClashController na arma dele.
     /// </summary>
@@ -64,13 +66,17 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private bool moveVFXToImpactPoint = true;
 
         [Header("Camera Shake (Cinemachine Impulse)")]
-        [Tooltip("Componente CinemachineImpulseSource (neste objecto ou num filho). O tremor é " +
+        [Tooltip("CinemachineImpulseSource (neste objecto ou num filho). O tremor é " +
                  "gerado NO PONTO DE IMPACTO do Clash (GenerateImpulseAt), por isso a câmara " +
                  "sente o shake de acordo com a distância real ao impacto. Vazio = resolvido " +
                  "automaticamente; a câmara ativa precisa de um CinemachineImpulseListener. " +
                  "A amplitude/forma/duração do tremor configuram por inteiro no próprio " +
                  "CinemachineImpulseSource (Impulse Shape, Duration, Amplitude, Velocity).")]
         [SerializeField] private CinemachineImpulseSource impulseSource;
+
+        [Tooltip("PlayerMovement do Player — aplica a repulsão do Clash (empurrão que separa " +
+                 "os dois lutadores). Vazio = resolvido automaticamente nos pais.")]
+        [SerializeField] private PlayerMovement playerMovement;
 
         [Header("Debug")]
         [SerializeField] private bool debugLogs = false;
@@ -93,10 +99,13 @@ namespace MolimoByLulucaGameDev
             if (animator == null) animator = GetComponentInParent<Animator>();
             if (impulseSource == null) impulseSource = GetComponent<CinemachineImpulseSource>();
             if (impulseSource == null) impulseSource = GetComponentInChildren<CinemachineImpulseSource>();
+            if (playerMovement == null) playerMovement = GetComponentInParent<PlayerMovement>();
 
             if (weaponHitBox == null)
                 Debug.LogWarning($"[{nameof(PlayerSwordClashController)}] WeaponHitBox não encontrado — " +
                                  "o Clash não consegue validar a janela de ataque do Player.", this);
+            if (playerMovement == null)
+                Debug.LogWarning($"[{nameof(PlayerSwordClashController)}] PlayerMovement não encontrado nos pais — sem repulsão do Clash.", this);
             if (animator == null)
                 Debug.LogWarning($"[{nameof(PlayerSwordClashController)}] Animator não encontrado nos pais — sem animação de Clash.", this);
 
@@ -186,6 +195,10 @@ namespace MolimoByLulucaGameDev
             PlayClashSound(clashPoint);
             PlayClashVFX(clashPoint);
             PlayClashShake(clashPoint);
+
+            // Repulsão: empurrão leve que separa os dois lutadores (PlayerMovement).
+            if (playerMovement != null)
+                playerMovement.ApplyClashPushback(enemyHit.transform.root.position);
 
             // Animação + interrupção do SEU lado.
             PlayClashReaction(enemyHit, clashPoint);
