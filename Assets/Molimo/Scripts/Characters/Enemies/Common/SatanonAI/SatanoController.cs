@@ -155,6 +155,10 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private string hurtParameterName = "Hurt";
         [Tooltip("Parâmetro Trigger da Death (usado por Die()).")]
         [SerializeField] private string deathParameterName = "Death";
+        [Tooltip("Se um hit cancela o ataque em curso (recomendado): solta a trava física e retoma a IA " +
+                 "logo que a animação de Hurt acabe, em vez de ficar parado até ao fim do golpe cancelado " +
+                 "(que podia ser 2s num combo ou 3.7s na sequência Combo1+Combo2).")]
+        [SerializeField] private bool cancelAttackOnHurt = true;
 
         [Header("Health Settings")]
         [Tooltip("Vida máxima do Satanon. A arma do Player causa dano via IDamageable.")]
@@ -529,6 +533,11 @@ namespace MolimoByLulucaGameDev
                 // para o recuo ter efeito durante o stagger.
                 if (physicsLocked)
                     SetPhysicsLock(false);
+
+                // O cooldown também corre durante o stagger — senão ficava congelado
+                // enquanto o KnockbackReceiver durar e a recuperação alongava sem motivo.
+                if (attackCooldownTimer > 0f)
+                    attackCooldownTimer -= Time.fixedDeltaTime;
 
                 ApplyStopMovement();
                 UpdateAnimator();
@@ -955,6 +964,13 @@ namespace MolimoByLulucaGameDev
         public void TriggerHurt()
         {
             if (isDead) return;
+
+            // Um hit recebido cancela o ataque em curso: sem isto o código ficava preso no
+            // estado Attack até attackMinDuration acabar (até 3.67s na cadeia de combos) com
+            // o Satanon parado em Idle2 — o animator já tinha saído de Hurt há muito.
+            if (cancelAttackOnHurt && state == SatanoState.Attack)
+                InterruptAttack();
+
             if (animator != null && hasHurt)
                 animator.SetTrigger(hurtHash);
         }
