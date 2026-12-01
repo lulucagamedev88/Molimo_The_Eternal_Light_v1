@@ -17741,7 +17741,7 @@ Transform:
   m_LocalScale: {x: 2.32, y: 2.32, z: 2.32}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 657599895}
+  m_Father: {fileID: 2132246473}
   m_LocalEulerAnglesHint: {x: -90, y: 0, z: -350}
 --- !u!1 &256647262
 GameObject:
@@ -28882,10 +28882,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2132246473}
+    m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
       insertIndex: -1
@@ -28898,17 +28895,10 @@ PrefabInstance:
       addedObject: {fileID: 1623992714}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
       insertIndex: -1
-<<<<<<< Updated upstream
       addedObject: {fileID: 1623992719}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1623992718}
-=======
-      addedObject: {fileID: 1623992720}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1623992719}
->>>>>>> Stashed changes
   m_SourcePrefab: {fileID: 100100000, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
 --- !u!1 &503481230
 GameObject:
@@ -41340,6 +41330,11 @@ MonoBehaviour:
   attackSafetyMargin: 0.5
   weaponHitbox: {fileID: 1005984204}
   swordVFX: {fileID: 255916967}
+  vfxSwordObject: {fileID: 2132246472}
+  swordVfxRotationAttack1: {x: -90, y: 0, z: -270}
+  swordVfxRotationAttack2: {x: -17.3, y: 90, z: -350}
+  swordVfxRotationCombo1: {x: -17.3, y: 90, z: -351}
+  swordVfxRotationCombo2: {x: 70, y: 250, z: -186}
   hurtStateName: Sat_Hurt
   deathStateName: Sat_Death
   hurtParameterName: Hurt
@@ -41746,7 +41741,8 @@ Transform:
   m_LocalPosition: {x: 0, y: -1.405, z: -0.125}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 2132246473}
   m_Father: {fileID: 1005984201}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &671005365
@@ -78800,11 +78796,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   debugLogs: 0
-<<<<<<< Updated upstream
 --- !u!114 &1005984205
-=======
---- !u!114 &1005984207
->>>>>>> Stashed changes
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -78822,11 +78814,8 @@ MonoBehaviour:
   clashStateName: Clash
   requireBothAttacking: 1
   clashCooldown: 0.5
-<<<<<<< Updated upstream
   clashPushbackDistance: 0.6
   clashPushbackDuration: 0.2
-=======
->>>>>>> Stashed changes
   debugLogs: 0
 --- !u!1001 &1008312861
 PrefabInstance:
@@ -106046,11 +106035,7 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.95
   m_Center: {x: 0.0000001122306, y: 0.5, z: 0.0013782595}
-<<<<<<< Updated upstream
 --- !u!114 &1623992718
-=======
---- !u!114 &1623992719
->>>>>>> Stashed changes
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -106064,11 +106049,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineImpulseSource
   ImpulseDefinition:
     ImpulseChannel: 1
-<<<<<<< Updated upstream
     ImpulseShape: 3
-=======
-    ImpulseShape: 2
->>>>>>> Stashed changes
     CustomImpulseShape:
       serializedVersion: 2
       m_Curve: []
@@ -106106,13 +106087,8 @@ MonoBehaviour:
     DissipationMode: 2
     DissipationDistance: 100
     PropagationSpeed: 343
-<<<<<<< Updated upstream
   DefaultVelocity: {x: 0.08, y: -0.8, z: 0}
 --- !u!114 &1623992719
-=======
-  DefaultVelocity: {x: 0, y: -0.5, z: 0}
---- !u!114 &1623992720
->>>>>>> Stashed changes
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -106135,13 +106111,8 @@ MonoBehaviour:
   sfxContainer: {fileID: 580429935}
   clashVFX: []
   moveVFXToImpactPoint: 1
-<<<<<<< Updated upstream
   impulseSource: {fileID: 1623992718}
   playerMovement: {fileID: 0}
-=======
-  impulseSource: {fileID: 1623992719}
-  clashShakeStrength: 1
->>>>>>> Stashed changes
   debugLogs: 0
 --- !u!1 &1624633886
 GameObject:
@@ -160379,12 +160350,12 @@ GameObject:
   m_Component:
   - component: {fileID: 2132246473}
   m_Layer: 6
-  m_Name: VFXSword
+  m_Name: VFX_Sat_Sword
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &2132246473
 Transform:
   m_ObjectHideFlags: 0
@@ -160397,8 +160368,9 @@ Transform:
   m_LocalPosition: {x: -0, y: 0.499, z: -0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1623992709}
+  m_Children:
+  - {fileID: 255916969}
+  m_Father: {fileID: 671005364}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &2139746551
 PrefabInstance:
@@ -160740,9 +160712,6 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
-      insertIndex: 0
-      addedObject: {fileID: 255916969}
-    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       insertIndex: 1
       addedObject: {fileID: 565520184}
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
@@ -160778,11 +160747,7 @@ PrefabInstance:
       addedObject: {fileID: 1005984204}
     - targetCorrespondingSourceObject: {fileID: 641768647866812363, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       insertIndex: -1
-<<<<<<< Updated upstream
       addedObject: {fileID: 1005984205}
-=======
-      addedObject: {fileID: 1005984207}
->>>>>>> Stashed changes
   m_SourcePrefab: {fileID: 100100000, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
 --- !u!1001 &2142153969
 PrefabInstance:
