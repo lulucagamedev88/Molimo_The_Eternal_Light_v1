@@ -70572,6 +70572,9 @@ PrefabInstance:
       addedObject: {fileID: 1219763530}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 29c93ade9858a314f821f5cc1f1dc7b3, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 1219763532}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 29c93ade9858a314f821f5cc1f1dc7b3, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 1219763529}
   m_SourcePrefab: {fileID: 100100000, guid: 29c93ade9858a314f821f5cc1f1dc7b3, type: 3}
 --- !u!1 &922757563
@@ -72442,7 +72445,6 @@ MonoBehaviour:
   attack1TriggerName: Attack1
   attack2TriggerName: Attack2
   comboTriggerName: Combo
-  blockTriggerName: IsBlock
   dashAttackTriggerName: DashAttack
   locomotionStateName: Locomotion
   inputBufferDuration: 0.15
@@ -72502,14 +72504,9 @@ MonoBehaviour:
   dashMaxDuration: 0.5
   dashAttackMinDistance: 3
   ghostTrail: {fileID: 976523153}
-  playerVFX: {fileID: 0}
-  playerHaptics: {fileID: 0}
-  blockDuration: 0.5
-  shieldCollider: {fileID: 1931153427}
-  blockDamageReduction: 0.7
-  faceClosestEnemyOnBlockStart: 1
-  keepFacingEnemyDuringBlock: 1
-  blockFacingSlerpSpeed: 20
+  playerVFX: {fileID: 976523148}
+  playerHaptics: {fileID: 976523155}
+  shield: {fileID: 1219763532}
 --- !u!114 &976523136
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -86168,6 +86165,30 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.6586872, y: 0.94436526, z: 0.22778727}
   m_Center: {x: -0.0000001267967, y: -0.05780901, z: 0.08179388}
+--- !u!114 &1219763532
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1219763523}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27686b69df5fc444ea3488beaf349766, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.PlayerShieldController
+  combat: {fileID: 976523135}
+  brain: {fileID: 976523139}
+  animator: {fileID: 976523152}
+  playerHaptics: {fileID: 976523155}
+  shieldCollider: {fileID: 1219763530}
+  blockDuration: 0.5
+  blockDamageReduction: 0.7
+  blockTriggerName: IsBlock
+  faceClosestEnemyOnBlockStart: 1
+  keepFacingEnemyDuringBlock: 1
+  blockFacingSlerpSpeed: 20
+  debugLogs: 0
 --- !u!4 &1221725551 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6350536906506831557, guid: 6a21bcdc97a92c34690ee95129a7cd85, type: 3}
