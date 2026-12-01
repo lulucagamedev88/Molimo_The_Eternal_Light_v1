@@ -196,7 +196,7 @@ namespace MolimoByLulucaGameDev
             if (animator != null)
             {
                 animator.SetTrigger(_clashTriggerHash);
-                StartCoroutine(ClashWatchdog(weaponHitBox, enemyHit));
+                StartCoroutine(ClashWatchdog());
             }
 
             GetComponentInParent<IClashInterruptible>()?.InterruptAttack();
@@ -209,7 +209,7 @@ namespace MolimoByLulucaGameDev
         // não ser consumido: fica ARMADO e o Clash só acontecia no PRÓXIMO ataque (por isso o
         // som tocava e o Clash aparecia só depois). O watchdog desarma o trigger e força o
         // state de Clash se os dois ainda estiverem a meio do golpe.
-        private IEnumerator ClashWatchdog(WeaponHitBox ownHit, EnemyWeaponHitbox otherHit)
+        private IEnumerator ClashWatchdog()
         {
             yield return null;
             yield return null;
@@ -224,15 +224,12 @@ namespace MolimoByLulucaGameDev
             if (current.shortNameHash == _clashStateHash || next.shortNameHash == _clashStateHash)
                 yield break; // o Clash está a tocar (ou a entrar) — tudo certo.
 
-            // O Trigger não foi consumido: desarmar para não disparar num ataque futuro...
+            // O Trigger não foi consumido: desarmar para não disparar num ataque futuro e
+            // forçar o Clash AGORA. O watchdog só corre depois de um Clash JÁ VALIDADO no
+            // impacto — re-validar as janelas aqui falharia em silêncio (fecham em poucas
+            // frames) e matava a animação do Player.
             animator.ResetTrigger(_clashTriggerHash);
-
-            // ...e forçar o Clash AGORA se os dois golpes ainda estiverem activos.
-            if (requireBothAttacking && ownHit != null && otherHit != null &&
-                ownHit.IsHitWindowActive && otherHit.IsActive)
-            {
-                animator.Play(_clashStateHash, 0, 0f);
-            }
+            animator.Play(_clashStateHash, 0, 0f);
         }
 
         // ---------------------------------------------------------------
