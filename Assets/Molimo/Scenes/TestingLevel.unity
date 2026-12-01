@@ -4100,7 +4100,6 @@ Transform:
   - {fileID: 1272744222}
   - {fileID: 503481231}
   - {fileID: 1507994177}
-  - {fileID: 418811763}
   - {fileID: 197364000}
   - {fileID: 844925722}
   - {fileID: 76344519}
@@ -21259,60 +21258,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4179063063659540, guid: 2084bb887da0385408a002be60121750, type: 3}
   m_PrefabInstance: {fileID: 422601925}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &418811762
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 418811763}
-  - component: {fileID: 418811764}
-  m_Layer: 0
-  m_Name: SwordClash_Manager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &418811763
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 418811762}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 153848844}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &418811764
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 418811762}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 159ed284dc8941d459af1d9ec99ffee3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.SwordClashController
-  clashSounds:
-  - {fileID: 11400000, guid: c0f419d7bb07cd7468ecca49ebb04a56, type: 2}
-  sfxContainer: {fileID: 580429935}
-  clashTriggerName: Clash
-  playerClashStateName: K_Clash_01
-  enemyClashStateName: Clash
-  requireBothAttacking: 1
-  clashCooldown: 1
-  rescanInterval: 2
-  debugLogs: 0
 --- !u!1001 &420045813
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -24030,6 +23975,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1623992714}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1623992719}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1623992718}
   m_SourcePrefab: {fileID: 100100000, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
 --- !u!1 &503481230
 GameObject:
@@ -36673,9 +36624,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f655bbf621f67664bacb98b77e521c73, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.EnemyHeavyAttack
-  heavyAttackNames:
-  - Attack2
-  - Combo1
+  heavyAttackNames: []
   debugLogs: 0
 --- !u!4 &662003808 stripped
 Transform:
@@ -73912,11 +73861,30 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 442dd8430e3553149a914be0aceb3ed2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.EnemyWeaponHitbox
-  owner: {fileID: 0}
-  damage: 20
+  owner: {fileID: 657599895}
+  damage: 15
   targetLayers:
     serializedVersion: 2
     m_Bits: 8
+  debugLogs: 0
+--- !u!114 &1005984205
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1005984200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bef7dfd0ca2783143acb89ca418001ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.EnemySwordClashController
+  weaponHitbox: {fileID: 1005984204}
+  animator: {fileID: 657599894}
+  clashTriggerName: Clash
+  clashStateName: Clash
+  requireBothAttacking: 1
+  clashCooldown: 0.5
   debugLogs: 0
 --- !u!1001 &1008312861
 PrefabInstance:
@@ -101136,6 +101104,84 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.95
   m_Center: {x: 0.0000001122306, y: 0.5, z: 0.0013782595}
+--- !u!114 &1623992718
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1623992708}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 180ecf9b41d478f468eb3e9083753217, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineImpulseSource
+  ImpulseDefinition:
+    ImpulseChannel: 1
+    ImpulseShape: 3
+    CustomImpulseShape:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    ImpulseDuration: 0.1
+    ImpulseType: 0
+    DissipationRate: 0.25
+    RawSignal: {fileID: 0}
+    AmplitudeGain: 1
+    FrequencyGain: 1
+    RepeatMode: 0
+    Randomize: 1
+    TimeEnvelope:
+      AttackShape:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      DecayShape:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      AttackTime: 0
+      SustainTime: 0.2
+      DecayTime: 0.7
+      ScaleWithImpact: 1
+      HoldForever: 0
+    ImpactRadius: 100
+    DirectionMode: 0
+    DissipationMode: 2
+    DissipationDistance: 100
+    PropagationSpeed: 343
+  DefaultVelocity: {x: 0.08, y: -0.8, z: 0}
+--- !u!114 &1623992719
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1623992708}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f5f6e539569e8b4284389079fea83fa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.PlayerSwordClashController
+  weaponHitBox: {fileID: 1623992712}
+  animator: {fileID: 976523152}
+  clashTriggerName: Clash
+  clashStateName: K_Clash_01
+  requireBothAttacking: 1
+  clashCooldown: 0.5
+  clashSounds:
+  - {fileID: 11400000, guid: c0f419d7bb07cd7468ecca49ebb04a56, type: 2}
+  sfxContainer: {fileID: 580429935}
+  clashVFX: []
+  moveVFXToImpactPoint: 1
+  impulseSource: {fileID: 1623992718}
+  debugLogs: 0
 --- !u!1 &1624633886
 GameObject:
   m_ObjectHideFlags: 0
@@ -155766,6 +155812,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 641768647866812363, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1005984204}
+    - targetCorrespondingSourceObject: {fileID: 641768647866812363, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1005984205}
   m_SourcePrefab: {fileID: 100100000, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
 --- !u!1001 &2142153969
 PrefabInstance:

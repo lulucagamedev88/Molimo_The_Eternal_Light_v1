@@ -162,6 +162,12 @@ namespace MolimoByLulucaGameDev
 
         [SerializeField] private PlayerHaptics playerHaptics;
 
+        [Tooltip("WeaponHitBox do Player — a janela de hit é FECHADA aqui quando o ataque é " +
+                 "cancelado (Clash, block, troca de arma). Sem isto, um ataque interrompido " +
+                 "deixava IsHitWindowActive true e o collider da espada ligado, e o Clash " +
+                 "validava golpes que já não existiam. Resolve-se automaticamente se ficar vazio.")]
+        [SerializeField] private WeaponHitBox weaponHitBox;
+
         [Tooltip("Controlador do escudo — FONTE ÚNICA DE VERDADE do Block (isBlocking, duração, " +
                  "Collider do escudo, trigger IsBlock, facing). Resolve-se automaticamente se ficar vazio.")]
         [SerializeField] private PlayerShieldController shield;
@@ -259,6 +265,8 @@ namespace MolimoByLulucaGameDev
             if (playerHaptics == null) playerHaptics = GetComponent<PlayerHaptics>();
             if (playerHaptics == null) playerHaptics = GetComponentInParent<PlayerHaptics>();
             if (playerHaptics == null) playerHaptics = GetComponentInChildren<PlayerHaptics>(true);
+
+            if (weaponHitBox == null) weaponHitBox = GetComponentInChildren<WeaponHitBox>(true);
 
             InitializeAnimatorParameters();
             ValidateCombatAnimatorParameters();
@@ -1195,6 +1203,13 @@ namespace MolimoByLulucaGameDev
             bool wasAttacking = isAttacking;
 
             ResetAttackState();
+
+            // Fecha a janela de hit no cancelamento: um ataque interrompido (Clash, block,
+            // troca de arma) nunca recebe o AE_EndAttack da animação, e a janela ficava
+            // PRESA ABERTA — IsHitWindowActive mentia, o collider da espada ficava ligado
+            // e o Clash (dos dois lados) validava golpes que já não existiam.
+            if (weaponHitBox != null && weaponHitBox.IsHitWindowActive)
+                weaponHitBox.DisableHit();
 
             if (animator == null) return;
 
