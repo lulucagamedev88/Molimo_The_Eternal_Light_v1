@@ -658,7 +658,8 @@ namespace MolimoByLulucaGameDev
             if (rb != null) rb.rotation = rotation;
         }
 
-        private void FaceTarget()
+        /// <summary>Primitiva de rotação para o melhor alvo (ataque e block — o PlayerShieldController também a usa).</summary>
+        public void FaceTarget()
         {
             Transform target = GetBestTarget();
             if (target == null) return;
