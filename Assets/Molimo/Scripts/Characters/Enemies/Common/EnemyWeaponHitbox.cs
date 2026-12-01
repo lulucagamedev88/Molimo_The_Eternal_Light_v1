@@ -190,11 +190,11 @@ namespace MolimoByLulucaGameDev
 
             health.TakeDamage(damage, _ownerObject, isHeavy);
 
-            // Som de impacto do escudo: a arma bateu no Player e ele está em block.
+            // Som + VFX (faíscas) de impacto do escudo: a arma bateu no Player e ele está em block.
             if (health.IsBlocking)
             {
-                ShieldSoundController shieldSound = health.GetComponentInChildren<ShieldSoundController>();
-                shieldSound?.PlayBlockedImpact(hitPoint);
+                ShieldFeedbackController shieldFeedback = health.GetComponentInChildren<ShieldFeedbackController>();
+                shieldFeedback?.PlayBlockedImpact(hitPoint);
             }
 
             if (debugLogs)
