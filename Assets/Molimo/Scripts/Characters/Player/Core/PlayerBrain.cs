@@ -83,6 +83,9 @@ namespace MolimoByLulucaGameDev
         public bool IsInCombat => isInCombat;
         public bool IsKnockedDown => isKnockedDown;
         public bool IsMovementLocked => isMovementLocked;
+        /// <summary>Estado de movimento do Player (usado para o recuo de block, knockdown, etc.).</summary>
+        public PlayerMovement MovementState => movementState;
+
         public bool IsExhausted => (movementState != null && movementState.IsExhausted);
         public bool IsSprinting => (movementState != null && movementState.IsSprinting);
         public bool IsGrounded => (movementState != null && movementState.IsGrounded);
