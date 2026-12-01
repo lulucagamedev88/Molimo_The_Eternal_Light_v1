@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.SoundData
   soundName: sd_sfx_sword_clash_01
   clip: {fileID: 8300000, guid: 053a4ef0bf673b54993c719520360f68, type: 3}
-  volume: 0.7
-  pitch: 1
-  pitchRandomness: 0.1
+  volume: 0.2
+  pitch: 0.9
+  pitchRandomness: 0
   loop: 0
   priority: 128
   mixerGroup: {fileID: 3468493071513692116, guid: 1b571bd4103a46d429c5e97d4046b989, type: 2}
