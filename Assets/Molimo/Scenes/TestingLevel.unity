@@ -36426,6 +36426,13 @@ MonoBehaviour:
   idleDuration: 1.5
   walkSpeed: 2.5
   maxDepenetrationVelocity: 2
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  groundProbeOriginHeight: 1
+  groundProbeDepth: 0.75
+  groundProbeAhead: 0.7
+  voidFallLimitY: -8
   playerTarget: {fileID: 976523129}
   playerTag: Player
   chaseSpeed: 5
@@ -36666,6 +36673,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.EnemyHeavyAttack
   heavyAttackNames:
   - Attack2
+  - Combo1
+  - Combo2
   debugLogs: 0
 --- !u!4 &662003808 stripped
 Transform:
@@ -47767,7 +47776,7 @@ Transform:
   m_GameObject: {fileID: 732964361}
   serializedVersion: 2
   m_LocalRotation: {x: 0.3420201, y: 0, z: 0, w: 0.9396927}
-  m_LocalPosition: {x: 0, y: 130.61, z: -155}
+  m_LocalPosition: {x: 0, y: 131.5, z: -155}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -70591,7 +70600,7 @@ Transform:
   m_GameObject: {fileID: 922757563}
   serializedVersion: 2
   m_LocalRotation: {x: 0.3420201, y: 0, z: 0, w: 0.9396927}
-  m_LocalPosition: {x: 0, y: 130.61, z: -155}
+  m_LocalPosition: {x: 0, y: 131.5, z: -155}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -100221,7 +100230,7 @@ Transform:
   m_GameObject: {fileID: 1607670093}
   serializedVersion: 2
   m_LocalRotation: {x: 0.3420201, y: 0, z: 0, w: 0.9396927}
-  m_LocalPosition: {x: 0, y: 130.61, z: -155}
+  m_LocalPosition: {x: 0, y: 131.5, z: -155}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -142263,7 +142272,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8048086076229228842, guid: 068d2a33691118c499de5799f191cb50, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 129.4273
+      value: 130.3173
       objectReference: {fileID: 0}
     - target: {fileID: 8048086076229228842, guid: 068d2a33691118c499de5799f191cb50, type: 3}
       propertyPath: m_LocalPosition.z
