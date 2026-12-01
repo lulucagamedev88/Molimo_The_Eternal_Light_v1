@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ffc5232cefc1853499de407589595565, type: 3}
-  m_Name: sd_shield_block_01
+  m_Name: sd_shield_impact_01
   m_EditorClassIdentifier: Molimo::MolimoByLulucaGameDev.SoundData
   soundName: sd_shield_block_01
   clip: {fileID: 8300000, guid: cc8704bd853c2c146849fc58db28946b, type: 3}
