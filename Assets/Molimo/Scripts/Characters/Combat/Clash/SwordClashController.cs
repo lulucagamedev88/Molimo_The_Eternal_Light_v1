@@ -117,12 +117,12 @@ namespace MolimoByLulucaGameDev
             int bound = 0;
 
             WeaponHitBox[] playerWeapons =
-                FindObjectsByType<WeaponHitBox>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+                FindObjectsByType<WeaponHitBox>(FindObjectsInactive.Exclude);
             for (int i = 0; i < playerWeapons.Length; i++)
                 bound += BindWeapon(playerWeapons[i], SwordClashRelay.ClashSide.Player);
 
             EnemyWeaponHitbox[] enemyWeapons =
-                FindObjectsByType<EnemyWeaponHitbox>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+                FindObjectsByType<EnemyWeaponHitbox>(FindObjectsInactive.Exclude);
             for (int i = 0; i < enemyWeapons.Length; i++)
                 bound += BindWeapon(enemyWeapons[i], SwordClashRelay.ClashSide.Enemy);
 
