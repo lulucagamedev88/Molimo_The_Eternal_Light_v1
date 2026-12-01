@@ -67,12 +67,10 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Componente CinemachineImpulseSource (neste objecto ou num filho). O tremor é " +
                  "gerado NO PONTO DE IMPACTO do Clash (GenerateImpulseAt), por isso a câmara " +
                  "sente o shake de acordo com a distância real ao impacto. Vazio = resolvido " +
-                 "automaticamente; a câmara ativa precisa de um CinemachineImpulseListener.")]
+                 "automaticamente; a câmara ativa precisa de um CinemachineImpulseListener. " +
+                 "A amplitude/forma/duração do tremor configuram por inteiro no próprio " +
+                 "CinemachineImpulseSource (Impulse Shape, Duration, Amplitude, Velocity).")]
         [SerializeField] private CinemachineImpulseSource impulseSource;
-
-        [Tooltip("Força do tremor de câmara no Clash (multiplica a velocidade do impulso; " +
-                 "a forma/duração configuram no próprio CinemachineImpulseSource).")]
-        [SerializeField, Min(0f)] private float clashShakeStrength = 1f;
 
         [Header("Debug")]
         [SerializeField] private bool debugLogs = false;
@@ -277,16 +275,16 @@ namespace MolimoByLulucaGameDev
         // ---------------------------------------------------------------
 
         /// <summary>
-        /// Gera o tremor da câmara NO PONTO DE IMPACTO do Clash (GenerateImpulseAt),
-        /// com a força 'Clash Shake Strength'. Chamado automaticamente em cada Clash,
-        /// mas também pode ser usado por Animation Events. A câmara ativa precisa de
-        /// um CinemachineImpulseListener.
+        /// Gera o tremor da câmara NO PONTO DE IMPACTO do Clash (GenerateImpulseAt).
+        /// A amplitude/forma/duração configuram por inteiro no próprio CinemachineImpulseSource.
+        /// Chamado automaticamente em cada Clash, mas também pode ser usado por Animation
+        /// Events. A câmara ativa precisa de um CinemachineImpulseListener.
         /// </summary>
         public void PlayClashShake(Vector3 impactPoint)
         {
             if (impulseSource == null) return;
 
-            impulseSource.GenerateImpulseAt(impactPoint, Vector3.one * clashShakeStrength);
+            impulseSource.GenerateImpulseAt(impactPoint, Vector3.one);
         }
 
         // ---------------------------------------------------------------
