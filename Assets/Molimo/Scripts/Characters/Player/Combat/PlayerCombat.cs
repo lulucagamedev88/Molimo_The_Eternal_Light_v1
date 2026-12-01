@@ -36,7 +36,6 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private string attack1TriggerName = "Attack1";
         [SerializeField] private string attack2TriggerName = "Attack2";
         [SerializeField] private string comboTriggerName = "Combo";
-        [SerializeField] private string blockTriggerName = "IsBlock";
         [Tooltip("Trigger do Animator que reproduz a animação dedicada do dash-attack com escudo.")]
         [SerializeField] private string dashAttackTriggerName = "DashAttack";
 
@@ -163,18 +162,9 @@ namespace MolimoByLulucaGameDev
 
         [SerializeField] private PlayerHaptics playerHaptics;
 
-        [Header("Block Settings")]
-        [SerializeField] private float blockDuration = 0.4f;
-        [SerializeField] private Collider shieldCollider;
-
-        [Tooltip("fraction of the damage REDUZIDA when the lock. 0 = none, 1 = imunidade total.")]
-        [Range(0f, 1f)]
-        [SerializeField] private float blockDamageReduction = 0.7f;
-
-        [SerializeField] private bool faceClosestEnemyOnBlockStart = true;
-        [SerializeField] private bool keepFacingEnemyDuringBlock = true;
-        [Tooltip("smoothing of the rotation during the Block. 0 = instant.")]
-        [SerializeField] private float blockFacingSlerpSpeed = 20f;
+        [Tooltip("Controlador do escudo — FONTE ÚNICA DE VERDADE do Block (isBlocking, duração, " +
+                 "Collider do escudo, trigger IsBlock, facing). Resolve-se automaticamente se ficar vazio.")]
+        [SerializeField] private PlayerShieldController shield;
 
         private PlayerBrain brain;
         private PlayerMovement movement;
@@ -211,15 +201,10 @@ namespace MolimoByLulucaGameDev
         private Vector3 dashDirection = Vector3.forward;
         private Collider dashTarget = null;
 
-        private bool isBlocking = false;
-        private float blockTimer = 0f;
-        private Transform currentBlockTarget = null;
-
         private int isAttackingParameterHash;
         private int attack1TriggerHash;
         private int attack2TriggerHash;
         private int comboTriggerHash;
-        private int blockTriggerHash;
         private int dashAttackTriggerHash;
         private int locomotionStateHash;
 
@@ -227,7 +212,6 @@ namespace MolimoByLulucaGameDev
         private bool hasAttack1TriggerParameter = false;
         private bool hasAttack2TriggerParameter = false;
         private bool hasComboTriggerParameter = false;
-        private bool hasBlockTriggerParameter = false;
         private bool hasDashAttackTriggerParameter = false;
 
         private static readonly Collider[] targetScanBuffer = new Collider[24];
@@ -237,21 +221,18 @@ namespace MolimoByLulucaGameDev
         public bool HasShield => hasShield;
         public bool IsAttacking => isAttacking;
         public int CurrentAttackStep => (int)currentStage;
-        public bool IsBlocking => isBlocking;
+        public bool IsBlocking => shield != null && shield.IsBlocking;
         public bool IsStepForwardActive => isStepForwardActive;
         public bool IsDashAttackActive => isDashAttackActive;
-        public float BlockDamageReduction => blockDamageReduction;
+        public float BlockDamageReduction => shield != null ? shield.BlockDamageReduction : 0.7f;
         public bool IsMashPenaltyActive => mashLockActive;
 
-        public Vector3 BlockFacingDirection
-        {
-            get
-            {
-                Vector3 fwd = transform.forward;
-                fwd.y = 0f;
-                return fwd.sqrMagnitude > 0.0001f ? fwd.normalized : Vector3.forward;
-            }
-        }
+        public Vector3 BlockFacingDirection => shield != null ? shield.BlockFacingDirection : transform.forward;
+
+        /// <summary>
+        /// Gates de entrada do block, consultados pelo PlayerShieldController (dono do block).
+        /// </summary>
+        public bool CanStartBlock => isInitialized && combatAllowed && (brain == null || brain.IsAlive);
 
         public void Initialize(PlayerBrain brainReference, Rigidbody rigidbody)
         {
@@ -283,7 +264,7 @@ namespace MolimoByLulucaGameDev
             ValidateCombatAnimatorParameters();
             InitializeInputSystem();
 
-            if (shieldCollider != null) shieldCollider.isTrigger = true;
+            if (shield == null) shield = GetComponentInChildren<PlayerShieldController>(true);
 
             EnsureStepForwardArrayShape();
 
@@ -300,7 +281,6 @@ namespace MolimoByLulucaGameDev
             attack1TriggerHash = Animator.StringToHash(attack1TriggerName);
             attack2TriggerHash = Animator.StringToHash(attack2TriggerName);
             comboTriggerHash = Animator.StringToHash(comboTriggerName);
-            blockTriggerHash = Animator.StringToHash(blockTriggerName);
             dashAttackTriggerHash = Animator.StringToHash(dashAttackTriggerName);
             locomotionStateHash = Animator.StringToHash(locomotionStateName);
         }
@@ -335,14 +315,12 @@ namespace MolimoByLulucaGameDev
             hasAttack1TriggerParameter = HasAnimatorParameter(attack1TriggerHash);
             hasAttack2TriggerParameter = HasAnimatorParameter(attack2TriggerHash);
             hasComboTriggerParameter = HasAnimatorParameter(comboTriggerHash);
-            hasBlockTriggerParameter = HasAnimatorParameter(blockTriggerHash);
             hasDashAttackTriggerParameter = HasAnimatorParameter(dashAttackTriggerHash);
 
             if (!hasIsAttackingParameter) Debug.LogWarning($"[Combat] parameter '{isAttackingParameterName}' does not exist in the Animator.", this);
             if (!hasAttack1TriggerParameter) Debug.LogWarning($"[Combat] parameter '{attack1TriggerName}' does not exist in the Animator.", this);
             if (!hasAttack2TriggerParameter) Debug.LogWarning($"[Combat] parameter '{attack2TriggerName}' does not exist in the Animator.", this);
             if (!hasComboTriggerParameter) Debug.LogWarning($"[Combat] parameter '{comboTriggerName}' does not exist in the Animator.", this);
-            if (!hasBlockTriggerParameter) Debug.LogWarning($"[Combat] parameter '{blockTriggerName}' does not exist in the Animator.", this);
             if (!hasDashAttackTriggerParameter) Debug.LogWarning($"[Combat] parameter '{dashAttackTriggerName}' does not exist in the Animator.", this);
         }
 
@@ -384,7 +362,10 @@ namespace MolimoByLulucaGameDev
         {
             hasShield = equipped;
             ApplyEquipmentState();
-            if (!hasShield) CancelBlock();
+
+            // O shield é o dono do block: sincroniza o equipamento com ele.
+            if (shield != null)
+                shield.SetHasShield(equipped);
         }
 
         public void SetCombatAllowed(bool allowed)
@@ -393,7 +374,7 @@ namespace MolimoByLulucaGameDev
             if (!allowed)
             {
                 CancelAttack();
-                CancelBlock();
+                if (shield != null) shield.CancelBlock();
                 rapidClickCount = 0;
             }
         }
@@ -434,14 +415,16 @@ namespace MolimoByLulucaGameDev
             if (!isInitialized) return;
             if (!hasWeapon && !hasShield) return;
 
+            if (shield == null) shield = GetComponentInChildren<PlayerShieldController>(true);
+            if (shield != null && shield.HasShield != hasShield)
+                shield.SetHasShield(hasShield);
+
             if (brain != null && !brain.IsAlive)
             {
                 CancelAttack();
-                CancelBlock();
+                if (shield != null) shield.CancelBlock();
                 return;
             }
-
-            if (isBlocking && !hasShield) CancelBlock();
 
             if (attackStartupGraceTimer > 0f)
                 attackStartupGraceTimer -= Time.deltaTime;
@@ -450,8 +433,6 @@ namespace MolimoByLulucaGameDev
             UpdateBufferedAttackInput();
             UpdateAttackSafetyTimeout();
             UpdateMovementLockTimer();
-            UpdateBlockFacing();
-            UpdateBlockTimer();
         }
 
         public void TickCombatPhysics()
@@ -688,10 +669,13 @@ namespace MolimoByLulucaGameDev
                 SetRotation(Quaternion.LookRotation(direction));
         }
 
-        private void FaceClosestEnemy(bool smooth)
+        /// <summary>
+        /// Primitiva de rotação partilhada (ataque e block). A DECISÃO de virar vive nos
+        /// chamadores (PlayerCombat para ataque, PlayerShieldController para block).
+        /// </summary>
+        public void FaceClosestEnemy(bool smooth, float slerpSpeed = 20f)
         {
             Transform target = GetClosestEnemy();
-            currentBlockTarget = target;
             if (target == null) return;
 
             Vector3 direction = target.position - transform.position;
@@ -700,8 +684,8 @@ namespace MolimoByLulucaGameDev
 
             Quaternion targetRotation = Quaternion.LookRotation(direction);
 
-            if (smooth && blockFacingSlerpSpeed > 0f)
-                SetRotation(Quaternion.Slerp(transform.rotation, targetRotation, blockFacingSlerpSpeed * Time.deltaTime));
+            if (smooth && slerpSpeed > 0f)
+                SetRotation(Quaternion.Slerp(transform.rotation, targetRotation, slerpSpeed * Time.deltaTime));
             else
                 SetRotation(targetRotation);
         }
@@ -888,7 +872,7 @@ namespace MolimoByLulucaGameDev
         private bool TryStartDashAttack()
         {
             if (!enableDashAttack || isDashAttackActive) return false;
-            if (isBlocking) return false;
+            if (IsBlocking) return false;
 
             Collider target = GetDashTargetCollider();
             if (target == null) return false;
@@ -996,7 +980,7 @@ namespace MolimoByLulucaGameDev
             if (targetWasAlive)
                 damageable.TakeDamage(dashAttackDamage);
 
-            if (isAttacking || isBlocking) return;
+            if (isAttacking || IsBlocking) return;
 
             EnterStage(AttackStage.Attack1, faceTarget: false);
         }
@@ -1029,7 +1013,7 @@ namespace MolimoByLulucaGameDev
                     animator.CrossFadeInFixedTime(locomotionStateHash, 0.1f);
             }
 
-            if (ownedLock && !landed && !isAttacking && !isBlocking)
+            if (ownedLock && !landed && !isAttacking && !IsBlocking)
                 brain?.SetMovementInputLocked(false);
         }
 
@@ -1171,7 +1155,7 @@ namespace MolimoByLulucaGameDev
             if (movementLockTimer <= 0f)
             {
                 movementLockTimer = 0f;
-                if (!isBlocking) brain?.SetMovementInputLocked(false);
+                if (!IsBlocking) brain?.SetMovementInputLocked(false);
             }
         }
 
@@ -1190,7 +1174,7 @@ namespace MolimoByLulucaGameDev
             StopStepForward();
 
             movementLockTimer = 0f;
-            if (!isBlocking) brain?.SetMovementInputLocked(false);
+            if (!IsBlocking) brain?.SetMovementInputLocked(false);
         }
 
         private void FinishAttack()
@@ -1204,7 +1188,8 @@ namespace MolimoByLulucaGameDev
             }
         }
 
-        private void CancelAttack(bool forceReturnToLocomotion = true)
+        /// <summary>Cancela o ataque em curso. Público: o PlayerShieldController (dono do block) também o usa.</summary>
+        public void CancelAttack(bool forceReturnToLocomotion = true)
         {
             bool wasAttacking = isAttacking;
 
@@ -1222,66 +1207,11 @@ namespace MolimoByLulucaGameDev
             }
         }
 
-        private void HandleBlockInput()
-        {
-            if (isBlocking) return;
-            if (!hasShield) return;
-            if (isDashAttackActive) CancelDashAttack();
-            if (isAttacking) CancelAttack();
-            StartBlock();
-        }
-
-        private void StartBlock()
-        {
-            if (faceClosestEnemyOnBlockStart) FaceClosestEnemy(smooth: false);
-            else FaceTarget();
-
-            isBlocking = true;
-            blockTimer = blockDuration;
-            brain?.SetMovementInputLocked(true);
-
-            playerHaptics?.PlayBlockStart();
-
-            if (shieldCollider != null) shieldCollider.isTrigger = false;
-
-            if (animator != null && hasBlockTriggerParameter)
-                animator.SetTrigger(blockTriggerHash);
-        }
-
-        private void UpdateBlockFacing()
-        {
-            if (!isBlocking || !keepFacingEnemyDuringBlock) return;
-            if (brain != null && !brain.IsAlive) return;
-
-            FaceClosestEnemy(smooth: true);
-        }
-
-        private void UpdateBlockTimer()
-        {
-            if (!isBlocking) return;
-            blockTimer -= Time.deltaTime;
-            if (blockTimer <= 0f) EndBlock();
-        }
-
-        private void EndBlock()
-        {
-            isBlocking = false;
-            blockTimer = 0f;
-            currentBlockTarget = null;
-            if (shieldCollider != null) shieldCollider.isTrigger = true;
-            brain?.SetMovementInputLocked(false);
-        }
-
-        private void CancelBlock()
-        {
-            if (isBlocking) EndBlock();
-        }
-
         private void OnAttackPerformed(InputAction.CallbackContext context)
         {
             if (!isInitialized || !hasWeapon || !combatAllowed) return;
             if (brain != null && !brain.IsAlive) return;
-            if (isBlocking) return;
+            if (IsBlocking) return;
             if (isDashAttackActive) return;
 
             // Clique de chain legitimo (janela de combo aberta e o stage pode avancar): nunca
@@ -1307,10 +1237,10 @@ namespace MolimoByLulucaGameDev
 
         private void OnBlockPerformed(InputAction.CallbackContext context)
         {
-            if (!isInitialized || !hasShield || !combatAllowed) return;
-            if (brain != null && !brain.IsAlive) return;
-            if (isDashAttackActive) return;
-            HandleBlockInput();
+            // O PlayerShieldController é a FONTE ÚNICA DE VERDADE do block:
+            // todos os gates (hasShield, CanStartBlock, cancelar ataque/dash) vivem lá.
+            if (shield == null) return;
+            shield.HandleBlockInput();
         }
 
         private void OnDrawGizmosSelected()
@@ -1322,13 +1252,6 @@ namespace MolimoByLulucaGameDev
             {
                 Gizmos.color = Color.yellow;
                 Gizmos.DrawWireSphere(transform.position, dashDetectionRadius);
-            }
-
-            if (isBlocking)
-            {
-                Gizmos.color = Color.cyan;
-                Vector3 origin = transform.position + Vector3.up * 1.5f;
-                Gizmos.DrawRay(origin, BlockFacingDirection * 2f);
             }
         }
 
