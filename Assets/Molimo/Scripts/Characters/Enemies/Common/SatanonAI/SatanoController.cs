@@ -73,6 +73,15 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Só é usado se o Animator NÃO tiver o parâmetro Run: acelera a animação Walk durante o Chase.")]
         [SerializeField, Min(1f)] private float chaseAnimationSpeedFallback = 1.5f;
 
+        [Header("Combo Breaker (Anti-Stunlock)")]
+        [Tooltip("Liga o breaker: hits excessivos do Player é que desbloqueiam os combos (Combo1/Combo2). " +
+                 "Sem acumulado, o Satanon usa apenas golpes básicos (Attack1/Attack2).")]
+        [SerializeField] private bool enableComboBreaker = true;
+        [Tooltip("Hits do Player dentro da janela para armar o breaker.")]
+        [SerializeField, Min(1)] private int hitsToTriggerCombo = 3;
+        [Tooltip("Janela (s) em que os hits contam para o acumulado. Sem hits neste intervalo, o acumulado reinicia.")]
+        [SerializeField, Min(0.5f)] private float comboBuildupWindow = 4f;
+
         [Header("Rays")]
         [Tooltip("1 - Raio de Detecção: Player dentro = persegue (Run). Player fora = patrulha (Idle1 + Walk).")]
         [FormerlySerializedAs("detectionPlayer")]
@@ -287,6 +296,12 @@ namespace MolimoByLulucaGameDev
         // Trava física: Rigidbody com Freeze Position X/Z durante o ataque.
         private bool physicsLocked;
 
+        // Combo Breaker: acumulado de hits do Player (anti-stunlock). Cheio → o próximo
+        // golpe é um combo, inclusive a meio do stagger de Hurt (escapar ao bloqueio).
+        private int comboBuildupHits;
+        private float lastBuildupHitTime = -999f;
+        private bool comboBreakerArmed;
+
         private int attack1Hash;
         private int attack2Hash;
         private bool hasAttack1;
@@ -361,6 +376,7 @@ namespace MolimoByLulucaGameDev
 
             PlayRandomSound(hurtSounds);
             TriggerHurt();
+            RegisterComboBuildup();
         }
 
         // ---------------------------------------------------------------
@@ -526,6 +542,16 @@ namespace MolimoByLulucaGameDev
                 // para o recuo ter efeito durante o stagger.
                 if (physicsLocked)
                     SetPhysicsLock(false);
+
+                // Combo Breaker: acumulado cheio + Player ao alcance → corta o stagger e
+                // responde com um combo (a saída do bloqueio de hits do Player).
+                if (comboBreakerArmed && (hasCombo1 || hasCombo2)
+                    && HasPlayer() && DistanceToPlayer() <= attackRadius)
+                {
+                    EnterAttack(forceCombo: true);
+                    UpdateAnimator();
+                    return;
+                }
 
                 ApplyStopMovement();
                 UpdateAnimator();
@@ -704,7 +730,7 @@ namespace MolimoByLulucaGameDev
             return false;
         }
 
-        private void EnterAttack()
+        private void EnterAttack(bool forceCombo = false)
         {
             // Guarda rigorosa: só ataca com o Player válido E dentro do Raio de Ataque.
             if (!HasPlayer()) return;
@@ -722,17 +748,34 @@ namespace MolimoByLulucaGameDev
             movementLocked = true;
             SetPhysicsLock(true);
 
-            // Golpe aleatório entre os que EXISTEM no Animator:
+            // Escolha do golpe (padrão da indústria — poise/breaker):
+            // - Por defeito: aleatório entre os golpes BÁSICOS (Attack1/Attack2).
+            // - Combo Breaker armado (hits excessivos do Player): usa um COMBO
+            //   (Combo1/Combo2) e consome o acumulado — é a forma de escapar ao
+            //   bloqueio de hits (stagger de Hurt).
             // 0 = Attack1, 1 = Attack2, 2 = Combo1, 3 = Combo2.
+            bool useCombo = (forceCombo || (enableComboBreaker && comboBreakerArmed))
+                            && (hasCombo1 || hasCombo2);
+
             int[] triggerHashes = { attack1Hash, attack2Hash, combo1Hash, combo2Hash };
             int[] stateHashes = { attack1StateHash, attack2StateHash, combo1StateHash, combo2StateHash };
             string[] stateNames = { attack1StateName, attack2StateName, combo1StateName, combo2StateName };
             float[] durations = { attack1Duration, attack2Duration, combo1Duration, combo2Duration };
             bool[] hasFlags = { hasAttack1, hasAttack2, hasCombo1, hasCombo2 };
 
+            // Pool preferido: básicos (0-1) ou combos (2-3). Fallback: o pool oposto.
+            int[] pool = useCombo ? new[] { 2, 3 } : new[] { 0, 1 };
             int count = 0;
-            for (int i = 0; i < hasFlags.Length; i++)
-                if (hasFlags[i]) count++;
+            for (int i = 0; i < pool.Length; i++)
+                if (hasFlags[pool[i]]) pool[count++] = pool[i];
+
+            if (count == 0)
+            {
+                pool = useCombo ? new[] { 0, 1 } : new[] { 2, 3 };
+                count = 0;
+                for (int i = 0; i < pool.Length; i++)
+                    if (hasFlags[pool[i]]) pool[count++] = pool[i];
+            }
 
             if (count == 0)
             {
@@ -742,13 +785,13 @@ namespace MolimoByLulucaGameDev
                 return;
             }
 
-            int pick = Random.Range(0, count);
-            int option = -1;
-            for (int i = 0; i < hasFlags.Length; i++)
+            int option = pool[Random.Range(0, count)];
+
+            // O breaker consome-se quando o combo é lançado.
+            if (option >= 2)
             {
-                if (!hasFlags[i]) continue;
-                if (pick == 0) { option = i; break; }
-                pick--;
+                comboBreakerArmed = false;
+                comboBuildupHits = 0;
             }
 
             attackMinDuration = durations[option];
@@ -767,7 +810,18 @@ namespace MolimoByLulucaGameDev
             if (animator != null)
             {
                 ClearAttackTriggers();
-                animator.SetTrigger(triggerHashes[option]);
+                if (hasHurt) animator.ResetTrigger(hurtHash); // o stagger não pode re-disparar por cima do golpe
+
+                if (option >= 2)
+                {
+                    // Combos entram por Play determinístico: funciona a partir de qualquer
+                    // estado (inclusive Sat_Hurt) mesmo sem transições dedicadas no Animator.
+                    animator.Play(currentAttackStateHash, animatorLayer, 0f);
+                }
+                else
+                {
+                    animator.SetTrigger(triggerHashes[option]);
+                }
             }
 
             if (enableDebugLogs)
@@ -920,6 +974,28 @@ namespace MolimoByLulucaGameDev
 
             if (enableDebugLogs)
                 Debug.Log("[SatanoController] Corpo assentado — Colliders em Trigger, Rigidbody Kinematic.", this);
+        }
+
+        // Regista um hit do Player no acumulado do breaker (janela deslizante).
+        // Cheio → o próximo golpe (ou a saída do stagger) usa um combo.
+        private void RegisterComboBuildup()
+        {
+            if (!enableComboBreaker) return;
+
+            float now = Time.time;
+            if (now - lastBuildupHitTime > comboBuildupWindow)
+                comboBuildupHits = 0;
+
+            comboBuildupHits++;
+            lastBuildupHitTime = now;
+
+            if (!comboBreakerArmed && comboBuildupHits >= hitsToTriggerCombo)
+            {
+                comboBreakerArmed = true;
+                if (enableDebugLogs)
+                    Debug.Log($"[SatanoController] Combo Breaker ARMADO ({comboBuildupHits} hits em " +
+                              $"{comboBuildupWindow:F1}s) — o próximo golpe é um combo.", this);
+            }
         }
 
         /// <summary>Dispara o Trigger de Hurt no Animator (stagger — fica parado durante a animação).</summary>
