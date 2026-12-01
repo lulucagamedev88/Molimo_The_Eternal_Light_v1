@@ -4100,7 +4100,6 @@ Transform:
   - {fileID: 1272744222}
   - {fileID: 503481231}
   - {fileID: 1507994177}
-  - {fileID: 418811763}
   - {fileID: 197364000}
   - {fileID: 844925722}
   - {fileID: 76344519}
@@ -21259,60 +21258,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4179063063659540, guid: 2084bb887da0385408a002be60121750, type: 3}
   m_PrefabInstance: {fileID: 422601925}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &418811762
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 418811763}
-  - component: {fileID: 418811764}
-  m_Layer: 0
-  m_Name: SwordClash_Manager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &418811763
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 418811762}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 153848844}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &418811764
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 418811762}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 159ed284dc8941d459af1d9ec99ffee3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.SwordClashController
-  clashSounds:
-  - {fileID: 11400000, guid: c0f419d7bb07cd7468ecca49ebb04a56, type: 2}
-  sfxContainer: {fileID: 580429935}
-  clashTriggerName: Clash
-  playerClashStateName: K_Clash_01
-  enemyClashStateName: Clash
-  requireBothAttacking: 1
-  clashCooldown: 1
-  rescanInterval: 2
-  debugLogs: 0
 --- !u!1001 &420045813
 PrefabInstance:
   m_ObjectHideFlags: 0
