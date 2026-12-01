@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -44,6 +45,13 @@ namespace MolimoByLulucaGameDev
                  "Cada Animator precisa de um estado de Clash com a animação de recuo das espadas " +
                  "(transição: estados de ataque → Clash quando o Trigger dispara; Clash → Idle/Move por Exit Time).")]
         [SerializeField] private string clashTriggerName = "Clash";
+
+        [Tooltip("Nome do STATE de Clash no Animator do Player (ex.: K_Clash_01). Usado pelo watchdog " +
+                 "que garante que o Clash toca DE IMEDIATO e desarma o trigger se não for consumido.")]
+        [SerializeField] private string playerClashStateName = "K_Clash_01";
+
+        [Tooltip("Nome do STATE de Clash no Animator dos enemies (ex.: Sat_Clash).")]
+        [SerializeField] private string enemyClashStateName = "Sat_Clash";
 
         [Header("Regras do Clash")]
         [Tooltip("Só faz Clash se as DUAS janelas de ataque estiverem activas (golpes simultâneos).")]
@@ -205,8 +213,8 @@ namespace MolimoByLulucaGameDev
             //    transita para o seu estado de Clash (recuo/reverse das espadas).
             //    Nota: se o Animator ainda não tiver o Trigger/estado, o SetTrigger é
             //    simplesmente ignorado (sem erros) — o Clash fica só com o som.
-            PlayClashReaction(playerHit.GetComponentInParent<Animator>());
-            PlayClashReaction(enemyHit.GetComponentInParent<Animator>());
+            PlayClashReaction(playerHit.GetComponentInParent<Animator>(), playerClashStateName, playerHit, enemyHit);
+            PlayClashReaction(enemyHit.GetComponentInParent<Animator>(), enemyClashStateName, playerHit, enemyHit);
 
             // 3) INTERROMPER o ataque em CÓDIGO em ambos os lados (IClashInterruptible).
             //    O Clash interrompe a animação, mas os locks de movimento/física e os
@@ -221,10 +229,44 @@ namespace MolimoByLulucaGameDev
             Clashed?.Invoke(clashPoint);
         }
 
-        private void PlayClashReaction(Animator animator)
+        private void PlayClashReaction(Animator animator, string clashStateName,
+                                       WeaponHitBox playerHit, EnemyWeaponHitbox enemyHit)
         {
             if (animator == null) return;
             animator.SetTrigger(_clashTriggerHash);
+            StartCoroutine(ClashWatchdog(animator, clashStateName, playerHit, enemyHit));
+        }
+
+        // Se o Animator estiver no meio de outra transição não-interrompível, o Trigger pode
+        // não ser consumido: fica ARMADO e o Clash só acontecia no PRÓXIMO ataque (por isso o
+        // som tocava e o Clash aparecia só depois). O watchdog desarma o trigger e força o
+        // state de Clash se os dois ainda estiverem a meio do golpe.
+        private IEnumerator ClashWatchdog(Animator animator, string clashStateName,
+                                          WeaponHitBox playerHit, EnemyWeaponHitbox enemyHit)
+        {
+            yield return null;
+            yield return null;
+
+            if (animator == null || string.IsNullOrEmpty(clashStateName)) yield break;
+            int clashStateHash = Animator.StringToHash(clashStateName);
+
+            AnimatorStateInfo current = animator.GetCurrentAnimatorStateInfo(0);
+            AnimatorStateInfo next = animator.IsInTransition(0)
+                ? animator.GetNextAnimatorStateInfo(0)
+                : current;
+
+            if (current.shortNameHash == clashStateHash || next.shortNameHash == clashStateHash)
+                yield break; // o Clash está a tocar (ou a entrar) — tudo certo.
+
+            // O Trigger não foi consumido: desarmar para não disparar num ataque futuro...
+            animator.ResetTrigger(_clashTriggerHash);
+
+            // ...e forçar o Clash AGORA se os dois golpes ainda estiverem activos.
+            if (requireBothAttacking && playerHit != null && enemyHit != null &&
+                playerHit.IsHitWindowActive && enemyHit.IsActive)
+            {
+                animator.Play(clashStateHash, 0, 0f);
+            }
         }
 
         // ---------------------------------------------------------------

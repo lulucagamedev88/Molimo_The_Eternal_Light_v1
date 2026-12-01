@@ -848,6 +848,7 @@ namespace MolimoByLulucaGameDev
                 weaponHitbox.EndSwing();
 
             ApplyStopMovement();
+            SetPhysicsLock(false);
 
             if (enableDebugLogs)
                 Debug.Log("[SatanoController] Death — IA desligada; corpo assenta no fim da animação.", this);
@@ -908,8 +909,16 @@ namespace MolimoByLulucaGameDev
             isDead = true;
             EnterDeath();
 
-            if (animator != null && hasDeath)
-                animator.SetTrigger(deathHash);
+            // Trigger + Play determinístico: o SetTrigger sozinho podia não ser consumido
+            // (Animator no meio de outra transição não-interrompível) e o Satanon ficava
+            // em Idle em vez de morrer. O Play garante a entrada no state de Death.
+            if (animator != null)
+            {
+                if (hasDeath)
+                    animator.ResetTrigger(deathHash); // não deixar o trigger armado (re-dispararia a morte)
+
+                animator.Play(deathStateHash, animatorLayer, 0f);
+            }
 
             PlayRandomSound(deathSounds);
 
