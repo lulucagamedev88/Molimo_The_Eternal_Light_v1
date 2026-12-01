@@ -21308,7 +21308,7 @@ MonoBehaviour:
   sfxContainer: {fileID: 580429935}
   clashTriggerName: Clash
   playerClashStateName: K_Clash_01
-  enemyClashStateName: Sat_Clash
+  enemyClashStateName: Clash
   requireBothAttacking: 1
   clashCooldown: 1
   rescanInterval: 2
@@ -86137,6 +86137,7 @@ MonoBehaviour:
   impactVFX:
   - {fileID: 560662885}
   moveVFXToImpactPoint: 1
+  impulseSource: {fileID: 0}
   shieldImpactSounds:
   - {fileID: 11400000, guid: b1a0d248fb41ad94cb7be333d596270b, type: 2}
   enemyLayerMask:
@@ -86184,7 +86185,7 @@ MonoBehaviour:
   animator: {fileID: 976523152}
   playerHaptics: {fileID: 976523155}
   shieldCollider: {fileID: 1219763530}
-  blockDuration: 5000
+  blockDuration: 0.6
   blockDamageReduction: 0.7
   blockTriggerName: IsBlock
   faceClosestEnemyOnBlockStart: 1
@@ -101080,7 +101081,7 @@ MonoBehaviour:
   defaultImpactPrefab: {fileID: 0}
   impactLayerMask:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 65536
   impactPointTransform: {fileID: 1623992709}
   vfxContainer: {fileID: 1263371291}
   swingSounds:
