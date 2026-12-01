@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ffc5232cefc1853499de407589595565, type: 3}
   m_Name: sd_shield_impact_01
   m_EditorClassIdentifier: Molimo::MolimoByLulucaGameDev.SoundData
-  soundName: sd_shield_block_01
-  clip: {fileID: 8300000, guid: cc8704bd853c2c146849fc58db28946b, type: 3}
-  volume: 0.07
-  pitch: 1.2
-  pitchRandomness: 0.196
+  soundName: sd_shield_impact_01
+  clip: {fileID: 8300000, guid: 99774280cd5d20b469c19d93aad5664b, type: 3}
+  volume: 0.1
+  pitch: 1.3
+  pitchRandomness: 0.15
   loop: 0
   priority: 128
   mixerGroup: {fileID: 4409662714337496156, guid: 1b571bd4103a46d429c5e97d4046b989, type: 2}
