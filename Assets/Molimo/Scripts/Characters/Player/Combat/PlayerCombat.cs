@@ -1284,7 +1284,13 @@ namespace MolimoByLulucaGameDev
             if (isBlocking) return;
             if (isDashAttackActive) return;
 
-            if (IsMashingBlocked()) return;
+            // Clique de chain legitimo (janela de combo aberta e o stage pode avancar): nunca
+            // conta para o anti-mash. Com mashStrikesToLock/mashEarlyClickTime agressivos, o clique
+            // final do combo era descartado (e cancelCurrentAttackOnMash abortava o ataque no meio),
+            // o que fazia o ultimo combo falhar sistematicamente.
+            bool comboChainClick = isAttacking && comboWindowOpen && CanAdvanceFrom(currentStage);
+
+            if (!comboChainClick && IsMashingBlocked()) return;
 
             if (isAttacking && CanAdvanceFrom(currentStage) && attackInputBuffered)
                 return;

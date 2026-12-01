@@ -51,6 +51,18 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Limita a velocidade que o solver de física usa para separar colliders sobrepostos.")]
         [SerializeField, Min(0.1f)] private float maxDepenetrationVelocity = 2f;
 
+        [Header("Ground Safety (Abismo)")]
+        [Tooltip("Camadas que contam como chão nas sondas de ground. Deve incluir o chão da arena.")]
+        [SerializeField] private LayerMask groundMask = ~0;
+        [Tooltip("Altura (acima dos pés) onde as sondas de chão começam.")]
+        [SerializeField, Min(0.2f)] private float groundProbeOriginHeight = 1f;
+        [Tooltip("Profundidade da sonda abaixo dos pés: sem chão nesta distância, o ponto é abismo.")]
+        [SerializeField, Min(0.2f)] private float groundProbeDepth = 0.75f;
+        [Tooltip("Distância à frente do movimento sondada antes de andar (impede sair da plataforma).")]
+        [SerializeField, Min(0.05f)] private float groundProbeAhead = 0.7f;
+        [Tooltip("Se o Satanon cair abaixo desta altura Y (abismo), é recolocado na última posição com chão.")]
+        [SerializeField] private float voidFallLimitY = -8f;
+
         [Header("Chase Settings")]
         [Tooltip("Transform do Player. Se vazio, é resolvido automaticamente pela tag abaixo.")]
         [SerializeField] private Transform playerTarget;
@@ -267,6 +279,10 @@ namespace MolimoByLulucaGameDev
 
         // Trava lógica: enquanto true, não há movimento nem rotação (ataque em curso).
         private bool movementLocked;
+
+        // Segurança de chão: última posição válida com chão por baixo (usada pela rede do abismo).
+        private Vector3 lastGroundedPosition;
+        private bool hasLastGroundedPosition = false;
 
         // Trava física: Rigidbody com Freeze Position X/Z durante o ataque.
         private bool physicsLocked;
@@ -486,6 +502,19 @@ namespace MolimoByLulucaGameDev
                 TickDead();
                 UpdateAnimator();
                 return;
+            }
+
+            // Rede de segurança do abismo: rastreia a última posição com chão e recoloca o
+            // Satanon se cair abaixo do limite (borda da plataforma ou atravessar o chão).
+            if (body != null && !body.isKinematic)
+            {
+                if (body.position.y < voidFallLimitY)
+                    RecoverFromVoid();
+                else if (HasGroundBelow())
+                {
+                    lastGroundedPosition = body.position;
+                    hasLastGroundedPosition = true;
+                }
             }
 
             // Hurt: stagger — parado enquanto a animação de Hurt estiver a tocar.
@@ -1299,6 +1328,14 @@ namespace MolimoByLulucaGameDev
                 return;
             }
 
+            // Segurança de borda: só anda se houver chão à frente do movimento
+            // (não persegue o Player para fora da plataforma / não cai no abismo).
+            if (!IsKnockedBack && !HasGroundAhead(moveDirection))
+            {
+                ApplyStopMovement();
+                return;
+            }
+
             Vector3 desired = moveDirection * speed;
 
             if (body.isKinematic)
@@ -1310,6 +1347,63 @@ namespace MolimoByLulucaGameDev
             // Velocidade direta (retrô). Preserva gravidade e corta impulsos ascendentes de despenetração.
             Vector3 v = body.linearVelocity;
             body.linearVelocity = new Vector3(desired.x, Mathf.Min(v.y, 0f), desired.z);
+        }
+
+        // True se existe chão por baixo do Satanon (sonda vertical curta, ignora triggers).
+        private bool HasGroundBelow()
+        {
+            if (body == null) return true;
+
+            Vector3 origin = body.position + Vector3.up * groundProbeOriginHeight;
+            return Physics.Raycast(origin, Vector3.down, groundProbeOriginHeight + groundProbeDepth,
+                                   groundMask, QueryTriggerInteraction.Ignore);
+        }
+
+        // True se existe chão sob o ponto à frente do movimento — impede andar para fora da plataforma.
+        private bool HasGroundAhead(Vector3 direction)
+        {
+            if (body == null) return true;
+
+            Vector3 flat = FlatVector(direction);
+            if (flat.sqrMagnitude < 0.0001f) return true;
+
+            Vector3 origin = body.position + flat.normalized * groundProbeAhead
+                             + Vector3.up * groundProbeOriginHeight;
+            return Physics.Raycast(origin, Vector3.down, groundProbeOriginHeight + groundProbeDepth,
+                                   groundMask, QueryTriggerInteraction.Ignore);
+        }
+
+        // O Satanon caiu para o abismo (ou atravessou o chão): recolocação na última posição
+        // válida com chão, velocidade zerada e regresso ao Idle da patrulha.
+        private void RecoverFromVoid()
+        {
+            Vector3 target;
+            if (hasLastGroundedPosition)
+            {
+                target = lastGroundedPosition;
+            }
+            else if (patrolPoints != null && patrolPoints.Length > 0 && patrolPoints[0] != null)
+            {
+                target = patrolPoints[0].position + Vector3.up * 1f;
+            }
+            else
+            {
+                return; // sem referência segura para recolocar
+            }
+
+            target.y += 0.05f; // pequena margem acima do solo para não renascer entalado
+
+            body.linearVelocity = Vector3.zero;
+            body.position = target;
+
+            state = SatanoState.Idle;
+            chaseHoldActive = false;
+            movementLocked = false;
+            SetPhysicsLock(false);
+            EnterIdle();
+
+            if (enableDebugLogs)
+                Debug.Log("[SatanoController] Rede do abismo: Satanon recolocado na última posição com chão.", this);
         }
 
         private void ApplyStopMovement()
