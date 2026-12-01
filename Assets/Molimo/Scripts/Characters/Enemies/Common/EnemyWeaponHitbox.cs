@@ -17,11 +17,6 @@ namespace MolimoByLulucaGameDev
     /// A deteção usa OnTriggerEnter/OnTriggerStay: só causa dano enquanto a janela de dano
     /// estiver aberta (BeginSwing até EndSwing). Cada alvo é atingido no máximo UMA vez por golpe.
     ///
-    /// GOLPE CERTEIRO: além dos triggers, enquanto a janela estiver aberta o golpe é 100%
-    /// direcionado ao Player — se ele estiver dentro do alcance (Golpe Certeiro Radius), leva
-    /// o hit mesmo que escape da lâmina (o Roll usa excludeLayers no Rigidbody, que também
-    /// silencia os triggers da arma, e era por aí que o Player escapava dos ataques).
-    ///
     /// Nota: eventos de trigger exigem um Rigidbody em pelo menos um dos dois objetos
     /// (o Player já tem Rigidbody, por isso basta o Collider trigger na arma).
     /// </summary>
@@ -44,17 +39,6 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Layers que podem ser atingidas (normalmente só a layer do Player). " +
                  "Se ficar em Nothing, qualquer collider que tenha PlayerHealth pode ser atingido.")]
         [SerializeField] private LayerMask targetLayers;
-
-        [Header("Golpe Certeiro (100% direcionado ao Player)")]
-        [Tooltip("Se ON, o golpe é 100% direcionado ao Player: enquanto a janela de dano estiver " +
-                 "aberta, o Player leva o hit se estiver dentro do alcance (radius abaixo), MESMO " +
-                 "que escape da lâmina (Roll, side-step, exclusão de física). O trigger da lâmina " +
-                 "continua a funcionar normalmente para os restantes casos.")]
-        [SerializeField] private bool guaranteedHit = true;
-
-        [Tooltip("Alcance do golpe certeiro (distância plana XZ a partir da raiz do dono). " +
-                 "Deve cobrir o alcance máximo da lâmina no pico do golpe.")]
-        [SerializeField, Min(0.1f)] private float guaranteedHitRadius = 2.5f;
 
         [Header("Debug")]
         [Tooltip("Escreve na consola quando a janela abre/fecha, quando um collider do Player é visto " +
@@ -197,20 +181,10 @@ namespace MolimoByLulucaGameDev
             }
 
             PlayerHealth health = ResolveHealth(col);
-            if (health == null) return;
-
-            ApplyHit(health, col);
-        }
-
-        // Aplica o golpe a um alvo já validado (máximo UMA vez por golpe via _alreadyHit).
-        private void ApplyHit(PlayerHealth health, Collider col)
-        {
-            if (!_alreadyHit.Add(health)) return;
+            if (health == null || !_alreadyHit.Add(health)) return;
 
             // Ponto de impacto aproximado (bounds do collider atingido vs. posição da arma).
-            Vector3 hitPoint = col != null
-                ? col.bounds.ClosestPoint(transform.position)
-                : health.transform.position;
+            Vector3 hitPoint = col.bounds.ClosestPoint(transform.position);
 
             bool isHeavy = _heavyAttack != null && _heavyAttack.IsHeavyAttackActive;
 
@@ -228,45 +202,6 @@ namespace MolimoByLulucaGameDev
                           (isHeavy ? " (ATAQUE PESADO)" : string.Empty) + ".", this);
 
             Hit?.Invoke(health, hitPoint);
-        }
-
-        // ---------------------------------------------------------------
-        // GOLPE CERTEIRO (100% direcionado ao Player)
-        // ---------------------------------------------------------------
-
-        // Enquanto a janela de dano estiver aberta, garante que o Player dentro do alcance leva
-        // o golpe — mesmo que escape da lâmina. O Roll usa excludeLayers no Rigidbody, que
-        // também silencia os triggers da arma: era por aí que o Player escapava dos ataques.
-        private void Update()
-        {
-            if (!_active || !guaranteedHit) return;
-
-            Vector3 origin = _ownerObject != null
-                ? _ownerObject.transform.position
-                : transform.root.position;
-
-            // +1 de folga na esfera: o origin fica nos pés do dono e o Player tem altura —
-            // o filtro real de alcance é a distância plana XZ abaixo.
-            LayerMask mask = targetLayers == 0 ? ~0 : targetLayers;
-            Collider[] candidates = Physics.OverlapSphere(origin, guaranteedHitRadius + 1f, mask,
-                                                          QueryTriggerInteraction.Collide);
-
-            for (int i = 0; i < candidates.Length; i++)
-            {
-                PlayerHealth health = ResolveHealth(candidates[i]);
-                if (health == null) continue;
-
-                Vector3 flat = health.transform.position - origin;
-                flat.y = 0f;
-                if (flat.sqrMagnitude > guaranteedHitRadius * guaranteedHitRadius) continue;
-
-                if (debugLogs && !_alreadyHit.Contains(health))
-                    Debug.Log($"[{nameof(EnemyWeaponHitbox)}] GOLPE CERTEIRO em '{health.name}' " +
-                              $"(distância {flat.magnitude:F2}u ≤ {guaranteedHitRadius:F2}u) — escapou da " +
-                              "lâmina mas estava dentro do alcance.", this);
-
-                ApplyHit(health, candidates[i]);
-            }
         }
 
         private bool MatchesTargetLayers(Collider col)
@@ -337,13 +272,6 @@ namespace MolimoByLulucaGameDev
 
         private void OnDrawGizmosSelected()
         {
-            if (guaranteedHit)
-            {
-                Transform originTransform = owner != null ? owner : transform.root;
-                Gizmos.color = Color.yellow;
-                Gizmos.DrawWireSphere(originTransform.position, guaranteedHitRadius);
-            }
-
             Collider[] colliders = GetComponentsInChildren<Collider>();
             foreach (Collider c in colliders)
             {
