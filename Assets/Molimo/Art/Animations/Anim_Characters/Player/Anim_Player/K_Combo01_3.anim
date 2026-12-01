@@ -62993,7 +62993,7 @@ AnimationClip:
     intParameter: 0
     messageOptions: 0
   - time: 0.375
-    functionName: PlaySwordTrailHorizontal
+    functionName: PlaySwordVFX
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
@@ -63007,7 +63007,7 @@ AnimationClip:
     intParameter: 0
     messageOptions: 0
   - time: 0.5416667
-    functionName: StopSwordTrail
+    functionName: StopSwordVFX
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0

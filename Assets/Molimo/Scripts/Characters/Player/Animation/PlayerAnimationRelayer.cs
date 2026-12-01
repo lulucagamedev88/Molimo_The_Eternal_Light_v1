@@ -105,34 +105,16 @@ namespace MolimoByLulucaGameDev
 
         #region Animation Event — SwordTrail
 
-        public void PlaySwordTrailHorizontal()
+        public void PlaySwordVFX()
         {
             if (weaponVFX != null)
-                weaponVFX.EnableSwordTrail(WeaponVFX.VFXOrientation.Horizontal, false);
+                weaponVFX.PlaySwordVFX();
         }
 
-        public void PlaySwordTrailHorizontalReverse()
+        public void StopSwordVFX()
         {
             if (weaponVFX != null)
-                weaponVFX.EnableSwordTrail(WeaponVFX.VFXOrientation.Horizontal, true);
-        }
-
-        public void PlaySwordTrailVertical()
-        {
-            if (weaponVFX != null)
-                weaponVFX.EnableSwordTrail(WeaponVFX.VFXOrientation.Vertical, false);
-        }
-
-        public void PlaySwordTrailVerticalReverse()
-        {
-            if (weaponVFX != null)
-                weaponVFX.EnableSwordTrail(WeaponVFX.VFXOrientation.Vertical, true);
-        }
-
-        public void StopSwordTrail()
-        {
-            if (weaponVFX != null)
-                weaponVFX.DisableSwordTrail();
+                weaponVFX.StopSwordVFX();
         }
 
         public void PlayImpact()

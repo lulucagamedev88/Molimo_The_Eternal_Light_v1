@@ -106002,7 +106002,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.WeaponVFX
   swordTrail: {fileID: 2020306664}
   impact: {fileID: 711511408}
-  defaultOrientation: 0
 --- !u!23 &1623992715 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
