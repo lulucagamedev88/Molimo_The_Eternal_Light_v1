@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace MolimoByRodrigoLuluca
+namespace MolimoByLulucaGameDev
 {
     [RequireComponent(typeof(ParticleSystem))]
 
