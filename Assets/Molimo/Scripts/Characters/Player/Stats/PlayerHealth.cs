@@ -243,6 +243,10 @@ namespace MolimoByLulucaGameDev
                     return;
                 }
 
+                // Recuo leve no block (ApplyBlockRecoil do PlayerMovement): o golpe blockeado
+                // tem peso — o Player é empurrado para trás na direção do atacante.
+                TriggerBlockRecoil(damageSource);
+
                 if (isMotherSpiderDamage)
                 {
                     float reduction = Mathf.Clamp01(combat.BlockDamageReduction);
@@ -282,6 +286,25 @@ namespace MolimoByLulucaGameDev
                 hasKnockdownTriggered = true;
                 brain.TriggerKnockdown();
             }
+        }
+
+        /// <summary>
+        /// Recuo do Player ao bloquear um golpe (ATAQUES NORMAIS — os pesados fazem knockdown).
+        /// Chama o ApplyBlockRecoil do PlayerMovement: empurrão curto na direção do atacante
+        /// (Block Recoil Speed / Block Recoil Duration, ajustáveis no Inspector do PlayerMovement).
+        /// </summary>
+        private void TriggerBlockRecoil(GameObject source)
+        {
+            if (brain == null) return;
+
+            PlayerMovement movement = brain.MovementState;
+            if (movement == null) return;
+
+            Vector3 attackerPosition = source != null
+                ? source.transform.position
+                : transform.position + transform.forward;
+
+            movement.ApplyBlockRecoil(attackerPosition);
         }
 
         private bool IsBossSource(GameObject source)
