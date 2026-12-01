@@ -21307,6 +21307,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c0f419d7bb07cd7468ecca49ebb04a56, type: 2}
   sfxContainer: {fileID: 580429935}
   clashTriggerName: Clash
+  playerClashStateName: K_Clash_01
+  enemyClashStateName: Sat_Clash
   requireBothAttacking: 1
   clashCooldown: 0.5
   rescanInterval: 2
@@ -67686,6 +67688,8 @@ MonoBehaviour:
   fallingGravityMultiplier: 1.2
   rollSpeed: 10
   rollDuration: 0.4
+  rollStateName: Roll
+  rollEndNormalizedTime: 0.95
   rollCooldown: 0
   rollInputBufferTime: 0.25
   exhaustedSpeedMultiplier: 0.5
@@ -67721,8 +67725,8 @@ MonoBehaviour:
   startingHealEnergy: 0
   healthPerEnergy: 20
   healthRecoveryRate: 25
-  maxStamina: 700
-  currentStamina: 700
+  maxStamina: 1000
+  currentStamina: 1000
   staminaRegenRate: 10
   staminaRegenDelay: 1.5
   exhaustedStaminaRegenRate: 8
@@ -150652,7 +150656,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 7
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       propertyPath: m_LocalPosition.y
@@ -150660,7 +150664,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -11
+      value: -20
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       propertyPath: m_LocalRotation.w
