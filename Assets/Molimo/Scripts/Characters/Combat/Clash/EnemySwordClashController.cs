@@ -1,0 +1,183 @@
+using System.Collections;
+using UnityEngine;
+
+namespace MolimoByLulucaGameDev
+{
+    /// <summary>
+    /// CLASH do lado do ENEMY — colisão SIMULTÂNEA de espadas com o Player.
+    ///
+    /// Colocar na ARMA do enemy (junto ao EnemyWeaponHitbox, ou num pai dela). Funciona para
+    /// qualquer enemy que carregue uma espada. O componente regista automaticamente os
+    /// Colliders trigger da própria arma (via SwordClashRelay) e deteta contactos com a
+    /// espada do Player (WeaponHitBox).
+    ///
+    /// Quando as DUAS janelas de ataque estão activas (ambos a meio do golpe), dispara o
+    /// CLASH no SEU lado:
+    ///   1) TRIGGER de animação "Clash" no Animator do enemy (estado de Clash com recuo);
+    ///   2) INTERROMPER o ataque em CÓDIGO (IClashInterruptible — ex.: SatanoController).
+    ///
+    /// O feedback mundial (SOM + VFX + camera shake) é tocado pelo PlayerSwordClashController
+    /// na espada do Player — este componente trata apenas da animação/interrupção do enemy,
+    /// para os efeitos não tocarem em duplicado.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public class EnemySwordClashController : MonoBehaviour, ISwordClashContactHandler
+    {
+        [Header("References (vazio = resolvido automaticamente)")]
+        [Tooltip("EnemyWeaponHitbox desta arma — dono da janela de ataque usada na validação do Clash.")]
+        [SerializeField] private EnemyWeaponHitbox weaponHitbox;
+
+        [Tooltip("Animator do enemy — dispara o Trigger de Clash.")]
+        [SerializeField] private Animator animator;
+
+        [Header("Animação do Clash")]
+        [Tooltip("Nome do TRIGGER de animação de Clash no Animator do enemy.")]
+        [SerializeField] private string clashTriggerName = "Clash";
+
+        [Tooltip("Nome do STATE de Clash no Animator do enemy (ex.: Clash). Usado pelo " +
+                 "watchdog que garante que o Clash toca DE IMEDIATO e desarma o trigger se não for consumido.")]
+        [SerializeField] private string clashStateName = "Clash";
+
+        [Header("Regras do Clash")]
+        [Tooltip("Só faz Clash se as DUAS janelas de ataque estiverem activas (golpes simultâneos).")]
+        [SerializeField] private bool requireBothAttacking = true;
+
+        [Tooltip("Intervalo mínimo entre Clashes (segundos). Evita disparar em todas as frames de sobreposição.")]
+        [SerializeField, Min(0f)] private float clashCooldown = 0.5f;
+
+        [Header("Debug")]
+        [SerializeField] private bool debugLogs = false;
+
+        private float _lastClashTime = -Mathf.Infinity;
+        private int _clashTriggerHash;
+        private int _clashStateHash;
+
+        private void Awake()
+        {
+            _clashTriggerHash = Animator.StringToHash(clashTriggerName);
+            _clashStateHash = Animator.StringToHash(clashStateName);
+
+            if (weaponHitbox == null) weaponHitbox = GetComponentInParent<EnemyWeaponHitbox>();
+            if (weaponHitbox == null) weaponHitbox = GetComponentInChildren<EnemyWeaponHitbox>();
+            if (animator == null) animator = GetComponentInParent<Animator>();
+
+            if (weaponHitbox == null)
+                Debug.LogWarning($"[{nameof(EnemySwordClashController)}] EnemyWeaponHitbox não encontrada — " +
+                                 "o Clash não consegue validar a janela de ataque do enemy.", this);
+            if (animator == null)
+                Debug.LogWarning($"[{nameof(EnemySwordClashController)}] Animator não encontrado nos pais — sem animação de Clash.", this);
+
+            BindRelays();
+        }
+
+        // ---------------------------------------------------------------
+        // REGISTO DA ARMA (relays automáticos nos colliders da própria arma)
+        // ---------------------------------------------------------------
+
+        private void BindRelays()
+        {
+            Collider[] colliders = GetComponentsInChildren<Collider>();
+            int bound = 0;
+
+            for (int i = 0; i < colliders.Length; i++)
+            {
+                Collider c = colliders[i];
+                if (c == null || !c.isTrigger) continue;
+
+                SwordClashRelay relay = c.GetComponent<SwordClashRelay>();
+                if (relay == null)
+                    relay = c.gameObject.AddComponent<SwordClashRelay>();
+
+                relay.Bind(this);
+                bound++;
+            }
+
+            if (debugLogs && bound > 0)
+                Debug.Log($"[{nameof(EnemySwordClashController)}] {bound} colliders da arma registados para o Clash.", this);
+        }
+
+        // ---------------------------------------------------------------
+        // DETECÇÃO DO CLASH (lado do enemy)
+        // ---------------------------------------------------------------
+
+        /// <summary>Chamado pelos SwordClashRelay dos colliders desta arma.</summary>
+        public void ReportWeaponContact(GameObject selfWeapon, Collider other)
+        {
+            if (other == null) return;
+            if (Time.time - _lastClashTime < clashCooldown) return;
+
+            WeaponHitBox playerHit = other.GetComponentInParent<WeaponHitBox>();
+            if (playerHit == null) return; // tocou noutra coisa qualquer (escudo, parede, corpo) — não é Clash de espadas.
+
+            if (requireBothAttacking && !(weaponHitbox != null && weaponHitbox.IsActive && playerHit.IsHitWindowActive))
+            {
+                if (debugLogs)
+                    Debug.Log($"[{nameof(EnemySwordClashController)}] Contacto espada↔espada mas não é simultâneo " +
+                              $"(EnemyActive={weaponHitbox != null && weaponHitbox.IsActive}, PlayerActive={playerHit.IsHitWindowActive}).", this);
+                return;
+            }
+
+            _lastClashTime = Time.time;
+
+            Vector3 clashPoint = ComputeClashPoint(selfWeapon, other);
+            TriggerClash(playerHit, clashPoint);
+        }
+
+        private static Vector3 ComputeClashPoint(GameObject selfWeapon, Collider other)
+        {
+            Collider selfCollider = selfWeapon.GetComponent<Collider>();
+            if (selfCollider != null)
+                return (selfCollider.bounds.center + other.bounds.center) * 0.5f;
+
+            return (selfWeapon.transform.position + other.transform.position) * 0.5f;
+        }
+
+        // ---------------------------------------------------------------
+        // EFEITOS DO CLASH (lado do enemy)
+        // ---------------------------------------------------------------
+
+        private void TriggerClash(WeaponHitBox playerHit, Vector3 clashPoint)
+        {
+            if (animator != null)
+            {
+                animator.SetTrigger(_clashTriggerHash);
+                StartCoroutine(ClashWatchdog(weaponHitbox, playerHit));
+            }
+
+            GetComponentInParent<IClashInterruptible>()?.InterruptAttack();
+
+            if (debugLogs)
+                Debug.Log($"[{nameof(EnemySwordClashController)}] CLASH em {clashPoint}!", this);
+        }
+
+        // Se o Animator estiver no meio de outra transição não-interrompível, o Trigger pode
+        // não ser consumido: fica ARMADO e o Clash só acontecia no PRÓXIMO ataque (por isso o
+        // som tocava e o Clash aparecia só depois). O watchdog desarma o trigger e força o
+        // state de Clash se os dois ainda estiverem a meio do golpe.
+        private IEnumerator ClashWatchdog(EnemyWeaponHitbox ownHit, WeaponHitBox otherHit)
+        {
+            yield return null;
+            yield return null;
+
+            if (animator == null) yield break;
+
+            AnimatorStateInfo current = animator.GetCurrentAnimatorStateInfo(0);
+            AnimatorStateInfo next = animator.IsInTransition(0)
+                ? animator.GetNextAnimatorStateInfo(0)
+                : current;
+
+            if (current.shortNameHash == _clashStateHash || next.shortNameHash == _clashStateHash)
+                yield break; // o Clash está a tocar (ou a entrar) — tudo certo.
+
+            // O Trigger não foi consumido: desarmar para não disparar num ataque futuro...
+            animator.ResetTrigger(_clashTriggerHash);
+
+            // ...e forçar o Clash AGORA se os dois golpes ainda estiverem activos.
+            if (requireBothAttacking && ownHit != null && otherHit != null &&
+                ownHit.IsActive && otherHit.IsHitWindowActive)
+            {
+                animator.Play(_clashStateHash, 0, 0f);
+            }
+        }
+    }
+}
