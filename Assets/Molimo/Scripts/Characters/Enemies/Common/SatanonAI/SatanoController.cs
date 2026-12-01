@@ -113,7 +113,7 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private string combo1ClipName = "Combo1";
         [Tooltip("Nome (total ou parcial) do CLIP do combo 2, usado para ler o frame rate.")]
         [SerializeField] private string combo2ClipName = "Combo2";
-        [Tooltip("Probabilidade (0-1) de o Combo1 encadear para o Combo2 (sequência de combos). "
+        [Tooltip("Probabilidade (0-1) de o Combo1 encadear para o Combo2 (sequência de combos). " +
                  "0 = nunca encadeia (só 1 combo), 1 = sempre a sequência completa.")]
         [SerializeField, Range(0f, 1f)] private float comboChainChance = 0.5f;
 
