@@ -31,9 +31,6 @@ namespace MolimoByLulucaGameDev
     {
         public enum SatanoState { Idle, Walk, Chase, Attack }
 
-        /// <summary>Espaço de aplicação da regra de rotação do VFX da espada.</summary>
-        public enum SwordVfxRotationSpace { Sword, World, SatanonRoot }
-
         [Header("References")]
         [Tooltip("Rigidbody do Satanon (auto-resolvido se vazio). Movimento é feito por aqui.")]
         [SerializeField] private Rigidbody body;
@@ -147,27 +144,6 @@ namespace MolimoByLulucaGameDev
                  "Animation Events nos clips de ataque — Play na frame do golpe, Stop no fim, sem loop. " +
                  "Se vazio, auto-resolvido em children.")]
         [SerializeField] private ParticleSystem swordVFX;
-
-        [Tooltip("GameObject do efeito da espada do Satanon (VFX_Sat_Sword). Inicia desativado (checkbox false); " +
-                 "cada Animation Event de ataque activa-o e aplica a rotação certa ao golpe. " +
-                 "Auto-resolvido em children (mesmo inactivo) se vazio.")]
-        [SerializeField] private GameObject vfxSwordObject;
-        [Tooltip("Rotação local (Euler) do VFX_Sat_Sword no Attack1 (rotação inicial do golpe).")]
-        [SerializeField] private Vector3 swordVfxRotationAttack1 = new Vector3(-90f, 0f, -270f);
-        [Tooltip("Rotação local (Euler) do VFX_Sat_Sword no Attack2.")]
-        [SerializeField] private Vector3 swordVfxRotationAttack2 = new Vector3(-17.3f, 90f, -350f);
-        [Tooltip("Rotação local (Euler) do VFX_Sat_Sword no Combo1.")]
-        [SerializeField] private Vector3 swordVfxRotationCombo1 = new Vector3(-17.3f, 90f, -351f);
-        [Tooltip("Rotação local (Euler) do VFX_Sat_Sword no Combo2.")]
-        [SerializeField] private Vector3 swordVfxRotationCombo2 = new Vector3(70f, 250f, -186f);
-        [Tooltip("Espaço onde a regra de rotação é aplicada: Sword = relativa à orientação da lâmina (HitPoint) — " +
-                 "projeção estável em qualquer rotação do corpo do Satanon (recomendado); World = rotação absoluta " +
-                 "no mundo; SatanonRoot = local à raiz (a rotação do corpo compõe com a regra e a projeção muda " +
-                 "quando ele vira).")]
-        [SerializeField] private SwordVfxRotationSpace swordVfxRotationSpace = SwordVfxRotationSpace.Sword;
-        [Tooltip("Transform de referência para o espaço Sword (lâmina). Auto-resolvido para o transform da " +
-                 "weaponHitbox se vazio.")]
-        [SerializeField] private Transform swordVfxRotationReference;
 
         [Header("Hurt & Death (Animator)")]
         [Tooltip("Nome EXATO do STATE de Hurt no Animator. Enquanto estiver a tocar, o Satanon fica parado (stagger).")]
@@ -458,9 +434,6 @@ namespace MolimoByLulucaGameDev
             if (heavyAttack == null) heavyAttack = GetComponentInChildren<EnemyHeavyAttack>();
             if (impulseSource == null) impulseSource = GetComponent<CinemachineImpulseSource>();
             if (swordVFX == null) swordVFX = GetComponentInChildren<ParticleSystem>();
-            if (vfxSwordObject == null) vfxSwordObject = FindChildByName("VFX_Sat_Sword");
-            if (swordVfxRotationReference == null && weaponHitbox != null)
-                swordVfxRotationReference = weaponHitbox.transform;
 
             // Dano da espada: configurado na própria EnemyWeaponHitbox (Inspector).
 
@@ -1109,22 +1082,9 @@ namespace MolimoByLulucaGameDev
             PlayRandomSound(swordSounds);
         }
 
-        // Procura um child pelo nome (inclui inactivos) — usado para auto-resolver o VFX_Sat_Sword.
-        private GameObject FindChildByName(string childName)
-        {
-            foreach (var child in GetComponentsInChildren<Transform>(true))
-            {
-                if (child.name == childName) return child.gameObject;
-            }
-
-            return null;
-        }
-
         // Garante comportamento de burst por golpe: sem loop, sem auto-play.
         private void ConfigureSwordVFX()
         {
-            if (vfxSwordObject != null) vfxSwordObject.SetActive(false);
-
             if (swordVFX == null) return;
 
             var main = swordVFX.main;
@@ -1144,65 +1104,12 @@ namespace MolimoByLulucaGameDev
             swordVFX.Play(true);
         }
 
-        /// <summary>VFX DA ESPADA (Attack1) — Animation Event: activa o VFX_Sat_Sword com a rotação do Attack1.</summary>
-        public void PlaySwordVFXAttack1()
-        {
-            PlaySwordVFXWithRotation(swordVfxRotationAttack1);
-        }
-
-        /// <summary>VFX DA ESPADA (Attack2) — Animation Event: activa o VFX_Sat_Sword com a rotação do Attack2.</summary>
-        public void PlaySwordVFXAttack2()
-        {
-            PlaySwordVFXWithRotation(swordVfxRotationAttack2);
-        }
-
-        /// <summary>VFX DA ESPADA (Combo1) — Animation Event: activa o VFX_Sat_Sword com a rotação do Combo1.</summary>
-        public void PlaySwordVFXCombo1()
-        {
-            PlaySwordVFXWithRotation(swordVfxRotationCombo1);
-        }
-
-        /// <summary>VFX DA ESPADA (Combo2) — Animation Event: activa o VFX_Sat_Sword com a rotação do Combo2.</summary>
-        public void PlaySwordVFXCombo2()
-        {
-            PlaySwordVFXWithRotation(swordVfxRotationCombo2);
-        }
-
-        // Aplica a rotação do golpe ao VFX_Sat_Sword, activa-o e toca o ParticleSystem dentro dele.
-        private void PlaySwordVFXWithRotation(Vector3 rotation)
-        {
-            if (vfxSwordObject == null) return;
-
-            switch (swordVfxRotationSpace)
-            {
-                case SwordVfxRotationSpace.World:
-                    vfxSwordObject.transform.eulerAngles = rotation;
-                    break;
-                case SwordVfxRotationSpace.SatanonRoot:
-                    vfxSwordObject.transform.localEulerAngles = rotation;
-                    break;
-                default:
-                    var reference = swordVfxRotationReference != null ? swordVfxRotationReference : transform;
-                    vfxSwordObject.transform.rotation = reference.rotation * Quaternion.Euler(rotation);
-                    break;
-            }
-
-            vfxSwordObject.SetActive(true);
-
-            if (swordVFX == null)
-                swordVFX = vfxSwordObject.GetComponentInChildren<ParticleSystem>(true);
-
-            PlaySwordVFX();
-        }
-
         /// <summary>
         /// VFX DA ESPADA — chamar por Animation Event no fim do golpe. Para de emitir e limpa,
         /// garantindo que nunca fica em loop.
         /// </summary>
         public void StopSwordVFX()
         {
-            if (vfxSwordObject != null) vfxSwordObject.SetActive(false);
-
             if (swordVFX == null) return;
 
             swordVFX.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
