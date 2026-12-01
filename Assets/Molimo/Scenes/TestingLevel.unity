@@ -41330,13 +41330,6 @@ MonoBehaviour:
   attackSafetyMargin: 0.5
   weaponHitbox: {fileID: 1005984204}
   swordVFX: {fileID: 255916967}
-  vfxSwordObject: {fileID: 2132246472}
-  swordVfxRotationAttack1: {x: -90, y: 0, z: -270}
-  swordVfxRotationAttack2: {x: -17.3, y: 90, z: -350}
-  swordVfxRotationCombo1: {x: -17.3, y: 90, z: -351}
-  swordVfxRotationCombo2: {x: 70, y: 250, z: -186}
-  swordVfxRotationSpace: 0
-  swordVfxRotationReference: {fileID: 0}
   hurtStateName: Sat_Hurt
   deathStateName: Sat_Death
   hurtParameterName: Hurt
@@ -160356,7 +160349,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &2132246473
 Transform:
   m_ObjectHideFlags: 0
