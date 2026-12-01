@@ -36444,12 +36444,12 @@ MonoBehaviour:
   attackCooldown: 0.05
   attackFrames: 24
   fallbackFrameRate: 24
-  attack1MotionSpeed: 1.3
-  attack2MotionSpeed: 1.3
+  attack1MotionSpeed: 2
+  attack2MotionSpeed: 2.5
   attack1ClipName: Attack1
   attack2ClipName: Attack2
-  combo1MotionSpeed: 1.3
-  combo2MotionSpeed: 1.3
+  combo1MotionSpeed: 1
+  combo2MotionSpeed: 1
   combo1ClipName: Combo1
   combo2ClipName: Combo2
   attack1StateName: Sat_Attack1

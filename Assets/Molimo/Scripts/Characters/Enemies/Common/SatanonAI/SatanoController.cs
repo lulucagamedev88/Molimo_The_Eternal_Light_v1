@@ -113,6 +113,9 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private string combo1ClipName = "Combo1";
         [Tooltip("Nome (total ou parcial) do CLIP do combo 2, usado para ler o frame rate.")]
         [SerializeField] private string combo2ClipName = "Combo2";
+        [Tooltip("Probabilidade (0-1) de o Combo1 encadear para o Combo2 (sequência de combos). "
+                 "0 = nunca encadeia (só 1 combo), 1 = sempre a sequência completa.")]
+        [SerializeField, Range(0f, 1f)] private float comboChainChance = 0.5f;
 
         [Header("Attack Animator Sync")]
         [Tooltip("Nome EXATO do STATE do ataque 1 no Animator. O Satanon só se move depois de o Animator sair deste state.")]
@@ -751,13 +754,26 @@ namespace MolimoByLulucaGameDev
                 pick--;
             }
 
+            int launchHash = stateHashes[option];
             attackMinDuration = durations[option];
             currentAttackStateHash = stateHashes[option];
             attackElapsed = 0f;
 
+            // Cadeia de combos: o Combo1 pode encadear para o Combo2 (sequência) com
+            // probabilidade comboChainChance. A trava física passa a cobrir os DOIS golpes e
+            // o trigger Combo2 é disparado logo após o lançamento — o Animator consome-o na
+            // transição Sat_Combo1 → Sat_Combo2 (com exit time). Sem trigger, o Combo1 sai
+            // para Sat_Idle pela transição sem condições (só 1 combo).
+            bool chain = option == 2 && hasCombo2 && Random.value < comboChainChance;
+            if (chain)
+            {
+                attackMinDuration += durations[3];
+                currentAttackStateHash = stateHashes[3];
+            }
+
             // Avisa a EnemyHeavyAttack qual golpe começou (ela decide se é pesado
             // comparando com o array Heavy Attack Names configurado no Inspector).
-            heavyAttack?.SetAttackName(stateNames[option]);
+            heavyAttack?.SetAttackName(chain ? combo2StateName : stateNames[option]);
 
             PlaySwordSound();
 
@@ -767,7 +783,20 @@ namespace MolimoByLulucaGameDev
             if (animator != null)
             {
                 ClearAttackTriggers();
-                animator.SetTrigger(triggerHashes[option]);
+
+                if (option < 2)
+                {
+                    // Básicos: entram via trigger a partir do Sat_Idle (Idle → Attack1/Attack2).
+                    animator.SetTrigger(triggerHashes[option]);
+                }
+                else
+                {
+                    // Combos: lançamento determinístico — não dependem de transições do Idle.
+                    animator.Play(launchHash, animatorLayer, 0f);
+
+                    if (chain)
+                        animator.SetTrigger(combo2Hash);
+                }
             }
 
             if (enableDebugLogs)
@@ -1454,45 +1483,54 @@ namespace MolimoByLulucaGameDev
                 animator.applyRootMotion = false;
         }
 
-        // Duração mínima do ataque por frames: frames / (frameRate * motionSpeed).
+        // Duração real de cada golpe: clip.length / motionSpeed (bate com o Speed de cada state
+        // do Animator). Fallback: frames / (frameRate * motionSpeed) se o clip não for encontrado.
         private void CacheAttackDurations()
         {
-            float fps1 = FindClipFrameRate(attack1ClipName);
-            float fps2 = FindClipFrameRate(attack2ClipName);
-            float fpsC1 = FindClipFrameRate(combo1ClipName);
-            float fpsC2 = FindClipFrameRate(combo2ClipName);
-
-            attack1Duration = attackFrames / (fps1 * attack1MotionSpeed);
-            attack2Duration = attackFrames / (fps2 * attack2MotionSpeed);
-            combo1Duration = attackFrames / (fpsC1 * combo1MotionSpeed);
-            combo2Duration = attackFrames / (fpsC2 * combo2MotionSpeed);
+            attack1Duration = ResolveAttackDuration(attack1ClipName, attack1MotionSpeed);
+            attack2Duration = ResolveAttackDuration(attack2ClipName, attack2MotionSpeed);
+            combo1Duration = ResolveAttackDuration(combo1ClipName, combo1MotionSpeed);
+            combo2Duration = ResolveAttackDuration(combo2ClipName, combo2MotionSpeed);
 
             if (enableDebugLogs)
                 Debug.Log($"[{nameof(SatanoController)}] Duração dos ataques: " +
-                          $"Attack1={attack1Duration:F3}s ({attackFrames}f @ {fps1}fps x{attack1MotionSpeed}), " +
-                          $"Attack2={attack2Duration:F3}s ({attackFrames}f @ {fps2}fps x{attack2MotionSpeed}), " +
-                          $"Combo1={combo1Duration:F3}s ({attackFrames}f @ {fpsC1}fps x{combo1MotionSpeed}), " +
-                          $"Combo2={combo2Duration:F3}s ({attackFrames}f @ {fpsC2}fps x{combo2MotionSpeed}).", this);
+                          $"Attack1={attack1Duration:F3}s (x{attack1MotionSpeed}), " +
+                          $"Attack2={attack2Duration:F3}s (x{attack2MotionSpeed}), " +
+                          $"Combo1={combo1Duration:F3}s (x{combo1MotionSpeed}), " +
+                          $"Combo2={combo2Duration:F3}s (x{combo2MotionSpeed}).", this);
         }
 
-        private float FindClipFrameRate(string clipName)
+        // clip.length / motionSpeed; se o clip não existir no Animator, usa o fallback por frames.
+        private float ResolveAttackDuration(string clipName, float motionSpeed)
+        {
+            float speed = Mathf.Max(0.01f, motionSpeed);
+            float length = GetClipLength(clipName);
+
+            if (length > 0f)
+                return length / speed;
+
+            return attackFrames / (Mathf.Max(1f, fallbackFrameRate) * speed);
+        }
+
+        // Procura o clip por nome (total ou parcial) e devolve o length real. 0 se não encontrar.
+        private float GetClipLength(string clipName)
         {
             if (animator == null || animator.runtimeAnimatorController == null || string.IsNullOrEmpty(clipName))
-                return fallbackFrameRate;
+                return 0f;
 
             AnimationClip[] clips = animator.runtimeAnimatorController.animationClips;
-            if (clips == null) return fallbackFrameRate;
+            if (clips == null) return 0f;
 
             for (int i = 0; i < clips.Length; i++)
             {
                 AnimationClip clip = clips[i];
                 if (clip == null) continue;
 
-                if (clip.name.Contains(clipName) && clip.frameRate > 0f)
-                    return clip.frameRate;
+                if (clip.name.Contains(clipName))
+                    return clip.length;
             }
 
-            return fallbackFrameRate;
+            return 0f;
         }
 
         // ---------------------------------------------------------------
