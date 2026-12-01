@@ -3,32 +3,35 @@ using UnityEngine;
 namespace MolimoByLulucaGameDev
 {
     /// <summary>
-    /// Relay leve adicionado AUTOMATICAMENTE pelo SwordClashController aos Colliders trigger
-    /// das armas (espada do Player e armas dos enemies).
+    /// Contrato dos componentes Clash por espada (PlayerSwordClashController e
+    /// EnemySwordClashController). Cada um trata apenas do SEU lado do Clash.
+    /// </summary>
+    public interface ISwordClashContactHandler
+    {
+        /// <summary>Chamado pelo SwordClashRelay quando um collider da própria arma toca noutro collider.</summary>
+        void ReportWeaponContact(GameObject selfWeapon, Collider other);
+    }
+
+    /// <summary>
+    /// Relay leve adicionado AUTOMATICAMENTE por cada componente Clash aos Colliders trigger
+    /// da sua própria arma (espada do Player ou arma do enemy).
     ///
     /// O Unity só entrega callbacks de trigger ao GameObject que TEM o Collider, por isso
-    /// o objecto vazio do Clash não consegue "ver" as colisões entre as armas — este relay
-    /// faz a ponte (mesmo padrão do EnemyWeaponHitboxTriggerRelay do PR #47).
+    /// o componente Clash (que vive no objecto da espada, acima dos colliders) não consegue
+    /// "ver" as colisões directamente — este relay faz a ponte (mesmo padrão do
+    /// EnemyWeaponHitboxTriggerRelay do PR #47).
     ///
-    /// Não colocar manualmente: o SwordClashController regista as armas e liga os relays
-    /// em runtime (Start + re-scan periódico para apanhar enemies que apareçam depois).
+    /// Não colocar manualmente: cada SwordClashController regista os colliders da sua arma
+    /// e liga os relays em runtime (Awake).
     /// </summary>
     [DisallowMultipleComponent]
     public class SwordClashRelay : MonoBehaviour
     {
-        public enum ClashSide
-        {
-            Player,
-            Enemy
-        }
+        private ISwordClashContactHandler _handler;
 
-        private SwordClashController _controller;
-        private ClashSide _side;
-
-        public void Bind(SwordClashController controller, ClashSide side)
+        public void Bind(ISwordClashContactHandler handler)
         {
-            _controller = controller;
-            _side = side;
+            _handler = handler;
         }
 
         private void OnTriggerEnter(Collider other) => Report(other);
@@ -37,8 +40,8 @@ namespace MolimoByLulucaGameDev
 
         private void Report(Collider other)
         {
-            if (_controller == null || other == null) return;
-            _controller.ReportWeaponContact(gameObject, _side, other);
+            if (_handler == null || other == null) return;
+            _handler.ReportWeaponContact(gameObject, other);
         }
     }
 }
