@@ -51564,7 +51564,7 @@ AnimationClip:
   m_HasMotionFloatCurves: 1
   m_Events:
   - time: 0.5833333
-    functionName: PlaySwordSound
+    functionName: PlaySwordVFX
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
@@ -51607,6 +51607,13 @@ AnimationClip:
     messageOptions: 0
   - time: 1.4166666
     functionName: WeaponHitboxEnable
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
+  - time: 1.4166666
+    functionName: PlaySwordVFX
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
