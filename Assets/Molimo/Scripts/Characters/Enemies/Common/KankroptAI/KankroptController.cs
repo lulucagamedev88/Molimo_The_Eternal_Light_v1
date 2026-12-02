@@ -121,6 +121,9 @@ namespace MolimoByLulucaGameDev
         [SerializeField, Range(0f, 1f)] private float comboChainChance = 0.5f;
 
         [Header("Attack Animator Sync")]
+        [Tooltip("Nome EXATO do STATE de Idle no Animator. Usado para forçar a saída dos states de ataque " +
+                 "quando o golpe termina (o controller do Kankropt não tem transições de saída deles).")]
+        [SerializeField] private string idleStateName = "Kan_Idle";
         [Tooltip("Nome EXATO do STATE do ataque 1 no Animator. O Kankropt só se move depois de o Animator sair deste state.")]
         [SerializeField] private string attack1StateName = "Kan_Atack1";
         [Tooltip("Nome EXATO do STATE do ataque 2 no Animator.")]
