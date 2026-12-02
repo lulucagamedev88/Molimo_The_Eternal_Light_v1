@@ -1,12 +1,15 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Serialization;
 
 namespace MolimoByLulucaGameDev
 {
     /// <summary>
-    /// Barra de vida de mundo para inimigos humanoides (Satanon e futuros humanoids baseados
-    /// no SatanoController). Réplica genérica do EnemySpiderHealthUIController, sem acoplamento
-    /// à EnemySpiderAI.
+    /// Barra de vida de mundo para inimigos humanoides (Satanon, Kankropt e futuros
+    /// humanoids baseados na réplica do SatanoController). Réplica genérica do
+    /// EnemySpiderHealthUIController, sem acoplamento à EnemySpiderAI.
+    /// Aceita qualquer controller de inimigo que exponha OnHealthChanged/OnDeath/
+    /// CurrentHealth/MaxHealth (SatanoController ou KankroptController).
     /// </summary>
     public class EnemyHealthUIController : MonoBehaviour
     {
@@ -14,8 +17,10 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Imagem da barra de vida que se esgota (Image Type deve ser Filled).")]
         [SerializeField] private Image healthFillImage;
 
-        [Tooltip("Referência ao SatanoController do inimigo. Se vazio, procura nos parents.")]
-        [SerializeField] private SatanoController enemy;
+        [Tooltip("Controller do inimigo (SatanoController ou KankroptController). Se vazio, " +
+                 "procura nos parents. A barra atualiza pelos eventos OnHealthChanged/OnDeath.")]
+        [FormerlySerializedAs("enemy")]
+        [SerializeField] private Component enemyComponent;
 
         [Header("settings of display")]
         [Tooltip("Roda o Canvas para estar sempre virado para a câmara principal.")]
@@ -29,10 +34,17 @@ namespace MolimoByLulucaGameDev
 
         private Camera mainCamera;
 
+        private SatanoController satanon;
+        private KankroptController kankropt;
+
+        private bool HasEnemy => satanon != null || kankropt != null;
+        private string EnemyName => satanon != null ? satanon.name : kankropt != null ? kankropt.name : "?";
+        private float CurrentHealth => satanon != null ? satanon.CurrentHealth : kankropt != null ? kankropt.CurrentHealth : 0f;
+        private float MaxHealth => satanon != null ? satanon.MaxHealth : kankropt != null ? kankropt.MaxHealth : 0f;
+
         private void Awake()
         {
-            if (enemy == null)
-                enemy = GetComponentInParent<SatanoController>();
+            ResolveEnemy();
 
             mainCamera = Camera.main;
 
@@ -44,33 +56,69 @@ namespace MolimoByLulucaGameDev
                 Debug.LogWarning($"[EnemyHealthUI] '{name}': a Image '{healthFillImage.name}' " +
                                  "não está com Image Type = Filled — o fillAmount não vai ter efeito visual!");
 
-            if (enemy == null)
-                Debug.LogWarning($"[EnemyHealthUI] nenhum SatanoController encontrado em " +
+            if (!HasEnemy)
+                Debug.LogWarning($"[EnemyHealthUI] nenhum SatanoController ou KankroptController encontrado em " +
                                  $"'{name}'. A barra não vai atualizar.");
+            else if (enemyComponent != null && satanon == null && kankropt == null)
+                Debug.LogWarning($"[EnemyHealthUI] '{enemyComponent.name}' não é um SatanoController nem um " +
+                                 "KankroptController — arrasta o componente correto do inimigo.", this);
+        }
+
+        // Aceita o componente arrastado no Inspector (SatanoController ou KankroptController) ou
+        // resolve nos parents. Tenta o Satanon primeiro e o Kankropt depois — nunca os dois ao mesmo tempo.
+        private void ResolveEnemy()
+        {
+            satanon = enemyComponent as SatanoController;
+            if (satanon == null)
+                satanon = GetComponentInParent<SatanoController>();
+
+            if (satanon != null)
+            {
+                kankropt = null;
+                return;
+            }
+
+            kankropt = enemyComponent as KankroptController;
+            if (kankropt == null)
+                kankropt = GetComponentInParent<KankroptController>();
         }
 
         private void OnEnable()
         {
-            if (enemy == null) return;
+            if (satanon != null)
+            {
+                satanon.OnHealthChanged += UpdateHealthBar;
+                satanon.OnDeath += HandleEnemyDeath;
+            }
 
-            enemy.OnHealthChanged += UpdateHealthBar;
-            enemy.OnDeath += HandleEnemyDeath;
+            if (kankropt != null)
+            {
+                kankropt.OnHealthChanged += UpdateHealthBar;
+                kankropt.OnDeath += HandleEnemyDeath;
+            }
         }
 
         private void Start()
         {
             // Sincronização inicial aqui (e não no OnEnable): o Start corre depois de TODOS os Awake,
-            // garantindo que currentHealth do SatanoController já está definida (evita barra a começar em 0).
-            if (enemy != null)
-                UpdateHealthBar(enemy.CurrentHealth, enemy.MaxHealth);
+            // garantindo que currentHealth do controller já está definida (evita barra a começar em 0).
+            if (HasEnemy)
+                UpdateHealthBar(CurrentHealth, MaxHealth);
         }
 
         private void OnDisable()
         {
-            if (enemy == null) return;
+            if (satanon != null)
+            {
+                satanon.OnHealthChanged -= UpdateHealthBar;
+                satanon.OnDeath -= HandleEnemyDeath;
+            }
 
-            enemy.OnHealthChanged -= UpdateHealthBar;
-            enemy.OnDeath -= HandleEnemyDeath;
+            if (kankropt != null)
+            {
+                kankropt.OnHealthChanged -= UpdateHealthBar;
+                kankropt.OnDeath -= HandleEnemyDeath;
+            }
         }
 
         private void LateUpdate()
@@ -88,7 +136,7 @@ namespace MolimoByLulucaGameDev
                 : 0f;
 
             if (debugLogs)
-                Debug.Log($"[EnemyHealthUI] Evento recebido de '{(enemy != null ? enemy.name : "?")}': " +
+                Debug.Log($"[EnemyHealthUI] Evento recebido de '{EnemyName}': " +
                           $"{currentHealth}/{maxHealth} (fill={fillAmount:F2})");
 
             if (healthFillImage == null) return;
