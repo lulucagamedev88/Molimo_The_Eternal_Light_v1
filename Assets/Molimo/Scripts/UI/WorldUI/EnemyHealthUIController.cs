@@ -1,12 +1,13 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Serialization;
 
 namespace MolimoByLulucaGameDev
 {
     /// <summary>
-    /// Barra de vida de mundo para inimigos humanoides (Satanon e futuros humanoids baseados
-    /// no SatanoController). Réplica genérica do EnemySpiderHealthUIController, sem acoplamento
-    /// à EnemySpiderAI.
+    /// Barra de vida de mundo GLOBAL para qualquer inimigo que implemente IEnemyHealthUI
+    /// (SatanoController, KankroptController e futuros humanoids/spiders). Sem acoplamento
+    /// ao tipo concreto: resolve o controller pelo contrato de vida, no Inspector ou nos parents.
     /// </summary>
     public class EnemyHealthUIController : MonoBehaviour
     {
@@ -14,8 +15,11 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Imagem da barra de vida que se esgota (Image Type deve ser Filled).")]
         [SerializeField] private Image healthFillImage;
 
-        [Tooltip("Referência ao SatanoController do inimigo. Se vazio, procura nos parents.")]
-        [SerializeField] private SatanoController enemy;
+        [Tooltip("Controller do inimigo (SatanoController, KankroptController ou qualquer " +
+                 "IEnemyHealthUI). Se vazio, procura nos parents. A barra atualiza pelos " +
+                 "eventos OnHealthChanged/OnDeath do contrato.")]
+        [FormerlySerializedAs("enemy")]
+        [SerializeField] private Component enemyComponent;
 
         [Header("settings of display")]
         [Tooltip("Roda o Canvas para estar sempre virado para a câmara principal.")]
@@ -29,10 +33,11 @@ namespace MolimoByLulucaGameDev
 
         private Camera mainCamera;
 
+        private IEnemyHealthUI enemyHealth;
+
         private void Awake()
         {
-            if (enemy == null)
-                enemy = GetComponentInParent<SatanoController>();
+            ResolveEnemy();
 
             mainCamera = Camera.main;
 
@@ -44,33 +49,46 @@ namespace MolimoByLulucaGameDev
                 Debug.LogWarning($"[EnemyHealthUI] '{name}': a Image '{healthFillImage.name}' " +
                                  "não está com Image Type = Filled — o fillAmount não vai ter efeito visual!");
 
-            if (enemy == null)
-                Debug.LogWarning($"[EnemyHealthUI] nenhum SatanoController encontrado em " +
-                                 $"'{name}'. A barra não vai atualizar.");
+            if (enemyHealth == null)
+                Debug.LogWarning($"[EnemyHealthUI] nenhum IEnemyHealthUI (SatanoController, KankroptController, " +
+                                 $"...) encontrado em '{name}'. A barra não vai atualizar.");
+            else if (enemyComponent != null && (enemyComponent as IEnemyHealthUI) == null)
+                Debug.LogWarning($"[EnemyHealthUI] '{enemyComponent.name}' não implementa IEnemyHealthUI — " +
+                                 "arrasta o componente correto do inimigo (ex.: KankroptController).", this);
+        }
+
+        // Aceita o componente arrastado no Inspector ou resolve nos parents pelo contrato
+        // IEnemyHealthUI — funciona com qualquer inimigo atual ou futuro que o implemente.
+        private void ResolveEnemy()
+        {
+            enemyHealth = enemyComponent as IEnemyHealthUI;
+
+            if (enemyHealth == null)
+                enemyHealth = GetComponentInParent<IEnemyHealthUI>();
         }
 
         private void OnEnable()
         {
-            if (enemy == null) return;
+            if (enemyHealth == null) return;
 
-            enemy.OnHealthChanged += UpdateHealthBar;
-            enemy.OnDeath += HandleEnemyDeath;
+            enemyHealth.OnHealthChanged += UpdateHealthBar;
+            enemyHealth.OnDeath += HandleEnemyDeath;
         }
 
         private void Start()
         {
             // Sincronização inicial aqui (e não no OnEnable): o Start corre depois de TODOS os Awake,
-            // garantindo que currentHealth do SatanoController já está definida (evita barra a começar em 0).
-            if (enemy != null)
-                UpdateHealthBar(enemy.CurrentHealth, enemy.MaxHealth);
+            // garantindo que CurrentHealth do controller já está definida (evita barra a começar em 0).
+            if (enemyHealth != null)
+                UpdateHealthBar(enemyHealth.CurrentHealth, enemyHealth.MaxHealth);
         }
 
         private void OnDisable()
         {
-            if (enemy == null) return;
+            if (enemyHealth == null) return;
 
-            enemy.OnHealthChanged -= UpdateHealthBar;
-            enemy.OnDeath -= HandleEnemyDeath;
+            enemyHealth.OnHealthChanged -= UpdateHealthBar;
+            enemyHealth.OnDeath -= HandleEnemyDeath;
         }
 
         private void LateUpdate()
@@ -88,7 +106,7 @@ namespace MolimoByLulucaGameDev
                 : 0f;
 
             if (debugLogs)
-                Debug.Log($"[EnemyHealthUI] Evento recebido de '{(enemy != null ? enemy.name : "?")}': " +
+                Debug.Log($"[EnemyHealthUI] Evento recebido de '{(enemyComponent != null ? enemyComponent.name : "?")}': " +
                           $"{currentHealth}/{maxHealth} (fill={fillAmount:F2})");
 
             if (healthFillImage == null) return;

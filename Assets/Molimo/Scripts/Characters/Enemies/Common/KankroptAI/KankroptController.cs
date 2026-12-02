@@ -30,7 +30,7 @@ namespace MolimoByLulucaGameDev
     /// Dano com vida restante → TriggerHurt (stagger). Vida a zero → Die() (Trigger Death).
     /// </summary>
     [DisallowMultipleComponent]
-    public class KankroptController : MonoBehaviour, IDamageable, IClashInterruptible
+    public class KankroptController : MonoBehaviour, IDamageable, IClashInterruptible, IEnemyHealthUI
     {
         public enum KankroptState { Idle, Walk, Chase, Attack }
 

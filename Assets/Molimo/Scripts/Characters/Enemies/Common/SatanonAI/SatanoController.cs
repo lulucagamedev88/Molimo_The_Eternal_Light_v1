@@ -27,7 +27,7 @@ namespace MolimoByLulucaGameDev
     /// Dano com vida restante → TriggerHurt (stagger). Vida a zero → Die() (Trigger Death).
     /// </summary>
     [DisallowMultipleComponent]
-    public class SatanoController : MonoBehaviour, IDamageable, IClashInterruptible
+    public class SatanoController : MonoBehaviour, IDamageable, IClashInterruptible, IEnemyHealthUI
     {
         public enum SatanoState { Idle, Walk, Chase, Attack }
 
