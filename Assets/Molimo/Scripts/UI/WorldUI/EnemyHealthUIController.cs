@@ -15,9 +15,9 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Imagem da barra de vida que se esgota (Image Type deve ser Filled).")]
         [SerializeField] private Image healthFillImage;
 
-        [Tooltip("Controller do inimigo (SatanoController, KankroptController ou qualquer " +
-                 "IEnemyHealthUI). Se vazio, procura nos parents. A barra atualiza pelos " +
-                 "eventos OnHealthChanged/OnDeath do contrato.")]
+        [Tooltip("Controller do inimigo (SatanoController, KankroptController ou qualquer IEnemyHealthUI). " +
+                 "Podes arrastar o COMPONENTE do Inspector OU o GameObject da Hierarchy (ele encontra o " +
+                 "controller sozinho). Se vazio, procura na hierarquia da UI.")]
         [FormerlySerializedAs("enemy")]
         [SerializeField] private Component enemyComponent;
 
@@ -51,20 +51,35 @@ namespace MolimoByLulucaGameDev
 
             if (enemyHealth == null)
                 Debug.LogWarning($"[EnemyHealthUI] nenhum IEnemyHealthUI (SatanoController, KankroptController, " +
-                                 $"...) encontrado em '{name}'. A barra não vai atualizar.");
-            else if (enemyComponent != null && (enemyComponent as IEnemyHealthUI) == null)
-                Debug.LogWarning($"[EnemyHealthUI] '{enemyComponent.name}' não implementa IEnemyHealthUI — " +
-                                 "arrasta o componente correto do inimigo (ex.: KankroptController).", this);
+                                 $"...) encontrado a partir de '{name}'. A barra não vai atualizar.");
         }
 
-        // Aceita o componente arrastado no Inspector ou resolve nos parents pelo contrato
-        // IEnemyHealthUI — funciona com qualquer inimigo atual ou futuro que o implemente.
+        // Aceita: (1) o componente exato (KankroptController/SatanoController) arrastado no Inspector,
+        // (2) o GameObject arrastado da Hierarchy (entra como Transform — procura o contrato no GO e
+        // na hierarquia dele), ou (3) vazio — resolve pela própria hierarquia da UI. Funciona com
+        // qualquer inimigo atual ou futuro que implemente IEnemyHealthUI.
         private void ResolveEnemy()
         {
             enemyHealth = enemyComponent as IEnemyHealthUI;
 
+            if (enemyHealth == null && enemyComponent != null)
+            {
+                // O campo guarda qualquer Component (ex.: Transform do GO arrastado).
+                // Procura o contrato no mesmo GameObject e depois na hierarquia dele.
+                enemyHealth = enemyComponent.GetComponent<IEnemyHealthUI>();
+
+                if (enemyHealth == null)
+                    enemyHealth = enemyComponent.GetComponentInParent<IEnemyHealthUI>();
+
+                if (enemyHealth == null)
+                    enemyHealth = enemyComponent.GetComponentInChildren<IEnemyHealthUI>();
+            }
+
             if (enemyHealth == null)
                 enemyHealth = GetComponentInParent<IEnemyHealthUI>();
+
+            if (enemyHealth == null)
+                enemyHealth = GetComponentInChildren<IEnemyHealthUI>();
         }
 
         private void OnEnable()
