@@ -1,0 +1,10 @@
+MOLIMO — A LUZ ETERNA | AUDIO DO TECLADO VIRTUAL
+=================================================
+
+O prefab Molimo_VirtualKeyboard.prefab nao duplica ficheiros .wav.
+Todas as teclas alfanumericas, espaco, apagar, limpar e confirmar utilizam diretamente os clips oficiais da UIAudioLibrary:
+- Teclas A-Z / 0-9 / ESPACO -> UISoundId.UI_Button_Click (Audio/Buttons/UI_Button_Click.wav)
+- BACKSPACE / CLEAR         -> UISoundId.UI_Back (Audio/Navigation/UI_Back.wav)
+- CONFIRMAR                 -> UISoundId.UI_Confirm (Audio/Navigation/UI_Confirm.wav)
+- Hover / Foco              -> UISoundId.UI_Button_Hover (Audio/Buttons/UI_Button_Hover.wav)
+- Nome invalido / vazio     -> UISoundId.UI_Button_Disabled (Audio/Buttons/UI_Button_Disabled.wav)

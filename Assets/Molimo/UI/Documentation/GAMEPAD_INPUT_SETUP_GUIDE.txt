@@ -1,0 +1,343 @@
+================================================================================
+MOLIMO — A LUZ ETERNA
+GUIA COMPLETO DE CONFIGURAÇÃO DE INPUT POR GAMEPAD (UNITY 6.5)
+Namespace: MolimoByLulucaGameDev
+Princípio: GAMEPAD FIRST. GAMEPAD ONLY.
+================================================================================
+
+1. VISÃO GERAL DA ARQUITETURA 100% GAMEPAD
+--------------------------------------------------------------------------------
+A interface e o controlo de jogo de MOLIMO — A Luz Eterna foram desenhados
+para operar exclusivamente através de Gamepad utilizando o pacote oficial
+Unity Input System (UnityEngine.InputSystem).
+
+Regras estruturais aplicadas em todo o pacote:
+- Apenas 1 Control Scheme em Molimo_InputActions.inputactions: "Gamepad".
+- Zero bindings de <Keyboard> ou <Mouse>.
+- Zero chamadas a UnityEngine.Input legado (Input.GetKey, Input.GetAxis, etc.).
+- Zero EventSystems com StandaloneInputModule (apenas InputSystemUIInputModule).
+- Zero ações de ponteiro/rato atribuídas em InputSystemUIInputModule.
+- Máquina de estados centralizada (MolimoInputStateManager) garantindo que apenas
+  um Action Map esteja ativo em cada momento.
+
+Compatibilidade de comandos:
+- Xbox Controller (Xbox One / Series X|S) — mapeamento lógico de referência.
+- PlayStation Controller (DualShock 4 / DualSense) — compatível via layout
+  Gamepad padrão do Unity Input System e deteção automática em
+  MolimoGamepadHandler.
+- Generic HID Gamepads — suportados via bindings padrão <Gamepad>/*.
+
+
+2. INSTALAÇÃO E ATIVAÇÃO DO INPUT SYSTEM NO UNITY 6.5
+--------------------------------------------------------------------------------
+Antes de abrir as cenas ou executar o projeto no Unity 6.5:
+
+1) Confirmar pacote Input System:
+   - Window > Package Manager > Unity Registry > Input System (`com.unity.inputsystem`)
+   - Confirmar versão instalada compatível com Unity 6.5.
+
+2) Ativar apenas o novo Input System nas definições do projeto:
+   - Edit > Project Settings > Player > Other Settings > Configuration
+   - Definir "Active Input Handling" = "Input System Package (New)"
+     (valor interno `activeInputHandler: 1` em ProjectSettings/ProjectSettings.asset).
+   - Opcionalmente no Unity Editor, usar o atalho automático do kit:
+     Menu superior: Molimo > Input > Configurar Input System (Active Input Handling + Scenes)
+
+3) Reiniciar o Editor se o Unity solicitar após alterar Active Input Handling.
+
+
+3. FICHEIROS E PASTAS DO SISTEMA DE INPUT
+--------------------------------------------------------------------------------
+Assets/MOLIMO/UI/Settings/
+  - Molimo_InputActions.inputactions   (InputActionAsset único e centralizado)
+  - MolimoInputSettings.asset          (ScriptableObject de calibração Gamepad)
+
+Assets/MOLIMO/UI/Prefabs/Common/
+  - Molimo_InputManager.prefab         (Gestor persistente DontDestroyOnLoad)
+
+Assets/MOLIMO/UI/Scripts/Input/
+  - MolimoInputSettings.cs             (Deadzones, sensibilidade, UI repeat, vibração)
+  - MolimoInputStateManager.cs         (FSM de 9 estados + transição protegida)
+  - MolimoGamepadHandler.cs            (Deteção Xbox/PS/Genérico, glyphs, rumble)
+  - MolimoInputManager.cs              (Singleton central e eventos tipados)
+  - MolimoUIInputController.cs         (InputSystemUIInputModule + foco + watchdog)
+  - MolimoPlayerInputController.cs     (Movimento top-down + combate/companheiro)
+  - MolimoVirtualKeyboardInput.cs      (Navegação 2D explícita no teclado virtual)
+
+Assets/MOLIMO/UI/Scripts/Editor/
+  - MolimoInputValidator.cs            (Janela e auditoria automática Gamepad-only)
+
+
+4. MOLIMO_INPUTACTIONS.INPUTACTIONS — MAPS, AÇÕES E CONTROLOS
+--------------------------------------------------------------------------------
+Control Scheme único: "Gamepad" (dispositivo obrigatório: <Gamepad>).
+
+[A] Action Map: Gameplay
+  - Move                 (Value / Vector2) -> <Gamepad>/leftStick
+  - Look                 (Value / Vector2) -> <Gamepad>/rightStick
+  - PrimaryAttack        (Button)          -> <Gamepad>/buttonSouth   (A / Cross)
+  - SecondaryAttack      (Button)          -> <Gamepad>/buttonWest    (X / Square)
+  - Dodge                (Button)          -> <Gamepad>/buttonEast    (B / Circle)
+  - SpecialAbility       (Button)          -> <Gamepad>/buttonNorth   (Y / Triangle)
+  - ShieldDefense        (Button)          -> <Gamepad>/leftShoulder  (LB / L1)
+  - CompanionAction      (Button)          -> <Gamepad>/rightShoulder (RB / R1)
+  - AimGuardModifier     (Value / Axis)    -> <Gamepad>/leftTrigger   (LT / L2)
+  - HeavyAttack          (Button)          -> <Gamepad>/rightTrigger  (RT / R2)
+  - QuickNavigation      (Value / Vector2) -> <Gamepad>/dpad          (D-Pad)
+  - Pause                (Button)          -> <Gamepad>/start         (Menu / Options)
+  - OpenMap              (Button)          -> <Gamepad>/select        (View / Create)
+
+[B] Action Map: UI
+  - Navigate             (PassThrough / Vector2) -> <Gamepad>/dpad + <Gamepad>/leftStick
+  - Submit               (Button)                -> <Gamepad>/buttonSouth   (A / Cross)
+  - Cancel               (Button)                -> <Gamepad>/buttonEast    (B / Circle)
+  - Pause                (Button)                -> <Gamepad>/start         (Menu / Options)
+  - PreviousTab          (Button)                -> <Gamepad>/leftShoulder  (LB / L1)
+  - NextTab              (Button)                -> <Gamepad>/rightShoulder (RB / R1)
+  - Scroll               (Value / Vector2)       -> <Gamepad>/rightStick    (RS)
+  - SecondaryAction      (Button)                -> <Gamepad>/buttonWest    (X / Square)
+  - TertiaryAction       (Button)                -> <Gamepad>/buttonNorth   (Y / Triangle)
+
+[C] Action Map: Dialogue
+  - Advance              (Button)                -> <Gamepad>/buttonSouth   (A / Cross)
+  - SkipOrBack           (Button)                -> <Gamepad>/buttonEast    (B / Circle)
+  - NavigateChoices      (PassThrough / Vector2) -> <Gamepad>/dpad + <Gamepad>/leftStick
+  - Pause                (Button)                -> <Gamepad>/start         (Menu / Options)
+
+[D] Action Map: PlayerRegistration
+  - Navigate             (PassThrough / Vector2) -> <Gamepad>/dpad + <Gamepad>/leftStick
+  - SelectKey            (Button)                -> <Gamepad>/buttonSouth   (A / Cross)
+  - BackspaceOrBack      (Button)                -> <Gamepad>/buttonEast    (B / Circle)
+  - Space                (Button)                -> <Gamepad>/buttonNorth   (Y / Triangle)
+  - Clear                (Button)                -> <Gamepad>/buttonWest    (X / Square)
+  - ConfirmRegistration  (Button)                -> <Gamepad>/rightShoulder + <Gamepad>/start
+  - PreviousSection      (Button)                -> <Gamepad>/leftShoulder  (LB / L1)
+
+
+5. MOLIMOINPUTSETTINGS.ASSET — VALORES EXATOS DE INSPECTOR
+--------------------------------------------------------------------------------
+Localização: Assets/MOLIMO/UI/Settings/MolimoInputSettings.asset
+
+Secção "Analógicos (Sticks)":
+  - Left Stick Deadzone   : 0.18   (Intervalo: 0.05 – 0.45)
+  - Right Stick Deadzone  : 0.18   (Intervalo: 0.05 – 0.45)
+  - Movement Sensitivity  : 1.00   (Intervalo: 0.25 – 2.00)
+
+Secção "Navegação UI por Gamepad":
+  - UI Navigation Repeat Delay : 0.42 s (Intervalo: 0.15 – 1.00)
+  - UI Navigation Repeat Rate  : 0.12 s (Intervalo: 0.04 – 0.40)
+
+Secção "Vibração / Háptica (Opcional)":
+  - Controller Vibration Enabled : True
+  - Vibration Intensity          : 0.65 (Intervalo: 0.00 – 1.00)
+
+
+6. PREFAB MOLIMO_INPUTMANAGER.PREFAB — INSPECTOR
+--------------------------------------------------------------------------------
+Localização: Assets/MOLIMO/UI/Prefabs/Common/Molimo_InputManager.prefab
+
+Componentes no GameObject raiz "Molimo_InputManager":
+1) MolimoInputStateManager
+   - Initial State : MainMenu (ajustado por Scene quando colocado localmente)
+2) MolimoGamepadHandler
+   - Input Settings : MolimoInputSettings.asset
+   - Glyph Catalog  : Preenchido automaticamente no Awake se vazio; permite
+                      associar Sprites oficiais para Xbox/PlayStation/Genérico
+                      sem inventar arte fora do UI Kit.
+3) MolimoUIInputController
+   - Input Manager           : MolimoInputManager (mesmo GameObject)
+   - Maintain Focus Watchdog : True
+4) MolimoInputManager
+   - Input Actions Asset      : Molimo_InputActions.inputactions
+   - Input Settings           : MolimoInputSettings.asset
+   - State Manager            : MolimoInputStateManager (mesmo GameObject)
+   - Gamepad Handler          : MolimoGamepadHandler (mesmo GameObject)
+   - UI Input Controller      : MolimoUIInputController (mesmo GameObject)
+   - Sync State On Scene Loaded : True
+
+Nota: GameSessionManager instancia automaticamente este prefab através do campo
+`inputManagerPrefab` se ainda não existir instância ativa na cena.
+
+
+7. EVENTSYSTEM E INPUTSYSTEMUIINPUTMODULE (TODAS AS SCENES)
+--------------------------------------------------------------------------------
+Todas as 4 cenas (MainMenu, PlayerRegistration, Loading, GameplayUI) possuem
+um único EventSystem configurado exclusivamente com InputSystemUIInputModule:
+
+- Componente proibido: StandaloneInputModule (removido em todas as cenas).
+- Componente obrigatório: UnityEngine.InputSystem.UI.InputSystemUIInputModule.
+
+Valores exatos no Inspector de InputSystemUIInputModule:
+  - Send Pointer Hover To Parent : False (0)
+  - Move Repeat Delay            : 0.42
+  - Move Repeat Rate             : 0.12
+  - Actions Asset                : Molimo_InputActions.inputactions
+  - Point Action                 : None (null)
+  - Left Click Action            : None (null)
+  - Middle Click Action          : None (null)
+  - Right Click Action           : None (null)
+  - Scroll Wheel Action          : None (null)
+  - Tracked Device Position      : None (null)
+  - Tracked Device Orientation   : None (null)
+  - Deselect On Background Click : False (0)
+
+Em tempo de execução, MolimoUIInputController.BindModuleForState(state) liga
+dinamicamente Move, Submit e Cancel ao Action Map correspondente do runtime
+(_runtimeActions), garantindo que Dialogue, PlayerRegistration e UI utilizam os
+bindings exatos do estado atual.
+
+
+8. GESTÃO DE ESTADOS (MOLIMOINPUTSTATEMANAGER)
+--------------------------------------------------------------------------------
+Estados disponíveis e Action Map associado:
+  - MainMenu           -> Map "UI"
+  - PlayerRegistration -> Map "PlayerRegistration"
+  - Loading            -> Nenhum mapa ativo (todos desativados)
+  - Gameplay           -> Map "Gameplay"
+  - Inventory          -> Map "UI"
+  - Map                -> Map "UI"
+  - Shop               -> Map "UI"
+  - Dialogue           -> Map "Dialogue"
+  - Pause              -> Map "UI"
+
+Proteção de transição:
+Ao alterar o estado via `MolimoInputManager.Instance.SetState(...)` ou ao
+consumir `Cancel`/`Pause`/`OpenMap`, uma guarda de frame (`ConsumeInputsForCurrentFrame`
+e `_transitionGuardFrame`) impede que o mesmo botão B/Start/View feche e reabra
+um painel na mesma frame.
+
+
+9. MOLIMOGAMEPADHANDLER — DETEÇÃO, PROMPTS E VIBRAÇÃO
+--------------------------------------------------------------------------------
+- Ouve `InputSystem.onDeviceChange` para ligar/desligar comandos em runtime.
+- Identifica automaticamente a família: Xbox, PlayStation ou GenericGamepad.
+- Expõe `GetPromptLabel(GamepadLogicalButton)` e `GetPromptSprite(GamepadLogicalButton)`.
+- Expõe `TriggerVibration(lowFreq, highFreq, duration)` respeitando as definições
+  de `MolimoInputSettings` (desligado automaticamente ao sair de Gameplay).
+
+
+10. MOLIMOUIINPUTCONTROLLER — FOCO, HISTÓRICO E WATCHDOG
+--------------------------------------------------------------------------------
+- Garante um único EventSystem por cena.
+- `SetFocus(targetOrContainer, fallbackRoot)` seleciona o primeiro `Selectable`
+  ativo e interatível dentro do painel.
+- `PushFocusAndSelect(...)` e `PopAndRestoreFocus(...)` guardam e restauram o
+  botão selecionado ao abrir/fechar subpainéis (Settings, Credits, QuitModal,
+  ConfirmationModal, PauseMenu).
+- Watchdog em `LateUpdate`: se o foco UI ficar nulo (exceto em Gameplay/Loading),
+  restaura automaticamente a seleção no `_currentFallbackFocusRoot`.
+- Tooltips de inventário (`MolimoInventorySlotView`) e áudio/visuais de botões
+  (`UIAudioButtonBinder`, `PixelButtonVisuals`) respondem a `ISelectHandler`,
+  `IDeselectHandler` e `ISubmitHandler` (zero dependência de rato/hover).
+
+
+11. MOLIMOPLAYERINPUTCONTROLLER — GAMEPLAY DA GUARDIÃ (KIM)
+--------------------------------------------------------------------------------
+Presente na cena `GameplayUI` no GameObject `Molimo_PlayerInput`:
+- Lê `GameplayMoveRaw` (Left Stick) e aplica deadzone radial com reescalonamento
+  suave (`MolimoInputSettings.ApplyStickDeadzone`), normalização diagonal e
+  `Vector2.SmoothDamp` (`movementSmoothTime: 0.06`).
+- Lê `LookDirection` (Right Stick) e `AimGuardModifier` (LT).
+- Liga diretamente `SpecialAbility` (botão Y / North) a `MolimoHudController.UseSpecialSkill()`
+  com feedback háptico opcional quando a Luz da Guardiã é ativada.
+- Expõe eventos C# prontos para os sistemas finais de jogo:
+  * `OnMoveUpdated(Vector2)`
+  * `OnLookUpdated(Vector2)`
+  * `OnPrimaryAttackInput` (A)
+  * `OnSecondaryAttackInput` (X)
+  * `OnDodgeInput` (B)
+  * `OnSpecialAbilityInput` (Y)
+  * `OnShieldDefenseHeld(bool)` (LB)
+  * `OnCompanionActionInput` (RB)
+  * `OnAimGuardChanged(float)` (LT)
+  * `OnHeavyAttackInput` (RT)
+  * `OnQuickSlotDPad(Vector2)` (D-Pad)
+
+
+12. MOLIMOVIRTUALKEYBOARDINPUT — PLAYER REGISTRATION
+--------------------------------------------------------------------------------
+Acoplado ao GameObject `Molimo_VirtualKeyboard` (tanto no prefab isolado como
+no prefab `Molimo_PlayerRegistration` e na cena `PlayerRegistration.unity`):
+- Constrói `Navigation.Mode.Explicit` em grelha 2D por todas as linhas de teclas
+  (`1..0`, `QWERTYUIOP`, `ASDFGHJKL`, `ZXCVBNM`, `CLEAR / SPACE / BACKSPACE / CONFIRM`),
+  conectando ainda com `Btn_Clear`, `Btn_Back` e `Btn_NewGame`.
+- Seleciona automaticamente a primeira tecla (`1`) ao abrir a tela e aplica
+  destaque visual configurável (`focusedScaleTint`, `focusedScaleMultiplier: 1.07`).
+- Mapeamento dedicado do estado `PlayerRegistration`:
+  * D-Pad / Left Stick : Navegar entre teclas e botões
+  * A (South)          : Premir tecla / botão selecionado
+  * B (East)           : Apagar último caráter (ou Voltar se o nome estiver vazio)
+  * Y (North)          : Inserir espaço
+  * X (West)           : Limpar todo o nome
+  * RB / Start         : Confirmar registo e avançar para Loading -> GameplayUI
+  * LB                 : Alternar foco entre teclado e botões de confirmação
+
+
+13. INTEGRAÇÃO POR CENA
+--------------------------------------------------------------------------------
+1) MainMenu.unity
+   - Molimo_InputManager (Initial State = MainMenu)
+   - EventSystem com InputSystemUIInputModule
+   - MainMenuController restaura foco ao fechar Settings / Credits / QuitModal e
+     fecha modais/subpainéis com o botão B (Cancel).
+
+2) PlayerRegistration.unity
+   - Molimo_InputManager (Initial State = PlayerRegistration)
+   - EventSystem com InputSystemUIInputModule
+   - MolimoVirtualKeyboardInput ativo e ligado a VirtualKeyboardController +
+     PlayerRegistrationController.
+
+3) Loading.unity
+   - Molimo_InputManager (Initial State = Loading — todos os Action Maps inativos)
+   - EventSystem com InputSystemUIInputModule.
+
+4) GameplayUI.unity
+   - Molimo_InputManager (Initial State = Gameplay)
+   - Molimo_PlayerInput (MolimoPlayerInputController ligado a MolimoHudController
+     e MolimoInputSettings.asset)
+   - MolimoUIManager controla abertura/fecho via comando:
+     * Start / Menu : Pausa / Retomar
+     * Select / View: Abrir / Fechar Mapa do Mundo
+     * LB / RB        : Alternar separadores no Inventário e Loja
+     * B (East)       : Fechar painel/modal ativo e regressar ao Gameplay
+     * Left Stick (em Mapa): Pan suave contínuo; botão Y (em Mapa): Centrar em Kim
+
+
+14. COMO LIGAR FUTUROS SCRIPTS DE GAMEPLAY E DIÁLOGO
+--------------------------------------------------------------------------------
+Locomoção e Combate (no script do Jogador):
+  private MolimoPlayerInputController _playerInput;
+  private void OnEnable()
+  {
+      _playerInput = FindFirstObjectByType<MolimoPlayerInputController>();
+      _playerInput.OnMoveUpdated += HandleMove;
+      _playerInput.OnPrimaryAttackInput += HandleAttack;
+      _playerInput.OnDodgeInput += HandleDodge;
+  }
+
+Diálogos (no futuro gestor de diálogos):
+  1) Ao iniciar diálogo: MolimoInputManager.Instance.SetState(MolimoInputState.Dialogue);
+  2) Subscrever `MolimoInputManager.Instance.OnDialogueAdvancePressed` (A) e
+     `OnDialogueSkipOrBackPressed` (B).
+  3) Ao terminar diálogo: MolimoInputManager.Instance.SetState(MolimoInputState.Gameplay);
+
+
+15. VALIDAÇÃO NO UNITY EDITOR & CHECKLIST DE TESTES COM COMANDO REAL
+--------------------------------------------------------------------------------
+Validação automática no Unity 6.5:
+  1) Abrir menu: Molimo > Input > Abrir Gamepad Input Validator
+  2) Clicar em "1. Validar Sistema Gamepad"
+  3) Confirmar "0 Erros | 0 Avisos" após configurar Active Input Handling = New.
+  4) Opcional: clicar em "2. Ativar Input System (New) no Projeto" ou
+     "3. Reconstruir Prefabs & Scenes".
+
+Checklist manual no Unity Play Mode com Gamepad ligado (Xbox / DualSense / USB):
+  [ ] MainMenu recebe foco automático no primeiro botão sem tocar em rato/teclado.
+  [ ] D-Pad e Left Stick navegam Settings, Credits e QuitModal; B fecha cada painel.
+  [ ] PlayerRegistration foca a tecla '1' no arranque; A digita, B apaga, X limpa,
+      Y insere espaço, RB/Start confirma e avança para Loading.
+  [ ] Loading bloqueia ações de gameplay até carregar GameplayUI.
+  [ ] GameplayUI responde a Left Stick (movimento), A/X/B/Y/LB/RB/LT/RT,
+      Start (Pausa), View/Select (Mapa) e B (voltar ao Gameplay).
+  [ ] Desconectar e reconectar o comando durante o jogo retoma controlo sem erros.
+================================================================================
