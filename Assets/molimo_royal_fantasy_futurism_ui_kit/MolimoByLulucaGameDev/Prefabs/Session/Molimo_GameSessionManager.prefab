@@ -47,7 +47,7 @@ MonoBehaviour:
   mainMenuSceneName: MainMenu
   playerRegistrationSceneName: PlayerRegistration
   loadingSceneName: Loading
-  gameplaySceneName: GameplayUI
-  firstLevelSceneName: GameplayUI
+  gameplaySceneName: Prologue
+  firstLevelSceneName: Prologue
   transitionCanvasPrefab: {fileID: 0}
   audioManagerPrefab: {fileID: 0}
