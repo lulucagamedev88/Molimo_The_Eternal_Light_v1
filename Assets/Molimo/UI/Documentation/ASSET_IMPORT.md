@@ -63,7 +63,7 @@ Os seguintes sprites possuem bordas de 9-slicing já configuradas nos ficheiros 
 ## 4. Sprite Atlas (Recomendado para Produção)
 
 Para reduzir draw calls em runtime:
-1. Crie um `Sprite Atlas` em `Assets/MOLIMO/UI/Art/Molimo_UI_Atlas.spriteatlasv2`.
+1. Crie um `Sprite Atlas` em `Assets/Molimo/UI/Art/Molimo_UI_Atlas.spriteatlasv2`.
 2. Defina `Filter Mode: Point`, `Compression: None`, `Include in Build: true`, `Allow Rotation: false`, `Tight Packing: false` (obrigatório para sprites 9-slice!).
 3. Adicione as pastas `Art/Components`, `Art/HUD`, `Art/Inventory`, `Art/Equipment`, `Art/Shop` e `Art/Icons`.
 4. **Não** inclua `veins_kingdom_tile.png` no Sprite Atlas, pois necessita de `Wrap Mode: Repeat` como `Texture2D` isolada para repetição contínua em `RawImage`.
@@ -72,4 +72,4 @@ Para reduzir draw calls em runtime:
 
 ## 5. Catálogo Completo de Assets
 
-Consulte `Assets/MOLIMO/UI/Documentation/ASSET_CATALOG.md` para a tabela detalhada de cada PNG (nome, dimensões, categoria, finalidade, margens e utilização na Unity).
+Consulte `Assets/Molimo/UI/Documentation/ASSET_CATALOG.md` para a tabela detalhada de cada PNG (nome, dimensões, categoria, finalidade, margens e utilização na Unity).

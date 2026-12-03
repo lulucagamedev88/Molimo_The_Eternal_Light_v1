@@ -4,7 +4,7 @@ Namespace: MolimoByLulucaGameDev  (Editor: MolimoByLulucaGameDev.Editor)
 ================================================================================
 
 1. CORE & CONFIGURAÇÃO (Scripts/Core/)
-- MolimoUIConfigSO : ScriptableObject central (Assets/MOLIMO/UI/Settings/MolimoUIConfig.asset).
+- MolimoUIConfigSO : ScriptableObject central (Assets/Molimo/UI/Settings/MolimoUIConfig.asset).
   Define resolution (1920x1080), matchWidthOrHeight (0.5), ReferencePPU (64), SpritePPU (16),
   opacidade das Veias, limiares de vida/stamina (0.25), derrotas para especial (10) e limite de nome (16).
 - UIResolutionManager : Sincroniza CanvasScaler entre 16:9 (Match 0.5) e 21:9 Ultrawide (Match 1.0).

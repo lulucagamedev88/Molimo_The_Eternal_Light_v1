@@ -16,7 +16,7 @@ Este documento descreve o componente independente **Transition Canvas — The Ve
 ## 2. Organização dos Ficheiros
 
 ```text
-Assets/MOLIMO/UI/
+Assets/Molimo/UI/
 ├── Art/Veins/
 │   └── veins_kingdom_tile.png                 (Reutilizado — zero texturas duplicadas)
 └── Scripts/Transitions/

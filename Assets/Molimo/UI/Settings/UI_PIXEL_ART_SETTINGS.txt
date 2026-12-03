@@ -1,7 +1,7 @@
 MOLIMO — A LUZ ETERNA | PIXEL ART & CANVAS SETTINGS (UNITY 6.5)
 ==================================================================
 
-1. TEXTURE IMPORTER DE SPRITES UI (94 PNGs em Assets/MOLIMO/UI/Art/)
+1. TEXTURE IMPORTER DE SPRITES UI (94 PNGs em Assets/Molimo/UI/Art/)
 - Texture Type: Sprite (2D and UI) [Excecao: Veins/veins_kingdom_tile.png = Default]
 - Sprite Mode: Single
 - Pixels Per Unit: 16 (Excecao: Backgrounds/hud_ruins_backdrop.png = 100)

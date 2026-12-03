@@ -7,7 +7,7 @@ O protótipo web aprovado utiliza duas famílias tipográficas principais com su
 
 ## Como importar para a Unity 6.5
 
-1. Descarregue os ficheiros `.ttf` oficiais (Google Fonts — licença SIL Open Font License) e coloque-os nesta pasta `Assets/MOLIMO/UI/Fonts/`.
+1. Descarregue os ficheiros `.ttf` oficiais (Google Fonts — licença SIL Open Font License) e coloque-os nesta pasta `Assets/Molimo/UI/Fonts/`.
 2. Na Unity 6.5, clique com o botão direito em cada `.ttf` > `Create > TextMeshPro > Font Asset`.
 3. Para manter a nitidez **Pixel Art** em `Pixelify Sans`:
    - Abra o `TMP_FontAsset` gerado.

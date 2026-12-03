@@ -9,7 +9,7 @@ Este documento orienta a montagem do módulo **World Map — Mapa do Mundo** em 
 ## 1. Organização dos Ficheiros Exportados
 
 ```text
-Assets/MOLIMO/UI/
+Assets/Molimo/UI/
 ├── Art/
 │   ├── Veins/veins_kingdom_tile.png              (Padrão As Veias do Reino nas molduras e painéis)
 │   └── WorldMap/

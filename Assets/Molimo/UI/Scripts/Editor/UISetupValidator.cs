@@ -21,7 +21,7 @@ namespace MolimoByLulucaGameDev.Editor
     /// </summary>
     public class UISetupValidator : EditorWindow
     {
-        private const string KitRoot = "Assets/MOLIMO/UI";
+        private const string KitRoot = "Assets/Molimo/UI";
         private Vector2 _scrollPos;
         private string _lastReport = "Clique num botão acima para executar a validação.";
 
@@ -56,7 +56,7 @@ namespace MolimoByLulucaGameDev.Editor
             EditorGUILayout.Space(8f);
             EditorGUILayout.LabelField("MOLIMO — A Luz Eterna | Unity 6.5 Setup & Validator", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
-                "Auditoria completa para o pacote Assets/MOLIMO/UI: valida .meta/GUIDs, sprites Pixel Art, " +
+                "Auditoria completa para o pacote Assets/Molimo/UI: valida .meta/GUIDs, sprites Pixel Art, " +
                 "clips WAV, UIAudioLibrary, Prefabs, Scenes, EventSystem e CanvasScaler.",
                 MessageType.Info);
 
@@ -130,7 +130,7 @@ namespace MolimoByLulucaGameDev.Editor
             sb.AppendLine("[1] Ficheiros .meta & Integridade GUID");
             if (!Directory.Exists(KitRoot))
             {
-                sb.AppendLine("  ERRO: Pasta raiz Assets/MOLIMO/UI não encontrada.");
+                sb.AppendLine("  ERRO: Pasta raiz Assets/Molimo/UI não encontrada.");
                 errors++;
                 return;
             }

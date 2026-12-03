@@ -9,7 +9,7 @@ Este documento descreve como montar o **Main Menu** oficial de **MOLIMO — A Lu
 ## 1. Organização dos Ficheiros Exportados
 
 ```text
-Assets/MOLIMO/UI/
+Assets/Molimo/UI/
 ├── Art/
 │   ├── Veins/veins_kingdom_tile.png       (Fundo repetível Repeat em Obsidiana/Basalto)
 │   └── MainMenu/

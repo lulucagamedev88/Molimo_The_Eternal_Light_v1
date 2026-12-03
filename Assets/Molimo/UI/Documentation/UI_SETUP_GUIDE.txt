@@ -1,7 +1,7 @@
 ================================================================================
 MOLIMO — A LUZ ETERNA | GUIA COMPLETO DE INSTALAÇÃO E CONFIGURAÇÃO (UNITY 6.5)
 Namespace Oficial: MolimoByLulucaGameDev
-Raiz do Pacote: Assets/MOLIMO/UI/
+Raiz do Pacote: Assets/Molimo/UI/
 ================================================================================
 
 SECÇÃO 1 — VISÃO GERAL E FIDELIDADE AO PREVIEW
@@ -22,12 +22,12 @@ SECÇÃO 2 — PRÉ-REQUISITOS DO PROJETO UNITY 6.5
 
 SECÇÃO 3 — IMPORTAÇÃO DO PACOTE PARA O PROJETO
 1. Extrair MolimoByLulucaGameDev_Unity6_UIKit.zip.
-2. Copiar a pasta Assets/MOLIMO/UI/ para Assets/MOLIMO/UI/ no projeto Unity.
+2. Copiar a pasta Assets/Molimo/UI/ para Assets/Molimo/UI/ no projeto Unity.
 3. Copiar ProjectSettings/EditorBuildSettings.asset para ProjectSettings/ (ou registar as 4 Scenes via menu Molimo > Build Flow).
 4. NUNCA apagar ficheiros .meta: todos os GUIDs estão preservados e ligados entre Prefabs, Scenes, ScriptableObjects e Áudio.
 
 SECÇÃO 4 — ESTRUTURA DE DIRETÓRIOS OFICIAL
-Assets/MOLIMO/UI/
+Assets/Molimo/UI/
   Art/               (94 sprites RGBA individuais sem atlas forçado)
     Backgrounds/     (hud_ruins_backdrop.png, map_canvas_placeholder_bg.png)
     Borders/         (molduras 9-slice, slots, frames de barras e mapa)
@@ -73,14 +73,14 @@ Todos os painéis, botões, molduras e segmentos já incluem spriteBorder exato 
 - loading_bar_frame: (8, 4, 8, 4) | hud_special_frame: (6, 3, 6, 3)
 
 SECÇÃO 7 — CONFIGURAÇÃO DAS FONTES (PIXELIFY SANS & JETBRAINS MONO)
-Consultar Assets/MOLIMO/UI/Fonts/FONTS_SETUP.md:
+Consultar Assets/Molimo/UI/Fonts/FONTS_SETUP.md:
 1. Descarregar Pixelify Sans (Regular, SemiBold, Bold) e JetBrains Mono (Regular, Bold) de Google Fonts.
 2. Abrir Window > TextMeshPro > Font Asset Creator:
    - Sampling Point Size: Custom (32 ou 48)
    - Padding: 4
    - Render Mode: RASTER_HINTED (Pixel Art nítida)
    - Character Set: Extended ASCII + caracteres portugueses (áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ—·×)
-3. Guardar em Assets/MOLIMO/UI/Fonts/ e atribuir nos componentes TMP_Text ou no TMP Settings padrão.
+3. Guardar em Assets/Molimo/UI/Fonts/ e atribuir nos componentes TMP_Text ou no TMP Settings padrão.
 
 SECÇÃO 8 — CONFIGURAÇÃO DO CANVAS E UIRESOLUTIONMANAGER
 Cada Canvas principal (MainMenu, PlayerRegistration, Loading, GameplayUI, TransitionCanvas):
@@ -106,17 +106,17 @@ SECÇÃO 10 — PADRÃO "THE VEINS — AS VEIAS DO REINO"
 - Nunca esticar UVs manualmente: o script calcula uvRect com base no RectTransform.rect.size / 320x200 para manter densidade de pixel 1:1.
 
 SECÇÃO 11 — CONFIGURAÇÃO SONORA (46 WAVS + UIAUDIOMANAGER)
-- Todos os 46 WAVs estão organizados em Assets/MOLIMO/UI/Audio/.
+- Todos os 46 WAVs estão organizados em Assets/Molimo/UI/Audio/.
 - UIAudioLibrary.asset mapeia cada enum UISoundId ao respetivo AudioClip.
 - Molimo_UIAudioManager.prefab gere um pool de 8 AudioSources (DontDestroyOnLoad) com cooldown de hover (0.065s) e UIAudioSettings.
 - Menu rápido: Molimo > Audio > Abrir UI Audio Setup.
 
 SECÇÃO 12 — SCENES OFICIAIS E BUILD SETTINGS
 Ordem obrigatória nos Build Profiles (EditorBuildSettings.asset):
-0: Assets/MOLIMO/UI/Scenes/MainMenu/MainMenu.unity
-1: Assets/MOLIMO/UI/Scenes/PlayerRegistration/PlayerRegistration.unity
-2: Assets/MOLIMO/UI/Scenes/Loading/Loading.unity
-3: Assets/MOLIMO/UI/Scenes/GameplayUI/GameplayUI.unity
+0: Assets/Molimo/UI/Scenes/MainMenu/MainMenu.unity
+1: Assets/Molimo/UI/Scenes/PlayerRegistration/PlayerRegistration.unity
+2: Assets/Molimo/UI/Scenes/Loading/Loading.unity
+3: Assets/Molimo/UI/Scenes/GameplayUI/GameplayUI.unity
 Fluxo gerido por GameSessionManager:
 MainMenu -> [NEW GAME] -> PlayerRegistration -> [NEW GAME válido] -> Loading -> GameplayUI
 MainMenu -> [CONTINUE] -> Loading -> GameplayUI

@@ -48,14 +48,14 @@ Antes de abrir as cenas ou executar o projeto no Unity 6.5:
 
 3. FICHEIROS E PASTAS DO SISTEMA DE INPUT
 --------------------------------------------------------------------------------
-Assets/MOLIMO/UI/Settings/
+Assets/Molimo/UI/Settings/
   - Molimo_InputActions.inputactions   (InputActionAsset único e centralizado)
   - MolimoInputSettings.asset          (ScriptableObject de calibração Gamepad)
 
-Assets/MOLIMO/UI/Prefabs/Common/
+Assets/Molimo/UI/Prefabs/Common/
   - Molimo_InputManager.prefab         (Gestor persistente DontDestroyOnLoad)
 
-Assets/MOLIMO/UI/Scripts/Input/
+Assets/Molimo/UI/Scripts/Input/
   - MolimoInputSettings.cs             (Deadzones, sensibilidade, UI repeat, vibração)
   - MolimoInputStateManager.cs         (FSM de 9 estados + transição protegida)
   - MolimoGamepadHandler.cs            (Deteção Xbox/PS/Genérico, glyphs, rumble)
@@ -64,7 +64,7 @@ Assets/MOLIMO/UI/Scripts/Input/
   - MolimoPlayerInputController.cs     (Movimento top-down + combate/companheiro)
   - MolimoVirtualKeyboardInput.cs      (Navegação 2D explícita no teclado virtual)
 
-Assets/MOLIMO/UI/Scripts/Editor/
+Assets/Molimo/UI/Scripts/Editor/
   - MolimoInputValidator.cs            (Janela e auditoria automática Gamepad-only)
 
 
@@ -116,7 +116,7 @@ Control Scheme único: "Gamepad" (dispositivo obrigatório: <Gamepad>).
 
 5. MOLIMOINPUTSETTINGS.ASSET — VALORES EXATOS DE INSPECTOR
 --------------------------------------------------------------------------------
-Localização: Assets/MOLIMO/UI/Settings/MolimoInputSettings.asset
+Localização: Assets/Molimo/UI/Settings/MolimoInputSettings.asset
 
 Secção "Analógicos (Sticks)":
   - Left Stick Deadzone   : 0.18   (Intervalo: 0.05 – 0.45)
@@ -134,7 +134,7 @@ Secção "Vibração / Háptica (Opcional)":
 
 6. PREFAB MOLIMO_INPUTMANAGER.PREFAB — INSPECTOR
 --------------------------------------------------------------------------------
-Localização: Assets/MOLIMO/UI/Prefabs/Common/Molimo_InputManager.prefab
+Localização: Assets/Molimo/UI/Prefabs/Common/Molimo_InputManager.prefab
 
 Componentes no GameObject raiz "Molimo_InputManager":
 1) MolimoInputStateManager

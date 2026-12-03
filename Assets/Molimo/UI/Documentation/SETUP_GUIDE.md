@@ -16,7 +16,7 @@ Guia completo de instalação, configuração e validação do pacote **MolimoBy
 ## 2. Estrutura Incluída no Pacote
 
 ```text
-Assets/MOLIMO/UI/
+Assets/Molimo/UI/
 ├── Art/                         # 94 PNGs Pixel Art + .meta (Point, Uncompressed, 9-slice)
 ├── Audio/                       # 46 WAVs oficiais (48 kHz, 24-bit PCM) + .meta
 ├── Documentation/               # Documentação técnica completa + .meta
@@ -66,13 +66,13 @@ ProjectSettings/
 ## 3. Instalação no Projeto Unity 6.5
 
 1. Extraia `MolimoByLulucaGameDev_Unity6_UIKit.zip`.
-2. Copie a pasta `Assets/MOLIMO/UI` para a pasta `Assets/` do seu projeto Unity 6.5 (todos os ficheiros e pastas já acompanham os seus respetivos `.meta` com GUIDs únicos preservados).
-   - **Nota sobre áudio:** A pasta `Assets/MOLIMO/UI/Audio` e `Scripts/Audio` já contêm os 46 ficheiros WAV e o sistema `UIAudioManager` integrados. Se tiver importado anteriormente a pasta isolada `MOLIMO_UI_SoundKit/Unity/Scripts`, remova essa cópia anterior para não duplicar as classes C# no mesmo projeto.
+2. Copie a pasta `Assets/Molimo/UI` para a pasta `Assets/` do seu projeto Unity 6.5 (todos os ficheiros e pastas já acompanham os seus respetivos `.meta` com GUIDs únicos preservados).
+   - **Nota sobre áudio:** A pasta `Assets/Molimo/UI/Audio` e `Scripts/Audio` já contêm os 46 ficheiros WAV e o sistema `UIAudioManager` integrados. Se tiver importado anteriormente a pasta isolada `MOLIMO_UI_SoundKit/Unity/Scripts`, remova essa cópia anterior para não duplicar as classes C# no mesmo projeto.
 3. Copie `ProjectSettings/EditorBuildSettings.asset` (ou registe as 4 Scenes manualmente no menu **File > Build Profiles** do Unity 6.5):
-   - Índice `0`: `Assets/MOLIMO/UI/Scenes/MainMenu.unity`
-   - Índice `1`: `Assets/MOLIMO/UI/Scenes/PlayerRegistration.unity`
-   - Índice `2`: `Assets/MOLIMO/UI/Scenes/Loading.unity`
-   - Índice `3`: `Assets/MOLIMO/UI/Scenes/GameplayUI.unity`
+   - Índice `0`: `Assets/Molimo/UI/Scenes/MainMenu.unity`
+   - Índice `1`: `Assets/Molimo/UI/Scenes/PlayerRegistration.unity`
+   - Índice `2`: `Assets/Molimo/UI/Scenes/Loading.unity`
+   - Índice `3`: `Assets/Molimo/UI/Scenes/GameplayUI.unity`
 4. Abra o projeto no Unity 6.5 Editor e aguarde a compilação dos scripts no namespace `MolimoByLulucaGameDev`.
 5. Caso seja a primeira vez que utiliza TextMeshPro no projeto, aceite **Import TMP Essential Resources** (`Window > TextMeshPro > Import TMP Essential Resources`).
 
@@ -80,8 +80,8 @@ ProjectSettings/
 
 ## 4. Configuração de Fontes (TextMeshPro) e AudioMixer
 
-1. **Fontes Pixel Art:** Siga `Assets/MOLIMO/UI/Fonts/FONTS_SETUP.md` para gerar os `TMP_FontAsset` de **Pixelify Sans** e **JetBrains Mono** (modo Raster/Point).
-2. **AudioMixer (Opcional recomendado):** Crie um `AudioMixer` em `Assets/MOLIMO/UI/Audio/Molimo_AudioMixer.mixer` com grupos `Master > Music`, `SFX`, `UI`, exponha `MasterVolume` e `UIVolume`, e associe ao prefab `Molimo_UIAudioManager.prefab` (`UIAudioManager.uiMixerGroup` e `UIAudioSettings.targetMixer`).
+1. **Fontes Pixel Art:** Siga `Assets/Molimo/UI/Fonts/FONTS_SETUP.md` para gerar os `TMP_FontAsset` de **Pixelify Sans** e **JetBrains Mono** (modo Raster/Point).
+2. **AudioMixer (Opcional recomendado):** Crie um `AudioMixer` em `Assets/Molimo/UI/Audio/Molimo_AudioMixer.mixer` com grupos `Master > Music`, `SFX`, `UI`, exponha `MasterVolume` e `UIVolume`, e associe ao prefab `Molimo_UIAudioManager.prefab` (`UIAudioManager.uiMixerGroup` e `UIAudioSettings.targetMixer`).
 
 ---
 
@@ -99,7 +99,7 @@ Embora as 4 Scenes `.unity`, 15 `.prefab` e `ScriptableObjects` já sigam YAML v
 
 Consulte `Documentation/GAMEPAD_INPUT_SETUP_GUIDE.txt` e execute `Molimo > Input > Abrir Gamepad Input Validator` antes de testar.
 
-1. Abra `Assets/MOLIMO/UI/Scenes/MainMenu.unity`, ligue um Gamepad (Xbox, PlayStation ou HID compatível) e prima **Play**.
+1. Abra `Assets/Molimo/UI/Scenes/MainMenu.unity`, ligue um Gamepad (Xbox, PlayStation ou HID compatível) e prima **Play**.
 2. Selecione **NEW GAME** com `D-Pad / Left Stick` e prima `A` -> a transição *The Veins* abre a Scene `PlayerRegistration`.
 3. Introduza o nome usando o **teclado virtual temático MOLIMO** exclusivamente por **Gamepad** (`D-Pad / Left Stick` navegam, `A` insere caráter, `B` apaga/volta, `X` limpa, `Y` insere espaço).
 4. Selecione **NEW GAME** (ou prima `RB` / `Start`) -> `PlayerRegistrationController` valida o nome, guarda em `GameSessionManager` (`molimo_player_session.json` + `PlayerPrefs`), abre a Scene `Loading` de forma assíncrona e carrega `GameplayUI` (ou o primeiro nível configurado em `GameSessionManager.firstLevelSceneName`).
