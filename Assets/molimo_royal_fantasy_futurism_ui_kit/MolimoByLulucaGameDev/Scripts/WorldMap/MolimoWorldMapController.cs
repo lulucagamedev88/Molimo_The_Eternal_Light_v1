@@ -171,11 +171,30 @@ namespace MolimoByLulucaGameDev
         {
 #if ENABLE_INPUT_SYSTEM
             var kb = UnityEngine.InputSystem.Keyboard.current;
-            if (kb == null) return;
-            if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame) PanNorth();
-            else if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame) PanSouth();
-            else if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame) PanEast();
-            else if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame) PanWest();
+            if (kb != null)
+            {
+                if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame) PanNorth();
+                else if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame) PanSouth();
+                else if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame) PanEast();
+                else if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame) PanWest();
+            }
+
+            var gp = UnityEngine.InputSystem.Gamepad.current;
+            if (gp != null)
+            {
+                if (gp.dpad.up.wasPressedThisFrame) PanNorth();
+                else if (gp.dpad.down.wasPressedThisFrame) PanSouth();
+                else if (gp.dpad.right.wasPressedThisFrame) PanEast();
+                else if (gp.dpad.left.wasPressedThisFrame) PanWest();
+                else
+                {
+                    Vector2 stick = gp.leftStick.ReadValue();
+                    if (stick.y > 0.6f) PanNorth();
+                    else if (stick.y < -0.6f) PanSouth();
+                    if (stick.x > 0.6f) PanEast();
+                    else if (stick.x < -0.6f) PanWest();
+                }
+            }
 #elif ENABLE_LEGACY_INPUT_MANAGER
             if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) PanNorth();
             else if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) PanSouth();

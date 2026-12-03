@@ -1,6 +1,8 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace MolimoByLulucaGameDev
 {
@@ -73,6 +75,15 @@ namespace MolimoByLulucaGameDev
                 else if (kb.eKey.wasPressedThisFrame) ToggleEquipment();
                 else if (kb.bKey.wasPressedThisFrame) ToggleShop();
             }
+
+            var gp = UnityEngine.InputSystem.Gamepad.current;
+            if (gp != null)
+            {
+                if (gp.buttonEast.wasPressedThisFrame) HandleEscapeKey();
+                else if (gp.startButton.wasPressedThisFrame) TogglePauseMenu();
+            }
+
+            EnsureNavigationSelection();
 #elif ENABLE_LEGACY_INPUT_MANAGER
             if (Input.GetKeyDown(KeyCode.Escape)) HandleEscapeKey();
             else if (Input.GetKeyDown(KeyCode.M)) ToggleMap();
@@ -81,6 +92,26 @@ namespace MolimoByLulucaGameDev
             else if (Input.GetKeyDown(KeyCode.B)) ToggleShop();
 #endif
         }
+
+#if ENABLE_INPUT_SYSTEM
+        private void EnsureNavigationSelection()
+        {
+            EventSystem es = EventSystem.current;
+            if (es == null || es.currentSelectedGameObject != null) return;
+
+            Selectable first = null;
+            foreach (Selectable candidate in GetComponentsInChildren<Selectable>(true))
+            {
+                if (candidate.IsActive())
+                {
+                    first = candidate;
+                    break;
+                }
+            }
+
+            if (first != null) es.SetSelectedGameObject(first.gameObject);
+        }
+#endif
 
         private void OnEnable()
         {
