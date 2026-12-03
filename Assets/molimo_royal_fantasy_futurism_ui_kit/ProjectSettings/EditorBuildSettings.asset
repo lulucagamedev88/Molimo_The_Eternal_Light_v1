@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/MolimoByLulucaGameDev/Scenes/MainMenu.unity
+    guid: 76e9fdcddf3218c5265472e671bbbf94
+  - enabled: 1
+    path: Assets/MolimoByLulucaGameDev/Scenes/PlayerRegistration.unity
+    guid: 41f29e6ee889fbb598eab5fd88305675
+  - enabled: 1
+    path: Assets/MolimoByLulucaGameDev/Scenes/Loading.unity
+    guid: 7400aa247d7453fcb3973664a73797ab
+  - enabled: 1
+    path: Assets/MolimoByLulucaGameDev/Scenes/GameplayUI.unity
+    guid: 6d7eb9594a136143839b78a99966369a
+  m_configObjects: {}
