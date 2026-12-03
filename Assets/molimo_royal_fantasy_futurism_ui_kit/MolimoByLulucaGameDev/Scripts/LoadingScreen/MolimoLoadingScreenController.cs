@@ -126,7 +126,7 @@ namespace MolimoByLulucaGameDev
 
             MolimoTransitionCanvasController transition = GameSessionManager.Instance != null
                 ? GameSessionManager.Instance.GetTransitionCanvas()
-                : FindFirstObjectByType<MolimoTransitionCanvasController>();
+                : FindAnyObjectByType<MolimoTransitionCanvasController>();
 
             if (transition != null)
             {
