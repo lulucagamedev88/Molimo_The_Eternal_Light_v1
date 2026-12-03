@@ -25,7 +25,9 @@ namespace MolimoByLulucaGameDev
         public enum RotationMode
         {
             Locked,
-            EightDirections
+            EightDirections,
+            SixDirections,
+            TwoDirections
         }
 
         [Header("references Player")]
@@ -55,6 +57,9 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private bool waitForPlayerAwakened = true;
 
         [Header("rotation")]
+        [Tooltip("Locked = rotação livre; EightDirections = todas as direções (Norte/Sul incluídas); " +
+                 "SixDirections = Este, Oeste e diagonais (nunca olha para Norte/Sul); " +
+                 "TwoDirections = SUPER RETRO, só Este/Oeste (movimento vertical mantém o facing).")]
         [SerializeField] private RotationMode rotationMode = RotationMode.EightDirections;
         [SerializeField] private float rotationOffsetY = 0f;
 
@@ -832,8 +837,64 @@ namespace MolimoByLulucaGameDev
         private Quaternion ComputeFacingRotation(Vector3 flatDir)
         {
             float angle = Mathf.Atan2(flatDir.x, flatDir.z) * Mathf.Rad2Deg;
-            if (rotationMode == RotationMode.EightDirections) angle = Mathf.Round(angle / 45f) * 45f;
+
+            if (rotationMode == RotationMode.SixDirections)
+            {
+                // RETRO: 6 direções (Este, Oeste e diagonais) — nunca olha para Norte ou Sul.
+                // Cone vertical (±45° em torno de N/S) mantém o último facing.
+                angle = (angle + 360f) % 360f;
+                if (angle <= 45f || angle >= 315f || (angle > 135f && angle < 225f))
+                    return _snappedRotation;
+                return SnapFacing(flatDir, FacingDirections6);
+            }
+
+            if (rotationMode == RotationMode.TwoDirections)
+            {
+                // SUPER RETRO: só Este/Oeste. Movimento puramente vertical mantém o último facing.
+                if (Mathf.Abs(flatDir.x) < 0.01f) return _snappedRotation;
+                return SnapFacing(new Vector3(Mathf.Sign(flatDir.x), 0f, 0f), FacingDirections2);
+            }
+
+            if (rotationMode == RotationMode.EightDirections)
+                angle = Mathf.Round(angle / 45f) * 45f;
+
             return Quaternion.Euler(0f, angle + rotationOffsetY, 0f);
+        }
+
+        // FACING: conjuntos de direções de olhar por modo (mesma lógica do SatanoController).
+        private static readonly Vector3[] FacingDirections6 =
+        {
+            new Vector3(1f, 0f, 1f).normalized,
+            new Vector3(1f, 0f, 0f),
+            new Vector3(1f, 0f, -1f).normalized,
+            new Vector3(-1f, 0f, -1f).normalized,
+            new Vector3(-1f, 0f, 0f),
+            new Vector3(-1f, 0f, 1f).normalized
+        };
+
+        private static readonly Vector3[] FacingDirections2 =
+        {
+            new Vector3(1f, 0f, 0f),
+            new Vector3(-1f, 0f, 0f)
+        };
+
+        private Quaternion SnapFacing(Vector3 flatDir, Vector3[] directions)
+        {
+            Vector3 best = directions[0];
+            float bestDot = -2f;
+
+            for (int i = 0; i < directions.Length; i++)
+            {
+                float dot = Vector3.Dot(flatDir, directions[i]);
+                if (dot > bestDot)
+                {
+                    bestDot = dot;
+                    best = directions[i];
+                }
+            }
+
+            float yaw = Quaternion.LookRotation(best, Vector3.up).eulerAngles.y;
+            return Quaternion.Euler(0f, yaw + rotationOffsetY, 0f);
         }
 
         private Quaternion SnapQuaternion(Quaternion rot)
