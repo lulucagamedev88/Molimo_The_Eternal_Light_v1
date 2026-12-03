@@ -159,7 +159,7 @@ Material:
     - _ReceiveShadows: 1
     - _SampleGI: 0
     - _Segmented: 1
-    - _ShnIntense: 0.368
+    - _ShnIntense: 0
     - _ShnOverlap: 0
     - _ShnRange: 0.605
     - _ShnSmooth: 0
@@ -176,12 +176,12 @@ Material:
     - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _Color: {r: 0.6698113, g: 0.6698113, b: 0.6698113, a: 1}
+    - _Color: {r: 1, g: 0.8604311, b: 0.5990566, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _EmissiveColor: {r: 0, g: 0, b: 0, a: 1}
     - _GradColor1: {r: 1, g: 1, b: 1, a: 1}
     - _GradColor2: {r: 1, g: 1, b: 1, a: 1}
-    - _ShnColor: {r: 0.7650332, g: 0.7650332, b: 0.7650332, a: 1}
+    - _ShnColor: {r: 0, g: 0, b: 0, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
