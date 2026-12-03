@@ -41361,7 +41361,7 @@ MonoBehaviour:
   hurtStateName: Sat_Hurt
   deathStateName: Sat_Died
   hurtParameterName: Hurt
-  deathParameterName: Death
+  deathParameterName: Died
   cancelAttackOnHurt: 1
   maxHealth: 1000
   impulseSource: {fileID: 657599896}

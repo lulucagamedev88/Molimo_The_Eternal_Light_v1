@@ -167,8 +167,8 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private string deathStateName = "Sat_Died";
         [Tooltip("Parâmetro Trigger do Hurt (usado por TriggerHurt()).")]
         [SerializeField] private string hurtParameterName = "Hurt";
-        [Tooltip("Parâmetro Trigger da Death (usado por Die()).")]
-        [SerializeField] private string deathParameterName = "Death";
+        [Tooltip("Parâmetro Trigger da morte (usado por Die()).")]
+        [SerializeField] private string deathParameterName = "Died";
         [Tooltip("Se um hit cancela o ataque em curso (recomendado): solta a trava física e retoma a IA " +
                  "logo que a animação de Hurt acabe, em vez de ficar parado até ao fim do golpe cancelado " +
                  "(que podia ser 2s num combo ou 3.7s na sequência Combo1+Combo2).")]
@@ -1061,7 +1061,7 @@ namespace MolimoByLulucaGameDev
                 animator.SetTrigger(hurtHash);
         }
 
-        /// <summary>Dispara o Trigger de Death no Animator (morte do Satanon).</summary>
+        /// <summary>Dispara o Trigger de Died no Animator (morte do Satanon).</summary>
         public void Die()
         {
             if (isDead) return;
@@ -1071,11 +1071,17 @@ namespace MolimoByLulucaGameDev
 
             // Trigger + Play determinístico: o SetTrigger sozinho podia não ser consumido
             // (Animator no meio de outra transição não-interrompível) e o Satanon ficava
-            // em Idle em vez de morrer. O Play garante a entrada no state de Death.
+            // em Idle em vez de morrer. O Play garante a entrada no state de Died.
             if (animator != null)
             {
                 if (hasDeath)
                     animator.ResetTrigger(deathHash); // não deixar o trigger armado (re-dispararia a morte)
+
+                // Um Hurt pendente (ex.: duplo hit no mesmo swing) roubava o state de morte pela
+                // transição AnyState→Hurt (0.01s, mais rápida que a AnyState→Died) e o Satanon
+                // voltava ao Idle. Reset ao trigger antes do Play.
+                if (hasHurt)
+                    animator.ResetTrigger(hurtHash);
 
                 animator.Play(deathStateHash, animatorLayer, 0f);
             }
