@@ -16,32 +16,9 @@ namespace MolimoByLulucaGameDev.Editor
     /// Construtor e validador oficial do fluxo completo de Scenes, Prefabs, AudioLibrary,
     /// Player Registration (com Teclado Virtual) e Build Profiles para Unity 6.5.
     /// </summary>
-    public static class MolimoKitPaths
-    {
-        private const string MarkerScript = "MolimoUIManager";
-        private const string FallbackRoot = "Assets/MolimoByLulucaGameDev";
-
-        public static string Root
-        {
-            get
-            {
-                string[] guids = AssetDatabase.FindAssets($"t:MonoScript {MarkerScript}");
-                foreach (string guid in guids)
-                {
-                    string path = AssetDatabase.GUIDToAssetPath(guid);
-                    if (string.IsNullOrEmpty(path) || !path.EndsWith($"/{MarkerScript}.cs")) continue;
-
-                    int scriptsIndex = path.LastIndexOf("/Scripts/");
-                    if (scriptsIndex > 0) return path.Substring(0, scriptsIndex);
-                }
-                return FallbackRoot;
-            }
-        }
-    }
-
     public static class MolimoGameFlowBuilder
     {
-        private static string RootPath => MolimoKitPaths.Root;
+        private const string RootPath = "Assets/molimo_royal_fantasy_futurism_ui_kit/MolimoByLulucaGameDev";
 
         [MenuItem("Molimo/Build Flow/1. Validar Assets, Audio e Metas")]
         public static void ValidateAssetsAndAudio()
