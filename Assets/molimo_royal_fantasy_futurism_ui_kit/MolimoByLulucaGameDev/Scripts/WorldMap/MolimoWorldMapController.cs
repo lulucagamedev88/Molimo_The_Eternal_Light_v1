@@ -169,10 +169,19 @@ namespace MolimoByLulucaGameDev
 
         private void HandleKeyboardPanInput()
         {
+#if ENABLE_INPUT_SYSTEM
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb == null) return;
+            if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame) PanNorth();
+            else if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame) PanSouth();
+            else if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame) PanEast();
+            else if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame) PanWest();
+#elif ENABLE_LEGACY_INPUT_MANAGER
             if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) PanNorth();
             else if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) PanSouth();
             else if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) PanEast();
             else if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) PanWest();
+#endif
         }
 
         private Vector2 ClampOffset(Vector2 desired)
