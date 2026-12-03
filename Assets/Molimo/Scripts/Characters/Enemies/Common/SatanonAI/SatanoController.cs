@@ -158,6 +158,9 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Limite de segurança (segundos) entre o fim da animação de morte e a destruição do " +
                  "Satanon, mesmo que o VFX ainda não tenha terminado.")]
         [SerializeField, Min(0.5f)] private float deathCleanupMaxDelay = 15f;
+        [Tooltip("Esconde os Renderers do corpo quando o VFX de dissolução começa — o corpo parece " +
+                 "desintegrar-se nas partículas. Desliga se o teu VFX não for de dissolução.")]
+        [SerializeField] private bool hideBodyOnDeathVFX = true;
 
         [Header("Hurt & Death (Animator)")]
         [Tooltip("Nome EXATO do STATE de Hurt no Animator. Enquanto estiver a tocar, o Satanon fica parado (stagger).")]
@@ -985,6 +988,9 @@ namespace MolimoByLulucaGameDev
 
             float vfxLifetime = PlayDeathVFX();
 
+            if (hideBodyOnDeathVFX && vfxLifetime > 0f)
+                HideCorpseRenderers();
+
             if (vfxLifetime > 0f)
                 Destroy(gameObject, Mathf.Min(vfxLifetime, deathCleanupMaxDelay));
             else
@@ -1030,6 +1036,19 @@ namespace MolimoByLulucaGameDev
             autoDestroy.Play();
 
             return autoDestroy.LifetimeSeconds;
+        }
+
+        // Desliga todos os Renderers (corpo, arma, sombra) — usado com VFX de dissolução:
+        // o corpo "some" no instante em que as partículas começam a sair da sua superfície.
+        private void HideCorpseRenderers()
+        {
+            Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
+
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                if (renderers[i] != null)
+                    renderers[i].enabled = false;
+            }
         }
 
         /// <summary>Dispara o Trigger de Hurt no Animator (stagger — fica parado durante a animação).</summary>
