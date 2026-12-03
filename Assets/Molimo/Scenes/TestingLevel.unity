@@ -41356,7 +41356,7 @@ MonoBehaviour:
   weaponHitbox: {fileID: 1005984204}
   swordVFX: {fileID: 255916967}
   hurtStateName: Sat_Hurt
-  deathStateName: Sat_Death
+  deathStateName: Sat_Died
   hurtParameterName: Hurt
   deathParameterName: Death
   cancelAttackOnHurt: 1

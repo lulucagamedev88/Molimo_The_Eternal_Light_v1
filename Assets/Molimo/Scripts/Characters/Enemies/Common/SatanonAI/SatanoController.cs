@@ -164,7 +164,7 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private string hurtStateName = "Sat_Hurt";
         [Tooltip("Nome EXATO do STATE de Death no Animator. No fim da animação o corpo assenta: " +
                  "Colliders em Trigger + Rigidbody Kinematic.")]
-        [SerializeField] private string deathStateName = "Sat_Death";
+        [SerializeField] private string deathStateName = "Sat_Died";
         [Tooltip("Parâmetro Trigger do Hurt (usado por TriggerHurt()).")]
         [SerializeField] private string hurtParameterName = "Hurt";
         [Tooltip("Parâmetro Trigger da Death (usado por Die()).")]
