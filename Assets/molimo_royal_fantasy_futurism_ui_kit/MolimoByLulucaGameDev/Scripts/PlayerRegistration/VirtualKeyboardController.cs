@@ -289,6 +289,7 @@ namespace MolimoByLulucaGameDev
                 PulseKeyVisual(visual);
             }
 
+            UIAudioManager.Instance?.Play(confirmSound);
             OnConfirmInput?.Invoke();
         }
 

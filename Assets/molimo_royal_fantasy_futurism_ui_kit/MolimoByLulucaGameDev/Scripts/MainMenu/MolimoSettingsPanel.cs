@@ -98,7 +98,7 @@ namespace MolimoByLulucaGameDev
             QualitySettings.vSyncCount = _appliedSettings.VSync ? 1 : 0;
             AudioListener.volume = Mathf.Clamp01(_appliedSettings.MasterVolume);
 
-            UIAudioSettings uiAudioSettings = FindFirstObjectByType<UIAudioSettings>();
+            UIAudioSettings uiAudioSettings = FindAnyObjectByType<UIAudioSettings>();
             if (uiAudioSettings != null)
             {
                 uiAudioSettings.ApplyGameAudioSettings(_appliedSettings.MasterVolume, _appliedSettings.SfxVolume, true);

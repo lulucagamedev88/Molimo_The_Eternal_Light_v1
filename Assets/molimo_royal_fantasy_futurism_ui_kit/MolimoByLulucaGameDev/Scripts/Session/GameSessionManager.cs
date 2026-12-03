@@ -59,7 +59,7 @@ namespace MolimoByLulucaGameDev
         {
             if (Instance != null) return Instance;
 
-            GameSessionManager existing = FindFirstObjectByType<GameSessionManager>();
+            GameSessionManager existing = FindAnyObjectByType<GameSessionManager>();
             if (existing != null)
             {
                 Instance = existing;
@@ -227,7 +227,7 @@ namespace MolimoByLulucaGameDev
         {
             if (_transitionCanvas == null)
             {
-                _transitionCanvas = FindFirstObjectByType<MolimoTransitionCanvasController>();
+                _transitionCanvas = FindAnyObjectByType<MolimoTransitionCanvasController>();
             }
             if (_transitionCanvas == null && transitionCanvasPrefab != null)
             {
@@ -274,7 +274,7 @@ namespace MolimoByLulucaGameDev
         {
             if (_transitionCanvas == null)
             {
-                _transitionCanvas = FindFirstObjectByType<MolimoTransitionCanvasController>();
+                _transitionCanvas = FindAnyObjectByType<MolimoTransitionCanvasController>();
                 if (_transitionCanvas == null && transitionCanvasPrefab != null)
                 {
                     _transitionCanvas = Instantiate(transitionCanvasPrefab);
