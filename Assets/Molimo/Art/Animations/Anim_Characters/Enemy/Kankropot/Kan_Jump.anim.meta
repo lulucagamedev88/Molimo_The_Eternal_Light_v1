@@ -1,5 +1,9 @@
 fileFormatVersion: 2
+<<<<<<<< HEAD:Assets/Molimo/Art/Animations/Anim_Characters/Enemy/Kankropot/Kan_Jump.anim.meta
 guid: 9512a0741075af541b88b35d22f594bb
+========
+guid: df967bae29459d64ca074ac3f4a5d1fb
+>>>>>>>> e307e3154753c5e23daf4e7b4cb10ad3078a16fa:Assets/Molimo/Art/Animations/Anim_Characters/Enemy/Kankropot/Kan_Attack1.anim.meta
 NativeFormatImporter:
   externalObjects: {}
   mainObjectFileID: 7400000
