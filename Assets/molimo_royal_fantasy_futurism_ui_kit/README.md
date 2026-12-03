@@ -1,20 +1,26 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Molimo — Royal Fantasy Futurism UI Kit
 
-# Run and deploy your AI Studio app
+UI Kit oficial do projeto **Molimo: A Luz Eterna** (Unity 6.5 / URP).
 
-This contains everything you need to run your app locally.
+## Conteúdo
 
-View your app in AI Studio: https://ai.studio/apps/8f00185a-b958-4819-b781-de1cdad20a34
+- `MolimoByLulucaGameDev/` — kit completo:
+  - `Art/` — icons, borders, components, fonts
+  - `Audio/` — sons de UI (buttons, HUD, inventory, shop, menus, navigation, world map, transitions)
+  - `Prefabs/` — prefabs prontos (HUD, Inventory, MainMenu, Shop, Transitions, WorldMap, Audio, Session...)
+  - `Scenes/` — cenas de demonstração do kit
+  - `ScriptableObjects/` — itens e definições de áudio
+  - `Scripts/` — código do kit (`MolimoUIManager` central + Audio, Core, Editor, Equipment, Gameplay, HUD, Inventory, LoadingScreen, MainMenu, PlayerRegistration, Session, Shop, Transitions, Utilities, WorldMap)
+  - `Documentation/` — guias de integração (`INTEGRATION_GUIDE.md`, `ASSET_IMPORT.md`, ...)
 
-## Run Locally
+## Convenções
 
-**Prerequisites:**  Node.js
+- Namespace: `MolimoByLulucaGameDev` (scripts de Editor: `MolimoByLulucaGameDev.Editor`)
+- TextMeshPro obrigatório (usado por ~52 scripts)
+- Prefixo `Molimo` em todos os componentes para evitar colisões
 
+## Instalação no projeto Molimo
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+1. Copiar a pasta `MolimoByLulucaGameDev/` (com todos os `.meta`) para `Assets/`.
+2. Abrir o projeto e confirmar que não há erros de compilação.
+3. Seguir `Documentation/INTEGRATION_GUIDE.md` para wiring das cenas/prefabs.
