@@ -70,6 +70,16 @@ namespace MolimoByLulucaGameDev
         [Header("movement")]
         [SerializeField] private float chaseSpeed = 3.5f;
 
+        [Header("grouping (separação entre Spiders)")]
+        [Tooltip("Se ON, cada spider afasta-se das outras spiders vivas durante o movimento — evita que se empilhem todas em cima do Player.")]
+        [SerializeField] private bool enableSeparation = true;
+
+        [Tooltip("Raio (m) dentro do qual outra spider gera repulsão.")]
+        [SerializeField, Min(0.1f)] private float separationRadius = 1.4f;
+
+        [Tooltip("Força da separação (peso relativo à direção de perseguição). 1 = repulsão com o mesmo peso do chase.")]
+        [SerializeField, Min(0f)] private float separationStrength = 1.5f;
+
         [Header("estabilidade de física")]
         [Tooltip("Limita a velocidade que o solver de física usa para separar colliders sobrepostos. " +
                  "Evita que os inimigos 'saltem' quando colidem uns com os outros.")]
@@ -129,6 +139,15 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private float attackHitboxRadius = 0.9f;
         [SerializeField] private float attackHitboxForwardOffset = 0.7f;
         [SerializeField] private float attackCooldown = 1.5f;
+        [Tooltip("Variação aleatória (0-1) do attackCooldown — cada spider passa a ter timings próprios " +
+                 "e os ataques deixam de sair sincronizados. 0 = sem variação.")]
+        [SerializeField, Range(0f, 1f)] private float attackCooldownVariation = 0.4f;
+
+        [Tooltip("Janela de stagger inicial (s): ao entrar em Chase, cada spider recebe um atraso " +
+                 "aleatório dentro desta janela antes de poder iniciar o primeiro ataque — evita que " +
+                 "todas ataquem ao mesmo tempo quando detetam o Player em simultâneo.")]
+        [SerializeField, Min(0f)] private float attackStartStaggerWindow = 1.5f;
+
         [SerializeField] private LayerMask playerLayers;
 
         [Header("Health")]
@@ -205,6 +224,10 @@ namespace MolimoByLulucaGameDev
 
         public event System.Action OnDeath;
 
+        // Registo estático de spiders vivas — usado pela separação (evita empilhar no Player)
+        // sem depender de Layers ou OverlapSphere.
+        private static readonly List<EnemySpiderAI> LiveSpiders = new List<EnemySpiderAI>();
+
         public float CurrentHealth => currentHealth;
         public float MaxHealth => maxHealth;
         public bool IsAlive => _state != State.Dead && currentHealth > 0f;
@@ -268,6 +291,16 @@ namespace MolimoByLulucaGameDev
 
             EnsureAudioSources();
             currentHealth = maxHealth;
+        }
+
+        private void OnEnable()
+        {
+            LiveSpiders.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            LiveSpiders.Remove(this);
         }
 
         private void Start()
@@ -425,6 +458,15 @@ namespace MolimoByLulucaGameDev
             SetWalking(true);
             if (rb != null && !rb.isKinematic) rb.WakeUp();
             UpdateChaseDirection();
+            SeedAttackStagger();
+        }
+
+        // Dessincronização: ao entrar em Chase, cada spider recebe um atraso aleatório antes do
+        // primeiro ataque — nunca ficam todas prontas ao mesmo tempo.
+        private void SeedAttackStagger()
+        {
+            if (attackStartStaggerWindow <= 0f) return;
+            _attackCooldownTimer = Mathf.Max(_attackCooldownTimer, Random.Range(0f, attackStartStaggerWindow));
         }
 
         private void TickChase()
@@ -523,7 +565,7 @@ namespace MolimoByLulucaGameDev
                 if (recoilDir.sqrMagnitude < 0.01f) recoilDir = -transform.forward;
                 ApplySelfRecoil(recoilDir.normalized, dashRecoilForce);
 
-                _attackCooldownTimer = attackCooldown;
+                _attackCooldownTimer = RandomizedAttackCooldown();
                 EnterCooldown();
             }
         }
@@ -592,8 +634,18 @@ namespace MolimoByLulucaGameDev
             if (recoilDir.sqrMagnitude < 0.01f) recoilDir = -transform.forward;
             ApplySelfRecoil(recoilDir.normalized, jumpRecoilForce);
 
-            _attackCooldownTimer = attackCooldown;
+            _attackCooldownTimer = RandomizedAttackCooldown();
             EnterCooldown();
+        }
+
+        // Dessincronização: cooldown real do ataque com variação aleatória por spider —
+        // os timings deixam de coincidir após cada ataque.
+        private float RandomizedAttackCooldown()
+        {
+            if (attackCooldownVariation <= 0f) return attackCooldown;
+
+            float variation = 1f + Random.Range(-attackCooldownVariation, attackCooldownVariation);
+            return Mathf.Max(0.1f, attackCooldown * variation);
         }
 
         private void EnterCooldown()
@@ -906,12 +958,58 @@ namespace MolimoByLulucaGameDev
 
         private void ApplyMovementToward(float speed)
         {
-            if (_chaseDir.sqrMagnitude < 0.0001f) { StopHorizontal(); return; }
-            if (rb.isKinematic) { rb.MovePosition(rb.position + _chaseDir * speed * Time.fixedDeltaTime); return; }
+            // Separar: afasta-se das outras spiders (também quando parada na stop distance,
+            // para o cerco ao Player se espalhar em vez de empilhar).
+            Vector3 separation = ComputeSeparation() * separationStrength;
+            bool hasChase = _chaseDir.sqrMagnitude > 0.0001f;
+
+            if (!hasChase && separation.sqrMagnitude < 0.0001f) { StopHorizontal(); return; }
+
+            Vector3 dir = (hasChase ? _chaseDir : Vector3.zero) + separation;
+            if (dir.sqrMagnitude < 0.0001f) { StopHorizontal(); return; }
+            dir.Normalize();
+
+            if (rb.isKinematic)
+            {
+                rb.MovePosition(rb.position + dir * speed * Time.fixedDeltaTime);
+                return;
+            }
 
             Vector3 v = rb.linearVelocity;
-            Vector3 flat = _chaseDir * speed;
+            Vector3 flat = dir * speed;
             rb.linearVelocity = new Vector3(flat.x, Mathf.Min(v.y, 0f), flat.z);
+        }
+
+        // Vetor de separação: repulsão suave das spiders vivas próximas (peso cresce ao aproximar).
+        private Vector3 ComputeSeparation()
+        {
+            if (!enableSeparation || separationRadius <= 0f) return Vector3.zero;
+
+            Vector3 pos = rb != null ? rb.position : transform.position;
+            Vector3 sep = Vector3.zero;
+
+            for (int i = 0; i < LiveSpiders.Count; i++)
+            {
+                EnemySpiderAI other = LiveSpiders[i];
+                if (other == null || other == this || !other.IsAlive) continue;
+
+                Vector3 diff = pos - other.GetFlatPosition();
+                diff.y = 0f;
+
+                float dist = diff.magnitude;
+                if (dist > separationRadius || dist < 0.0001f) continue;
+
+                sep += (diff / dist) * (1f - dist / separationRadius);
+            }
+
+            return sep;
+        }
+
+        private Vector3 GetFlatPosition()
+        {
+            Vector3 pos = rb != null ? rb.position : transform.position;
+            pos.y = 0f;
+            return pos;
         }
 
         private void UpdateChaseDirection()
