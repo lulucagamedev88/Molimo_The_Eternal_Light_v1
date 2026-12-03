@@ -12,7 +12,7 @@ namespace MolimoByLulucaGameDev
         public string playerName = string.Empty;
         public bool hasActiveSave = false;
         public int aurumBalance = 1450;
-        public string currentLevelSceneName = "GameplayUI";
+        public string currentLevelSceneName = "Prologue";
         public string lastSavedUtc = string.Empty;
     }
 
@@ -31,11 +31,11 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private string mainMenuSceneName = "MainMenu";
         [SerializeField] private string playerRegistrationSceneName = "PlayerRegistration";
         [SerializeField] private string loadingSceneName = "Loading";
-        [SerializeField] private string gameplaySceneName = "GameplayUI";
+        [SerializeField] private string gameplaySceneName = "Prologue";
 
         [Header("Primeiro Nível Configurável")]
-        [Tooltip("Nome da Scene do primeiro nível jogável quando existir nos Build Profiles. Caso não esteja carregável, utiliza GameplayUI.")]
-        [SerializeField] private string firstLevelSceneName = "GameplayUI";
+        [Tooltip("Nome da Scene do primeiro nível jogável quando existir nos Build Profiles. Caso não esteja carregável, utiliza o gameplaySceneName.")]
+        [SerializeField] private string firstLevelSceneName = "Prologue";
 
         [Header("Referências Globais Opcionais")]
         [SerializeField] private MolimoTransitionCanvasController transitionCanvasPrefab;

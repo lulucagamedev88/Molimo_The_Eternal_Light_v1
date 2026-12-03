@@ -18,7 +18,7 @@ namespace MolimoByLulucaGameDev.Editor
     /// </summary>
     public static class MolimoPackageBuilder
     {
-        private const string RootPath = "Assets/MolimoByLulucaGameDev";
+        private static string RootPath => MolimoKitPaths.Root;
 
         [MenuItem("Molimo/1. Validar Definições Pixel Art dos Sprites")]
         public static void EnforcePixelArtImportSettings()

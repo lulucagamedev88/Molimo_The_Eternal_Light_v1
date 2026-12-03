@@ -18,7 +18,7 @@ namespace MolimoByLulucaGameDev.Editor
     /// </summary>
     public static class MolimoGameFlowBuilder
     {
-        private const string RootPath = "Assets/MolimoByLulucaGameDev";
+        private static string RootPath => MolimoKitPaths.Root;
 
         [MenuItem("Molimo/Build Flow/1. Validar Assets, Audio e Metas")]
         public static void ValidateAssetsAndAudio()
@@ -47,7 +47,7 @@ namespace MolimoByLulucaGameDev.Editor
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[Molimo Build Flow] Todos os prefabs do fluxo foram reconstruídos em Assets/MolimoByLulucaGameDev/Prefabs/.");
+            Debug.Log($"[Molimo Build Flow] Todos os prefabs do fluxo foram reconstruídos em {RootPath}/Prefabs/.");
         }
 
         [MenuItem("Molimo/Build Flow/3. Construir Scenes e Registar Build Profiles")]
