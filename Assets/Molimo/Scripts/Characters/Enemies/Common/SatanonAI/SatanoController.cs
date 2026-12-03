@@ -145,6 +145,20 @@ namespace MolimoByLulucaGameDev
                  "Se vazio, auto-resolvido em children.")]
         [SerializeField] private ParticleSystem swordVFX;
 
+        [Header("Death — Loot & VFX de Almas")]
+        [Tooltip("Prefab do VFX de morte (almas a voar para o céu). É instanciado na posição do corpo, " +
+                 "SEM parent — sobrevive à destruição do Satanon e limpa-se sozinho (VFXAutoDestroy). " +
+                 "Deixar vazio até o prefab de VFX estar pronto.")]
+        [SerializeField] private GameObject vfxDied;
+        [Tooltip("Offset de spawn do VFX de morte, somado à posição do corpo.")]
+        [SerializeField] private Vector3 vfxDiedOffset = new Vector3(0f, 1f, 0f);
+        [Tooltip("LootDropper que larga o drop para o Molimo quando a morte termina. " +
+                 "Se vazio, é auto-resolvido em children.")]
+        [SerializeField] private LootDropper lootDropper;
+        [Tooltip("Limite de segurança (segundos) entre o fim da animação de morte e a destruição do " +
+                 "Satanon, mesmo que o VFX ainda não tenha terminado.")]
+        [SerializeField, Min(0.5f)] private float deathCleanupMaxDelay = 15f;
+
         [Header("Hurt & Death (Animator)")]
         [Tooltip("Nome EXATO do STATE de Hurt no Animator. Enquanto estiver a tocar, o Satanon fica parado (stagger).")]
         [SerializeField] private string hurtStateName = "Sat_Hurt";
@@ -434,6 +448,7 @@ namespace MolimoByLulucaGameDev
             if (heavyAttack == null) heavyAttack = GetComponentInChildren<EnemyHeavyAttack>();
             if (impulseSource == null) impulseSource = GetComponent<CinemachineImpulseSource>();
             if (swordVFX == null) swordVFX = GetComponentInChildren<ParticleSystem>();
+            if (lootDropper == null) lootDropper = GetComponentInChildren<LootDropper>();
 
             // Dano da espada: configurado na própria EnemyWeaponHitbox (Inspector).
 
@@ -958,6 +973,63 @@ namespace MolimoByLulucaGameDev
 
             if (enableDebugLogs)
                 Debug.Log("[SatanoController] Corpo assentado — Colliders em Trigger, Rigidbody Kinematic.", this);
+
+            BeginDeathCleanup();
+        }
+
+        // Fim da morte: larga o loot para o Molimo, dispara o VFX de almas a voar para o céu e
+        // destrói o objeto pai quando a animação de partículas terminar (ou no limite de segurança).
+        private void BeginDeathCleanup()
+        {
+            DropLoot();
+
+            float vfxLifetime = PlayDeathVFX();
+
+            if (vfxLifetime > 0f)
+                Destroy(gameObject, Mathf.Min(vfxLifetime, deathCleanupMaxDelay));
+            else
+                Destroy(gameObject);
+
+            if (enableDebugLogs)
+                Debug.Log($"[{nameof(SatanoController)}] Cleanup de morte agendado — Satanon destrói-se em " +
+                          $"{Mathf.Min(vfxLifetime, deathCleanupMaxDelay):F2}s (fim do VFX de almas).", this);
+        }
+
+        private void DropLoot()
+        {
+            if (lootDropper == null)
+            {
+                lootDropper = GetComponentInChildren<LootDropper>();
+
+                if (lootDropper == null)
+                {
+                    Debug.LogWarning("[SatanoController] Sem LootDropper — nenhum drop foi largado. " +
+                                     "Adiciona o componente (com uma LootTable) ao Satanon.", this);
+                    return;
+                }
+            }
+
+            lootDropper.DropLoot();
+        }
+
+        // Instancia o VFX de almas SEM parent (sobrevive à destruição do Satanon) e devolve a
+        // duração estimada da animação de partículas — 0 se não houver VFX atribuído.
+        private float PlayDeathVFX()
+        {
+            if (vfxDied == null) return 0f;
+
+            Vector3 spawnPosition = transform.position + vfxDiedOffset;
+            Quaternion spawnRotation = vfxDied.transform.rotation;
+
+            GameObject vfxInstance = Instantiate(vfxDied, spawnPosition, spawnRotation);
+
+            VFXAutoDestroy autoDestroy = vfxInstance.GetComponent<VFXAutoDestroy>();
+            if (autoDestroy == null)
+                autoDestroy = vfxInstance.AddComponent<VFXAutoDestroy>();
+
+            autoDestroy.Play();
+
+            return autoDestroy.LifetimeSeconds;
         }
 
         /// <summary>Dispara o Trigger de Hurt no Animator (stagger — fica parado durante a animação).</summary>
