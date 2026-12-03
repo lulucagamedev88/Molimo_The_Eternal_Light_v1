@@ -41389,6 +41389,28 @@ MonoBehaviour:
   velocityWriteEpsilon: 0.01
   enableDebugLogs: 0
   drawGizmos: 1
+  vfxDied: {fileID: 0}
+  vfxDiedOffset: {x: 0, y: 1, z: 0}
+  lootDropper: {fileID: 657599911}
+  deathCleanupMaxDelay: 15
+--- !u!114 &657599911
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 657599893}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33efaf534e8ad1d4d9aa713d931b8452, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.LootDropper
+  lootTable: {fileID: 11400000, guid: 1626a66ff669ecc47be9c1e26d16caba, type: 2}
+  dropPoint: {fileID: 0}
+  fallbackSpawnHeight: 0.35
+  fallbackSpawnForwardOffset: 0.45
+  applyPopUpForce: 1
+  dropForce: 2.5
 --- !u!54 &657599898
 Rigidbody:
   m_ObjectHideFlags: 0
