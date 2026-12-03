@@ -950,7 +950,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &47226888
 Transform:
   m_ObjectHideFlags: 0
@@ -965,7 +965,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1166964248}
-  - {fileID: 1306302483}
   m_Father: {fileID: 1684566031}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &50730084 stripped
@@ -1796,6 +1795,10 @@ PrefabInstance:
     - target: {fileID: 5860486851423821518, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
       propertyPath: m_Name
       value: Spider_B1 (10)
+      objectReference: {fileID: 0}
+    - target: {fileID: 5860486851423821518, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6494033506178860148, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
       propertyPath: m_LocalPosition.x
@@ -17976,7 +17979,7 @@ Transform:
   m_GameObject: {fileID: 257651606}
   serializedVersion: 2
   m_LocalRotation: {x: 0.34202027, y: -0, z: -0, w: 0.9396926}
-  m_LocalPosition: {x: -19, y: -6317.298, z: 7589.016}
+  m_LocalPosition: {x: -40.4, y: -6400.798, z: 7702.016}
   m_LocalScale: {x: 3133.0352, y: 3133.0356, z: 3133.0356}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -24400,10 +24403,10 @@ MonoBehaviour:
   body: {fileID: 324997147}
   animator: {fileID: 324997149}
   patrolPoints:
-  - {fileID: 1707659122}
-  - {fileID: 1721495544}
-  - {fileID: 665633790}
-  - {fileID: 1474455541}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
   waypointStopDistance: 0.35
   idleDuration: 1.5
   walkSpeed: 2.5
@@ -24428,36 +24431,37 @@ MonoBehaviour:
   fallbackFrameRate: 24
   attack1MotionSpeed: 1
   attack2MotionSpeed: 1
-  attack1ClipName: Atack1
-  attack2ClipName: Atack2
+  attack1ClipName: Kan_Atack1
+  attack2ClipName: Kan_Atack2
   combo1MotionSpeed: 1
   combo2MotionSpeed: 1
-  combo1ClipName: Combo_All
-  combo2ClipName: Combo2
+  combo1ClipName: Kan_Combo1
+  combo2ClipName: 
   comboChainChance: 0.5
   idleStateName: Kan_Idle
   attack1StateName: Kan_Atack1
   attack2StateName: Kan_Atack2
-  combo1StateName: Kan_Combo_All
+  combo1StateName: Kan_Combo1
   combo2StateName: Kan_Combo2
   animatorLayer: 0
   attackSafetyMargin: 0.5
   weaponHitbox: {fileID: 1439178750}
   swordVFX: {fileID: 1356940114}
   hurtStateName: Kan_Hurt
-  deathStateName: Kan_Death
+  deathStateName: Kan_Die
   hurtParameterName: Hurt
   deathParameterName: Death
   cancelAttackOnHurt: 1
   maxHealth: 250
-  impulseSource: {fileID: 0}
-  audioSource: {fileID: 0}
+  impulseSource: {fileID: 324997143}
+  audioSource: {fileID: 324997142}
   footstepSounds: []
   angerSounds: []
   impactSounds: []
   hurtSounds: []
   deathSounds: []
-  swordSounds: []
+  swordSounds:
+  - {fileID: 11400000, guid: 8d85edc2c35ae5549b82da26f133801b, type: 2}
   initialFacingEast: 1
   movingParameterName: Walk
   runParameterName: Run
@@ -24465,7 +24469,7 @@ MonoBehaviour:
   attack1ParameterName: Attack1
   attack2ParameterName: Attack2
   combo1ParameterName: Combo1
-  combo2ParameterName: Combo2
+  combo2ParameterName: Combo1
   idle2ParameterName: Idle2
   velocityWriteEpsilon: 0.01
   enableDebugLogs: 0
@@ -25998,7 +26002,7 @@ Transform:
   m_GameObject: {fileID: 393445491}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 35.75, y: 0, z: -8.25}
+  m_LocalPosition: {x: 37.25, y: 0, z: -17}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -29176,7 +29180,7 @@ Transform:
   m_GameObject: {fileID: 494052611}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 30.75, y: 0, z: -3.25}
+  m_LocalPosition: {x: 24.5, y: 0, z: -3.75}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -29886,6 +29890,10 @@ PrefabInstance:
     - target: {fileID: 5860486851423821518, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
       propertyPath: m_Name
       value: Spider_B1 (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 5860486851423821518, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6494033506178860148, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
       propertyPath: m_LocalPosition.x
@@ -35290,6 +35298,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Spider_B1 (11)
       objectReference: {fileID: 0}
+    - target: {fileID: 5860486851423821518, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6494033506178860148, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 36
@@ -40589,6 +40601,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Spider_B1 (14)
       objectReference: {fileID: 0}
+    - target: {fileID: 5860486851423821518, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6494033506178860148, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 37
@@ -40827,7 +40843,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &610432682
 Transform:
   m_ObjectHideFlags: 0
@@ -41748,7 +41764,7 @@ MonoBehaviour:
   - {fileID: 1105042512}
   - {fileID: 494052612}
   - {fileID: 393445492}
-  waypointStopDistance: 0.35
+  waypointStopDistance: 6
   idleDuration: 1.5
   walkSpeed: 2.5
   maxDepenetrationVelocity: 2
@@ -41792,7 +41808,7 @@ MonoBehaviour:
   hurtParameterName: Hurt
   deathParameterName: Death
   cancelAttackOnHurt: 1
-  maxHealth: 2000
+  maxHealth: 1000
   impulseSource: {fileID: 657599896}
   audioSource: {fileID: 657599900}
   footstepSounds:
@@ -42003,6 +42019,35 @@ MonoBehaviour:
   - Attack2
   - Combo1
   debugLogs: 0
+--- !u!114 &657599903
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 657599893}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a74e2d7ada2d134ba178952bfe8c13e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MolimoByRodrigoLuluca.Silhouette
+  environmentLayer:
+    serializedVersion: 2
+    m_Bits: 262144
+  raycastOrigin: {fileID: 0}
+  lineADistance: 3.5
+  lineBHeightOffset: 10
+  lineBDistance: 5.5
+  lineCHeightOffset: 20
+  lineCDistance: 50
+  castWidth: 0.3
+  lineHeight: 4.94
+  worldRaycastDirection: {x: 0, y: 0, z: -1}
+  fillMaterial: {fileID: 2100000, guid: 91180550b2039ce45a27d923465ac6e5, type: 2}
+  ignoredRenderers:
+  - {fileID: 824021008}
+  maxFillOpacity: 1
+  fadeSpeed: 7
 --- !u!4 &662003808 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6350536906506831557, guid: 6a21bcdc97a92c34690ee95129a7cd85, type: 3}
@@ -42154,37 +42199,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a60ce8c2c0ff05641a997df273098218, type: 3}
---- !u!1 &665633789
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 665633790}
-  m_Layer: 0
-  m_Name: PointPatrol_04 (3)
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &665633790
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 665633789}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 10, y: 0, z: -50}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &668859298 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7628853509966287425, guid: 6654ddbc9e171b44f90b878923d87518, type: 3}
@@ -73732,6 +73746,11 @@ MonoBehaviour:
   normalScale: 0.45
   minScale: -0.8
   scaleSmoothness: 10
+--- !u!23 &824021008 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: a258ad2adf5cfbb46b899fa550c3fc55, type: 3}
+  m_PrefabInstance: {fileID: 323983876}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &824331100 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6350536906506831557, guid: 6a21bcdc97a92c34690ee95129a7cd85, type: 3}
@@ -76886,6 +76905,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Spider_B1 (9)
       objectReference: {fileID: 0}
+    - target: {fileID: 5860486851423821518, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6494033506178860148, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 36
@@ -78002,13 +78025,13 @@ MonoBehaviour:
   healthRecoveryRate: 25
   maxStamina: 1000
   currentStamina: 1000
-  staminaRegenRate: 10
+  staminaRegenRate: 20
   staminaRegenDelay: 1.5
-  exhaustedStaminaRegenRate: 8
-  sprintStaminaCostPerSecond: 50
-  rollStaminaCost: 40
-  blockStaminaCost: 40
-  jumpStaminaCost: 30
+  exhaustedStaminaRegenRate: 10
+  sprintStaminaCostPerSecond: 20
+  rollStaminaCost: 20
+  blockStaminaCost: 15
+  jumpStaminaCost: 15
   maxRage: 100
   currentRage: 0
   exhaustionRecoveryThreshold: 25
@@ -79678,6 +79701,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Spider_B1 (4)
       objectReference: {fileID: 0}
+    - target: {fileID: 5860486851423821518, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6494033506178860148, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 39
@@ -80820,15 +80847,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 882ca9c1719c4fc43b53408732cf6de6, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.0066789985
+      value: 0.24355647
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 882ca9c1719c4fc43b53408732cf6de6, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.20566446
+      value: 0.2788397
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 882ca9c1719c4fc43b53408732cf6de6, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.056263335
+      value: -0.024100147
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 882ca9c1719c4fc43b53408732cf6de6, type: 3}
       propertyPath: m_LocalRotation.w
@@ -81352,7 +81379,7 @@ Transform:
   m_GameObject: {fileID: 1105042511}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 35.75, y: 0, z: 1.75}
+  m_LocalPosition: {x: 34.5, y: 0, z: 3.75}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -89142,7 +89169,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1166964248
 Transform:
   m_ObjectHideFlags: 0
@@ -89429,7 +89456,7 @@ Transform:
   m_GameObject: {fileID: 1177020605}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 40.63978, y: 0, z: -3.2494106}
+  m_LocalPosition: {x: 41.63978, y: 0, z: -2.2494106}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -89781,6 +89808,10 @@ PrefabInstance:
     - target: {fileID: 5860486851423821518, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
       propertyPath: m_Name
       value: Spider_B1 (13)
+      objectReference: {fileID: 0}
+    - target: {fileID: 5860486851423821518, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6494033506178860148, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
       propertyPath: m_LocalPosition.x
@@ -91873,7 +91904,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineImpulseSource
   ImpulseDefinition:
     ImpulseChannel: 1
-    ImpulseShape: 2
+    ImpulseShape: 3
     CustomImpulseShape:
       serializedVersion: 2
       m_Curve: []
@@ -91911,7 +91942,7 @@ MonoBehaviour:
     DissipationMode: 2
     DissipationDistance: 100
     PropagationSpeed: 343
-  DefaultVelocity: {x: 0.8, y: -0.4, z: 0}
+  DefaultVelocity: {x: 0.1, y: -0.3, z: 4}
 --- !u!4 &1221725551 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6350536906506831557, guid: 6a21bcdc97a92c34690ee95129a7cd85, type: 3}
@@ -93661,37 +93692,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a60ce8c2c0ff05641a997df273098218, type: 3}
---- !u!1 &1306302482
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1306302483}
-  m_Layer: 0
-  m_Name: LittleSatanon
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!4 &1306302483
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1306302482}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 47226888}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1310171316 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7416725988499803802, guid: ee28302f01c227a4a8f82f7b15eddd79, type: 3}
@@ -94120,6 +94120,10 @@ PrefabInstance:
     - target: {fileID: 5860486851423821518, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
       propertyPath: m_Name
       value: Spider_B1 (3)
+      objectReference: {fileID: 0}
+    - target: {fileID: 5860486851423821518, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6494033506178860148, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
       propertyPath: m_LocalPosition.x
@@ -103095,37 +103099,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2084bb887da0385408a002be60121750, type: 3}
---- !u!1 &1474455540
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1474455541}
-  m_Layer: 0
-  m_Name: PointPatrol_04 (4)
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1474455541
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1474455540}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 30, y: 0, z: -30}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1482777599
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -123321,7 +123294,7 @@ GameObject:
   m_Icon: {fileID: 419385456094870383, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1695122899
 Transform:
   m_ObjectHideFlags: 0
@@ -128578,37 +128551,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a60ce8c2c0ff05641a997df273098218, type: 3}
---- !u!1 &1707659121
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1707659122}
-  m_Layer: 0
-  m_Name: PointPatrol_04 (1)
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1707659122
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1707659121}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 10, y: 0, z: -10}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1709654043 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4647924438247260, guid: a60ce8c2c0ff05641a997df273098218, type: 3}
@@ -133899,37 +133841,6 @@ ParticleSystem:
         m_PostInfinity: 2
         m_RotationOrder: 4
     vectorLabel1_3: W
---- !u!1 &1721495543
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1721495544}
-  m_Layer: 0
-  m_Name: PointPatrol_04 (2)
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1721495544
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1721495543}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -30}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1721829854
 GameObject:
   m_ObjectHideFlags: 0
@@ -134567,6 +134478,10 @@ PrefabInstance:
     - target: {fileID: 5860486851423821518, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
       propertyPath: m_Name
       value: Spider_B1 (5)
+      objectReference: {fileID: 0}
+    - target: {fileID: 5860486851423821518, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6494033506178860148, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
       propertyPath: m_LocalPosition.x
@@ -146049,6 +145964,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Spider_B1 (12)
       objectReference: {fileID: 0}
+    - target: {fileID: 5860486851423821518, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6494033506178860148, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 37
@@ -153411,10 +153330,6 @@ PrefabInstance:
     m_TransformParent: {fileID: 1166964248}
     m_Modifications:
     - target: {fileID: 2583044810709018526, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
-      propertyPath: maxHealth
-      value: 300
-      objectReference: {fileID: 0}
-    - target: {fileID: 2583044810709018526, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
       propertyPath: playerBrain
       value: 
       objectReference: {fileID: 976523139}
@@ -153422,10 +153337,6 @@ PrefabInstance:
       propertyPath: playerTarget
       value: 
       objectReference: {fileID: 976523129}
-    - target: {fileID: 2583044810709018526, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
-      propertyPath: currentHealth
-      value: 300
-      objectReference: {fileID: 0}
     - target: {fileID: 4092198840058288153, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
       propertyPath: playerTarget
       value: 
@@ -156257,6 +156168,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: a5009aa64296de84cae80be6a2019ea9, type: 3}
       propertyPath: m_Layer
       value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: a5009aa64296de84cae80be6a2019ea9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1083069034080786793, guid: a5009aa64296de84cae80be6a2019ea9, type: 3}
       propertyPath: m_Layer
@@ -163579,6 +163494,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Spider_B1 (2)
       objectReference: {fileID: 0}
+    - target: {fileID: 5860486851423821518, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6494033506178860148, guid: cd43eda0829a67d4cadc29e81202454d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 34
@@ -166988,6 +166907,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 657599900}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 657599903}
     - targetCorrespondingSourceObject: {fileID: 641768647866812363, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1005984204}
@@ -167650,7 +167572,3 @@ SceneRoots:
   - {fileID: 1105042512}
   - {fileID: 494052612}
   - {fileID: 393445492}
-  - {fileID: 1707659122}
-  - {fileID: 1721495544}
-  - {fileID: 665633790}
-  - {fileID: 1474455541}
