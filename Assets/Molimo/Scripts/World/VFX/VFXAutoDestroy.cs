@@ -58,7 +58,7 @@ namespace MolimoByLulucaGameDev
                 ParticleSystem.MainModule main = systems[i].main;
 
                 // Looping nunca "acaba" — usa o fallback para o VFX não ficar eternamente na cena.
-                if (main.looping) return fallback;
+                if (main.loop) return fallback;
 
                 float startLifetime = Mathf.Max(main.startLifetime.constantMin, main.startLifetime.constantMax);
                 longest = Mathf.Max(longest, main.duration + startLifetime);
