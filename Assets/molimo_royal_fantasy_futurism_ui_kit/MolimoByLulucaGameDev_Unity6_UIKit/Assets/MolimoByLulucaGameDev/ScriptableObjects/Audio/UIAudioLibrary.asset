@@ -1,0 +1,337 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4224a3a2e0d4574c400d352b1af4fdee, type: 3}
+  m_Name: UIAudioLibrary
+  m_EditorClassIdentifier:
+  entries:
+  - soundId: 0
+    category: 0
+    clip: {fileID: 8300000, guid: 0f3b95e76b2e66058c5c72c8a679cf3c, type: 3}
+    defaultVolume: 0.55
+    pitchVariance: 0.03
+    cooldownSeconds: 0.065
+    maxSimultaneousVoices: 2
+  - soundId: 1
+    category: 0
+    clip: {fileID: 8300000, guid: 48e3ee31e144fb4b98200e964572d800, type: 3}
+    defaultVolume: 0.85
+    pitchVariance: 0.03
+    cooldownSeconds: 0.04
+    maxSimultaneousVoices: 2
+  - soundId: 2
+    category: 0
+    clip: {fileID: 8300000, guid: 75e92e328cd58c332d9a9eb95b9238f5, type: 3}
+    defaultVolume: 0.7
+    pitchVariance: 0.03
+    cooldownSeconds: 0.04
+    maxSimultaneousVoices: 2
+  - soundId: 3
+    category: 0
+    clip: {fileID: 8300000, guid: 6a96da6120e87d88590a42a1c8d8a8de, type: 3}
+    defaultVolume: 0.75
+    pitchVariance: 0.02
+    cooldownSeconds: 0.04
+    maxSimultaneousVoices: 2
+  - soundId: 4
+    category: 1
+    clip: {fileID: 8300000, guid: 86d89ca67b7d61b3a422e7fd6d567640, type: 3}
+    defaultVolume: 0.8
+    pitchVariance: 0.02
+    cooldownSeconds: 0.04
+    maxSimultaneousVoices: 2
+  - soundId: 5
+    category: 1
+    clip: {fileID: 8300000, guid: 9d213977c46aef682c85f1da893f075f, type: 3}
+    defaultVolume: 0.85
+    pitchVariance: 0.02
+    cooldownSeconds: 0.04
+    maxSimultaneousVoices: 2
+  - soundId: 6
+    category: 1
+    clip: {fileID: 8300000, guid: 19cee36955715fe1432f2fbe3b88862c, type: 3}
+    defaultVolume: 0.75
+    pitchVariance: 0.02
+    cooldownSeconds: 0.04
+    maxSimultaneousVoices: 2
+  - soundId: 10
+    category: 2
+    clip: {fileID: 8300000, guid: 1a5f1c33a925de600a146d25602af3a4, type: 3}
+    defaultVolume: 0.85
+    pitchVariance: 0.02
+    cooldownSeconds: 0.05
+    maxSimultaneousVoices: 2
+  - soundId: 11
+    category: 2
+    clip: {fileID: 8300000, guid: a84bd8d0376d78eb7642b27998559233, type: 3}
+    defaultVolume: 0.8
+    pitchVariance: 0.02
+    cooldownSeconds: 0.05
+    maxSimultaneousVoices: 2
+  - soundId: 12
+    category: 2
+    clip: {fileID: 8300000, guid: 1b9b88d8bee277cbf5fc1e09d038f873, type: 3}
+    defaultVolume: 0.7
+    pitchVariance: 0.03
+    cooldownSeconds: 0.04
+    maxSimultaneousVoices: 2
+  - soundId: 13
+    category: 2
+    clip: {fileID: 8300000, guid: f6738111068df3f32cb0cdf5b8dd5a1d, type: 3}
+    defaultVolume: 0.78
+    pitchVariance: 0.02
+    cooldownSeconds: 0.05
+    maxSimultaneousVoices: 2
+  - soundId: 14
+    category: 2
+    clip: {fileID: 8300000, guid: a40231abcaefff494c3e6f61274fb8bd, type: 3}
+    defaultVolume: 0.75
+    pitchVariance: 0.02
+    cooldownSeconds: 0.05
+    maxSimultaneousVoices: 2
+  - soundId: 15
+    category: 2
+    clip: {fileID: 8300000, guid: 25be805885da4de0b855f54bb5fc44b1, type: 3}
+    defaultVolume: 0.8
+    pitchVariance: 0.02
+    cooldownSeconds: 0.05
+    maxSimultaneousVoices: 2
+  - soundId: 20
+    category: 3
+    clip: {fileID: 8300000, guid: 47fc3379d83839054b4e331a33678141, type: 3}
+    defaultVolume: 0.65
+    pitchVariance: 0.01
+    cooldownSeconds: 0.25
+    maxSimultaneousVoices: 2
+  - soundId: 21
+    category: 3
+    clip: {fileID: 8300000, guid: 9c1589cfdf8afa983ef7256e96cc7e0d, type: 3}
+    defaultVolume: 0.75
+    pitchVariance: 0.02
+    cooldownSeconds: 0.08
+    maxSimultaneousVoices: 2
+  - soundId: 22
+    category: 3
+    clip: {fileID: 8300000, guid: df2e5254306e39f5ae4baf0b9243e06b, type: 3}
+    defaultVolume: 0.6
+    pitchVariance: 0.02
+    cooldownSeconds: 0.2
+    maxSimultaneousVoices: 2
+  - soundId: 23
+    category: 3
+    clip: {fileID: 8300000, guid: c3c66b351eb8fd4ecb6c2b48721c2d4b, type: 3}
+    defaultVolume: 0.65
+    pitchVariance: 0.02
+    cooldownSeconds: 0.08
+    maxSimultaneousVoices: 2
+  - soundId: 24
+    category: 3
+    clip: {fileID: 8300000, guid: 663e20c2f0cb0107e4af96f20d0633ce, type: 3}
+    defaultVolume: 0.75
+    pitchVariance: 0.02
+    cooldownSeconds: 0.05
+    maxSimultaneousVoices: 2
+  - soundId: 25
+    category: 3
+    clip: {fileID: 8300000, guid: d16d3545eaa5004dd0570539639f3e19, type: 3}
+    defaultVolume: 0.85
+    pitchVariance: 0.01
+    cooldownSeconds: 0.15
+    maxSimultaneousVoices: 2
+  - soundId: 30
+    category: 4
+    clip: {fileID: 8300000, guid: ed167176fcb6551d96307f51647e9922, type: 3}
+    defaultVolume: 0.82
+    pitchVariance: 0.02
+    cooldownSeconds: 0.05
+    maxSimultaneousVoices: 2
+  - soundId: 31
+    category: 4
+    clip: {fileID: 8300000, guid: 871ad1df23a469e3f6e6d65b81e3a460, type: 3}
+    defaultVolume: 0.78
+    pitchVariance: 0.02
+    cooldownSeconds: 0.05
+    maxSimultaneousVoices: 2
+  - soundId: 32
+    category: 4
+    clip: {fileID: 8300000, guid: f68bd3ddacfa9067e5d3ee083eaecbc9, type: 3}
+    defaultVolume: 0.72
+    pitchVariance: 0.03
+    cooldownSeconds: 0.03
+    maxSimultaneousVoices: 2
+  - soundId: 33
+    category: 4
+    clip: {fileID: 8300000, guid: 2241d40d2c567d743e2d77d3b9af5d8f, type: 3}
+    defaultVolume: 0.8
+    pitchVariance: 0.03
+    cooldownSeconds: 0.04
+    maxSimultaneousVoices: 2
+  - soundId: 34
+    category: 4
+    clip: {fileID: 8300000, guid: 5f94bc1f93d047a056d5378b07bc7bc6, type: 3}
+    defaultVolume: 0.82
+    pitchVariance: 0.02
+    cooldownSeconds: 0.05
+    maxSimultaneousVoices: 2
+  - soundId: 35
+    category: 4
+    clip: {fileID: 8300000, guid: 2afd904c2e0b2d15c0efefe24ddb3cdb, type: 3}
+    defaultVolume: 0.75
+    pitchVariance: 0.02
+    cooldownSeconds: 0.06
+    maxSimultaneousVoices: 2
+  - soundId: 36
+    category: 5
+    clip: {fileID: 8300000, guid: a2651462ff9241ea78a79c10859efd0a, type: 3}
+    defaultVolume: 0.85
+    pitchVariance: 0.02
+    cooldownSeconds: 0.05
+    maxSimultaneousVoices: 2
+  - soundId: 37
+    category: 5
+    clip: {fileID: 8300000, guid: 072d60b20b76159917b8c825f8aa549a, type: 3}
+    defaultVolume: 0.78
+    pitchVariance: 0.02
+    cooldownSeconds: 0.05
+    maxSimultaneousVoices: 2
+  - soundId: 38
+    category: 5
+    clip: {fileID: 8300000, guid: 13463cdcccf116044a004cfa77b624a5, type: 3}
+    defaultVolume: 0.8
+    pitchVariance: 0.02
+    cooldownSeconds: 0.05
+    maxSimultaneousVoices: 2
+  - soundId: 40
+    category: 6
+    clip: {fileID: 8300000, guid: d23b858ce3ae90b06ceb2ee55be0a4f9, type: 3}
+    defaultVolume: 0.82
+    pitchVariance: 0.02
+    cooldownSeconds: 0.05
+    maxSimultaneousVoices: 2
+  - soundId: 41
+    category: 6
+    clip: {fileID: 8300000, guid: 14313022af079b50f7c005e666279b96, type: 3}
+    defaultVolume: 0.78
+    pitchVariance: 0.02
+    cooldownSeconds: 0.05
+    maxSimultaneousVoices: 2
+  - soundId: 42
+    category: 6
+    clip: {fileID: 8300000, guid: 1229c03a2da54a94e615b94a5af749c0, type: 3}
+    defaultVolume: 0.85
+    pitchVariance: 0.02
+    cooldownSeconds: 0.06
+    maxSimultaneousVoices: 2
+  - soundId: 43
+    category: 6
+    clip: {fileID: 8300000, guid: 73180bb5fddab7d10ebf8df8b4e9c22d, type: 3}
+    defaultVolume: 0.75
+    pitchVariance: 0.02
+    cooldownSeconds: 0.06
+    maxSimultaneousVoices: 2
+  - soundId: 44
+    category: 6
+    clip: {fileID: 8300000, guid: 53bc45c14435f621be7185a32df87503, type: 3}
+    defaultVolume: 0.82
+    pitchVariance: 0.02
+    cooldownSeconds: 0.06
+    maxSimultaneousVoices: 2
+  - soundId: 45
+    category: 6
+    clip: {fileID: 8300000, guid: 00ee0735903b18754bc8f7e744d0115a, type: 3}
+    defaultVolume: 0.65
+    pitchVariance: 0.03
+    cooldownSeconds: 0.04
+    maxSimultaneousVoices: 2
+  - soundId: 50
+    category: 7
+    clip: {fileID: 8300000, guid: dba5ca2039ac5b95c02bd84db459bca9, type: 3}
+    defaultVolume: 0.82
+    pitchVariance: 0.02
+    cooldownSeconds: 0.05
+    maxSimultaneousVoices: 2
+  - soundId: 51
+    category: 7
+    clip: {fileID: 8300000, guid: 2fe0768659ed41a33c3d0e92f148b206, type: 3}
+    defaultVolume: 0.78
+    pitchVariance: 0.02
+    cooldownSeconds: 0.05
+    maxSimultaneousVoices: 2
+  - soundId: 52
+    category: 7
+    clip: {fileID: 8300000, guid: 76b30343c9f6e7f9ea854dee50470aa9, type: 3}
+    defaultVolume: 0.65
+    pitchVariance: 0.03
+    cooldownSeconds: 0.04
+    maxSimultaneousVoices: 2
+  - soundId: 53
+    category: 7
+    clip: {fileID: 8300000, guid: 473529aba80612ecc774d7ec5d87dc09, type: 3}
+    defaultVolume: 0.75
+    pitchVariance: 0.02
+    cooldownSeconds: 0.05
+    maxSimultaneousVoices: 2
+  - soundId: 54
+    category: 7
+    clip: {fileID: 8300000, guid: 3fab4aece46c711e00cc1c52fd111206, type: 3}
+    defaultVolume: 0.75
+    pitchVariance: 0.02
+    cooldownSeconds: 0.05
+    maxSimultaneousVoices: 2
+  - soundId: 55
+    category: 7
+    clip: {fileID: 8300000, guid: 0653f76d70c167ba9e28c1d83153e1bf, type: 3}
+    defaultVolume: 0.85
+    pitchVariance: 0.01
+    cooldownSeconds: 0.1
+    maxSimultaneousVoices: 2
+  - soundId: 60
+    category: 8
+    clip: {fileID: 8300000, guid: 658eeb2daf5a893c22b560008714ebb0, type: 3}
+    defaultVolume: 0.6
+    pitchVariance: 0.01
+    cooldownSeconds: 0.1
+    maxSimultaneousVoices: 2
+  - soundId: 61
+    category: 8
+    clip: {fileID: 8300000, guid: 19fffcfae351e08b5adc15507f0f1338, type: 3}
+    defaultVolume: 0.65
+    pitchVariance: 0.01
+    cooldownSeconds: 0.1
+    maxSimultaneousVoices: 2
+  - soundId: 70
+    category: 9
+    clip: {fileID: 8300000, guid: 557128d59c4e220870b47de78943d38f, type: 3}
+    defaultVolume: 0.8
+    pitchVariance: 0.01
+    cooldownSeconds: 0.1
+    maxSimultaneousVoices: 2
+  - soundId: 71
+    category: 9
+    clip: {fileID: 8300000, guid: b46989c23cab427a8dc839089a876693, type: 3}
+    defaultVolume: 0.75
+    pitchVariance: 0.01
+    cooldownSeconds: 0.1
+    maxSimultaneousVoices: 2
+  - soundId: 72
+    category: 9
+    clip: {fileID: 8300000, guid: d95f6ab63335a6764bbfe52809aabcaf, type: 3}
+    defaultVolume: 0.78
+    pitchVariance: 0.01
+    cooldownSeconds: 0.1
+    maxSimultaneousVoices: 2
+  - soundId: 73
+    category: 9
+    clip: {fileID: 8300000, guid: 7ee6fdd846a66c2e1201e2e35ae500cf, type: 3}
+    defaultVolume: 0.7
+    pitchVariance: 0.01
+    cooldownSeconds: 0.1
+    maxSimultaneousVoices: 2

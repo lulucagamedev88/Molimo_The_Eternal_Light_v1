@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+@theme {
+  --font-pixel: "Pixelify Sans", monospace;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+:root {
+  --molimo-void: #110F0D;
+  --molimo-basalt: #1A1714;
+  --molimo-umber: #26211B;
+  --molimo-stone: #332C24;
+  --molimo-earth: #5E4B38;
+  --molimo-bronze: #7A5A32;
+  --molimo-gold: #C99E4C;
+  --molimo-champagne: #E8CD8A;
+  --molimo-ivory: #F4EFE4;
+  --molimo-parchment: #D6CCB8;
+  --molimo-sand: #A89B82;
+  --molimo-olive: #5B6E43;
+  --molimo-sage: #7B9456;
+  --molimo-amber: #C98A32;
+  --molimo-clay: #9E4737;
+}
+
+.pixel-art {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.font-pixel {
+  font-family: "Pixelify Sans", monospace;
+  letter-spacing: 0.02em;
+}
+
+/* Stepped pixel-art frame shadows (no soft blur, hard integer pixel offsets) */
+.pixel-box-simple {
+  background-color: #1A1714;
+  box-shadow:
+    inset 0 0 0 2px #5E4B38,
+    0 0 0 2px #0A0807,
+    0 4px 0 0 #0A0807;
+}
+
+.pixel-box-royal {
+  background-color: #1A1714;
+  box-shadow:
+    inset 0 2px 0 0 #E8CD8A,
+    inset 2px 0 0 0 #C99E4C,
+    inset -2px 0 0 0 #7A5A32,
+    inset 0 -2px 0 0 #5E4B38,
+    inset 0 0 0 4px #26211B,
+    0 0 0 2px #0A0807,
+    0 4px 0 0 #0A0807;
+}
+
+.pixel-box-ancestral {
+  background-color: #161310;
+  box-shadow:
+    inset 0 2px 0 0 #F4EFE4,
+    inset 2px 0 0 0 #E8CD8A,
+    inset -2px 0 0 0 #C99E4C,
+    inset 0 -2px 0 0 #7A5A32,
+    inset 0 0 0 4px #1A1714,
+    inset 0 0 0 6px #7A5A32,
+    0 0 0 2px #0A0807,
+    0 6px 0 0 #0A0807;
+}
+
+.pixel-slot-recessed {
+  background-color: #14110E;
+  box-shadow:
+    inset 2px 2px 0 0 #0A0807,
+    inset -2px -2px 0 0 #3E3429,
+    0 0 0 2px #5E4B38;
+}
+
+.pixel-slot-gold {
+  background-color: #211C16;
+  box-shadow:
+    inset 2px 2px 0 0 #0A0807,
+    inset -2px -2px 0 0 #7A5A32,
+    0 0 0 2px #C99E4C;
+}
+
+.pixel-slot-sacred {
+  background-color: #262018;
+  box-shadow:
+    inset 2px 2px 0 0 #0A0807,
+    inset -2px -2px 0 0 #C99E4C,
+    0 0 0 2px #E8CD8A;
+}
+
+/* Optional subtle 4px pixel grid overlay for art-direction inspection */
+.pixel-grid-overlay {
+  background-image:
+    linear-gradient(to right, rgba(232, 205, 138, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(232, 205, 138, 0.08) 1px, transparent 1px);
+  background-size: 4px 4px;
+}
+
+/* Custom subtle scrollbars matching obsidian & bronze */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #110F0D;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #5E4B38;
+  border: 2px solid #110F0D;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #C99E4C;
+}

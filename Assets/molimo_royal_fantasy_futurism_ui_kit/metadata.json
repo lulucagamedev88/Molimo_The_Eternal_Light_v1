@@ -1,0 +1,6 @@
+{
+  "name": "MOLIMO — Royal Fantasy Futurism UI Kit",
+  "description": "Proposta de Direção Artística e UI Kit em Pixel Art para MOLIMO — A Luz Eterna.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
