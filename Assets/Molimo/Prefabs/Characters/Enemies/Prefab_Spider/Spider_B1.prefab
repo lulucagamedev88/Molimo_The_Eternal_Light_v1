@@ -487,7 +487,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 1589fa2014ca2164f9e08237fde95310, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 31
+      value: 41.22
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 1589fa2014ca2164f9e08237fde95310, type: 3}
       propertyPath: m_LocalPosition.y
@@ -495,7 +495,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 1589fa2014ca2164f9e08237fde95310, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 2
+      value: -19.65
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 1589fa2014ca2164f9e08237fde95310, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1679,7 +1679,7 @@ MonoBehaviour:
   damageCollider: {fileID: 4265819662365297276}
   impulseSource: {fileID: 1681198789326783114}
   waitForPlayerAwakened: 1
-  rotationMode: 1
+  rotationMode: 3
   rotationOffsetY: 0
   detectionRadius: 15
   disengageRadius: 14
