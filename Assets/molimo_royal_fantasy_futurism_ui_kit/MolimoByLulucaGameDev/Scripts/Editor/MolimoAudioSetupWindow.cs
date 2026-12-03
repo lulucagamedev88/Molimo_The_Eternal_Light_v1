@@ -13,10 +13,10 @@ namespace MolimoByLulucaGameDev
     /// </summary>
     public static class MolimoAudioSetupWindow
     {
-        private static string KitRoot => MolimoKitPaths.Root;
-        private static string AudioRoot => KitRoot + "/Audio";
-        private static string LibraryAssetPath => KitRoot + "/ScriptableObjects/Audio/UIAudioLibrary.asset";
-        private static string ManagerPrefabPath => KitRoot + "/Prefabs/Audio/Molimo_UIAudioManager.prefab";
+        private const string KitRoot = "Assets/molimo_royal_fantasy_futurism_ui_kit/MolimoByLulucaGameDev";
+        private const string AudioRoot = KitRoot + "/Audio";
+        private const string LibraryAssetPath = KitRoot + "/ScriptableObjects/Audio/UIAudioLibrary.asset";
+        private const string ManagerPrefabPath = KitRoot + "/Prefabs/Audio/Molimo_UIAudioManager.prefab";
 
         [MenuItem("Molimo/Audio/1. Configurar Importação dos 46 WAVs")]
         public static void ConfigureAudioImportSettings()
