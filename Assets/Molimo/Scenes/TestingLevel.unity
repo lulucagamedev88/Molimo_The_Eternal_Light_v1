@@ -41355,6 +41355,9 @@ MonoBehaviour:
   attackSafetyMargin: 0.5
   weaponHitbox: {fileID: 1005984204}
   swordVFX: {fileID: 255916967}
+  vfxDied: {fileID: 0}
+  vfxDiedOffset: {x: 0, y: 1, z: 0}
+  lootDropper: {fileID: 657599911}
   hurtStateName: Sat_Hurt
   deathStateName: Sat_Died
   hurtParameterName: Hurt
@@ -41390,27 +41393,6 @@ MonoBehaviour:
   velocityWriteEpsilon: 0.01
   enableDebugLogs: 0
   drawGizmos: 1
-  vfxDied: {fileID: 0}
-  vfxDiedOffset: {x: 0, y: 1, z: 0}
-  lootDropper: {fileID: 657599911}
---- !u!114 &657599911
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 657599893}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 33efaf534e8ad1d4d9aa713d931b8452, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.LootDropper
-  lootTable: {fileID: 11400000, guid: 1626a66ff669ecc47be9c1e26d16caba, type: 2}
-  dropPoint: {fileID: 0}
-  fallbackSpawnHeight: 0.35
-  fallbackSpawnForwardOffset: 0.45
-  applyPopUpForce: 1
-  dropForce: 2.5
 --- !u!54 &657599898
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -41622,6 +41604,24 @@ MonoBehaviour:
   - {fileID: 824021008}
   maxFillOpacity: 1
   fadeSpeed: 7
+--- !u!114 &657599911
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 657599893}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33efaf534e8ad1d4d9aa713d931b8452, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.LootDropper
+  lootTable: {fileID: 11400000, guid: 1626a66ff669ecc47be9c1e26d16caba, type: 2}
+  dropPoint: {fileID: 0}
+  fallbackSpawnHeight: 0.35
+  fallbackSpawnForwardOffset: 0.45
+  applyPopUpForce: 1
+  dropForce: 2.5
 --- !u!4 &662003808 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6350536906506831557, guid: 6a21bcdc97a92c34690ee95129a7cd85, type: 3}
@@ -41835,8 +41835,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1.78, z: 2.5}
-  m_Center: {x: 0, y: -0.04, z: 0}
+  m_Size: {x: 1.8, y: 2.75, z: 1.87}
+  m_Center: {x: 0, y: 0.45, z: -0.51}
 --- !u!1 &672213985
 GameObject:
   m_ObjectHideFlags: 0
@@ -160827,6 +160827,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 657599903}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 657599911}
     - targetCorrespondingSourceObject: {fileID: 641768647866812363, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1005984204}
