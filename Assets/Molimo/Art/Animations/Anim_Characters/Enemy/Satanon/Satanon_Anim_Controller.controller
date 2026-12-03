@@ -406,34 +406,34 @@ AnimatorStateMachine:
   m_ChildStates:
   - serializedVersion: 1
     m_State: {fileID: 1565965524144417152}
-    m_Position: {x: 100, y: 80, z: 0}
+    m_Position: {x: 150, y: 330, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 4847006479006442477}
-    m_Position: {x: 100, y: 170, z: 0}
+    m_Position: {x: -100, y: 340, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 8018367382732891540}
-    m_Position: {x: 100, y: 260, z: 0}
+    m_Position: {x: -100, y: 260, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 1174342458735130550}
-    m_Position: {x: -110, y: 80, z: 0}
+    m_Position: {x: -100, y: 160, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -3336430410243299640}
-    m_Position: {x: 310, y: 80, z: 0}
+    m_Position: {x: 400, y: 160, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -57739973729226597}
-    m_Position: {x: 300, y: 530, z: 0}
+    m_Position: {x: 400, y: 600, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 2557147345643656613}
-    m_Position: {x: 300, y: 310, z: 0}
+    m_Position: {x: 400, y: 480, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 3159427425337721122}
-    m_Position: {x: 100, y: -190, z: 0}
+    m_Position: {x: 150, y: 160, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -8604750503129442670}
-    m_Position: {x: 100, y: 440, z: 0}
+    m_Position: {x: 150, y: 600, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -1276165512937944864}
-    m_Position: {x: -140, y: 310, z: 0}
+    m_Position: {x: -100, y: 480, z: 0}
   m_ChildStateMachines: []
   m_AnyStateTransitions:
   - {fileID: -4750715994435286746}
@@ -441,8 +441,8 @@ AnimatorStateMachine:
   m_EntryTransitions: []
   m_StateMachineTransitions: {}
   m_StateMachineBehaviours: []
-  m_AnyStatePosition: {x: 320, y: 420, z: 0}
-  m_EntryPosition: {x: -80, y: 180, z: 0}
+  m_AnyStatePosition: {x: 420, y: 530, z: 0}
+  m_EntryPosition: {x: 430, y: 340, z: 0}
   m_ExitPosition: {x: 800, y: 120, z: 0}
   m_ParentStateMachinePosition: {x: 800, y: 20, z: 0}
   m_DefaultState: {fileID: 1565965524144417152}
