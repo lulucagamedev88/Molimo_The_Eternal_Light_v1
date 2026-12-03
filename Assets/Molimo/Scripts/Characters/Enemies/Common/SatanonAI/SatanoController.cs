@@ -31,6 +31,9 @@ namespace MolimoByLulucaGameDev
     {
         public enum SatanoState { Idle, Walk, Chase, Attack }
 
+        /// <summary>Modos de facing (olhar) do Satanon — 8 completo, 6 sem Norte/Sul, 2 só Este/Oeste.</summary>
+        public enum SatanoFacingMode { Directions8, Directions6, Directions2 }
+
         [Header("References")]
         [Tooltip("Rigidbody do Satanon (auto-resolvido se vazio). Movimento é feito por aqui.")]
         [SerializeField] private Rigidbody body;
@@ -146,18 +149,15 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private ParticleSystem swordVFX;
 
         [Header("Death — Loot & VFX de Almas")]
-        [Tooltip("Prefab do VFX de morte (almas a voar para o céu). É instanciado na posição do corpo, " +
-                 "SEM parent — sobrevive à destruição do Satanon e limpa-se sozinho (VFXAutoDestroy). " +
-                 "Deixar vazio até o prefab de VFX estar pronto.")]
+        [Tooltip("Prefab do VFX de morte (almas a sair do corpo para o ar). É instanciado na posição " +
+                 "do corpo, SEM parent, e limpa-se sozinho (VFXAutoDestroy). Deixar vazio até o " +
+                 "prefab de VFX estar pronto.")]
         [SerializeField] private GameObject vfxDied;
         [Tooltip("Offset de spawn do VFX de morte, somado à posição do corpo.")]
         [SerializeField] private Vector3 vfxDiedOffset = new Vector3(0f, 1f, 0f);
         [Tooltip("LootDropper que larga o drop para o Molimo quando a morte termina. " +
                  "Se vazio, é auto-resolvido em children.")]
         [SerializeField] private LootDropper lootDropper;
-        [Tooltip("Limite de segurança (segundos) entre o fim da animação de morte e a destruição do " +
-                 "Satanon, mesmo que o VFX ainda não tenha terminado.")]
-        [SerializeField, Min(0.5f)] private float deathCleanupMaxDelay = 15f;
 
         [Header("Hurt & Death (Animator)")]
         [Tooltip("Nome EXATO do STATE de Hurt no Animator. Enquanto estiver a tocar, o Satanon fica parado (stagger).")]
@@ -167,8 +167,8 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private string deathStateName = "Sat_Died";
         [Tooltip("Parâmetro Trigger do Hurt (usado por TriggerHurt()).")]
         [SerializeField] private string hurtParameterName = "Hurt";
-        [Tooltip("Parâmetro Trigger da Death (usado por Die()).")]
-        [SerializeField] private string deathParameterName = "Death";
+        [Tooltip("Parâmetro Trigger da morte (usado por Die()).")]
+        [SerializeField] private string deathParameterName = "Died";
         [Tooltip("Se um hit cancela o ataque em curso (recomendado): solta a trava física e retoma a IA " +
                  "logo que a animação de Hurt acabe, em vez de ficar parado até ao fim do golpe cancelado " +
                  "(que podia ser 2s num combo ou 3.7s na sequência Combo1+Combo2).")]
@@ -206,9 +206,12 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Sons da espada (Element +): tocados no início do ataque (swing).")]
         [SerializeField] private SoundData[] swordSounds;
 
-        [Header("Facing (8 Direções)")]
-        [Tooltip("Direção inicial: ativo = Este (direita), inativo = Oeste (esquerda). O facing segue " +
-                 "8 direções (snap de 45°) em movimento, patrulha e perseguição.")]
+        [Header("Facing (Retro)")]
+        [Tooltip("Modo de facing: Directions8 = todas as direções (Norte/Sul incluídas); " +
+                 "Directions6 = Este, Oeste e diagonais (nunca olha para Norte/Sul); " +
+                 "Directions2 = SUPER RETRO, só Este/Oeste (movimento vertical mantém o facing).")]
+        [SerializeField] private SatanoFacingMode facingMode = SatanoFacingMode.Directions6;
+        [Tooltip("Direção inicial: ativo = Este (direita), inativo = Oeste (esquerda).")]
         [SerializeField] private bool initialFacingEast = true;
 
         [Header("Animator Settings")]
@@ -249,6 +252,23 @@ namespace MolimoByLulucaGameDev
             new Vector3(-1f, 0f, -1f).normalized,
             new Vector3(-1f, 0f, 0f),
             new Vector3(-1f, 0f, 1f).normalized
+        };
+
+        // FACING: conjuntos de direções de olhar por modo. O movimento usa sempre 8 direções.
+        private static readonly Vector3[] FacingDirections6 =
+        {
+            new Vector3(1f, 0f, 1f).normalized,
+            new Vector3(1f, 0f, 0f),
+            new Vector3(1f, 0f, -1f).normalized,
+            new Vector3(-1f, 0f, -1f).normalized,
+            new Vector3(-1f, 0f, 0f),
+            new Vector3(-1f, 0f, 1f).normalized
+        };
+
+        private static readonly Vector3[] FacingDirections2 =
+        {
+            new Vector3(1f, 0f, 0f),
+            new Vector3(-1f, 0f, 0f)
         };
 
         private SatanoState state = SatanoState.Idle;
@@ -969,30 +989,26 @@ namespace MolimoByLulucaGameDev
                 body.linearVelocity = Vector3.zero;
                 body.angularVelocity = Vector3.zero;
                 body.isKinematic = true;
+                body.detectCollisions = false;
             }
 
             if (enableDebugLogs)
-                Debug.Log("[SatanoController] Corpo assentado — Colliders em Trigger, Rigidbody Kinematic.", this);
+                Debug.Log("[SatanoController] Corpo assentado — carcaça permanece em cena sem física ativa " +
+                          "(Colliders em Trigger, colisões desligadas, Rigidbody Kinematic).", this);
 
             BeginDeathCleanup();
         }
 
-        // Fim da morte: larga o loot para o Molimo, dispara o VFX de almas a voar para o céu e
-        // destrói o objeto pai quando a animação de partículas terminar (ou no limite de segurança).
+        // Fim da morte: a carcaça permanece em cena (sem física ativa — ver SettleCorpse).
+        // Larga o loot para o Molimo e faz nascer as partículas do corpo para o ar.
         private void BeginDeathCleanup()
         {
             DropLoot();
-
-            float vfxLifetime = PlayDeathVFX();
-
-            if (vfxLifetime > 0f)
-                Destroy(gameObject, Mathf.Min(vfxLifetime, deathCleanupMaxDelay));
-            else
-                Destroy(gameObject);
+            PlayDeathVFX();
 
             if (enableDebugLogs)
-                Debug.Log($"[{nameof(SatanoController)}] Cleanup de morte agendado — Satanon destrói-se em " +
-                          $"{Mathf.Min(vfxLifetime, deathCleanupMaxDelay):F2}s (fim do VFX de almas).", this);
+                Debug.Log($"[{nameof(SatanoController)}] Cleanup de morte concluído — carcaça em cena " +
+                          "sem física ativa; loot e VFX de almas criados.", this);
         }
 
         private void DropLoot()
@@ -1012,11 +1028,11 @@ namespace MolimoByLulucaGameDev
             lootDropper.DropLoot();
         }
 
-        // Instancia o VFX de almas SEM parent (sobrevive à destruição do Satanon) e devolve a
-        // duração estimada da animação de partículas — 0 se não houver VFX atribuído.
-        private float PlayDeathVFX()
+        // Instancia o VFX de almas SEM parent — vive independentemente da carcaça — e limpa-se
+        // sozinho quando a animação de partículas termina.
+        private void PlayDeathVFX()
         {
-            if (vfxDied == null) return 0f;
+            if (vfxDied == null) return;
 
             Vector3 spawnPosition = transform.position + vfxDiedOffset;
             Quaternion spawnRotation = vfxDied.transform.rotation;
@@ -1028,8 +1044,6 @@ namespace MolimoByLulucaGameDev
                 autoDestroy = vfxInstance.AddComponent<VFXAutoDestroy>();
 
             autoDestroy.Play();
-
-            return autoDestroy.LifetimeSeconds;
         }
 
         /// <summary>Dispara o Trigger de Hurt no Animator (stagger — fica parado durante a animação).</summary>
@@ -1047,7 +1061,7 @@ namespace MolimoByLulucaGameDev
                 animator.SetTrigger(hurtHash);
         }
 
-        /// <summary>Dispara o Trigger de Death no Animator (morte do Satanon).</summary>
+        /// <summary>Dispara o Trigger de Died no Animator (morte do Satanon).</summary>
         public void Die()
         {
             if (isDead) return;
@@ -1057,11 +1071,17 @@ namespace MolimoByLulucaGameDev
 
             // Trigger + Play determinístico: o SetTrigger sozinho podia não ser consumido
             // (Animator no meio de outra transição não-interrompível) e o Satanon ficava
-            // em Idle em vez de morrer. O Play garante a entrada no state de Death.
+            // em Idle em vez de morrer. O Play garante a entrada no state de Died.
             if (animator != null)
             {
                 if (hasDeath)
                     animator.ResetTrigger(deathHash); // não deixar o trigger armado (re-dispararia a morte)
+
+                // Um Hurt pendente (ex.: duplo hit no mesmo swing) roubava o state de morte pela
+                // transição AnyState→Hurt (0.01s, mais rápida que a AnyState→Died) e o Satanon
+                // voltava ao Idle. Reset ao trigger antes do Play.
+                if (hasHurt)
+                    animator.ResetTrigger(hurtHash);
 
                 animator.Play(deathStateHash, animatorLayer, 0f);
             }
@@ -1622,7 +1642,7 @@ namespace MolimoByLulucaGameDev
         }
 
         // ---------------------------------------------------------------
-        // SNAP DE DIREÇÕES (8 movimento / 8 facing)
+        // SNAP DE DIREÇÕES (movimento 8 / facing 8-6-2 por modo)
         // ---------------------------------------------------------------
 
         private static Vector3 SnapToEightDirections(Vector3 direction)
@@ -1635,8 +1655,49 @@ namespace MolimoByLulucaGameDev
 
         private Vector3 SnapToHorizontalFacing(Vector3 direction)
         {
-            // Facing agora em 8 direções (snap de 45°), igual ao movimento.
-            return SnapToEightDirections(direction);
+            Vector3 flat = direction;
+            flat.y = 0f;
+            if (flat.sqrMagnitude < 0.0001f) return facingDirection;
+            flat.Normalize();
+
+            switch (facingMode)
+            {
+                case SatanoFacingMode.Directions2:
+                    // SUPER RETRO: só Este/Oeste. Movimento puramente vertical mantém o último facing.
+                    if (Mathf.Abs(flat.x) < 0.01f) return facingDirection;
+                    return flat.x > 0f ? FacingDirections2[0] : FacingDirections2[1];
+
+                case SatanoFacingMode.Directions6:
+                    // RETRO: 6 direções — o Satanon NUNCA olha para Norte ou Sul.
+                    // Cone vertical (±45° em torno de N/S) mantém o último facing.
+                    float angle = Mathf.Atan2(flat.x, flat.z) * Mathf.Rad2Deg;
+                    angle = (angle + 360f) % 360f;
+                    if (angle <= 45f || angle >= 315f) return facingDirection;   // cone Norte
+                    if (angle > 135f && angle < 225f) return facingDirection;    // cone Sul
+                    return SnapToNearestFacing(flat, FacingDirections6);
+
+                default:
+                    // COMPLETO: 8 direções (snap de 45°, igual ao movimento).
+                    return SnapToEightDirections(direction);
+            }
+        }
+
+        private static Vector3 SnapToNearestFacing(Vector3 flatDirection, Vector3[] directions)
+        {
+            Vector3 best = directions[0];
+            float bestDot = -2f;
+
+            for (int i = 0; i < directions.Length; i++)
+            {
+                float dot = Vector3.Dot(flatDirection, directions[i]);
+                if (dot > bestDot)
+                {
+                    bestDot = dot;
+                    best = directions[i];
+                }
+            }
+
+            return best;
         }
 
         private void UpdateFacing(Vector3 direction)
