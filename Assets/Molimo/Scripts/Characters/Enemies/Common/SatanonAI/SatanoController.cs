@@ -146,21 +146,15 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private ParticleSystem swordVFX;
 
         [Header("Death — Loot & VFX de Almas")]
-        [Tooltip("Prefab do VFX de morte (almas a voar para o céu). É instanciado na posição do corpo, " +
-                 "SEM parent — sobrevive à destruição do Satanon e limpa-se sozinho (VFXAutoDestroy). " +
-                 "Deixar vazio até o prefab de VFX estar pronto.")]
+        [Tooltip("Prefab do VFX de morte (almas a sair do corpo para o ar). É instanciado na posição " +
+                 "do corpo, SEM parent, e limpa-se sozinho (VFXAutoDestroy). Deixar vazio até o " +
+                 "prefab de VFX estar pronto.")]
         [SerializeField] private GameObject vfxDied;
         [Tooltip("Offset de spawn do VFX de morte, somado à posição do corpo.")]
         [SerializeField] private Vector3 vfxDiedOffset = new Vector3(0f, 1f, 0f);
         [Tooltip("LootDropper que larga o drop para o Molimo quando a morte termina. " +
                  "Se vazio, é auto-resolvido em children.")]
         [SerializeField] private LootDropper lootDropper;
-        [Tooltip("Limite de segurança (segundos) entre o fim da animação de morte e a destruição do " +
-                 "Satanon, mesmo que o VFX ainda não tenha terminado.")]
-        [SerializeField, Min(0.5f)] private float deathCleanupMaxDelay = 15f;
-        [Tooltip("Esconde os Renderers do corpo quando o VFX de dissolução começa — o corpo parece " +
-                 "desintegrar-se nas partículas. Desliga se o teu VFX não for de dissolução.")]
-        [SerializeField] private bool hideBodyOnDeathVFX = true;
 
         [Header("Hurt & Death (Animator)")]
         [Tooltip("Nome EXATO do STATE de Hurt no Animator. Enquanto estiver a tocar, o Satanon fica parado (stagger).")]
@@ -972,33 +966,26 @@ namespace MolimoByLulucaGameDev
                 body.linearVelocity = Vector3.zero;
                 body.angularVelocity = Vector3.zero;
                 body.isKinematic = true;
+                body.detectCollisions = false;
             }
 
             if (enableDebugLogs)
-                Debug.Log("[SatanoController] Corpo assentado — Colliders em Trigger, Rigidbody Kinematic.", this);
+                Debug.Log("[SatanoController] Corpo assentado — carcaça permanece em cena sem física ativa " +
+                          "(Colliders em Trigger, colisões desligadas, Rigidbody Kinematic).", this);
 
             BeginDeathCleanup();
         }
 
-        // Fim da morte: larga o loot para o Molimo, dispara o VFX de almas a voar para o céu e
-        // destrói o objeto pai quando a animação de partículas terminar (ou no limite de segurança).
+        // Fim da morte: a carcaça permanece em cena (sem física ativa — ver SettleCorpse).
+        // Larga o loot para o Molimo e faz nascer as partículas do corpo para o ar.
         private void BeginDeathCleanup()
         {
             DropLoot();
-
-            float vfxLifetime = PlayDeathVFX();
-
-            if (hideBodyOnDeathVFX && vfxLifetime > 0f)
-                HideCorpseRenderers();
-
-            if (vfxLifetime > 0f)
-                Destroy(gameObject, Mathf.Min(vfxLifetime, deathCleanupMaxDelay));
-            else
-                Destroy(gameObject);
+            PlayDeathVFX();
 
             if (enableDebugLogs)
-                Debug.Log($"[{nameof(SatanoController)}] Cleanup de morte agendado — Satanon destrói-se em " +
-                          $"{Mathf.Min(vfxLifetime, deathCleanupMaxDelay):F2}s (fim do VFX de almas).", this);
+                Debug.Log($"[{nameof(SatanoController)}] Cleanup de morte concluído — carcaça em cena " +
+                          "sem física ativa; loot e VFX de almas criados.", this);
         }
 
         private void DropLoot()
@@ -1018,11 +1005,11 @@ namespace MolimoByLulucaGameDev
             lootDropper.DropLoot();
         }
 
-        // Instancia o VFX de almas SEM parent (sobrevive à destruição do Satanon) e devolve a
-        // duração estimada da animação de partículas — 0 se não houver VFX atribuído.
-        private float PlayDeathVFX()
+        // Instancia o VFX de almas SEM parent — vive independentemente da carcaça — e limpa-se
+        // sozinho quando a animação de partículas termina.
+        private void PlayDeathVFX()
         {
-            if (vfxDied == null) return 0f;
+            if (vfxDied == null) return;
 
             Vector3 spawnPosition = transform.position + vfxDiedOffset;
             Quaternion spawnRotation = vfxDied.transform.rotation;
@@ -1034,21 +1021,6 @@ namespace MolimoByLulucaGameDev
                 autoDestroy = vfxInstance.AddComponent<VFXAutoDestroy>();
 
             autoDestroy.Play();
-
-            return autoDestroy.LifetimeSeconds;
-        }
-
-        // Desliga todos os Renderers (corpo, arma, sombra) — usado com VFX de dissolução:
-        // o corpo "some" no instante em que as partículas começam a sair da sua superfície.
-        private void HideCorpseRenderers()
-        {
-            Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
-
-            for (int i = 0; i < renderers.Length; i++)
-            {
-                if (renderers[i] != null)
-                    renderers[i].enabled = false;
-            }
         }
 
         /// <summary>Dispara o Trigger de Hurt no Animator (stagger — fica parado durante a animação).</summary>
