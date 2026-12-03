@@ -118,7 +118,6 @@ namespace MolimoByLulucaGameDev
             _activeUiModule.trackedDevicePosition = null;
             _activeUiModule.trackedDeviceOrientation = null;
             _activeUiModule.deselectOnBackgroundClick = false;
-            _activeUiModule.sendPointerHoverToParent = false;
 
             ApplyNavigationTiming();
 
