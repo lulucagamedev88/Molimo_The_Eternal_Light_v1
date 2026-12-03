@@ -9,7 +9,7 @@ Este documento descreve como montar a **Loading Screen** oficial de **MOLIMO —
 ## 1. Organização dos Ficheiros Exportados
 
 ```text
-Assets/MOLIMO/UI/
+Assets/Molimo/UI/
 ├── Art/
 │   ├── Veins/veins_kingdom_tile.png              (Fundo escuro em Obsidiana + Veias)
 │   ├── MainMenu/menu_logo_crest.png              (Reutilizado no cabeçalho)

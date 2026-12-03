@@ -10,13 +10,13 @@ using UnityEngine.UI;
 namespace MolimoByLulucaGameDev.Editor
 {
     /// <summary>
-    /// Construtor oficial dos módulos base de MOLIMO para Unity 6.5 (Assets/MOLIMO/UI).
+    /// Construtor oficial dos módulos base de MOLIMO para Unity 6.5 (Assets/Molimo/UI).
     /// Gera Prefabs modulares fiéis ao Google AI Studio Preview, valida definições Pixel Art
     /// e garante referências consistentes com o MolimoDemoDatabaseSO.
     /// </summary>
     public static class MolimoPackageBuilder
     {
-        public const string RootPath = "Assets/MOLIMO/UI";
+        public const string RootPath = "Assets/Molimo/UI";
 
         [MenuItem("Molimo/1. Validar Definições Pixel Art dos Sprites")]
         public static void EnforcePixelArtImportSettings()
@@ -74,7 +74,7 @@ namespace MolimoByLulucaGameDev.Editor
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[Molimo] Prefabs base (Common, HUD, Inventory, Equipment, Shop) gerados em Assets/MOLIMO/UI/Prefabs/.");
+            Debug.Log("[Molimo] Prefabs base (Common, HUD, Inventory, Equipment, Shop) gerados em Assets/Molimo/UI/Prefabs/.");
         }
 
         public static MolimoDemoDatabaseSO LoadOrCreateDemoDatabase()

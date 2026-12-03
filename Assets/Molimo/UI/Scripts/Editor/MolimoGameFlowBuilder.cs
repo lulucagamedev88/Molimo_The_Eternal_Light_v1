@@ -16,11 +16,11 @@ namespace MolimoByLulucaGameDev.Editor
 {
     /// <summary>
     /// Construtor e validador oficial do fluxo completo de Scenes, Prefabs, AudioLibrary,
-    /// Player Registration (com Teclado Virtual) e Build Profiles para Unity 6.5 em Assets/MOLIMO/UI.
+    /// Player Registration (com Teclado Virtual) e Build Profiles para Unity 6.5 em Assets/Molimo/UI.
     /// </summary>
     public static class MolimoGameFlowBuilder
     {
-        public const string RootPath = "Assets/MOLIMO/UI";
+        public const string RootPath = "Assets/Molimo/UI";
 
         [MenuItem("Molimo/Build Flow/1. Validar Assets, Audio e Metas")]
         public static void ValidateAssetsAndAudio()
@@ -28,7 +28,7 @@ namespace MolimoByLulucaGameDev.Editor
             MolimoPackageBuilder.EnforcePixelArtImportSettings();
             MolimoAudioSetupWindow.ConfigureAudioImportSettings();
             AssetDatabase.Refresh();
-            Debug.Log("[Molimo Build Flow] Assets Pixel Art e 46 clips WAV validados em Assets/MOLIMO/UI.");
+            Debug.Log("[Molimo Build Flow] Assets Pixel Art e 46 clips WAV validados em Assets/Molimo/UI.");
         }
 
         [MenuItem("Molimo/Build Flow/2. Construir Todos os Prefabs do Fluxo")]
@@ -50,7 +50,7 @@ namespace MolimoByLulucaGameDev.Editor
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[Molimo Build Flow] Todos os 15 prefabs oficiais foram reconstruídos em Assets/MOLIMO/UI/Prefabs/.");
+            Debug.Log("[Molimo Build Flow] Todos os 15 prefabs oficiais foram reconstruídos em Assets/Molimo/UI/Prefabs/.");
         }
 
         [MenuItem("Molimo/Build Flow/3. Construir Scenes e Registar Build Profiles")]

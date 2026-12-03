@@ -4,7 +4,7 @@ namespace MolimoByLulucaGameDev
 {
     /// <summary>
     /// Configuração central do UI Kit de MOLIMO (Resolução de Referência, Safe Area, Pixel Art e Gameplay HUD).
-    /// Armazenado em Assets/MOLIMO/UI/Settings/MolimoUIConfig.asset.
+    /// Armazenado em Assets/Molimo/UI/Settings/MolimoUIConfig.asset.
     /// </summary>
     [CreateAssetMenu(fileName = "MolimoUIConfig", menuName = "Molimo/Settings/UI Config")]
     public class MolimoUIConfigSO : ScriptableObject

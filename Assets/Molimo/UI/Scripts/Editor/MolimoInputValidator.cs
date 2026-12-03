@@ -22,10 +22,10 @@ namespace MolimoByLulucaGameDev.Editor
     /// </summary>
     public class MolimoInputValidator : EditorWindow
     {
-        private const string KitRoot = "Assets/MOLIMO/UI";
-        private const string InputActionsPath = "Assets/MOLIMO/UI/Settings/Molimo_InputActions.inputactions";
-        private const string InputSettingsPath = "Assets/MOLIMO/UI/Settings/MolimoInputSettings.asset";
-        private const string InputManagerPrefabPath = "Assets/MOLIMO/UI/Prefabs/Common/Molimo_InputManager.prefab";
+        private const string KitRoot = "Assets/Molimo/UI";
+        private const string InputActionsPath = "Assets/Molimo/UI/Settings/Molimo_InputActions.inputactions";
+        private const string InputSettingsPath = "Assets/Molimo/UI/Settings/MolimoInputSettings.asset";
+        private const string InputManagerPrefabPath = "Assets/Molimo/UI/Prefabs/Common/Molimo_InputManager.prefab";
 
         private Vector2 _scrollPos;
         private string _lastReport = "Clique em 'Validar Sistema Gamepad' para executar a auditoria completa.";

@@ -13,7 +13,7 @@ namespace MolimoByLulucaGameDev
     /// </summary>
     public static class MolimoAudioSetupWindow
     {
-        private const string KitRoot = "Assets/MOLIMO/UI";
+        private const string KitRoot = "Assets/Molimo/UI";
         private const string AudioRoot = KitRoot + "/Audio";
         private const string LibraryAssetPath = KitRoot + "/ScriptableObjects/Audio/UIAudioLibrary.asset";
         private const string ManagerPrefabPath = KitRoot + "/Prefabs/Common/Molimo_UIAudioManager.prefab";

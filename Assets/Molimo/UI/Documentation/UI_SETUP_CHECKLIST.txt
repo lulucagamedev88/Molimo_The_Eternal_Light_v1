@@ -2,7 +2,7 @@
 MOLIMO — A LUZ ETERNA | CHECKLIST DE VERIFICAÇÃO E INTEGRAÇÃO (UNITY 6.5)
 ================================================================================
 
-[ ] 1. Ficheiros copiados para Assets/MOLIMO/UI/ preservando TODOS os ficheiros .meta.
+[ ] 1. Ficheiros copiados para Assets/Molimo/UI/ preservando TODOS os ficheiros .meta.
 [ ] 2. ProjectSettings/EditorBuildSettings.asset contém as 4 Scenes na ordem oficial:
        0: MainMenu | 1: PlayerRegistration | 2: Loading | 3: GameplayUI.
 [ ] 3. TextMeshPro Essential Resources importados.
