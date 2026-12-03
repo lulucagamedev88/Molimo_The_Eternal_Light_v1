@@ -41377,6 +41377,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6bbda24d94838c847b245be9640f459f, type: 2}
   swordSounds:
   - {fileID: 11400000, guid: 8d85edc2c35ae5549b82da26f133801b, type: 2}
+  facingMode: 1
   initialFacingEast: 1
   movingParameterName: Moving
   runParameterName: Run
