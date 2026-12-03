@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace MolimoByLulucaGameDev
@@ -60,6 +61,7 @@ namespace MolimoByLulucaGameDev
 
             SetSaveAvailable(hasValidSaveFile);
             ShowMainMenu();
+            FocusFirstButton();
             UIAudioManager.Instance?.Play(UISoundId.UI_Menu_Open);
         }
 
@@ -93,6 +95,20 @@ namespace MolimoByLulucaGameDev
             if (settingsPanel != null) settingsPanel.gameObject.SetActive(false);
             if (creditsPanel != null) creditsPanel.gameObject.SetActive(false);
             if (quitConfirmModal != null) quitConfirmModal.gameObject.SetActive(false);
+            FocusFirstButton();
+        }
+
+        private void FocusFirstButton()
+        {
+#if ENABLE_INPUT_SYSTEM
+            EventSystem es = EventSystem.current;
+            if (es == null || es.currentSelectedGameObject != null) return;
+
+            Button first = newGameButton != null && newGameButton.IsActive()
+                ? newGameButton
+                : GetComponentInChildren<Button>();
+            if (first != null) es.SetSelectedGameObject(first.gameObject);
+#endif
         }
 
         public void OpenSettings()

@@ -1,6 +1,7 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace MolimoByLulucaGameDev
@@ -65,6 +66,12 @@ namespace MolimoByLulucaGameDev
         private void Start()
         {
             RefreshUI(null, isError: false);
+
+#if ENABLE_INPUT_SYSTEM
+            EventSystem es = EventSystem.current;
+            if (es != null && es.currentSelectedGameObject == null && newGameButton != null && newGameButton.IsActive())
+                es.SetSelectedGameObject(newGameButton.gameObject);
+#endif
         }
 
         private void OnDestroy()
