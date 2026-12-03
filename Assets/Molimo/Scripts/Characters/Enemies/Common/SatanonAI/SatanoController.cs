@@ -203,9 +203,10 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Sons da espada (Element +): tocados no início do ataque (swing).")]
         [SerializeField] private SoundData[] swordSounds;
 
-        [Header("Facing (8 Direções)")]
+        [Header("Facing (Retro — 6 Direções)")]
         [Tooltip("Direção inicial: ativo = Este (direita), inativo = Oeste (esquerda). O facing segue " +
-                 "8 direções (snap de 45°) em movimento, patrulha e perseguição.")]
+                 "6 direções (Este, Oeste e diagonais) em movimento, patrulha e perseguição — o Satanon " +
+                 "nunca olha para Norte ou Sul (movimento vertical mantém o último facing).")]
         [SerializeField] private bool initialFacingEast = true;
 
         [Header("Animator Settings")]
@@ -243,6 +244,17 @@ namespace MolimoByLulucaGameDev
             new Vector3(1f, 0f, 0f),
             new Vector3(1f, 0f, -1f).normalized,
             new Vector3(0f, 0f, -1f),
+            new Vector3(-1f, 0f, -1f).normalized,
+            new Vector3(-1f, 0f, 0f),
+            new Vector3(-1f, 0f, 1f).normalized
+        };
+
+        // FACING RETRO: o Satanon nunca olha para Norte ou Sul — só Este, Oeste e as 4 diagonais.
+        private static readonly Vector3[] FacingDirections =
+        {
+            new Vector3(1f, 0f, 1f).normalized,
+            new Vector3(1f, 0f, 0f),
+            new Vector3(1f, 0f, -1f).normalized,
             new Vector3(-1f, 0f, -1f).normalized,
             new Vector3(-1f, 0f, 0f),
             new Vector3(-1f, 0f, 1f).normalized
@@ -1613,7 +1625,7 @@ namespace MolimoByLulucaGameDev
         }
 
         // ---------------------------------------------------------------
-        // SNAP DE DIREÇÕES (8 movimento / 8 facing)
+        // SNAP DE DIREÇÕES (8 movimento / 6 facing — sem Norte/Sul)
         // ---------------------------------------------------------------
 
         private static Vector3 SnapToEightDirections(Vector3 direction)
@@ -1626,8 +1638,34 @@ namespace MolimoByLulucaGameDev
 
         private Vector3 SnapToHorizontalFacing(Vector3 direction)
         {
-            // Facing agora em 8 direções (snap de 45°), igual ao movimento.
-            return SnapToEightDirections(direction);
+            // Facing retro em 6 direções (Este, Oeste e diagonais) — o Satanon NUNCA olha para
+            // Norte ou Sul. Movimento puramente vertical (dentro do cone N/S) mantém o último facing.
+            float angle = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
+            angle = (angle + 360f) % 360f;
+
+            // Cones de exclusão: ±45° em torno do Norte (0°) e do Sul (180°).
+            if (angle <= 45f || angle >= 315f) return facingDirection;   // cone Norte
+            if (angle > 135f && angle < 225f) return facingDirection;    // cone Sul
+
+            Vector3 flat = direction;
+            flat.y = 0f;
+            if (flat.sqrMagnitude < 0.0001f) return facingDirection;
+            flat.Normalize();
+
+            Vector3 best = FacingDirections[0];
+            float bestDot = -2f;
+
+            for (int i = 0; i < FacingDirections.Length; i++)
+            {
+                float dot = Vector3.Dot(flat, FacingDirections[i]);
+                if (dot > bestDot)
+                {
+                    bestDot = dot;
+                    best = FacingDirections[i];
+                }
+            }
+
+            return best;
         }
 
         private void UpdateFacing(Vector3 direction)
