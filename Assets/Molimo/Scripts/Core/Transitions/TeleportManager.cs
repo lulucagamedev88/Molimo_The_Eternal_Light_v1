@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace MolimoByLulucaGameDev
 {
@@ -13,6 +14,36 @@ namespace MolimoByLulucaGameDev
         public static TeleportManager Instance { get; private set; }
 
         public static event System.Action<GameObject> OnTeleportComplete;
+
+        private const string CoreSceneName = "Core";
+        private const string DefaultLevelSceneName = "Level_01";
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void EnsureCoreAndLevelLoaded()
+        {
+            bool coreLoaded = IsSceneLoaded(CoreSceneName);
+            bool levelLoaded = AnyLevelSceneLoaded();
+
+            if (coreLoaded == levelLoaded) return;
+
+            string sceneToLoad = coreLoaded ? DefaultLevelSceneName : CoreSceneName;
+            SceneManager.LoadSceneAsync(sceneToLoad, LoadSceneMode.Additive);
+        }
+
+        private static bool IsSceneLoaded(string sceneName)
+        {
+            Scene scene = SceneManager.GetSceneByName(sceneName);
+            return scene.IsValid() && scene.isLoaded;
+        }
+
+        private static bool AnyLevelSceneLoaded()
+        {
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                if (SceneManager.GetSceneAt(i).name.StartsWith("Level_")) return true;
+            }
+            return false;
+        }
 
         private void Awake()
         {
