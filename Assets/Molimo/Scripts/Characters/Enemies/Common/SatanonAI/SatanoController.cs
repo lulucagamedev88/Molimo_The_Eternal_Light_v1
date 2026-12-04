@@ -1326,6 +1326,18 @@ namespace MolimoByLulucaGameDev
 
         private void UpdatePlayerReference()
         {
+            if (playerTarget != null && !playerTarget.gameObject.activeInHierarchy)
+            {
+                playerTarget = null;
+                player = null;
+                playerBrain = null;
+            }
+            else if (player != null && !player.gameObject.activeInHierarchy)
+            {
+                player = null;
+                playerBrain = null;
+            }
+
             if (playerTarget != null)
             {
                 SetPlayer(playerTarget);
@@ -1351,7 +1363,7 @@ namespace MolimoByLulucaGameDev
 
         private bool HasPlayer()
         {
-            if (player == null) return false;
+            if (player == null || !player.gameObject.activeInHierarchy) return false;
             if (playerBrain != null && !playerBrain.IsAlive) return false;
             return true;
         }
