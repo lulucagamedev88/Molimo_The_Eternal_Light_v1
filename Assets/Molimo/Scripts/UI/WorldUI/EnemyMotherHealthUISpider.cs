@@ -33,7 +33,7 @@ namespace MolimoByLulucaGameDev
             if (enemy == null)
                 enemy = GetComponentInParent<EnemyMotherSpider>();
 
-            mainCamera = Camera.main;
+            ResolveCamera();
 
             if (enemy == null)
                 Debug.LogWarning($"[EnemyMotherHealthUI] none EnemyMotherSpider found " +
@@ -70,8 +70,18 @@ namespace MolimoByLulucaGameDev
 
         private void LateUpdate()
         {
-            if (billboardToCamera && mainCamera != null)
+            if (!billboardToCamera) return;
+
+            ResolveCamera();
+
+            if (mainCamera != null)
                 transform.rotation = mainCamera.transform.rotation;
+        }
+
+        private void ResolveCamera()
+        {
+            if (mainCamera != null) return;
+            mainCamera = Camera.main;
         }
 
         private void UpdateHealthBar(float currentHealth, float maxHealth)
