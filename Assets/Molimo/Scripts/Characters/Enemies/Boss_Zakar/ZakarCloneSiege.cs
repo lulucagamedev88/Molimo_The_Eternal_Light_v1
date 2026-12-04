@@ -61,7 +61,7 @@ namespace MolimoByLulucaGameDev
             container = new GameObject("ClonePool").transform;
             container.SetParent(transform, false);
             for (int i = 0; i < Mathf.Max(2, initialPoolSize); i++)
-                pool.Add(CreateClone());
+                pool.Enqueue(CreateClone());
         }
 
         private void OnDisable()
@@ -173,7 +173,7 @@ namespace MolimoByLulucaGameDev
 
         private ZakarClone Rent(Vector3 position)
         {
-            if (pool.Count == 0) pool.Add(CreateClone());
+            if (pool.Count == 0) pool.Enqueue(CreateClone());
             ZakarClone clone = pool.Dequeue();
             if (clone == null) return null;
             clone.transform.position = position;
