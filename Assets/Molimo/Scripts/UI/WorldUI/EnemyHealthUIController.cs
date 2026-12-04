@@ -39,7 +39,7 @@ namespace MolimoByLulucaGameDev
         {
             ResolveEnemy();
 
-            mainCamera = Camera.main;
+            ResolveCamera();
 
             if (healthFillImage == null)
                 Debug.LogWarning($"[EnemyHealthUI] '{name}': healthFillImage não atribuído. " +
@@ -108,10 +108,18 @@ namespace MolimoByLulucaGameDev
 
         private void LateUpdate()
         {
-            if (billboardToCamera && mainCamera != null)
-            {
+            if (!billboardToCamera) return;
+
+            ResolveCamera();
+
+            if (mainCamera != null)
                 transform.rotation = mainCamera.transform.rotation;
-            }
+        }
+
+        private void ResolveCamera()
+        {
+            if (mainCamera != null) return;
+            mainCamera = Camera.main;
         }
 
         private void UpdateHealthBar(float currentHealth, float maxHealth)
