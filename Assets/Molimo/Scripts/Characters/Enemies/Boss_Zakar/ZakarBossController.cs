@@ -159,11 +159,17 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private bool interruptsOnHit = false;
         [SerializeField] private float staggerDuration = 0.55f;
 
-        [Header("=== fadiga (janela de punição) ===")]
-        [Tooltip("Se ON, o Zakar só leva dano quando está Exausto (pós-ataque). Fora da janela, os golpes são defletidos.")]
-        [SerializeField] private bool guardWhileNotExhausted = true;
-        [Tooltip("Duração da janela Exausto (segundos; dividida pelo rhythmScale da fase).")]
+        [Header("=== fadiga (janelas de vulnerabilidade) ===")]
+        [Tooltip("Se ON, o Zakar só leva dano quando Exausto (guarda total). OFF (padrão): leva dano normal sempre, e a Exaustão amplia o dano recebido.")]
+        [SerializeField] private bool guardWhileNotExhausted = false;
+        [Tooltip("Multiplicador de dano recebido enquanto Exausto (ignorado com guarda total ON).")]
+        [SerializeField] private float exhaustedDamageMultiplier = 2f;
+        [Tooltip("Duração da janela Exausto pós-ataque (segundos; dividida pelo rhythmScale da fase).")]
         [SerializeField] private float exhaustedDuration = 1.4f;
+        [Tooltip("Marcos de vida (fração) que disparam uma Exaustão longa e vulnerável: metade e quase no fim. Cada marco dispara uma única vez.")]
+        [SerializeField] private float[] exhaustedHealthThresholds = { 0.5f, 0.15f };
+        [Tooltip("Duração da Exaustão longa disparada ao cruzar um marco de vida (segundos).")]
+        [SerializeField] private float exhaustedMilestoneDuration = 3f;
         [SerializeField] private string exhaustedTrigger = "Exhausted";
 
         [Header("=== comando dos capangas ===")]
@@ -201,11 +207,13 @@ namespace MolimoByLulucaGameDev
         private float nextPlayerResolveTime;
 
         private Coroutine activeAttack;
+        private Coroutine exhaustedWindow;
         private ZakarAttackProfile lastAttackProfile;
         private ZakarAttackProfile previousAttackProfile;
         private float nextAttackAllowedTime;
         private float staggerTimer;
         private ZakarPhase fallbackPhase;
+        private bool[] exhaustedThresholdsUsed;
 
         private List<MinionEntry> minionRoster;
         private bool engaged;
@@ -244,6 +252,7 @@ namespace MolimoByLulucaGameDev
             if (siege == null) siege = GetComponentInChildren<ZakarCloneSiege>();
 
             currentHealth = maxHealth;
+            exhaustedThresholdsUsed = new bool[exhaustedHealthThresholds != null ? exhaustedHealthThresholds.Length : 0];
 
             fallbackPhase = new ZakarPhase { healthFractionBelow = 2f, dashSpeedMultiplier = 1f, rhythmScale = 1f, comboChanceMultiplier = 1f };
         }
@@ -269,9 +278,10 @@ namespace MolimoByLulucaGameDev
                     UpdateRecovering();
                     break;
                 case ZakarState.Exhausted:
-                    // Janela de punição cronometrada na coroutine do ataque.
-                    // Segurança: se a coroutine morrer (stagger/disable), sai da janela.
-                    if (activeAttack == null)
+                    // Janela de punição cronometrada: pós-ataque vive dentro da coroutine do
+                    // ataque; a de marco de vida tem coroutine própria (exhaustedWindow).
+                    // Segurança: se nenhuma estiver ativa (stagger/disable), sai da janela.
+                    if (activeAttack == null && exhaustedWindow == null)
                         state = HasPlayer() ? DetermineCombatState() : ZakarState.Idle;
                     break;
                 case ZakarState.Staggered:
@@ -288,6 +298,11 @@ namespace MolimoByLulucaGameDev
             {
                 StopCoroutine(activeAttack);
                 activeAttack = null;
+            }
+            if (exhaustedWindow != null)
+            {
+                StopCoroutine(exhaustedWindow);
+                exhaustedWindow = null;
             }
             if (body != null) body.linearVelocity = Vector3.zero;
         }
@@ -481,7 +496,7 @@ namespace MolimoByLulucaGameDev
 
             if (isDead) yield break;
 
-            // Recover (ainda guardado) → Exausto (única janela vulnerável) → combate.
+            // Recover → Exausto pós-ataque (janela curta de punição, dano amplificado) → combate.
             float rhythm = CurrentPhase().rhythmScale;
             state = ZakarState.Recovering;
             yield return new WaitForSeconds(recoverTime / rhythm);
@@ -775,9 +790,13 @@ namespace MolimoByLulucaGameDev
         {
             if (isDead || amount <= 0f) return;
 
-            // O Zakar só baixa a guarda quando está exausto — fora da janela o golpe é defletido.
-            if (guardWhileNotExhausted && state != ZakarState.Exhausted)
+            // Regra: dano normal em qualquer momento; na janela Exausto o golpe penetra
+            // a guarda e é amplificado. Com guarda total ON, só a Exaustão aceita dano.
+            bool exhausted = state == ZakarState.Exhausted;
+            if (guardWhileNotExhausted && !exhausted)
                 return;
+            if (exhausted)
+                amount *= Mathf.Max(1f, exhaustedDamageMultiplier);
 
             currentHealth = Mathf.Max(0f, currentHealth - amount);
             OnHealthChanged?.Invoke(currentHealth, maxHealth);
@@ -788,10 +807,62 @@ namespace MolimoByLulucaGameDev
                 return;
             }
 
+            // Exaustão longa ao cruzar marcos de vida (metade / quase no fim).
+            CheckExhaustionMilestone();
+
             // Dentro do Exhausted o hit NÃO interrompe a janela (o player deve poder castigar).
             // Stagger fica disponível via EnterStagger() para mecânicas futuras (stuns telegrafados).
             if (state == ZakarState.Attacking && interruptsOnHit)
                 EnterStagger(staggerDuration);
+        }
+
+        private void CheckExhaustionMilestone()
+        {
+            if (exhaustedHealthThresholds == null || exhaustedHealthThresholds.Length == 0) return;
+            if (exhaustedThresholdsUsed == null || exhaustedThresholdsUsed.Length != exhaustedHealthThresholds.Length)
+                exhaustedThresholdsUsed = new bool[exhaustedHealthThresholds.Length];
+
+            float fraction = maxHealth > 0f ? currentHealth / maxHealth : 1f;
+            for (int i = 0; i < exhaustedHealthThresholds.Length; i++)
+            {
+                if (exhaustedThresholdsUsed[i] || fraction > exhaustedHealthThresholds[i]) continue;
+
+                exhaustedThresholdsUsed[i] = true;
+                EnterExhausted(exhaustedMilestoneDuration);
+                return;
+            }
+        }
+
+        /// <summary>Exaustão voluntária: interrompe o que estiver fazendo e abre janela vulnerável.</summary>
+        private void EnterExhausted(float duration)
+        {
+            if (isDead || state == ZakarState.Exhausted) return;
+
+            if (activeAttack != null)
+            {
+                StopCoroutine(activeAttack);
+                activeAttack = null;
+            }
+            if (exhaustedWindow != null)
+            {
+                StopCoroutine(exhaustedWindow);
+                exhaustedWindow = null;
+            }
+            if (body != null) body.linearVelocity = Vector3.zero;
+
+            state = ZakarState.Exhausted;
+            TryTrigger(exhaustedTrigger);
+            exhaustedWindow = StartCoroutine(ExhaustedWindowRoutine(Mathf.Max(0.1f, duration)));
+        }
+
+        private IEnumerator ExhaustedWindowRoutine(float duration)
+        {
+            yield return new WaitForSeconds(duration);
+            exhaustedWindow = null;
+            if (isDead) yield break;
+
+            nextAttackAllowedTime = Time.time + attackInterval / CurrentPhase().rhythmScale;
+            state = HasPlayer() ? DetermineCombatState() : ZakarState.Idle;
         }
 
         /// <summary>Interrompe o boss e entra em Staggered (para stuns telegrafados ou mecânicas futuras).</summary>
