@@ -42,7 +42,7 @@ namespace MolimoByLulucaGameDev
             container = new GameObject("TelegraphPool").transform;
             container.SetParent(transform, false);
             for (int i = 0; i < Mathf.Max(4, initialPoolSize); i++)
-                pool.Add(CreateIndicator());
+                pool.Enqueue(CreateIndicator());
         }
 
         /// <summary>Zona circular no chão (disc).</summary>
@@ -123,7 +123,7 @@ namespace MolimoByLulucaGameDev
 
         private GameObject Rent()
         {
-            if (pool.Count == 0) pool.Add(CreateIndicator());
+            if (pool.Count == 0) pool.Enqueue(CreateIndicator());
             GameObject go = pool.Dequeue();
             go.SetActive(true);
             return go;
