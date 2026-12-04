@@ -1,0 +1,57 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace MolimoByLulucaGameDev
+{
+    /// <summary>
+    /// Utilitários de combate do Zakar — partilhados pelo boss e pelos clones de cerco.
+    /// Dano ao player é aplicado por zona (OverlapSphere + PlayerHealth), igual ao resto dos inimigos.
+    /// </summary>
+    internal static class ZakarCombatUtility
+    {
+        private static readonly Collider[] Buffer = new Collider[8];
+
+        public static Vector3 Flat(Vector3 v)
+        {
+            v.y = 0f;
+            return v;
+        }
+
+        public static float FlatDistance(Vector3 a, Vector3 b)
+        {
+            return Flat(a - b).magnitude;
+        }
+
+        /// <summary>Distância do ponto ao segmento AB (plano XZ) — usada pelos cortes em linha dos clones.</summary>
+        public static float DistancePointToSegmentXZ(Vector3 point, Vector3 a, Vector3 b)
+        {
+            Vector3 p = Flat(point);
+            Vector3 ab = Flat(b - a);
+            float lengthSq = ab.sqrMagnitude;
+            if (lengthSq < 0.0001f) return FlatDistance(p, a);
+
+            float t = Mathf.Clamp01(Vector3.Dot(Flat(p - a), ab) / lengthSq);
+            return FlatDistance(p, a + ab * t);
+        }
+
+        /// <summary>
+        /// Aplica dano ao PlayerHealth dentro do raio (plano XZ). Devolve true se acertou alguém.
+        /// O hitbox real é a zona do telegraph no momento do impacto — esquiva é posicional, justa e legível.
+        /// </summary>
+        public static bool DamagePlayerNear(Vector3 point, float radius, float damage, GameObject source, int playerMask, bool isHeavy = false)
+        {
+            if (damage <= 0f) return false;
+
+            int count = Physics.OverlapSphereNonAlloc(point, radius, Buffer, playerMask, QueryTriggerInteraction.Collide);
+            for (int i = 0; i < count; i++)
+            {
+                PlayerHealth health = Buffer[i] != null ? Buffer[i].GetComponentInParent<PlayerHealth>() : null;
+                if (health == null) continue;
+                health.TakeDamage(damage, source, isHeavy);
+                return true;
+            }
+            return false;
+        }
+    }
+}
