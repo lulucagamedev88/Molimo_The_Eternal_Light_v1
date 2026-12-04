@@ -16,7 +16,7 @@ namespace MolimoByLulucaGameDev
     [AddComponentMenu("Molimo/Boss/Zakar Boss Controller")]
     public class ZakarBossController : MonoBehaviour, IDamageable, IEnemyHealthUI
     {
-        public enum ZakarState { Idle, Chasing, Attacking, Recovering, Staggered, Dead }
+        public enum ZakarState { Idle, Commanding, Chasing, Attacking, Recovering, Exhausted, Staggered, Die }
         public enum ZakarAttackId { DashStrike, CrescentVolley, TwinRushCombo, SpiralDanceCombo, CloneSiegeCombo }
 
         // ---------------------------------------------------------------
@@ -159,6 +159,23 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private bool interruptsOnHit = false;
         [SerializeField] private float staggerDuration = 0.55f;
 
+        [Header("=== fadiga (janela de punição) ===")]
+        [Tooltip("Se ON, o Zakar só leva dano quando está Exausto (pós-ataque). Fora da janela, os golpes são defletidos.")]
+        [SerializeField] private bool guardWhileNotExhausted = true;
+        [Tooltip("Duração da janela Exausto (segundos; dividida pelo rhythmScale da fase).")]
+        [SerializeField] private float exhaustedDuration = 1.4f;
+        [SerializeField] private string exhaustedTrigger = "Exhausted";
+
+        [Header("=== comando dos capangas ===")]
+        [Tooltip("Capangas do Zakar (Array +). Ao engajar, ele ordena que avancem e aguarda em Idle/Commanding; entra em ação só quando todos caírem.")]
+        [SerializeField] private GameObject[] minionObjects = new GameObject[0];
+        [Tooltip("Se ON, ativa os GameObjects dos capangas no momento da ordem (podem ficar pré-desativados na cena).")]
+        [SerializeField] private bool activateMinionsOnCommand = true;
+        [SerializeField] private string commandTrigger = "Command";
+        [SerializeField] private string enterActionTrigger = "EnterAction";
+        [Tooltip("Pausa dramática após ordenar a própria entrada em ação (segundos).")]
+        [SerializeField] private float enterActionDelay = 0.8f;
+
         [Header("=== animator (triggers opcionais) ===")]
         [SerializeField] private string dashTrigger = "Dash";
         [SerializeField] private string slashTrigger = "Slash";
@@ -190,6 +207,15 @@ namespace MolimoByLulucaGameDev
         private float staggerTimer;
         private ZakarPhase fallbackPhase;
 
+        private List<MinionEntry> minionRoster;
+        private bool engaged;
+
+        private class MinionEntry
+        {
+            public GameObject go;
+            public IDamageable health;
+        }
+
         // ---------------------------------------------------------------
         // API pública (UI / debug — mesmo padrão de SatanoController)
         // ---------------------------------------------------------------
@@ -202,6 +228,9 @@ namespace MolimoByLulucaGameDev
 
         public event Action<float, float> OnHealthChanged;
         public event Action OnDeath;
+
+        /// <summary>Disparado quando a batalha começa (sai de Idle) — usado pela barra de boss em screen-space.</summary>
+        public event Action OnEngage;
 
         // ---------------------------------------------------------------
         // CICLO
@@ -233,8 +262,17 @@ namespace MolimoByLulucaGameDev
                 case ZakarState.Chasing:
                     UpdateChase();
                     break;
+                case ZakarState.Commanding:
+                    UpdateCommanding();
+                    break;
                 case ZakarState.Recovering:
                     UpdateRecovering();
+                    break;
+                case ZakarState.Exhausted:
+                    // Janela de punição cronometrada na coroutine do ataque.
+                    // Segurança: se a coroutine morrer (stagger/disable), sai da janela.
+                    if (activeAttack == null)
+                        state = HasPlayer() ? DetermineCombatState() : ZakarState.Idle;
                     break;
                 case ZakarState.Staggered:
                     UpdateStaggered();
@@ -262,7 +300,109 @@ namespace MolimoByLulucaGameDev
         {
             if (body != null) body.linearVelocity = Vector3.zero;
             if (HasPlayer() && FlatDistanceToPlayer() <= detectionRadius)
+                EngageBattle();
+        }
+
+        // ---------------------------------------------------------------
+        // COMANDO DOS CAPANGAS (eles avançam primeiro; Zakar aguarda)
+        // ---------------------------------------------------------------
+
+        private void EngageBattle()
+        {
+            if (!engaged)
+            {
+                engaged = true;
+                OnEngage?.Invoke();
+            }
+
+            if (HasMinionsToCommand())
+                EnterCommanding();
+            else
                 state = ZakarState.Chasing;
+        }
+
+        private void EnterCommanding()
+        {
+            state = ZakarState.Commanding;
+            TryTrigger(commandTrigger);
+            OrderMinions();
+        }
+
+        private void UpdateCommanding()
+        {
+            if (body != null) body.linearVelocity = Vector3.zero;
+            if (!HasPlayer())
+            {
+                state = ZakarState.Idle;
+                return;
+            }
+
+            TurnTowards(playerTarget.position);
+
+            if (AllMinionsDefeated())
+                EnterAction();
+        }
+
+        private void EnterAction()
+        {
+            minionRoster = null;
+            TryTrigger(enterActionTrigger);
+            state = HasPlayer() ? ZakarState.Chasing : ZakarState.Idle;
+            nextAttackAllowedTime = Time.time + enterActionDelay;
+        }
+
+        private void OrderMinions()
+        {
+            minionRoster = new List<MinionEntry>();
+            if (minionObjects == null) return;
+
+            for (int i = 0; i < minionObjects.Length; i++)
+            {
+                GameObject minion = minionObjects[i];
+                if (minion == null) continue;
+                if (activateMinionsOnCommand && !minion.activeSelf) minion.SetActive(true);
+                minionRoster.Add(new MinionEntry
+                {
+                    go = minion,
+                    health = minion.GetComponentInParent<IDamageable>()
+                });
+            }
+        }
+
+        private bool HasMinionsToCommand()
+        {
+            if (minionObjects == null) return false;
+            for (int i = 0; i < minionObjects.Length; i++)
+            {
+                if (minionObjects[i] != null) return true;
+            }
+            return false;
+        }
+
+        private bool AllMinionsDefeated()
+        {
+            if (minionRoster == null || minionRoster.Count == 0) return true;
+
+            for (int i = 0; i < minionRoster.Count; i++)
+            {
+                MinionEntry entry = minionRoster[i];
+                if (entry.go == null) continue; // destruído = derrotado
+                if (entry.health != null)
+                {
+                    if (entry.health.IsAlive) return false;
+                }
+                else if (entry.go.activeInHierarchy)
+                {
+                    return false; // sem IDamageable: considera vivo enquanto ativo
+                }
+            }
+            return true;
+        }
+
+        private ZakarState DetermineCombatState()
+        {
+            // Se ainda há capangas de pé (ex.: boss interrompido a meio do cerco), volta a aguardar.
+            return (minionRoster != null && !AllMinionsDefeated()) ? ZakarState.Commanding : ZakarState.Chasing;
         }
 
         private void UpdateChase()
@@ -305,7 +445,7 @@ namespace MolimoByLulucaGameDev
         {
             staggerTimer -= Time.deltaTime;
             if (staggerTimer <= 0f)
-                state = HasPlayer() ? ZakarState.Chasing : ZakarState.Idle;
+                state = HasPlayer() ? DetermineCombatState() : ZakarState.Idle;
         }
 
         private void BeginAttack(ZakarAttackProfile profile)
@@ -341,12 +481,19 @@ namespace MolimoByLulucaGameDev
 
             if (isDead) yield break;
 
-            // Recover + intervalo global (ritmo acelera por fase).
+            // Recover (ainda guardado) → Exausto (única janela vulnerável) → combate.
             float rhythm = CurrentPhase().rhythmScale;
             state = ZakarState.Recovering;
             yield return new WaitForSeconds(recoverTime / rhythm);
+            if (isDead) yield break;
+
+            state = ZakarState.Exhausted;
+            TryTrigger(exhaustedTrigger);
+            yield return new WaitForSeconds(exhaustedDuration / rhythm);
+            if (isDead) yield break;
+
             nextAttackAllowedTime = Time.time + attackInterval / rhythm;
-            state = HasPlayer() ? ZakarState.Chasing : ZakarState.Idle;
+            state = HasPlayer() ? DetermineCombatState() : ZakarState.Idle;
             activeAttack = null;
         }
 
@@ -628,6 +775,10 @@ namespace MolimoByLulucaGameDev
         {
             if (isDead || amount <= 0f) return;
 
+            // O Zakar só baixa a guarda quando está exausto — fora da janela o golpe é defletido.
+            if (guardWhileNotExhausted && state != ZakarState.Exhausted)
+                return;
+
             currentHealth = Mathf.Max(0f, currentHealth - amount);
             OnHealthChanged?.Invoke(currentHealth, maxHealth);
 
@@ -637,25 +788,33 @@ namespace MolimoByLulucaGameDev
                 return;
             }
 
-            bool canStagger = state != ZakarState.Attacking || interruptsOnHit;
-            if (canStagger && state != ZakarState.Staggered)
+            // Dentro do Exhausted o hit NÃO interrompe a janela (o player deve poder castigar).
+            // Stagger fica disponível via EnterStagger() para mecânicas futuras (stuns telegrafados).
+            if (state == ZakarState.Attacking && interruptsOnHit)
+                EnterStagger(staggerDuration);
+        }
+
+        /// <summary>Interrompe o boss e entra em Staggered (para stuns telegrafados ou mecânicas futuras).</summary>
+        public void EnterStagger(float duration)
+        {
+            if (isDead) return;
+
+            if (activeAttack != null)
             {
-                if (activeAttack != null)
-                {
-                    StopCoroutine(activeAttack);
-                    activeAttack = null;
-                }
-                if (body != null) body.linearVelocity = Vector3.zero;
-                state = ZakarState.Staggered;
-                staggerTimer = staggerDuration;
-                TryTrigger(staggerTrigger);
+                StopCoroutine(activeAttack);
+                activeAttack = null;
             }
+            if (body != null) body.linearVelocity = Vector3.zero;
+
+            state = ZakarState.Staggered;
+            staggerTimer = Mathf.Max(0.1f, duration);
+            TryTrigger(staggerTrigger);
         }
 
         private void Die()
         {
             isDead = true;
-            state = ZakarState.Dead;
+            state = ZakarState.Die;
 
             if (activeAttack != null)
             {
