@@ -1,0 +1,722 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace MolimoByLulucaGameDev
+{
+    /// <summary>
+    /// Boss Controller do Zakar — espadachim de 2m, ágil e agressivo, com identidade de dash attacks
+    /// e padrões geométricos rítmicos. FSM principal (Idle → Chase → Attack → Recover) com execução
+    /// de ataques em coroutines isoladas, seleção ponderada anti-repetição, fases por vida, telegraphs
+    /// via pool e cerco de clones cíclico. Integra-se com os sistemas existentes: IDamageable (arma do
+    /// Player), IEnemyHealthUI (barras de mundo) e resolução robusta do player (tag + PlayerBrain).
+    /// </summary>
+    [DisallowMultipleComponent]
+    [AddComponentMenu("Molimo/Boss/Zakar Boss Controller")]
+    public class ZakarBossController : MonoBehaviour, IDamageable, IEnemyHealthUI
+    {
+        public enum ZakarState { Idle, Chasing, Attacking, Recovering, Staggered, Dead }
+        public enum ZakarAttackId { DashStrike, CrescentVolley, TwinRushCombo, SpiralDanceCombo, CloneSiegeCombo }
+
+        // ---------------------------------------------------------------
+        // PERFIS DE ATAQUE + FASES (dados de tuning)
+        // ---------------------------------------------------------------
+
+        [Serializable]
+        public class ZakarAttackProfile
+        {
+            public ZakarAttackId id;
+            [Tooltip("Peso base na roleta de seleção.")]
+            public float weight = 1f;
+            [Tooltip("Distância mínima (plano XZ) para ser candidato.")]
+            public float minRange = 0f;
+            [Tooltip("Distância máxima (plano XZ) para ser candidato.")]
+            public float maxRange = 10f;
+            [Tooltip("Cooldown próprio (segundos).")]
+            public float cooldown = 3f;
+
+            [NonSerialized] public float lastUseTime = -999f;
+
+            public bool IsReady => Time.time >= lastUseTime + cooldown;
+        }
+
+        [Serializable]
+        public class ZakarPhase
+        {
+            [Tooltip("O boss entra nesta fase quando a vida fica abaixo desta fração (0-1).")]
+            [Range(0f, 1f)] public float healthFractionBelow = 1f;
+            [Tooltip("Multiplicador da velocidade de dash.")]
+            public float dashSpeedMultiplier = 1f;
+            [Tooltip(">=1 acelera o ritmo: telegraphs e batidas ficam mais curtos (divide por este valor).")]
+            public float rhythmScale = 1f;
+            [Tooltip("Multiplicador do peso dos combos na roleta.")]
+            public float comboChanceMultiplier = 1f;
+        }
+
+        // ---------------------------------------------------------------
+        // REFERÊNCIAS
+        // ---------------------------------------------------------------
+
+        [Header("=== referências ===")]
+        [Tooltip("Rigidbody do Zakar (auto-resolvido se vazio). Movimento é 100% por aqui.")]
+        [SerializeField] private Rigidbody body;
+        [SerializeField] private Animator animator;
+        [Tooltip("Diretor de telegraphs (auto-resolvido nos filhos se vazio).")]
+        [SerializeField] private ZakarTelegraphDirector telegraphs;
+        [Tooltip("Manager do cerco de clones (auto-resolvido nos filhos se vazio).")]
+        [SerializeField] private ZakarCloneSiege siege;
+
+        [Header("=== player / deteção ===")]
+        [SerializeField] private string playerTag = "Player";
+        [Tooltip("Raio de ativação do boss.")]
+        [SerializeField] private float detectionRadius = 14f;
+        [Tooltip("Acima desta distância o boss volta a Idle.")]
+        [SerializeField] private float loseInterestRadius = 26f;
+        [Tooltip("Mask que resolve o PlayerHealth (camada(s) do Player).")]
+        [SerializeField] private LayerMask playerMask;
+        [SerializeField] private float chaseSpeed = 6.5f;
+        [Tooltip("Distância a que o boss para de andar em direção ao player.")]
+        [SerializeField] private float stopDistance = 1.8f;
+        [SerializeField] private float turnSpeed = 540f;
+
+        [Header("=== dash strike (ataque normal 1) ===")]
+        [SerializeField] private float dashSpeed = 18f;
+        [Tooltip("Distância extra para além do player (passa por ele).")]
+        [SerializeField] private float dashOvershoot = 2f;
+        [SerializeField] private float dashMinDistance = 2f;
+        [SerializeField] private float dashMaxDistance = 12f;
+        [Tooltip("Raio de acerto durante o dash.")]
+        [SerializeField] private float dashHitRadius = 1.4f;
+        [SerializeField] private float dashDamage = 14f;
+        [Tooltip("Tempo de telegraph da linha do dash — janela de esquiva.")]
+        [SerializeField] private float dashTelegraphTime = 0.55f;
+        [SerializeField] private float dashTelegraphWidth = 1.6f;
+
+        [Header("=== crescent volley (ataque normal 2 — padrão geométrico) ===")]
+        [SerializeField] private ZakarPatternShape volleyPattern = ZakarPatternShape.Star;
+        [SerializeField] private int volleyPoints = 8;
+        [SerializeField] private float volleyRadius = 4.5f;
+        [Tooltip("Impactos divididos por batidas rítmicas (grupos de pontos).")]
+        [SerializeField] private int volleyBeats = 4;
+        [Tooltip("Intervalo entre batidas (segundos; dividido pelo rhythmScale da fase).")]
+        [SerializeField] private float volleyBeatInterval = 0.25f;
+        [SerializeField] private float volleyTelegraphTime = 0.8f;
+        [SerializeField] private float volleyPointDiameter = 1.1f;
+        [SerializeField] private float volleyHitRadius = 0.9f;
+        [SerializeField] private float volleyDamage = 10f;
+
+        [Header("=== combo twin rush (dash encadeado) ===")]
+        [SerializeField] private int twinRushDashes = 3;
+        [Tooltip("Ângulo de entrada alternado de cada dash do combo (graus).")]
+        [SerializeField] private float twinRushAngleOffset = 35f;
+        [SerializeField] private float twinRushOvershoot = 1.5f;
+        [SerializeField] private float twinRushTelegraphTime = 0.35f;
+        [Tooltip("Batida entre os dashes do combo.")]
+        [SerializeField] private float twinRushBeat = 0.2f;
+        [SerializeField] private float twinRushDamage = 12f;
+
+        [Header("=== combo spiral dance (dash orbital + cortes) ===")]
+        [SerializeField] private int spiralDancePoints = 6;
+        [SerializeField] private float spiralArcDeg = 420f;
+        [Tooltip("Raio inicial da espiral orbital (distância ao player).")]
+        [SerializeField] private float spiralRadiusStart = 5f;
+        [Tooltip("Raio final da espiral (aperta o cerco).")]
+        [SerializeField] private float spiralRadiusEnd = 2.2f;
+        [SerializeField] private float spiralCutTelegraphTime = 0.3f;
+        [SerializeField] private float spiralCutLength = 4f;
+        [SerializeField] private float spiralCutWidth = 1.3f;
+        [SerializeField] private float spiralCutDamage = 12f;
+
+        [Header("=== seleção / ritmo ===")]
+        [Tooltip("Perfis de ataque — pesos, ranges e cooldowns individuais.")]
+        [SerializeField] private List<ZakarAttackProfile> attackProfiles = new List<ZakarAttackProfile>
+        {
+            new ZakarAttackProfile { id = ZakarAttackId.DashStrike,      weight = 1.0f, minRange = 2f,  maxRange = 11f, cooldown = 2.2f },
+            new ZakarAttackProfile { id = ZakarAttackId.CrescentVolley,  weight = 0.9f, minRange = 0f,  maxRange = 8f,  cooldown = 4.5f },
+            new ZakarAttackProfile { id = ZakarAttackId.TwinRushCombo,   weight = 0.6f, minRange = 3f,  maxRange = 12f, cooldown = 7f },
+            new ZakarAttackProfile { id = ZakarAttackId.SpiralDanceCombo,weight = 0.5f, minRange = 2f,  maxRange = 10f, cooldown = 9f },
+            new ZakarAttackProfile { id = ZakarAttackId.CloneSiegeCombo, weight = 0.4f, minRange = 0f,  maxRange = 14f, cooldown = 14f },
+        };
+        [Tooltip("Penalização de repetir o último ataque (anti-monotonia).")]
+        [SerializeField] private float repeatPenalty = 0.35f;
+        [Tooltip("Pausa global entre ataques (segundos; dividida pelo rhythmScale).")]
+        [SerializeField] private float attackInterval = 1.2f;
+        [Tooltip("Tempo de recover após cada ataque (segundos; dividido pelo rhythmScale).")]
+        [SerializeField] private float recoverTime = 0.6f;
+
+        [Header("=== fases (por vida) — ordenar por threshold descendente no Inspector ===")]
+        [SerializeField] private List<ZakarPhase> phases = new List<ZakarPhase>
+        {
+            new ZakarPhase { healthFractionBelow = 1f,  dashSpeedMultiplier = 1f,   rhythmScale = 1f,    comboChanceMultiplier = 0.6f },
+            new ZakarPhase { healthFractionBelow = 0.66f, dashSpeedMultiplier = 1.15f, rhythmScale = 1.15f, comboChanceMultiplier = 1f },
+            new ZakarPhase { healthFractionBelow = 0.33f, dashSpeedMultiplier = 1.3f,  rhythmScale = 1.3f,  comboChanceMultiplier = 1.6f },
+        };
+
+        [Header("=== vida / stagger ===")]
+        [SerializeField] private float maxHealth = 600f;
+        [Tooltip("Se ON, o boss pode ser interrompido por dano mesmo durante ataques (senão tem poise total em ataque).")]
+        [SerializeField] private bool interruptsOnHit = false;
+        [SerializeField] private float staggerDuration = 0.55f;
+
+        [Header("=== animator (triggers opcionais) ===")]
+        [SerializeField] private string dashTrigger = "Dash";
+        [SerializeField] private string slashTrigger = "Slash";
+        [SerializeField] private string comboTrigger = "Combo";
+        [SerializeField] private string siegeTrigger = "Siege";
+        [SerializeField] private string staggerTrigger = "Hurt";
+        [SerializeField] private string deathTrigger = "Death";
+
+        [Header("=== ground probe (segurança do dash) ===")]
+        [SerializeField] private LayerMask groundMask;
+        [SerializeField] private float groundProbeHeight = 3f;
+
+        // ---------------------------------------------------------------
+        // ESTADO INTERNO
+        // ---------------------------------------------------------------
+
+        private ZakarState state = ZakarState.Idle;
+        private bool isDead;
+        private float currentHealth;
+
+        private Transform playerTarget;
+        private PlayerBrain playerBrain;
+        private float nextPlayerResolveTime;
+
+        private Coroutine activeAttack;
+        private ZakarAttackProfile lastAttackProfile;
+        private ZakarAttackProfile previousAttackProfile;
+        private float nextAttackAllowedTime;
+        private float staggerTimer;
+        private ZakarPhase fallbackPhase;
+
+        // ---------------------------------------------------------------
+        // API pública (UI / debug — mesmo padrão de SatanoController)
+        // ---------------------------------------------------------------
+
+        public ZakarState CurrentState => state;
+        public bool IsAttacking => state == ZakarState.Attacking;
+        public float CurrentHealth => currentHealth;
+        public float MaxHealth => maxHealth;
+        public bool IsAlive => !isDead && currentHealth > 0f;
+
+        public event Action<float, float> OnHealthChanged;
+        public event Action OnDeath;
+
+        // ---------------------------------------------------------------
+        // CICLO
+        // ---------------------------------------------------------------
+
+        private void Awake()
+        {
+            if (body == null) body = GetComponent<Rigidbody>();
+            if (animator == null) animator = GetComponentInChildren<Animator>();
+            if (telegraphs == null) telegraphs = GetComponentInChildren<ZakarTelegraphDirector>();
+            if (siege == null) siege = GetComponentInChildren<ZakarCloneSiege>();
+
+            currentHealth = maxHealth;
+
+            fallbackPhase = new ZakarPhase { healthFractionBelow = 2f, dashSpeedMultiplier = 1f, rhythmScale = 1f, comboChanceMultiplier = 1f };
+        }
+
+        private void Update()
+        {
+            if (isDead) return;
+
+            ResolvePlayerThrottled();
+
+            switch (state)
+            {
+                case ZakarState.Idle:
+                    UpdateIdle();
+                    break;
+                case ZakarState.Chasing:
+                    UpdateChase();
+                    break;
+                case ZakarState.Recovering:
+                    UpdateRecovering();
+                    break;
+                case ZakarState.Staggered:
+                    UpdateStaggered();
+                    break;
+                case ZakarState.Attacking:
+                    break; // a coroutine do ataque manda
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (activeAttack != null)
+            {
+                StopCoroutine(activeAttack);
+                activeAttack = null;
+            }
+            if (body != null) body.linearVelocity = Vector3.zero;
+        }
+
+        // ---------------------------------------------------------------
+        // FSM
+        // ---------------------------------------------------------------
+
+        private void UpdateIdle()
+        {
+            if (body != null) body.linearVelocity = Vector3.zero;
+            if (HasPlayer() && FlatDistanceToPlayer() <= detectionRadius)
+                state = ZakarState.Chasing;
+        }
+
+        private void UpdateChase()
+        {
+            if (!HasPlayer() || FlatDistanceToPlayer() > loseInterestRadius)
+            {
+                if (body != null) body.linearVelocity = Vector3.zero;
+                state = ZakarState.Idle;
+                return;
+            }
+
+            float distance = FlatDistanceToPlayer();
+            TurnTowards(playerTarget.position);
+
+            if (distance > stopDistance && body != null)
+            {
+                Vector3 dir = ZakarCombatUtility.Flat(playerTarget.position - transform.position).normalized;
+                body.linearVelocity = dir * chaseSpeed;
+            }
+            else if (body != null)
+            {
+                body.linearVelocity = Vector3.zero;
+            }
+
+            if (Time.time >= nextAttackAllowedTime)
+            {
+                ZakarAttackProfile profile = PickAttack(distance);
+                if (profile != null)
+                    BeginAttack(profile);
+            }
+        }
+
+        private void UpdateRecovering()
+        {
+            // O recover é contado dentro da coroutine do ataque; este estado só existe
+            // para leitura externa (UI/debug) entre o fim do golpe e o regresso ao Chase.
+        }
+
+        private void UpdateStaggered()
+        {
+            staggerTimer -= Time.deltaTime;
+            if (staggerTimer <= 0f)
+                state = HasPlayer() ? ZakarState.Chasing : ZakarState.Idle;
+        }
+
+        private void BeginAttack(ZakarAttackProfile profile)
+        {
+            state = ZakarState.Attacking;
+            if (body != null) body.linearVelocity = Vector3.zero;
+            profile.lastUseTime = Time.time;
+            previousAttackProfile = lastAttackProfile;
+            lastAttackProfile = profile;
+            activeAttack = StartCoroutine(RunAttackRoutine(profile));
+        }
+
+        private IEnumerator RunAttackRoutine(ZakarAttackProfile profile)
+        {
+            switch (profile.id)
+            {
+                case ZakarAttackId.DashStrike:
+                    yield return DashStrikeRoutine();
+                    break;
+                case ZakarAttackId.CrescentVolley:
+                    yield return CrescentVolleyRoutine();
+                    break;
+                case ZakarAttackId.TwinRushCombo:
+                    yield return TwinRushRoutine();
+                    break;
+                case ZakarAttackId.SpiralDanceCombo:
+                    yield return SpiralDanceRoutine();
+                    break;
+                case ZakarAttackId.CloneSiegeCombo:
+                    yield return CloneSiegeRoutine();
+                    break;
+            }
+
+            if (isDead) yield break;
+
+            // Recover + intervalo global (ritmo acelera por fase).
+            float rhythm = CurrentPhase().rhythmScale;
+            state = ZakarState.Recovering;
+            yield return new WaitForSeconds(recoverTime / rhythm);
+            nextAttackAllowedTime = Time.time + attackInterval / rhythm;
+            state = HasPlayer() ? ZakarState.Chasing : ZakarState.Idle;
+            activeAttack = null;
+        }
+
+        // ---------------------------------------------------------------
+        // ATAQUES NORMAIS
+        // ---------------------------------------------------------------
+
+        private IEnumerator DashStrikeRoutine()
+        {
+            if (!HasPlayer()) yield break;
+
+            Vector3 playerPos = playerTarget.position;
+            float distance = ZakarCombatUtility.FlatDistance(transform.position, playerPos);
+            float dashDistance = Mathf.Clamp(distance + dashOvershoot, dashMinDistance, dashMaxDistance);
+            Vector3 dir = ZakarCombatUtility.Flat(playerPos - transform.position).normalized;
+            Vector3 target = ClampDashTarget(transform.position + dir * dashDistance);
+
+            if (telegraphs != null)
+                telegraphs.ShowLine(transform.position, target, dashTelegraphWidth,
+                    dashTelegraphTime / CurrentPhase().rhythmScale, telegraphs.DefaultColor);
+
+            TryTrigger(dashTrigger);
+            yield return new WaitForSeconds(dashTelegraphTime / CurrentPhase().rhythmScale);
+            if (isDead) yield break;
+
+            yield return DashThrough(target, dashDamage, dashHitRadius);
+        }
+
+        private IEnumerator CrescentVolleyRoutine()
+        {
+            if (!HasPlayer()) yield break;
+
+            Vector3 center = playerTarget.position;
+            float startAngle = UnityEngine.Random.Range(0f, 360f);
+            Vector3[] points = ZakarGeometricPattern.Build(volleyPattern, center, volleyRadius, volleyPoints, startAngle);
+
+            // Leitura global primeiro: TODOS os pontos telegrafados de uma vez.
+            if (telegraphs != null)
+                telegraphs.ShowPattern(points, volleyPointDiameter,
+                    volleyTelegraphTime + volleyBeatInterval * volleyBeats / CurrentPhase().rhythmScale,
+                    telegraphs.DefaultColor);
+
+            TryTrigger(slashTrigger);
+            yield return new WaitForSeconds(volleyTelegraphTime / CurrentPhase().rhythmScale);
+            if (isDead) yield break;
+
+            // Impacto em batidas rítmicas, por grupos de pontos (leitura + pressão posicional).
+            int perBeat = Mathf.CeilToInt(points.Length / (float)Mathf.Max(1, volleyBeats));
+            for (int beat = 0; beat < Mathf.Max(1, volleyBeats); beat++)
+            {
+                for (int k = 0; k < perBeat; k++)
+                {
+                    int index = beat * perBeat + k;
+                    if (index >= points.Length) break;
+                    ZakarCombatUtility.DamagePlayerNear(points[index], volleyHitRadius, volleyDamage, gameObject, playerMask);
+                }
+                if (beat < volleyBeats - 1)
+                    yield return new WaitForSeconds(volleyBeatInterval / CurrentPhase().rhythmScale);
+            }
+        }
+
+        // ---------------------------------------------------------------
+        // COMBOS
+        // ---------------------------------------------------------------
+
+        /// <summary>Twin Rush: dashes encadeados com entradas alternadas e ritmo crescente.</summary>
+        private IEnumerator TwinRushRoutine()
+        {
+            if (!HasPlayer()) yield break;
+            TryTrigger(comboTrigger);
+
+            float rhythm = CurrentPhase().rhythmScale;
+            for (int i = 0; i < twinRushDashes && !isDead && HasPlayer(); i++)
+            {
+                float side = (i % 2 == 0) ? 1f : -1f;
+                Vector3 playerPos = playerTarget.position;
+                Vector3 approach = Quaternion.Euler(0f, side * twinRushAngleOffset, 0f) *
+                                   ZakarCombatUtility.Flat(playerPos - transform.position).normalized;
+                Vector3 target = ClampDashTarget(playerPos + approach * twinRushOvershoot);
+
+                if (telegraphs != null)
+                    telegraphs.ShowLine(transform.position, target, dashTelegraphWidth,
+                        twinRushTelegraphTime / rhythm, telegraphs.ComboColor);
+
+                yield return new WaitForSeconds(twinRushTelegraphTime / rhythm);
+                if (isDead) yield break;
+
+                yield return DashThrough(target, twinRushDamage, dashHitRadius);
+                yield return new WaitForSeconds(twinRushBeat / rhythm);
+            }
+        }
+
+        /// <summary>Spiral Dance: dash orbital em espiral em volta do player, com corte em cada chegada.</summary>
+        private IEnumerator SpiralDanceRoutine()
+        {
+            if (!HasPlayer()) yield break;
+            TryTrigger(comboTrigger);
+
+            float rhythm = CurrentPhase().rhythmScale;
+            Vector3[] orbit = ZakarGeometricPattern.Spiral(playerTarget.position, spiralRadiusStart, spiralRadiusEnd,
+                spiralArcDeg, spiralDancePoints, UnityEngine.Random.Range(0f, 360f));
+
+            for (int i = 0; i < orbit.Length && !isDead && HasPlayer(); i++)
+            {
+                Vector3 point = ClampDashTarget(orbit[i]);
+                yield return DashThrough(point, 0f, 0f); // deslocamento orbital sem dano
+
+                // Corte curto na chegada: linha boss → player com janela apertada.
+                Vector3 playerPos = playerTarget.position;
+                Vector3 cutEnd = playerPos + ZakarCombatUtility.Flat(playerPos - transform.position).normalized * spiralCutLength;
+                if (telegraphs != null)
+                    telegraphs.ShowLine(transform.position, cutEnd, spiralCutWidth,
+                        spiralCutTelegraphTime / rhythm, telegraphs.ComboColor);
+
+                yield return new WaitForSeconds(spiralCutTelegraphTime / rhythm);
+                if (isDead) yield break;
+
+                if (ZakarCombatUtility.DistancePointToSegmentXZ(playerPos, transform.position, cutEnd) <= spiralCutWidth * 0.5f)
+                    ZakarCombatUtility.DamagePlayerNear(playerPos, spiralCutWidth, spiralCutDamage, gameObject, playerMask);
+            }
+        }
+
+        /// <summary>Clone Siege: cerco cíclico de clones + ação final do Zakar (dash pelo centro).</summary>
+        private IEnumerator CloneSiegeRoutine()
+        {
+            if (!HasPlayer()) yield break;
+            TryTrigger(siegeTrigger);
+
+            if (siege != null)
+            {
+                yield return siege.RunSiege(playerTarget, telegraphs, transform.position);
+            }
+            else
+            {
+                // Fallback defensivo: sem manager, fecha com um volley em estrela.
+                yield return CrescentVolleyRoutine();
+            }
+
+            if (isDead || !HasPlayer()) yield break;
+
+            // Ação final do ciclo: dash limpo através do player.
+            Vector3 playerPos = playerTarget.position;
+            Vector3 dir = ZakarCombatUtility.Flat(playerPos - transform.position).normalized;
+            Vector3 target = ClampDashTarget(playerPos + dir * dashOvershoot);
+            if (telegraphs != null)
+                telegraphs.ShowLine(transform.position, target, dashTelegraphWidth,
+                    dashTelegraphTime / CurrentPhase().rhythmScale, telegraphs.ComboColor);
+
+            yield return new WaitForSeconds(dashTelegraphTime / CurrentPhase().rhythmScale);
+            if (isDead) yield break;
+            yield return DashThrough(target, dashDamage, dashHitRadius);
+        }
+
+        // ---------------------------------------------------------------
+        // MOVIMENTO (dash compartilhado por todos os ataques)
+        // ---------------------------------------------------------------
+
+        private IEnumerator DashThrough(Vector3 target, float damage, float hitRadius)
+        {
+            Vector3 flat = ZakarCombatUtility.Flat(target - transform.position);
+            float distance = flat.magnitude;
+            if (distance < 0.05f || body == null) yield break;
+
+            Vector3 dir = flat / distance;
+            float speed = dashSpeed * CurrentPhase().dashSpeedMultiplier;
+            FaceInstant(dir);
+
+            bool hit = false;
+            float traveled = 0f;
+
+            while (traveled < distance && !isDead)
+            {
+                body.linearVelocity = dir * speed;
+                traveled += speed * Time.fixedDeltaTime;
+
+                if (!hit && damage > 0f && playerTarget != null &&
+                    ZakarCombatUtility.FlatDistance(transform.position, playerTarget.position) <= hitRadius)
+                {
+                    hit = true;
+                    ZakarCombatUtility.DamagePlayerNear(playerTarget.position, hitRadius, damage, gameObject, playerMask, isHeavy: true);
+                }
+
+                yield return new WaitForFixedUpdate();
+            }
+
+            if (body != null) body.linearVelocity = Vector3.zero;
+        }
+
+        private void TurnTowards(Vector3 worldPosition)
+        {
+            Vector3 dir = ZakarCombatUtility.Flat(worldPosition - transform.position);
+            if (dir.sqrMagnitude < 0.0001f) return;
+            Quaternion target = Quaternion.LookRotation(dir);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, target, turnSpeed * Time.deltaTime);
+        }
+
+        private void FaceInstant(Vector3 flatDirection)
+        {
+            if (flatDirection.sqrMagnitude < 0.0001f) return;
+            transform.rotation = Quaternion.LookRotation(ZakarCombatUtility.Flat(flatDirection));
+        }
+
+        private Vector3 ClampDashTarget(Vector3 target)
+        {
+            if (groundMask.value == 0) return target;
+
+            Vector3 origin = target + Vector3.up * groundProbeHeight;
+            if (Physics.Raycast(origin, Vector3.down, out RaycastHit hit, groundProbeHeight * 2f, groundMask, QueryTriggerInteraction.Ignore))
+                target.y = hit.point.y;
+            return target;
+        }
+
+        // ---------------------------------------------------------------
+        // SELEÇÃO INTELIGENTE DE ATAQUES
+        // ---------------------------------------------------------------
+
+        private ZakarAttackProfile PickAttack(float distance)
+        {
+            float total = 0f;
+            for (int i = 0; i < attackProfiles.Count; i++)
+            {
+                ZakarAttackProfile p = attackProfiles[i];
+                if (p == null || !p.IsReady) continue;
+                if (distance < p.minRange || distance > p.maxRange) continue;
+                total += EffectiveWeight(p);
+            }
+            if (total <= 0f) return null;
+
+            float roll = UnityEngine.Random.Range(0f, total);
+            for (int i = 0; i < attackProfiles.Count; i++)
+            {
+                ZakarAttackProfile p = attackProfiles[i];
+                if (p == null || !p.IsReady) continue;
+                if (distance < p.minRange || distance > p.maxRange) continue;
+                roll -= EffectiveWeight(p);
+                if (roll <= 0f) return p;
+            }
+            return null;
+        }
+
+        private float EffectiveWeight(ZakarAttackProfile profile)
+        {
+            float weight = Mathf.Max(0.01f, profile.weight);
+
+            // Anti-monotonia: o último ataque pesa pouco, o penúltimo pesa meio pouco.
+            if (profile == lastAttackProfile) weight *= repeatPenalty;
+            else if (profile == previousAttackProfile) weight *= repeatPenalty * 0.5f;
+
+            // Combos (enum ordenado: normais primeiro) escalam com a fase.
+            if (profile.id >= ZakarAttackId.TwinRushCombo)
+                weight *= CurrentPhase().comboChanceMultiplier;
+
+            return weight;
+        }
+
+        private ZakarPhase CurrentPhase()
+        {
+            if (phases == null || phases.Count == 0) return fallbackPhase;
+
+            float fraction = maxHealth > 0f ? currentHealth / maxHealth : 1f;
+            ZakarPhase best = null;
+            for (int i = 0; i < phases.Count; i++)
+            {
+                ZakarPhase phase = phases[i];
+                if (phase == null) continue;
+                // A fase ativa é a de MENOR threshold que ainda contém a vida atual.
+                if (fraction <= phase.healthFractionBelow &&
+                    (best == null || phase.healthFractionBelow < best.healthFractionBelow))
+                    best = phase;
+            }
+            return best != null ? best : phases[0];
+        }
+
+        // ---------------------------------------------------------------
+        // DANO / STAGGER / MORTE (IDamageable + IEnemyHealthUI)
+        // ---------------------------------------------------------------
+
+        public void TakeDamage(float amount, float knockbackDistance = -1f)
+        {
+            if (isDead || amount <= 0f) return;
+
+            currentHealth = Mathf.Max(0f, currentHealth - amount);
+            OnHealthChanged?.Invoke(currentHealth, maxHealth);
+
+            if (currentHealth <= 0f)
+            {
+                Die();
+                return;
+            }
+
+            bool canStagger = state != ZakarState.Attacking || interruptsOnHit;
+            if (canStagger && state != ZakarState.Staggered)
+            {
+                if (activeAttack != null)
+                {
+                    StopCoroutine(activeAttack);
+                    activeAttack = null;
+                }
+                if (body != null) body.linearVelocity = Vector3.zero;
+                state = ZakarState.Staggered;
+                staggerTimer = staggerDuration;
+                TryTrigger(staggerTrigger);
+            }
+        }
+
+        private void Die()
+        {
+            isDead = true;
+            state = ZakarState.Dead;
+
+            if (activeAttack != null)
+            {
+                StopCoroutine(activeAttack);
+                activeAttack = null;
+            }
+            if (body != null)
+            {
+                body.linearVelocity = Vector3.zero;
+                body.isKinematic = true;
+            }
+            if (siege != null) siege.ReturnAll();
+
+            TryTrigger(deathTrigger);
+            OnDeath?.Invoke();
+        }
+
+        // ---------------------------------------------------------------
+        // PLAYER (mesma resolução robusta dos outros inimigos)
+        // ---------------------------------------------------------------
+
+        private void ResolvePlayerThrottled()
+        {
+            if (Time.time < nextPlayerResolveTime) return;
+            nextPlayerResolveTime = Time.time + 0.5f;
+
+            // Referência obsoleta (player desativado) → limpar e re-resolver.
+            if (playerBrain != null && !playerBrain.gameObject.activeInHierarchy) playerBrain = null;
+            if (playerTarget != null && !playerTarget.gameObject.activeInHierarchy) playerTarget = null;
+
+            if (playerBrain == null && playerTarget != null)
+                playerBrain = playerTarget.GetComponentInParent<PlayerBrain>();
+            if (playerBrain == null)
+                playerBrain = FindAnyObjectByType<PlayerBrain>();
+            if (playerBrain != null && playerTarget == null)
+                playerTarget = playerBrain.transform;
+            if (playerTarget == null)
+            {
+                GameObject candidate = GameObject.FindGameObjectWithTag(playerTag);
+                if (candidate != null) playerTarget = candidate.transform;
+            }
+        }
+
+        private bool HasPlayer()
+        {
+            if (playerTarget == null || !playerTarget.gameObject.activeInHierarchy) return false;
+            if (playerBrain != null && !playerBrain.IsAlive) return false;
+            return true;
+        }
+
+        private float FlatDistanceToPlayer()
+        {
+            return playerTarget != null
+                ? ZakarCombatUtility.FlatDistance(transform.position, playerTarget.position)
+                : Mathf.Infinity;
+        }
+
+        private void TryTrigger(string trigger)
+        {
+            if (animator != null && !string.IsNullOrEmpty(trigger))
+                animator.SetTrigger(trigger);
+        }
+    }
+}
