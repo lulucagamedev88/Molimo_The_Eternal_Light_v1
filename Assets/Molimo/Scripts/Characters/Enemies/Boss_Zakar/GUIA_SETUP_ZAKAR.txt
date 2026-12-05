@@ -38,8 +38,16 @@ PASSO 2 — Filhos obrigatorios (crie como GameObjects filhos do boss)
   b) Clone Siege
      - Crie um filho vazio chamado "CloneSiege".
      - Adicione o componente: ZakarCloneSiege
-     - Arraste para "clone Prefab" um prefab do Zakar (versao clone)
-       com o componente ZakarClone adicionado.
+     - Clone prefab: duplique o prefab do Zakar, adicione o componente
+       ZakarClone (aparece no menu Add Component) e arraste o prefab
+       para o campo "clone Prefab".
+
+  c) Ghost Trail (opcional, recomendado)
+     - O dash do Zakar usa o MESMO componente GhostTrail do player.
+     - Se o boss tiver o componente GhostTrail (em si ou num filho),
+       o campo "ghost Trail" resolve sozinho no Play.
+     - Configure os "mesh Renderers" do Zakar nesse componente
+       (igual ao player) e o material fantasma.
 
 PASSO 3 — Campos obrigatorios no ZakarBossController (Inspector)
   - player Mask  -> marque a layer do Player
@@ -51,10 +59,35 @@ PASSO 3 — Campos obrigatorios no ZakarBossController (Inspector)
   valores razoaveis. So ajuste depois de testar.
 
 PASSO 4 — Animator (triggers opcionais)
-  O boss funciona mesmo sem triggers. Se quiser animacoes,
-  crie no Animator Controller os triggers com estes nomes:
-        Dash, Slash, Combo, Siege, Hurt, Death,
-        Exhausted, Command, EnterAction
+  O boss funciona mesmo sem triggers. Para ligar os clips:
+
+  1. Abra o Animator Controller do Zakar e crie os parametros
+     todos do tipo TRIGGER, com estes nomes EXATOS:
+
+        Dash          -> clip do dash strike
+        Slash         -> clip do corte/volley
+        Combo         -> clips dos combos (Twin Rush e Spiral Dance)
+        Siege         -> clip de invocar o cerco de clones
+        Hurt          -> clip de stagger
+        Death         -> clip de morte
+        Exhausted     -> clip de cansaco (janela de dano)
+        Command       -> clip de ordenar os capangas
+        EnterAction   -> clip de entrar em acao
+
+  2. Para cada trigger, crie uma transicao de Any State para o
+     clip correspondente com a condition do trigger.
+     Em cada transicao:
+        - Can Transition To Self  = OFF (excepto se o clip
+          for de loop)
+        - Transition Duration     = 0.05 (resposta seca, retro)
+        - Has Exit Time           = OFF
+
+  3. Os clips de Idle/Locomotion ficam no fluxo normal
+     (Idle <-> Locomotion por velocidade, como nos outros
+     inimigos).
+
+  IMPORTANTE: os nomes tem de ser exatos. Se o parametro nao
+  existir, o Unity mostra um warning no Console ao atacar.
 
 
 ===============================================================================
