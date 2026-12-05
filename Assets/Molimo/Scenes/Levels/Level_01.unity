@@ -4630,6 +4630,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5bba041c37f8acc47903540a97a7d97b, type: 3}
+--- !u!137 &201268037 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 7930956889878654570, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
+  m_PrefabInstance: {fileID: 1506334062}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &218350536
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -23717,6 +23722,7 @@ MonoBehaviour:
   animator: {fileID: 1444086806}
   telegraphs: {fileID: 1762698598}
   siege: {fileID: 1637960704}
+  ghostTrail: {fileID: 0}
   playerTag: Player
   detectionRadius: 14
   loseInterestRadius: 26
@@ -23880,6 +23886,55 @@ CapsuleCollider:
   m_Height: 2.45
   m_Direction: 1
   m_Center: {x: 0, y: 1.22, z: 0}
+--- !u!114 &1444086811
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1444086805}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c4690415ccbe1047b2c584c2ee8497f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.GhostTrail
+  meshRenderers:
+  - {fileID: 201268037}
+  - {fileID: 2124516228}
+  vfxContainer: {fileID: 0}
+  ghostMaterial: {fileID: 0}
+  colorPropertyName: _BaseColor
+  maxActiveGhosts: 96
+  maxPooledGhosts: 64
+  alphaOverDashCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0.15
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  startDelay: 0.15
+  ghostInterval: 0.03
+  ghostLifetime: 0.25
+  fadeInDuration: 0.12
+  fadeOutDuration: 0.18
 --- !u!4 &1445077312 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 41641120112618927, guid: 5bba041c37f8acc47903540a97a7d97b, type: 3}
@@ -24269,7 +24324,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 24.75
+      value: 24.25
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
       propertyPath: m_LocalPosition.y
@@ -24277,7 +24332,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.00000295043
+      value: -0.0000014454126
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
       propertyPath: m_LocalRotation.w
@@ -24285,15 +24340,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.7071068
+      value: -0.70710677
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -24353,6 +24408,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1444086808}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1444086811}
   m_SourcePrefab: {fileID: 100100000, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
 --- !u!4 &1507991215 stripped
 Transform:
@@ -26578,8 +26636,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 164d3df5456528c478c7a96991ab1396, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.ZakarCloneSiege
-  clonePrefab: {fileID: 0}
-  slotPattern: 0
+  clonePrefab: {fileID: 50685364460214404, guid: 3308d801ac4d68447ac06dda271fd6ee, type: 3}
+  slotPattern: 2
   cloneCount: 5
   ringRadius: 3.2
   slotApproachSpeed: 16
@@ -26591,7 +26649,7 @@ MonoBehaviour:
   strikeDamage: 22
   playerMask:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 8
   telegraphColor: {r: 0.85, g: 0.1, b: 0.5, a: 0.7}
   initialPoolSize: 6
 --- !u!1 &1642630374
@@ -34304,6 +34362,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 35537108b73d251488fdf9ac150ee5d5, type: 3}
+--- !u!23 &2124516228 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 3375324680307312619, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
+  m_PrefabInstance: {fileID: 1506334062}
+  m_PrefabAsset: {fileID: 0}
 --- !u!43 &2128803220
 Mesh:
   m_ObjectHideFlags: 0
