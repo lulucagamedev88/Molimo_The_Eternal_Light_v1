@@ -252,7 +252,7 @@ namespace MolimoByLulucaGameDev.Editor
                 }
 
                 Scene loaded = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
-                EventSystem[] esList = FindObjectsByType<EventSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+                EventSystem[] esList = FindObjectsByType<EventSystem>(FindObjectsInactive.Include);
                 if (esList.Length != 1)
                 {
                     sb.AppendLine($"  ERRO: {loaded.name} possui {esList.Length} EventSystems.");

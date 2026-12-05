@@ -26,7 +26,7 @@ namespace MolimoByLulucaGameDev
         public static LevelTransitionController EnsureExists()
         {
             if (Instance != null) return Instance;
-            LevelTransitionController existing = FindFirstObjectByType<LevelTransitionController>();
+            LevelTransitionController existing = FindAnyObjectByType<LevelTransitionController>();
             if (existing != null)
             {
                 Instance = existing;
@@ -52,7 +52,7 @@ namespace MolimoByLulucaGameDev
         {
             if (_transitionCanvas == null)
             {
-                _transitionCanvas = FindFirstObjectByType<MolimoTransitionCanvasController>();
+                _transitionCanvas = FindAnyObjectByType<MolimoTransitionCanvasController>();
             }
             if (_transitionCanvas == null && transitionCanvasPrefab != null)
             {

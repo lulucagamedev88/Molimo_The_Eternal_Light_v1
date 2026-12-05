@@ -65,7 +65,7 @@ namespace MolimoByLulucaGameDev
             float ui = uiVolumeSlider != null ? uiVolumeSlider.value : 0.85f;
 
             AudioListener.volume = Mathf.Clamp01(m);
-            UIAudioSettings uiAudio = FindFirstObjectByType<UIAudioSettings>();
+            UIAudioSettings uiAudio = FindAnyObjectByType<UIAudioSettings>();
             if (uiAudio != null)
             {
                 uiAudio.ApplyAllChannels(m, mu, sfx, ui, true);

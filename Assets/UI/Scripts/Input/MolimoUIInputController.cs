@@ -84,7 +84,7 @@ namespace MolimoByLulucaGameDev
 
         public void ConfigureActiveSceneEventSystem()
         {
-            EventSystem[] allEventSystems = FindObjectsByType<EventSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            EventSystem[] allEventSystems = FindObjectsByType<EventSystem>(FindObjectsInactive.Include);
             EventSystem primary;
 
             if (allEventSystems.Length == 0)
