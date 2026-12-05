@@ -201,6 +201,17 @@ CAMPOS PARA AJUSTAR NO INSPECTOR (grupo "fadiga"):
 
 OUTROS AJUSTES UTEIS:
 
+  facing Mode .................... estilo retro do olhar, igual
+      ao Satanon:
+        Directions8 = todas as direcoes (Norte/Sul incluidas)
+        Directions6 = Este, Oeste e diagonais (nunca olha
+                      Norte/Sul) — PADRAO
+        Directions2 = SUPER RETRO, so Este/Oeste (movimento
+                      vertical mantem o facing)
+      O movimento e os dashes sao SEMPRE em 8 direcoes;
+      este campo so muda PARA ONDE ELE OLHA.
+      Os clones tem o mesmo campo no prefab (ZakarClone).
+
   enter Action Delay ............. pausa dramatica antes do Zakar
       entrar em acao apos o ultimo capanga cair. Padrao: 0.8.
 

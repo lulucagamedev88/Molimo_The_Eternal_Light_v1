@@ -13,6 +13,8 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private Animator animator;
         [SerializeField] private string telegraphTrigger = "Telegraph";
         [SerializeField] private string strikeTrigger = "Strike";
+        [Tooltip("Facing do clone (igual ao Satanon). O corte segue sempre 8 direções.")]
+        [SerializeField] private ZakarFacingMode facingMode = ZakarFacingMode.Directions6;
 
         public bool InPosition { get; private set; }
 
@@ -21,7 +23,8 @@ namespace MolimoByLulucaGameDev
 
         public void FaceTowards(Vector3 flatDirection)
         {
-            Vector3 dir = ZakarCombatUtility.SnapToEightDirections(flatDirection);
+            Vector3 currentFacing = ZakarCombatUtility.Flat(transform.forward);
+            Vector3 dir = ZakarCombatUtility.SnapToFacing(flatDirection, facingMode, currentFacing);
             if (dir.sqrMagnitude > 0.0001f)
                 transform.rotation = Quaternion.LookRotation(dir);
         }
