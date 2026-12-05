@@ -487,7 +487,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 1589fa2014ca2164f9e08237fde95310, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 41.22
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 1589fa2014ca2164f9e08237fde95310, type: 3}
       propertyPath: m_LocalPosition.y
@@ -495,7 +495,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 1589fa2014ca2164f9e08237fde95310, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -19.65
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 1589fa2014ca2164f9e08237fde95310, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1657,7 +1657,7 @@ Rigidbody:
   m_UseGravity: 1
   m_IsKinematic: 0
   m_Interpolate: 0
-  m_Constraints: 112
+  m_Constraints: 80
   m_CollisionDetection: 2
 --- !u!114 &2583044810709018526
 MonoBehaviour:
@@ -1684,6 +1684,9 @@ MonoBehaviour:
   detectionRadius: 15
   disengageRadius: 14
   chaseSpeed: 3
+  enableSeparation: 1
+  separationRadius: 1.4
+  separationStrength: 1.5
   maxDepenetrationVelocity: 2
   returnToOriginOnPlayerDeath: 1
   returnToOriginSpeed: 2.5
@@ -1705,6 +1708,8 @@ MonoBehaviour:
   attackHitboxRadius: 0.6
   attackHitboxForwardOffset: 0.3
   attackCooldown: 2
+  attackCooldownVariation: 0.4
+  attackStartStaggerWindow: 1.5
   playerLayers:
     serializedVersion: 2
     m_Bits: 8
