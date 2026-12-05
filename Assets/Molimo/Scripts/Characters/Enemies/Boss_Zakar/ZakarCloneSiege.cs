@@ -140,7 +140,7 @@ namespace MolimoByLulucaGameDev
         {
             Transform t = clone.transform;
             Vector3 origin = t.position;
-            Vector3 aim = ZakarCombatUtility.Flat(player.position - origin);
+            Vector3 aim = ZakarCombatUtility.SnapToEightDirections(player.position - origin);
             if (aim.sqrMagnitude < 0.01f) aim = t.forward;
             aim.Normalize();
 
@@ -196,38 +196,6 @@ namespace MolimoByLulucaGameDev
             clone.transform.SetParent(container, false);
             clone.gameObject.SetActive(false);
             return clone;
-        }
-    }
-
-    /// <summary>
-    /// Componente mínimo do clone: identidade visual + triggers de animação. Toda a lógica do cerco
-    /// vive no ZakarCloneSiege — o clone mantém-se burro e barato de poolar.
-    /// </summary>
-    public class ZakarClone : MonoBehaviour
-    {
-        [SerializeField] private Animator animator;
-        [SerializeField] private string telegraphTrigger = "Telegraph";
-        [SerializeField] private string strikeTrigger = "Strike";
-
-        public bool InPosition { get; private set; }
-
-        public void MarkMoving() => InPosition = false;
-        public void MarkInPosition() => InPosition = true;
-
-        public void FaceTowards(Vector3 flatDirection)
-        {
-            if (flatDirection.sqrMagnitude > 0.0001f)
-                transform.rotation = Quaternion.LookRotation(ZakarCombatUtility.Flat(flatDirection));
-        }
-
-        public void PlayTelegraph()
-        {
-            if (animator != null && !string.IsNullOrEmpty(telegraphTrigger)) animator.SetTrigger(telegraphTrigger);
-        }
-
-        public void PlayStrike()
-        {
-            if (animator != null && !string.IsNullOrEmpty(strikeTrigger)) animator.SetTrigger(strikeTrigger);
         }
     }
 }

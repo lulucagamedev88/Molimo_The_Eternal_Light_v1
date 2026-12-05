@@ -23,6 +23,31 @@ namespace MolimoByLulucaGameDev
             return Flat(a - b).magnitude;
         }
 
+        // Estilo retro: mesmo snap de 8 direções do Satanon (tabela idêntica).
+        private static readonly Vector3[] EightDirections =
+        {
+            new Vector3(0f, 0f, 1f),
+            new Vector3(1f, 0f, 1f).normalized,
+            new Vector3(1f, 0f, 0f),
+            new Vector3(1f, 0f, -1f).normalized,
+            new Vector3(0f, 0f, -1f),
+            new Vector3(-1f, 0f, -1f).normalized,
+            new Vector3(-1f, 0f, 0f),
+            new Vector3(-1f, 0f, 1f).normalized
+        };
+
+        /// <summary>Encaixa qualquer direção XZ na grade de 8 direções do jogo (N, NE, E, SE, S, SO, O, NO).</summary>
+        public static Vector3 SnapToEightDirections(Vector3 direction)
+        {
+            Vector3 flat = Flat(direction);
+            if (flat.sqrMagnitude < 0.0001f) return Vector3.zero;
+
+            float angle = Mathf.Atan2(flat.x, flat.z) * Mathf.Rad2Deg;
+            int index = Mathf.RoundToInt(angle / 45f);
+            index = ((index % 8) + 8) % 8;
+            return EightDirections[index];
+        }
+
         /// <summary>Distância do ponto ao segmento AB (plano XZ) — usada pelos cortes em linha dos clones.</summary>
         public static float DistancePointToSegmentXZ(Vector3 point, Vector3 a, Vector3 b)
         {

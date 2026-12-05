@@ -66,6 +66,8 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private ZakarTelegraphDirector telegraphs;
         [Tooltip("Manager do cerco de clones (auto-resolvido nos filhos se vazio).")]
         [SerializeField] private ZakarCloneSiege siege;
+        [Tooltip("GhostTrail do dash (auto-resolvido nos filhos se vazio). Mesmo componente do player.")]
+        [SerializeField] private GhostTrail ghostTrail;
 
         [Header("=== player / deteção ===")]
         [SerializeField] private string playerTag = "Player";
@@ -250,6 +252,7 @@ namespace MolimoByLulucaGameDev
             if (animator == null) animator = GetComponentInChildren<Animator>();
             if (telegraphs == null) telegraphs = GetComponentInChildren<ZakarTelegraphDirector>();
             if (siege == null) siege = GetComponentInChildren<ZakarCloneSiege>();
+            if (ghostTrail == null) ghostTrail = GetComponentInChildren<GhostTrail>();
 
             currentHealth = maxHealth;
             exhaustedThresholdsUsed = new bool[exhaustedHealthThresholds != null ? exhaustedHealthThresholds.Length : 0];
@@ -523,7 +526,7 @@ namespace MolimoByLulucaGameDev
             Vector3 playerPos = playerTarget.position;
             float distance = ZakarCombatUtility.FlatDistance(transform.position, playerPos);
             float dashDistance = Mathf.Clamp(distance + dashOvershoot, dashMinDistance, dashMaxDistance);
-            Vector3 dir = ZakarCombatUtility.Flat(playerPos - transform.position).normalized;
+            Vector3 dir = ZakarCombatUtility.SnapToEightDirections(playerPos - transform.position);
             Vector3 target = ClampDashTarget(transform.position + dir * dashDistance);
 
             if (telegraphs != null)
@@ -586,7 +589,7 @@ namespace MolimoByLulucaGameDev
                 float side = (i % 2 == 0) ? 1f : -1f;
                 Vector3 playerPos = playerTarget.position;
                 Vector3 approach = Quaternion.Euler(0f, side * twinRushAngleOffset, 0f) *
-                                   ZakarCombatUtility.Flat(playerPos - transform.position).normalized;
+                                   ZakarCombatUtility.SnapToEightDirections(playerPos - transform.position);
                 Vector3 target = ClampDashTarget(playerPos + approach * twinRushOvershoot);
 
                 if (telegraphs != null)
@@ -618,7 +621,7 @@ namespace MolimoByLulucaGameDev
 
                 // Corte curto na chegada: linha boss → player com janela apertada.
                 Vector3 playerPos = playerTarget.position;
-                Vector3 cutEnd = playerPos + ZakarCombatUtility.Flat(playerPos - transform.position).normalized * spiralCutLength;
+                Vector3 cutEnd = playerPos + ZakarCombatUtility.SnapToEightDirections(playerPos - transform.position) * spiralCutLength;
                 if (telegraphs != null)
                     telegraphs.ShowLine(transform.position, cutEnd, spiralCutWidth,
                         spiralCutTelegraphTime / rhythm, telegraphs.ComboColor);
@@ -651,7 +654,7 @@ namespace MolimoByLulucaGameDev
 
             // Ação final do ciclo: dash limpo através do player.
             Vector3 playerPos = playerTarget.position;
-            Vector3 dir = ZakarCombatUtility.Flat(playerPos - transform.position).normalized;
+            Vector3 dir = ZakarCombatUtility.SnapToEightDirections(playerPos - transform.position);
             Vector3 target = ClampDashTarget(playerPos + dir * dashOvershoot);
             if (telegraphs != null)
                 telegraphs.ShowLine(transform.position, target, dashTelegraphWidth,
@@ -676,6 +679,10 @@ namespace MolimoByLulucaGameDev
             float speed = dashSpeed * CurrentPhase().dashSpeedMultiplier;
             FaceInstant(dir);
 
+            // GhostTrail durante o dash (mesma assinatura visual do dash do player).
+            if (ghostTrail != null)
+                ghostTrail.ShowGhostTrail(distance / Mathf.Max(0.1f, speed));
+
             bool hit = false;
             float traveled = 0f;
 
@@ -699,7 +706,7 @@ namespace MolimoByLulucaGameDev
 
         private void TurnTowards(Vector3 worldPosition)
         {
-            Vector3 dir = ZakarCombatUtility.Flat(worldPosition - transform.position);
+            Vector3 dir = ZakarCombatUtility.SnapToEightDirections(worldPosition - transform.position);
             if (dir.sqrMagnitude < 0.0001f) return;
             Quaternion target = Quaternion.LookRotation(dir);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, target, turnSpeed * Time.deltaTime);
@@ -707,8 +714,9 @@ namespace MolimoByLulucaGameDev
 
         private void FaceInstant(Vector3 flatDirection)
         {
-            if (flatDirection.sqrMagnitude < 0.0001f) return;
-            transform.rotation = Quaternion.LookRotation(ZakarCombatUtility.Flat(flatDirection));
+            Vector3 dir = ZakarCombatUtility.SnapToEightDirections(flatDirection);
+            if (dir.sqrMagnitude < 0.0001f) return;
+            transform.rotation = Quaternion.LookRotation(dir);
         }
 
         private Vector3 ClampDashTarget(Vector3 target)
