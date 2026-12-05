@@ -68,6 +68,10 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private ZakarCloneSiege siege;
         [Tooltip("GhostTrail do dash (auto-resolvido nos filhos se vazio). Mesmo componente do player.")]
         [SerializeField] private GhostTrail ghostTrail;
+        [Tooltip("Hitbox da espada (auto-resolvida nos filhos se vazio). TODO o dano do Zakar vem daqui —\nnão há dano por zona. Adicionar EnemyWeaponHitbox + Collider Trigger na lâmina.")]
+        [SerializeField] private EnemyWeaponHitbox swordHitbox;
+        [Tooltip("Marcação de ataques pesados (auto-resolvida se vazio). Os nomes em heavyAttackNames\nfazem o golpe causar Knockdown mesmo em block (ex.: TwinRush, Siege).")]
+        [SerializeField] private EnemyHeavyAttack heavyAttack;
 
         [Header("=== facing (estilo retro, igual Satanon) ===")]
         [Tooltip("Directions8 = todas as direções (Norte/Sul incluídas); " +
@@ -82,8 +86,6 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private float detectionRadius = 14f;
         [Tooltip("Acima desta distância o boss volta a Idle.")]
         [SerializeField] private float loseInterestRadius = 26f;
-        [Tooltip("Mask que resolve o PlayerHealth (camada(s) do Player).")]
-        [SerializeField] private LayerMask playerMask;
         [SerializeField] private float chaseSpeed = 6.5f;
         [Tooltip("Distância a que o boss para de andar em direção ao player.")]
         [SerializeField] private float stopDistance = 1.8f;
@@ -95,8 +97,6 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private float dashOvershoot = 2f;
         [SerializeField] private float dashMinDistance = 2f;
         [SerializeField] private float dashMaxDistance = 12f;
-        [Tooltip("Raio de acerto durante o dash.")]
-        [SerializeField] private float dashHitRadius = 1.4f;
         [SerializeField] private float dashDamage = 14f;
         [Tooltip("Tempo de telegraph da linha do dash — janela de esquiva.")]
         [SerializeField] private float dashTelegraphTime = 0.55f;
@@ -112,7 +112,8 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private float volleyBeatInterval = 0.25f;
         [SerializeField] private float volleyTelegraphTime = 0.8f;
         [SerializeField] private float volleyPointDiameter = 1.1f;
-        [SerializeField] private float volleyHitRadius = 0.9f;
+        [Tooltip("Duração da janela da hitbox em cada batida (o golpe em si, não o aviso).")]
+        [SerializeField] private float volleySwingTime = 0.25f;
         [SerializeField] private float volleyDamage = 10f;
 
         [Header("=== combo twin rush (dash encadeado) ===")]
@@ -267,6 +268,12 @@ namespace MolimoByLulucaGameDev
             if (telegraphs == null) telegraphs = GetComponentInChildren<ZakarTelegraphDirector>();
             if (siege == null) siege = GetComponentInChildren<ZakarCloneSiege>();
             if (ghostTrail == null) ghostTrail = GetComponentInChildren<GhostTrail>();
+            if (swordHitbox == null) swordHitbox = GetComponentInChildren<EnemyWeaponHitbox>();
+            if (heavyAttack == null)
+            {
+                heavyAttack = GetComponent<EnemyHeavyAttack>();
+                if (heavyAttack == null) heavyAttack = GetComponentInChildren<EnemyHeavyAttack>();
+            }
 
             // Rodopio: sem isto, colisões durante o chase/dash giram o corpo do boss.
             if (body != null) body.freezeRotation = true;
@@ -564,7 +571,9 @@ namespace MolimoByLulucaGameDev
             if (isDead) yield break;
 
             // Ataque normal: blockável (o Player anula com escudo + recuo).
-            yield return DashThrough(target, dashDamage, dashHitRadius, isHeavy: false);
+            OpenSwing(dashDamage, "DashStrike", heavy: false);
+            yield return DashThrough(target);
+            CloseSwing();
         }
 
         private IEnumerator CrescentVolleyRoutine()
@@ -581,20 +590,18 @@ namespace MolimoByLulucaGameDev
                     volleyTelegraphTime + volleyBeatInterval * volleyBeats / CurrentPhase().rhythmScale,
                     telegraphs.DefaultColor);
 
-            TryTrigger(slashTrigger);
             yield return new WaitForSeconds(volleyTelegraphTime / CurrentPhase().rhythmScale);
             if (isDead) yield break;
 
-            // Impacto em batidas rítmicas, por grupos de pontos (leitura + pressão posicional).
-            int perBeat = Mathf.CeilToInt(points.Length / (float)Mathf.Max(1, volleyBeats));
+            // Cada batida é um golpe da lâmina: anima a espada e abre a janela da hitbox.
+            // Os pontos telegrafados são leitura visual — o dano sai do contacto da espada.
             for (int beat = 0; beat < Mathf.Max(1, volleyBeats); beat++)
             {
-                for (int k = 0; k < perBeat; k++)
-                {
-                    int index = beat * perBeat + k;
-                    if (index >= points.Length) break;
-                    ZakarCombatUtility.DamagePlayerNear(points[index], volleyHitRadius, volleyDamage, gameObject, playerMask);
-                }
+                TryTrigger(slashTrigger);
+                OpenSwing(volleyDamage, "Volley", heavy: false);
+                yield return new WaitForSeconds(volleySwingTime / CurrentPhase().rhythmScale);
+                CloseSwing();
+
                 if (beat < volleyBeats - 1)
                     yield return new WaitForSeconds(volleyBeatInterval / CurrentPhase().rhythmScale);
             }
@@ -627,7 +634,9 @@ namespace MolimoByLulucaGameDev
                 if (isDead) yield break;
 
                 // Combo: pesado — em block reduz dano e causa Knockdown.
-                yield return DashThrough(target, twinRushDamage, dashHitRadius, isHeavy: true);
+                OpenSwing(twinRushDamage, "TwinRush", heavy: true);
+                yield return DashThrough(target);
+                CloseSwing();
                 yield return new WaitForSeconds(twinRushBeat / rhythm);
             }
         }
@@ -657,8 +666,11 @@ namespace MolimoByLulucaGameDev
                 yield return new WaitForSeconds(spiralCutTelegraphTime / rhythm);
                 if (isDead) yield break;
 
-                if (ZakarCombatUtility.DistancePointToSegmentXZ(playerPos, transform.position, cutEnd) <= spiralCutWidth * 0.5f)
-                    ZakarCombatUtility.DamagePlayerNear(playerPos, spiralCutWidth, spiralCutDamage, gameObject, playerMask);
+                // Corte: golpe curto da lâmina com janela da hitbox.
+                TryTrigger(slashTrigger);
+                OpenSwing(spiralCutDamage, "SpiralDance", heavy: false);
+                yield return new WaitForSeconds(0.15f / rhythm);
+                CloseSwing();
             }
         }
 
@@ -691,14 +703,18 @@ namespace MolimoByLulucaGameDev
             yield return new WaitForSeconds(dashTelegraphTime / CurrentPhase().rhythmScale);
             if (isDead) yield break;
             // Ação final do combo: pesada — em block causa Knockdown.
-            yield return DashThrough(target, dashDamage, dashHitRadius, isHeavy: true);
+            OpenSwing(dashDamage, "Siege", heavy: true);
+            yield return DashThrough(target);
+            CloseSwing();
         }
 
         // ---------------------------------------------------------------
         // MOVIMENTO (dash compartilhado por todos os ataques)
         // ---------------------------------------------------------------
 
-        private IEnumerator DashThrough(Vector3 target, float damage, float hitRadius, bool isHeavy)
+        /// <summary>Dash puro (movimento + facing + ghost trail). O dano vem da hitbox da espada,
+        /// cuja janela é aberta/fechada por quem chama (OpenSwing/CloseSwing).</summary>
+        private IEnumerator DashThrough(Vector3 target)
         {
             Vector3 flat = ZakarCombatUtility.Flat(target - transform.position);
             float distance = flat.magnitude;
@@ -712,7 +728,6 @@ namespace MolimoByLulucaGameDev
             if (ghostTrail != null)
                 ghostTrail.ShowGhostTrail(distance / Mathf.Max(0.1f, speed));
 
-            bool hit = false;
             float traveled = 0f;
 
             while (traveled < distance && !isDead)
@@ -720,17 +735,30 @@ namespace MolimoByLulucaGameDev
                 body.linearVelocity = dir * speed;
                 traveled += speed * Time.fixedDeltaTime;
 
-                if (!hit && damage > 0f && playerTarget != null &&
-                    ZakarCombatUtility.FlatDistance(transform.position, playerTarget.position) <= hitRadius)
-                {
-                    hit = true;
-                    ZakarCombatUtility.DamagePlayerNear(playerTarget.position, hitRadius, damage, gameObject, playerMask, isHeavy);
-                }
-
                 yield return new WaitForFixedUpdate();
             }
 
             if (body != null) body.linearVelocity = Vector3.zero;
+        }
+
+        /// <summary>Abre a janela de dano da espada. heavy = golpe causa Knockdown mesmo em block
+        /// (via EnemyHeavyAttack: o nome tem de constar em heavyAttackNames).</summary>
+        private void OpenSwing(float damage, string attackName, bool heavy)
+        {
+            if (swordHitbox == null) return;
+            swordHitbox.SetDamage(damage);
+            if (heavyAttack != null)
+            {
+                if (heavy) heavyAttack.SetAttackName(attackName);
+                else heavyAttack.ClearAttackName();
+            }
+            swordHitbox.BeginSwing();
+        }
+
+        private void CloseSwing()
+        {
+            if (swordHitbox != null) swordHitbox.EndSwing();
+            if (heavyAttack != null) heavyAttack.ClearAttackName();
         }
 
         private void TurnTowards(Vector3 worldPosition)
@@ -919,6 +947,7 @@ namespace MolimoByLulucaGameDev
                 activeAttack = null;
             }
             if (body != null) body.linearVelocity = Vector3.zero;
+            CloseSwing();
 
             state = ZakarState.Staggered;
             staggerTimer = Mathf.Max(0.1f, duration);
@@ -940,6 +969,7 @@ namespace MolimoByLulucaGameDev
                 body.linearVelocity = Vector3.zero;
                 body.isKinematic = true;
             }
+            CloseSwing();
             if (siege != null) siege.ReturnAll();
 
             // Congela a locomoção ao morrer — sem isto o clip Z_Walk continua no Animator.

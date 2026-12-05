@@ -41,8 +41,32 @@ PASSO 2 — Filhos obrigatorios (crie como GameObjects filhos do boss)
      - Clone prefab: duplique o prefab do Zakar, adicione o componente
        ZakarClone (aparece no menu Add Component) e arraste o prefab
        para o campo "clone Prefab".
+     - A espada do clone também precisa de EnemyWeaponHitbox +
+       Collider Trigger (igual ao boss) — o golpe do clone é pesado
+       (Knockdown em block) se o EnemyHeavyAttack do clone tiver
+       "Strike" em heavy Attack Names.
+     - Animação do clone: usa os triggers do Zakar_Anim_Controller
+       (padrao: Kick no telegraph, Combo no golpe) — configuráveis
+       no componente ZakarClone.
 
-  c) Ghost Trail (opcional, recomendado)
+  c) Espada com EnemyWeaponHitbox (OBRIGATORIO — é a fonte de TODO o dano)
+     - O Zakar NAO causa dano por zona: todo o dano sai da hitbox
+       da espada (igual aos outros inimigos).
+     - Na espada do Zakar (osso da lâmina ou filho "HitPoint"):
+         1. Adicionar um BoxCollider (ou Capsule) com Is Trigger = ON
+         2. Adicionar o componente: EnemyWeaponHitbox
+         3. owner = raiz do Zakar (auto-resolve)
+         4. target Layers = layer do Player
+     - O controller abre/fecha a janela de dano sozinho em cada
+       golpe (Begin/End Swing) e ajusta o dano por ataque —
+       o campo "damage" da hitbox e só o valor inicial.
+     - Knockdown em block: adicionar EnemyHeavyAttack no Zakar e
+       preencher heavy Attack Names (Element +) com:
+           TwinRush, Siege
+       (DashStrike, Volley e SpiralDance são normais/blockáveis;
+        o matching é parcial e ignora maiusculas.)
+
+  d) Ghost Trail (opcional, recomendado)
      - O dash do Zakar usa o MESMO componente GhostTrail do player.
      - Se o boss tiver o componente GhostTrail (em si ou num filho),
        o campo "ghost Trail" resolve sozinho no Play.
@@ -160,17 +184,23 @@ diretamente (sem fase de capangas).
 COMO O DANO FUNCIONA:
   - O Zakar LEVA DANO NORMAL em qualquer momento.
 
+COMO O DANO FUNCIONA:
+  - TODO o dano do Zakar e dos clones sai da EnemyWeaponHitbox
+    da espada (nao ha dano por zona). Os telegraphs sao leitura
+    visual; a esquiva e posicional (sair do alcance da lâmina).
+  - Os pontos do Crescent Volley e as linhas telegrafadas sao
+    visuais: o dano acontece quando a lâmina (hitbox) toca o
+    Player durante a janela aberta pelo controller.
+
 BLOCK DO PLAYER CONTRA O ZAKAR:
-  - Ataques NORMAIS (Dash Strike, Crescent Volley, cortes da
-    Spiral Dance): block ANULA o golpe — recuo leve no escudo
-    + VFX/SFX de impacto no Shield.
-  - Ataques PESADOS (combos: Twin Rush, dash final do Cerco de
-    Clones, golpes dos clones): o block NAO anula — o dano
-    vem reduzido (Block Damage Reduction) e o Player sofre
-    KNOCKDOWN. Sem block: dano cheio + Knockdown.
-  - O Knockdown vem do isHeavy do PlayerHealth (igual ao resto
-    do jogo). NAO usar EnemyWeaponHitbox nas espadas do Zakar
-    nem dos clones — o dano e por zona telegrafada.
+  - Ataques NORMAIS (Dash Strike, Volley, cortes da Spiral
+    Dance): block ANULA o golpe — recuo leve no escudo
+    + VFX/SFX de impacto no Shield (a hitbox trata disto).
+  - Ataques PESADOS (TwinRush, Siege, golpes dos clones
+    "Strike"): o block NAO anula — dano reduzido
+    (Block Damage Reduction) + KNOCKDOWN.
+  - O que e pesado e definido em EnemyHeavyAttack >
+    heavy Attack Names (matching parcial, ignora maiusculas).
   - Quando a vida dele cruza MARCOS, ele fica EXAUSTO
     (interrompe o ataque, fica vulneravel e o dano recebido
     e amplificado):

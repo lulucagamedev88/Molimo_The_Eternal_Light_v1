@@ -44,9 +44,6 @@ namespace MolimoByLulucaGameDev
 
         [SerializeField] private float strikeDamage = 22f;
 
-        [Tooltip("Mask que resolve o PlayerHealth (camada(s) do Player).")]
-        [SerializeField] private LayerMask playerMask;
-
         [SerializeField] private Color telegraphColor = new Color(0.85f, 0.1f, 0.5f, 0.7f);
 
         [Header("pool")]
@@ -155,10 +152,12 @@ namespace MolimoByLulucaGameDev
             if (clone == null || !clone.gameObject.activeSelf) yield break;
 
             clone.PlayStrike();
-            if (ZakarCombatUtility.DistancePointToSegmentXZ(player.position, origin, strikeEnd) <= strikeWidth * 0.5f)
-                ZakarCombatUtility.DamagePlayerNear(player.position, strikeWidth, strikeDamage, gameObject, playerMask, isHeavy: true);
-
+            // Dano pela hitbox da espada do clone (janela curta no impacto).
+            // Pesado: em block o Player sofre Knockdown (nome "Strike" no EnemyHeavyAttack do clone).
+            clone.BeginStrikeWindow(strikeDamage);
             yield return new WaitForSeconds(0.12f);
+            clone.EndStrikeWindow();
+
             Return(clone);
         }
 
