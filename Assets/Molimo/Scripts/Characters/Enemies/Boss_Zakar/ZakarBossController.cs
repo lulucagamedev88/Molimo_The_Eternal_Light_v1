@@ -537,7 +537,8 @@ namespace MolimoByLulucaGameDev
             yield return new WaitForSeconds(dashTelegraphTime / CurrentPhase().rhythmScale);
             if (isDead) yield break;
 
-            yield return DashThrough(target, dashDamage, dashHitRadius);
+            // Ataque normal: blockável (o Player anula com escudo + recuo).
+            yield return DashThrough(target, dashDamage, dashHitRadius, isHeavy: false);
         }
 
         private IEnumerator CrescentVolleyRoutine()
@@ -599,7 +600,8 @@ namespace MolimoByLulucaGameDev
                 yield return new WaitForSeconds(twinRushTelegraphTime / rhythm);
                 if (isDead) yield break;
 
-                yield return DashThrough(target, twinRushDamage, dashHitRadius);
+                // Combo: pesado — em block reduz dano e causa Knockdown.
+                yield return DashThrough(target, twinRushDamage, dashHitRadius, isHeavy: true);
                 yield return new WaitForSeconds(twinRushBeat / rhythm);
             }
         }
@@ -617,7 +619,7 @@ namespace MolimoByLulucaGameDev
             for (int i = 0; i < orbit.Length && !isDead && HasPlayer(); i++)
             {
                 Vector3 point = ClampDashTarget(orbit[i]);
-                yield return DashThrough(point, 0f, 0f); // deslocamento orbital sem dano
+                yield return DashThrough(point, 0f, 0f, isHeavy: false); // deslocamento orbital sem dano
 
                 // Corte curto na chegada: linha boss → player com janela apertada.
                 Vector3 playerPos = playerTarget.position;
@@ -662,14 +664,15 @@ namespace MolimoByLulucaGameDev
 
             yield return new WaitForSeconds(dashTelegraphTime / CurrentPhase().rhythmScale);
             if (isDead) yield break;
-            yield return DashThrough(target, dashDamage, dashHitRadius);
+            // Ação final do combo: pesada — em block causa Knockdown.
+            yield return DashThrough(target, dashDamage, dashHitRadius, isHeavy: true);
         }
 
         // ---------------------------------------------------------------
         // MOVIMENTO (dash compartilhado por todos os ataques)
         // ---------------------------------------------------------------
 
-        private IEnumerator DashThrough(Vector3 target, float damage, float hitRadius)
+        private IEnumerator DashThrough(Vector3 target, float damage, float hitRadius, bool isHeavy)
         {
             Vector3 flat = ZakarCombatUtility.Flat(target - transform.position);
             float distance = flat.magnitude;
@@ -695,7 +698,7 @@ namespace MolimoByLulucaGameDev
                     ZakarCombatUtility.FlatDistance(transform.position, playerTarget.position) <= hitRadius)
                 {
                     hit = true;
-                    ZakarCombatUtility.DamagePlayerNear(playerTarget.position, hitRadius, damage, gameObject, playerMask, isHeavy: true);
+                    ZakarCombatUtility.DamagePlayerNear(playerTarget.position, hitRadius, damage, gameObject, playerMask, isHeavy);
                 }
 
                 yield return new WaitForFixedUpdate();
