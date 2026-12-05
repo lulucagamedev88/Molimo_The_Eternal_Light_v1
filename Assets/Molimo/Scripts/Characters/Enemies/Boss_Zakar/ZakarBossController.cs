@@ -69,6 +69,13 @@ namespace MolimoByLulucaGameDev
         [Tooltip("GhostTrail do dash (auto-resolvido nos filhos se vazio). Mesmo componente do player.")]
         [SerializeField] private GhostTrail ghostTrail;
 
+        [Header("=== facing (estilo retro, igual Satanon) ===")]
+        [Tooltip("Directions8 = todas as direções (Norte/Sul incluídas); " +
+                 "Directions6 = Este, Oeste e diagonais (nunca olha para Norte/Sul); " +
+                 "Directions2 = SUPER RETRO, só Este/Oeste (movimento vertical mantém o facing). " +
+                 "O movimento/dash continua sempre em 8 direções.")]
+        [SerializeField] private ZakarFacingMode facingMode = ZakarFacingMode.Directions6;
+
         [Header("=== player / deteção ===")]
         [SerializeField] private string playerTag = "Player";
         [Tooltip("Raio de ativação do boss.")]
@@ -728,7 +735,8 @@ namespace MolimoByLulucaGameDev
 
         private void TurnTowards(Vector3 worldPosition)
         {
-            Vector3 dir = ZakarCombatUtility.SnapToEightDirections(worldPosition - transform.position);
+            Vector3 currentFacing = ZakarCombatUtility.Flat(transform.forward);
+            Vector3 dir = ZakarCombatUtility.SnapToFacing(worldPosition - transform.position, facingMode, currentFacing);
             if (dir.sqrMagnitude < 0.0001f) return;
             Quaternion target = Quaternion.LookRotation(dir);
             if (Quaternion.Angle(transform.rotation, target) < 1f) return;
@@ -739,7 +747,8 @@ namespace MolimoByLulucaGameDev
 
         private void FaceInstant(Vector3 flatDirection)
         {
-            Vector3 dir = ZakarCombatUtility.SnapToEightDirections(flatDirection);
+            Vector3 currentFacing = ZakarCombatUtility.Flat(transform.forward);
+            Vector3 dir = ZakarCombatUtility.SnapToFacing(flatDirection, facingMode, currentFacing);
             if (dir.sqrMagnitude < 0.0001f) return;
             if (body != null) body.MoveRotation(Quaternion.LookRotation(dir));
             else transform.rotation = Quaternion.LookRotation(dir);
