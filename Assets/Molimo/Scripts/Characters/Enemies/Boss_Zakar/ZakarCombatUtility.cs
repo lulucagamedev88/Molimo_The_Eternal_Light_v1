@@ -63,6 +63,7 @@ namespace MolimoByLulucaGameDev
         /// <summary>
         /// Aplica dano ao PlayerHealth dentro do raio (plano XZ). Devolve true se acertou alguém.
         /// O hitbox real é a zona do telegraph no momento do impacto — esquiva é posicional, justa e legível.
+        /// isHeavy: true = mesmo em block causa Knockdown (dano reduzido); false = block anula o golpe.
         /// </summary>
         public static bool DamagePlayerNear(Vector3 point, float radius, float damage, GameObject source, int playerMask, bool isHeavy = false)
         {
@@ -73,7 +74,15 @@ namespace MolimoByLulucaGameDev
             {
                 PlayerHealth health = Buffer[i] != null ? Buffer[i].GetComponentInParent<PlayerHealth>() : null;
                 if (health == null) continue;
+
+                bool wasBlocking = health.IsBlocking;
                 health.TakeDamage(damage, source, isHeavy);
+
+                // Impacto no escudo (VFX/SFX/shake) quando o golpe é bloqueado — o Zakar
+                // não usa EnemyWeaponHitbox, por isso o feedback é disparado aqui.
+                if (wasBlocking && health.GetComponentInChildren<ShieldFeedbackController>() is ShieldFeedbackController shield)
+                    shield.PlayBlockedImpact(point);
+
                 return true;
             }
             return false;

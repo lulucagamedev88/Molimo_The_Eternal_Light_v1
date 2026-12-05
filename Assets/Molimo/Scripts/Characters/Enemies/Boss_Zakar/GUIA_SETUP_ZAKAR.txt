@@ -159,6 +159,18 @@ diretamente (sem fase de capangas).
 
 COMO O DANO FUNCIONA:
   - O Zakar LEVA DANO NORMAL em qualquer momento.
+
+BLOCK DO PLAYER CONTRA O ZAKAR:
+  - Ataques NORMAIS (Dash Strike, Crescent Volley, cortes da
+    Spiral Dance): block ANULA o golpe — recuo leve no escudo
+    + VFX/SFX de impacto no Shield.
+  - Ataques PESADOS (combos: Twin Rush, dash final do Cerco de
+    Clones, golpes dos clones): o block NAO anula — o dano
+    vem reduzido (Block Damage Reduction) e o Player sofre
+    KNOCKDOWN. Sem block: dano cheio + Knockdown.
+  - O Knockdown vem do isHeavy do PlayerHealth (igual ao resto
+    do jogo). NAO usar EnemyWeaponHitbox nas espadas do Zakar
+    nem dos clones — o dano e por zona telegrafada.
   - Quando a vida dele cruza MARCOS, ele fica EXAUSTO
     (interrompe o ataque, fica vulneravel e o dano recebido
     e amplificado):
