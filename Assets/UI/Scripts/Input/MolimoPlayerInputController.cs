@@ -85,7 +85,7 @@ namespace MolimoByLulucaGameDev
         {
             if (inputManager == null) inputManager = MolimoInputManager.Instance;
             if (inputSettings == null && inputManager != null) inputSettings = inputManager.Settings;
-            if (hudController == null) hudController = FindFirstObjectByType<MolimoHudController>();
+            if (hudController == null) hudController = FindAnyObjectByType<MolimoHudController>();
         }
 
         private void Subscribe()

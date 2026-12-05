@@ -1504,7 +1504,7 @@ namespace MolimoByLulucaGameDev.Editor
 
         private static void CreateEventSystem()
         {
-            if (UnityEngine.Object.FindFirstObjectByType<EventSystem>() != null) return;
+            if (UnityEngine.Object.FindAnyObjectByType<EventSystem>() != null) return;
             GameObject eventSys = new GameObject("EventSystem");
             eventSys.AddComponent<EventSystem>();
             InputSystemUIInputModule uiModule = eventSys.AddComponent<InputSystemUIInputModule>();
