@@ -1,0 +1,32 @@
+================================================================================
+MOLIMO — A LUZ ETERNA | GUIA DE INSTALAÇÃO E ARQUITETURA (UNITY 6.5)
+Namespace Oficial: MolimoByLulucaGameDev | Assets/MOLIMO/UI/
+================================================================================
+
+SECÇÃO 1 — RESUMO DE RECURSOS (121 PNG · 3 WAV · 71 C# · 16 Prefabs · 4 Scenes)
+- Art/: 121 sprites Desolate Royal Fantasy (FilterMode.Point, Uncompressed, 16 PPU / backdrops 100 PPU), incluindo:
+  * Art/Backgrounds/desolate_solar_ruins_bg.png (960x540 @ 100 PPU)
+  * Art/Buttons/btn_minimal_*.png (botões chanfrados estritamente texto) e Art/Buttons/Silhouettes/btn_sil_*.png (16 glifos funcionais reservados para HUD/Mapa/Painéis)
+  * Art/Buttons/vkb_*.png e Art/Panels/vkb_input_frame.png (ecrã ENTER NAME)
+- Audio/: 3 ficheiros WAV consolidados (UI_Select.wav, UI_Enter.wav, UI_Exit.wav).
+  REGRA OBRIGATÓRIA: ZERO áudio em UI Transitions, Level Transitions ou Loading Screen.
+- Scripts/: 71 ficheiros C# modulares (Save System 4 Slots, Settings v2, Entrada Híbrida, Transições separadas, Loading Assíncrono).
+- Meta Integrity: 311 ficheiros .meta com GUIDs únicos preservados.
+
+SECÇÃO 2 — SEPARAÇÃO ESTRITA DE TRANSIÇÕES
+- UITransitionController (`Scripts/Transitions/UITransitionController.cs`): Fade Out/In rápido e silencioso apenas para abertura/fecho de UI, Save Slots, Settings e Credits.
+- LevelTransitionController (`Scripts/Transitions/LevelTransitionController.cs`): Padrão *The Veins* (`veins_kingdom_tile.png`) silencioso exclusivamente para mudanças de nível de gameplay.
+
+SECÇÃO 3 — SAVE SYSTEM (4 SLOTS) & SETTINGS V2
+- Main Menu -> NEW GAME -> Fade UI -> 4 Save Slots (`SaveSlotSelectionController`).
+  * Slot Vazio -> PlayerRegistration (`ENTER NAME`).
+  * Slot Ocupado -> Continue ou Overwrite (modal de confirmação).
+- Settings possui 4 abas:
+  * Control (Tabela Gamepad + Teclado, Deadzone, Sensibilidade, Vibração, Restore Defaults)
+  * Audio (Sliders Master, Music, SFX, UI)
+  * Language (Português / English visíveis, bloqueados e sinalizados TEMPORARILY UNAVAILABLE)
+  * Display (Resolução, Modo Fullscreen/Windowed/Borderless, VSync, Apply, Cancel)
+
+SECÇÃO 4 — LOADING ASSÍNCRONO
+- `LoadingScreenController` interpola suavemente `AsyncOperation.progress` (0 -> 0.9 e ativação 0.9 -> 1.0) sem reproduzir qualquer áudio.
+================================================================================
