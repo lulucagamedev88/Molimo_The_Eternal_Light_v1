@@ -115,7 +115,7 @@ namespace MolimoByLulucaGameDev
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = fps == GameFpsTarget.Unlimited ? -1 : (int)fps;
 
-            if (logOnApply)
+            if (Instance != null && Instance.logOnApply)
             {
                 Debug.Log($"[GameFPSLimiter] targetFrameRate = {Application.targetFrameRate}", Instance);
             }
