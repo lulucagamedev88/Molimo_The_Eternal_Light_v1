@@ -654,7 +654,7 @@ namespace MolimoByLulucaGameDev
             for (int i = 0; i < orbit.Length && !isDead && HasPlayer(); i++)
             {
                 Vector3 point = ClampDashTarget(orbit[i]);
-                yield return DashThrough(point, 0f, 0f, isHeavy: false); // deslocamento orbital sem dano
+                yield return DashThrough(point); // deslocamento orbital sem dano
 
                 // Corte curto na chegada: linha boss → player com janela apertada.
                 Vector3 playerPos = playerTarget.position;
