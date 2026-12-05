@@ -184,9 +184,13 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Pausa dramática após ordenar a própria entrada em ação (segundos).")]
         [SerializeField] private float enterActionDelay = 0.8f;
 
-        [Header("=== animator (triggers opcionais) ===")]
+        [Header("=== animator (ligado ao Zakar_Anim_Controller) ===")]
+        [Tooltip("Locomoção: bools Walk (andar) e Walk_Faster (corrida do chase) no controller.")]
+        [SerializeField] private string walkBool = "Walk";
+        [SerializeField] private string walkFasterBool = "Walk_Faster";
+        [Tooltip("Ataques: Dash = dash strike; Slash/Kick = golpe curto (clip Z_Kick); Combo = combos; Siege = cerco.")]
         [SerializeField] private string dashTrigger = "Dash";
-        [SerializeField] private string slashTrigger = "Slash";
+        [SerializeField] private string slashTrigger = "Kick";
         [SerializeField] private string comboTrigger = "Combo";
         [SerializeField] private string siegeTrigger = "Siege";
         [SerializeField] private string staggerTrigger = "Hurt";
@@ -210,6 +214,9 @@ namespace MolimoByLulucaGameDev
 
         private Coroutine activeAttack;
         private Coroutine exhaustedWindow;
+        private readonly HashSet<int> animatorParameterHashes = new HashSet<int>();
+        private bool walkAnimOn;
+        private bool fasterAnimOn;
         private ZakarAttackProfile lastAttackProfile;
         private ZakarAttackProfile previousAttackProfile;
         private float nextAttackAllowedTime;
@@ -254,6 +261,17 @@ namespace MolimoByLulucaGameDev
             if (siege == null) siege = GetComponentInChildren<ZakarCloneSiege>();
             if (ghostTrail == null) ghostTrail = GetComponentInChildren<GhostTrail>();
 
+            // Rodopio: sem isto, colisões durante o chase/dash giram o corpo do boss.
+            if (body != null) body.freezeRotation = true;
+
+            // Índice dos parâmetros reais do controller — TryTrigger ignora os que não existem.
+            if (animator != null)
+            {
+                AnimatorControllerParameter[] parameters = animator.parameters;
+                for (int i = 0; i < parameters.Length; i++)
+                    animatorParameterHashes.Add(parameters[i].nameHash);
+            }
+
             currentHealth = maxHealth;
             exhaustedThresholdsUsed = new bool[exhaustedHealthThresholds != null ? exhaustedHealthThresholds.Length : 0];
 
@@ -265,6 +283,7 @@ namespace MolimoByLulucaGameDev
             if (isDead) return;
 
             ResolvePlayerThrottled();
+            UpdateLocomotionAnimation();
 
             switch (state)
             {
@@ -712,14 +731,18 @@ namespace MolimoByLulucaGameDev
             Vector3 dir = ZakarCombatUtility.SnapToEightDirections(worldPosition - transform.position);
             if (dir.sqrMagnitude < 0.0001f) return;
             Quaternion target = Quaternion.LookRotation(dir);
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, target, turnSpeed * Time.deltaTime);
+            if (Quaternion.Angle(transform.rotation, target) < 1f) return;
+
+            if (body != null) body.MoveRotation(Quaternion.RotateTowards(transform.rotation, target, turnSpeed * Time.deltaTime));
+            else transform.rotation = Quaternion.RotateTowards(transform.rotation, target, turnSpeed * Time.deltaTime);
         }
 
         private void FaceInstant(Vector3 flatDirection)
         {
             Vector3 dir = ZakarCombatUtility.SnapToEightDirections(flatDirection);
             if (dir.sqrMagnitude < 0.0001f) return;
-            transform.rotation = Quaternion.LookRotation(dir);
+            if (body != null) body.MoveRotation(Quaternion.LookRotation(dir));
+            else transform.rotation = Quaternion.LookRotation(dir);
         }
 
         private Vector3 ClampDashTarget(Vector3 target)
@@ -910,6 +933,15 @@ namespace MolimoByLulucaGameDev
             }
             if (siege != null) siege.ReturnAll();
 
+            // Congela a locomoção ao morrer — sem isto o clip Z_Walk continua no Animator.
+            walkAnimOn = false;
+            fasterAnimOn = false;
+            if (animator != null)
+            {
+                animator.SetBool(walkBool, false);
+                animator.SetBool(walkFasterBool, false);
+            }
+
             TryTrigger(deathTrigger);
             OnDeath?.Invoke();
         }
@@ -954,10 +986,33 @@ namespace MolimoByLulucaGameDev
                 : Mathf.Infinity;
         }
 
+        /// <summary>
+        /// Locomoção no controller: Chasing corre (Walk + Walk_Faster a true — o clip
+        /// Z_Walk_Faster_Velocity); todos os outros estados voltam ao Z_Idle.
+        /// </summary>
+        private void UpdateLocomotionAnimation()
+        {
+            if (animator == null) return;
+
+            bool moving = state == ZakarState.Chasing;
+            if (walkAnimOn != moving)
+            {
+                walkAnimOn = moving;
+                animator.SetBool(walkBool, moving);
+            }
+            if (fasterAnimOn != moving)
+            {
+                fasterAnimOn = moving;
+                animator.SetBool(walkFasterBool, moving);
+            }
+        }
+
         private void TryTrigger(string trigger)
         {
-            if (animator != null && !string.IsNullOrEmpty(trigger))
-                animator.SetTrigger(trigger);
+            if (animator == null || string.IsNullOrEmpty(trigger)) return;
+            int hash = Animator.StringToHash(trigger);
+            if (!animatorParameterHashes.Contains(hash)) return;
+            animator.SetTrigger(hash);
         }
     }
 }
