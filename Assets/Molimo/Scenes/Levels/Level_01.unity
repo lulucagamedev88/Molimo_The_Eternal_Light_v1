@@ -23722,7 +23722,7 @@ MonoBehaviour:
   animator: {fileID: 1444086806}
   telegraphs: {fileID: 1762698598}
   siege: {fileID: 1637960704}
-  ghostTrail: {fileID: 0}
+  ghostTrail: {fileID: 1444086811}
   playerTag: Player
   detectionRadius: 14
   loseInterestRadius: 26
@@ -23826,6 +23826,8 @@ MonoBehaviour:
   commandTrigger: Command
   enterActionTrigger: EnterAction
   enterActionDelay: 0.8
+  walkBool: Walk
+  walkFasterBool: Walk_Faster
   dashTrigger: Dash
   slashTrigger: Slash
   comboTrigger: Combo
