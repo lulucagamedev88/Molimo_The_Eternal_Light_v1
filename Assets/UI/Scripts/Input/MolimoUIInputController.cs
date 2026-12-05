@@ -115,7 +115,6 @@ namespace MolimoByLulucaGameDev
 
             // Mantém foco quando o jogador clica fora de botões (sem perder navegação teclado/gamepad)
             _activeUiModule.deselectOnBackgroundClick = false;
-            _activeUiModule.sendPointerHoverToParent = true;
 
             ApplyNavigationTiming();
 
