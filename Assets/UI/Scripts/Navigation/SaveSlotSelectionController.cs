@@ -91,10 +91,10 @@ namespace MolimoByLulucaGameDev
                 overwriteConfirmModal.Show(
                     "SUBSTITUIR GRAVAÇÃO",
                     $"O Slot 0{slot.slotId} contém a jornada de {slot.playerName}. Deseja substituir este save?",
-                    "SUBSTITUIR",
-                    "CANCELAR",
-                    onConfirm: ConfirmOverwrite,
-                    onCancel: CancelOverwrite);
+                    null,
+                    ConfirmOverwrite,
+                    CancelOverwrite,
+                    "SUBSTITUIR");
             }
             else
             {
