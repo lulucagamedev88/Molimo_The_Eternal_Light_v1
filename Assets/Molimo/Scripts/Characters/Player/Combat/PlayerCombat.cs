@@ -127,10 +127,13 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private LayerMask enemyLayer;
 
         [Header("Dash Attack Settings")]
-        [Tooltip("if active, quando um inimigo entra na zona de deteção, o Attack faz o Player fazer dash direto até ele e aplica o golpe.")]
+        [Tooltip("if active, o Attack com o Sprint a ser mantido (Sprint + Attack) faz o Player fazer dash direto até um inimigo na zona de deteção e aplica o golpe. Sem Sprint, o Attack é sempre normal.")]
         [SerializeField] private bool enableDashAttack = true;
 
-        [Tooltip("raio (m) da zona de ataque: o inimigo entra neste raio e o próximo Attack dispara o dash.")]
+        [Tooltip("se ativo, o dash-attack exige que o Sprint esteja a ser mantido no momento do Attack (combinação Sprint + Attack). Se inativo, volta a ser automático no Attack.")]
+        [SerializeField] private bool dashAttackRequiresSprint = true;
+
+        [Tooltip("raio (m) da zona de ataque: o inimigo entra neste raio e o próximo Attack com Sprint ativo dispara o dash.")]
         [Min(0f)]
         [SerializeField] private float dashDetectionRadius = 5f;
 
@@ -882,6 +885,7 @@ namespace MolimoByLulucaGameDev
         {
             if (!enableDashAttack || isDashAttackActive) return false;
             if (IsBlocking) return false;
+            if (dashAttackRequiresSprint && brain != null && !brain.IsSprinting) return false;
 
             Collider target = GetDashTargetCollider();
             if (target == null) return false;
