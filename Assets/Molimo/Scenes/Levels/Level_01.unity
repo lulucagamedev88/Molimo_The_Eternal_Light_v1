@@ -45294,7 +45294,7 @@ Transform:
   m_GameObject: {fileID: 1791812190}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 682.9, y: -5791.7, z: 7054.8535}
+  m_LocalPosition: {x: 0, y: -5791.7, z: 7054.8535}
   m_LocalScale: {x: 969, y: 969, z: 969}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -53121,6 +53121,10 @@ PrefabInstance:
       propertyPath: maxHealth
       value: 500
       objectReference: {fileID: 0}
+    - target: {fileID: 8888348252507645586, guid: b84c1a158bf587842b3d0df949bebc54, type: 3}
+      propertyPath: bloodHitVfx
+      value: 
+      objectReference: {fileID: 8823248894449607716, guid: 15705a0d4c45a454c87719ced63944b7, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
