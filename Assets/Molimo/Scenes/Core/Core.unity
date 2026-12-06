@@ -51380,12 +51380,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 32768
   enableDashAttack: 1
-  dashDetectionRadius: 5
   dashAttackDamage: 5
   dashSpeed: 14
-  dashStopDistance: 1.2
+  dashContactRadius: 1.2
   dashMaxDuration: 0.5
-  dashAttackMinDistance: 3
   ghostTrail: {fileID: 976523153}
   playerVFX: {fileID: 976523148}
   playerHaptics: {fileID: 976523155}
