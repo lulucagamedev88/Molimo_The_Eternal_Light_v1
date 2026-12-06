@@ -30848,7 +30848,7 @@ Transform:
   m_GameObject: {fileID: 732964361}
   serializedVersion: 2
   m_LocalRotation: {x: 0.3420201, y: 0, z: 0, w: 0.9396927}
-  m_LocalPosition: {x: 0, y: 50.61, z: -60}
+  m_LocalPosition: {x: 0, y: 50.61, z: -53}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -51070,7 +51070,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9f0b054d397bf714fa739aceffa3fc39, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9f0b054d397bf714fa739aceffa3fc39, type: 3}
       propertyPath: m_LocalRotation.w
@@ -51522,8 +51522,8 @@ MonoBehaviour:
   startingHealEnergy: 0
   healthPerEnergy: 20
   healthRecoveryRate: 25
-  maxStamina: 600
-  currentStamina: 600
+  maxStamina: 300
+  currentStamina: 300
   staminaRegenRate: 20
   staminaRegenDelay: 1.5
   exhaustedStaminaRegenRate: 10
@@ -83790,7 +83790,7 @@ Transform:
   m_GameObject: {fileID: 1735468876}
   serializedVersion: 2
   m_LocalRotation: {x: 0.3420201, y: 0, z: 0, w: 0.9396927}
-  m_LocalPosition: {x: 0, y: 50.61, z: -60}
+  m_LocalPosition: {x: 0, y: 50.61, z: -53}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -83915,10 +83915,10 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.3
-  far clip plane: 1000
-  field of view: 60
-  orthographic: 1
-  orthographic size: 5
+  far clip plane: 15000
+  field of view: 8
+  orthographic: 0
+  orthographic size: 6
   m_Depth: 0
   m_CullingMask:
     serializedVersion: 2
