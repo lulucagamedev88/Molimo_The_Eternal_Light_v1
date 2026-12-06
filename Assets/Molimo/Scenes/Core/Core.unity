@@ -58145,7 +58145,7 @@ GameObject:
   - component: {fileID: 1413625317}
   m_Layer: 0
   m_Name: Camera_Silhouette
-  m_TagString: MainCamera
+  m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -83731,7 +83731,7 @@ GameObject:
   - component: {fileID: 1735468882}
   m_Layer: 3
   m_Name: CCMainCamera
-  m_TagString: MainCamera
+  m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

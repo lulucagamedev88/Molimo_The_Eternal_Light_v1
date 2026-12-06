@@ -35,10 +35,14 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Desliga os CinemachineImpulseListener das vcams — a ponte passa a ser o único caminho do shake, evitando shake duplicado.")]
         [SerializeField] private bool disableStandardListeners = true;
 
+        [Tooltip("Regista no Console a câmara escolhida e cada impulso recebido (com limite de frequência) — útil para confirmar a cadeia e afinar o Gain.")]
+        [SerializeField] private bool logDiagnostics = true;
+
         private static MolimoImpulseBridge instance;
         private bool autoCreated;
 
         private Camera cachedMainCamera;
+        private float nextImpulseLogTime;
 
         private readonly List<Camera> shakenCameras = new();
         private readonly List<Vector3> shakenFinalPositions = new();
@@ -131,6 +135,12 @@ namespace MolimoByLulucaGameDev
             if (useCameraSpace)
                 impulsePos = main.transform.rotation * impulsePos;
 
+            if (logDiagnostics && Time.unscaledTime >= nextImpulseLogTime)
+            {
+                nextImpulseLogTime = Time.unscaledTime + 1f;
+                Debug.Log($"[MolimoImpulseBridge] Impulso aplicado a '{main.name}': offset {impulsePos:F3} (magnitude {impulsePos.magnitude:F3}). Tremor subtil demais? Aumenta o Gain no Inspector.", main);
+            }
+
             ApplyShake(main, impulsePos, impulseRot);
 
             if (main.TryGetComponent(out UniversalAdditionalCameraData urp))
@@ -138,8 +148,10 @@ namespace MolimoByLulucaGameDev
                 var stack = urp.cameraStack;
                 for (int i = 0; i < stack.Count; i++)
                 {
-                    if (stack[i] != null)
-                        ApplyShake(stack[i], impulsePos, impulseRot);
+                    Camera overlay = stack[i];
+                    if (overlay == null) continue;
+                    if (overlay.transform.IsChildOf(main.transform)) continue;
+                    ApplyShake(overlay, impulsePos, impulseRot);
                 }
             }
         }
@@ -188,17 +200,56 @@ namespace MolimoByLulucaGameDev
         {
             if (targetCamera != null) return targetCamera;
 
-            if (cachedMainCamera == null)
-                cachedMainCamera = Camera.main;
+            if (cachedMainCamera != null && cachedMainCamera.isActiveAndEnabled)
+                return cachedMainCamera;
+            cachedMainCamera = null;
 
-            if (cachedMainCamera == null)
+            // A câmara certa é a Base controlada por um CinemachineBrain. Outras câmaras
+            // (a overlay Silhouette, ou a câmara solta na própria vcam) também podem ter
+            // a tag MainCamera, pelo que Camera.main sozinho não é fiável.
+            Camera best = null;
+            int bestScore = -1;
+            CinemachineBrain[] brains =
+                FindObjectsByType<CinemachineBrain>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+
+            for (int i = 0; i < brains.Length; i++)
             {
-                CinemachineBrain brain = FindFirstObjectByType<CinemachineBrain>();
-                if (brain != null)
-                    cachedMainCamera = brain.OutputCamera;
+                Camera cam = brains[i].OutputCamera;
+                if (cam == null || !cam.enabled || !IsBaseCamera(cam)) continue;
+
+                int score = 0;
+                if (cam.CompareTag("MainCamera")) score += 2;
+                if (HasOverlayCameras(cam)) score += 1;
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    best = cam;
+                }
             }
 
-            return cachedMainCamera;
+            if (best == null)
+                best = Camera.main;
+
+            if (best != null)
+            {
+                cachedMainCamera = best;
+                if (logDiagnostics)
+                    Debug.Log($"[MolimoImpulseBridge] Câmara alvo do shake: '{best.name}' (cena '{best.gameObject.scene.name}').", best);
+            }
+            return best;
+        }
+
+        private static bool IsBaseCamera(Camera cam)
+        {
+            return !cam.TryGetComponent(out UniversalAdditionalCameraData urp)
+                || urp.renderType == CameraRenderType.Base;
+        }
+
+        private static bool HasOverlayCameras(Camera cam)
+        {
+            return cam.TryGetComponent(out UniversalAdditionalCameraData urp)
+                && urp.cameraStack != null
+                && urp.cameraStack.Count > 0;
         }
     }
 }
