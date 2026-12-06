@@ -30822,7 +30822,7 @@ Camera:
   near clip plane: 0.03
   far clip plane: 10000
   field of view: 3
-  orthographic: 1
+  orthographic: 0
   orthographic size: 4.5
   m_Depth: 0
   m_CullingMask:
@@ -51811,6 +51811,7 @@ MonoBehaviour:
   respawnSounds: []
   healSounds:
   - {fileID: 11400000, guid: b2987c66d32accf4eb2548774aa7e0f6, type: 2}
+  voiceSounds: []
   use3DOneShotObjects: 1
   preloadClipsOnStart: 1
   logPlayedCategories: 0
@@ -83832,7 +83833,7 @@ MonoBehaviour:
   UseCameraSpace: 1
   SignalCombinationMode: 0
   ReactionSettings:
-    m_SecondaryNoise: {fileID: 0}
+    m_SecondaryNoise: {fileID: 11400000, guid: 69ce8388f6785dd4c8c39915efece2f4, type: 2}
     AmplitudeGain: 1
     FrequencyGain: 1
     Duration: 1
