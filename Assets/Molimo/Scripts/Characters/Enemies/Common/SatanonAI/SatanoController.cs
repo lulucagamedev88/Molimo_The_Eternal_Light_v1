@@ -1070,6 +1070,21 @@ namespace MolimoByLulucaGameDev
 
             GameObject vfxInstance = Instantiate(bloodHitVfx, spawnPosition, spawnRotation);
 
+            VFXAutoDestroy autoDestroy = vfxInstance.GetComponent<VFXAutoDestroy>();
+            if (autoDestroy == null)
+            {
+                // Prefabs com gestão própria (ex.: sangue pixel com mancha no chão) tratam
+                // do próprio ciclo de vida via IVfxPlayback.
+                IVfxPlayback playback = vfxInstance.GetComponent<IVfxPlayback>();
+                if (playback != null)
+                {
+                    playback.Play();
+                    return;
+                }
+
+                autoDestroy = vfxInstance.AddComponent<VFXAutoDestroy>();
+            }
+
             // O prefab de sangue chega tipicamente em loop do editor: cada hit teria de deixar
             // um emissor eterno a replicar partículas na cena. O clone é sempre one-shot.
             ParticleSystem[] bloodSystems = vfxInstance.GetComponentsInChildren<ParticleSystem>(true);
@@ -1078,10 +1093,6 @@ namespace MolimoByLulucaGameDev
                 ParticleSystem.MainModule main = bloodSystems[i].main;
                 main.loop = false;
             }
-
-            VFXAutoDestroy autoDestroy = vfxInstance.GetComponent<VFXAutoDestroy>();
-            if (autoDestroy == null)
-                autoDestroy = vfxInstance.AddComponent<VFXAutoDestroy>();
 
             // Se o Awake do VFXAutoDestroy correu com o loop ainda ligado (prefab já trazia o
             // componente), o lifetime caiu no fallback — reagenda a destruição com o valor real.
