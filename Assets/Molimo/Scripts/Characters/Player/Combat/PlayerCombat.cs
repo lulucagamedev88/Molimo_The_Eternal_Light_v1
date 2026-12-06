@@ -127,32 +127,24 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private LayerMask enemyLayer;
 
         [Header("Dash Attack Settings")]
-        [Tooltip("if active, quando um inimigo entra na zona de deteção, o Attack faz o Player fazer dash direto até ele e aplica o golpe.")]
+        [Tooltip("if active, o Attack com o Sprint a ser mantido (Sprint + Attack) lança o Player em dash na direção em que corre. O Attack sozinho é sempre o golpe normal — sem deteção automática de inimigos.")]
         [SerializeField] private bool enableDashAttack = true;
 
-        [Tooltip("raio (m) da zona de ataque: o inimigo entra neste raio e o próximo Attack dispara o dash.")]
-        [Min(0f)]
-        [SerializeField] private float dashDetectionRadius = 5f;
-
-        [Tooltip("valor do dano aplicado ao inimigo quando o dash chega ao alvo.")]
+        [Tooltip("valor do dano aplicado ao inimigo atingido pelo dash.")]
         [Min(0f)]
         [SerializeField] private float dashAttackDamage = 15f;
 
-        [Tooltip("rapidez (m/s) do dash direto ao inimigo.")]
+        [Tooltip("rapidez (m/s) do dash.")]
         [Min(0.1f)]
         [SerializeField] private float dashSpeed = 14f;
 
-        [Tooltip("distância (m) do inimigo em que o dash termina e o golpe é aplicado.")]
+        [Tooltip("raio (m) de contacto à volta do Player durante o dash: o primeiro inimigo vivo que entrar é atingido e o dash termina.")]
         [Min(0f)]
-        [SerializeField] private float dashStopDistance = 1.2f;
+        [SerializeField] private float dashContactRadius = 1.2f;
 
         [Tooltip("duração máxima (s) do dash antes de abortar (failsafe).")]
         [Min(0.05f)]
         [SerializeField] private float dashMaxDuration = 0.5f;
-
-        [Tooltip("distância mínima (m) ao inimigo para o dash acontecer; se estiver mais perto (frente a frente), o Attack é normal.")]
-        [Min(0f)]
-        [SerializeField] private float dashAttackMinDistance = 3f;
 
         [Tooltip("GhostTrail usado para gerar os rastos do Player durante o dash.")]
         [SerializeField] private GhostTrail ghostTrail;
@@ -205,7 +197,6 @@ namespace MolimoByLulucaGameDev
         private float dashTimer = 0f;
         private bool dashOwnedMovementLock = false;
         private Vector3 dashDirection = Vector3.forward;
-        private Collider dashTarget = null;
 
         private int isAttackingParameterHash;
         private int attack1TriggerHash;
@@ -845,37 +836,18 @@ namespace MolimoByLulucaGameDev
                 stepDirection.z * currentStepSpeed);
         }
 
-        private Collider GetDashTargetCollider()
+        private Vector3 ResolveDashDirection()
         {
-            int count = Physics.OverlapSphereNonAlloc(transform.position, dashDetectionRadius, targetScanBuffer, enemyLayer);
-            if (count == 0) return null;
-
-            // O dash só acontece para inimigos realmente distantes; se o mais próximo
-            // já está frente a frente (dentro da distância mínima), o Attack é normal.
-            float minDashDistance = Mathf.Max(dashAttackMinDistance, dashStopDistance);
-
-            Collider closest = null;
-            float minDistance = float.MaxValue;
-
-            for (int i = 0; i < count; i++)
+            if (rb != null && !rb.isKinematic)
             {
-                Collider col = targetScanBuffer[i];
-                if (col == null || !IsTargetAlive(col)) continue;
-
-                Vector3 dirToEnemy = col.transform.position - transform.position;
-                dirToEnemy.y = 0f;
-                float distance = dirToEnemy.magnitude;
-
-                if (distance <= minDashDistance) continue;
-
-                if (distance < minDistance)
-                {
-                    minDistance = distance;
-                    closest = col;
-                }
+                Vector3 velocity = rb.linearVelocity;
+                velocity.y = 0f;
+                if (velocity.sqrMagnitude > 0.01f) return velocity.normalized;
             }
 
-            return closest;
+            Vector3 forward = transform.forward;
+            forward.y = 0f;
+            return forward.sqrMagnitude > 0.0001f ? forward.normalized : Vector3.zero;
         }
 
         private bool TryStartDashAttack()
@@ -883,15 +855,10 @@ namespace MolimoByLulucaGameDev
             if (!enableDashAttack || isDashAttackActive) return false;
             if (IsBlocking) return false;
 
-            Collider target = GetDashTargetCollider();
-            if (target == null) return false;
-
-            Vector3 direction = target.transform.position - transform.position;
-            direction.y = 0f;
+            Vector3 direction = ResolveDashDirection();
             if (direction.sqrMagnitude <= 0.0001f) return false;
 
-            dashTarget = target;
-            dashDirection = direction.normalized;
+            dashDirection = direction;
             dashTimer = dashMaxDuration;
             isDashAttackActive = true;
 
@@ -910,17 +877,15 @@ namespace MolimoByLulucaGameDev
                 if (hasDashAttackTriggerParameter) animator.SetTrigger(dashAttackTriggerHash);
             }
 
-            float estimatedDashDuration = direction.magnitude / Mathf.Max(0.01f, dashSpeed);
-
             if (ghostTrail != null)
             {
-                ghostTrail.ShowGhostTrail(Mathf.Min(estimatedDashDuration, dashMaxDuration));
+                ghostTrail.ShowGhostTrail(dashMaxDuration);
             }
 
             // O PlayerVFX controla os efeitos: o Combat apenas dispara o evento.
             playerVFX?.PlayDashAttackVFX(dashDirection);
 
-            playerHaptics?.PlayDashAttack(Mathf.Min(estimatedDashDuration, dashMaxDuration));
+            playerHaptics?.PlayDashAttack(dashMaxDuration);
 
             return true;
         }
@@ -939,23 +904,12 @@ namespace MolimoByLulucaGameDev
                 return;
             }
 
-            if (dashTarget == null || !IsTargetAlive(dashTarget))
+            Collider hit = FindDashContact();
+            if (hit != null)
             {
-                EndDashAttack(landed: false);
+                LandDashAttack(hit);
                 return;
             }
-
-            Vector3 toTarget = dashTarget.transform.position - transform.position;
-            toTarget.y = 0f;
-            float distance = toTarget.magnitude;
-
-            if (distance <= dashStopDistance)
-            {
-                LandDashAttack();
-                return;
-            }
-
-            dashDirection = toTarget.normalized;
 
             if (!IsGroundAhead(dashDirection))
             {
@@ -970,7 +924,20 @@ namespace MolimoByLulucaGameDev
                 dashDirection.z * dashSpeed);
         }
 
-        private void LandDashAttack()
+        private Collider FindDashContact()
+        {
+            int count = Physics.OverlapSphereNonAlloc(transform.position, dashContactRadius, targetScanBuffer, enemyLayer);
+
+            for (int i = 0; i < count; i++)
+            {
+                Collider col = targetScanBuffer[i];
+                if (col != null && IsTargetAlive(col)) return col;
+            }
+
+            return null;
+        }
+
+        private void LandDashAttack(Collider hit)
         {
             if (rb != null && !rb.isKinematic)
             {
@@ -978,8 +945,8 @@ namespace MolimoByLulucaGameDev
                 rb.linearVelocity = new Vector3(0f, verticalVelocity, 0f);
             }
 
-            IDamageable damageable = dashTarget != null
-                ? dashTarget.GetComponentInParent<IDamageable>()
+            IDamageable damageable = hit != null
+                ? hit.GetComponentInParent<IDamageable>()
                 : null;
 
             bool targetWasAlive = damageable != null && damageable.CurrentHealth > 0f;
@@ -1000,7 +967,6 @@ namespace MolimoByLulucaGameDev
 
             isDashAttackActive = false;
             dashOwnedMovementLock = false;
-            dashTarget = null;
             dashTimer = 0f;
             dashDirection = Vector3.forward;
 
@@ -1035,7 +1001,7 @@ namespace MolimoByLulucaGameDev
         {
             if (currentStage == AttackStage.None)
             {
-                if (TryStartDashAttack()) return;
+                if (enableDashAttack && brain != null && brain.IsSprinting && TryStartDashAttack()) return;
 
                 EnterStage(AttackStage.Attack1, faceTarget: true);
                 return;
@@ -1267,7 +1233,7 @@ namespace MolimoByLulucaGameDev
             if (enableDashAttack)
             {
                 Gizmos.color = Color.yellow;
-                Gizmos.DrawWireSphere(transform.position, dashDetectionRadius);
+                Gizmos.DrawWireSphere(transform.position, dashContactRadius);
             }
         }
 
