@@ -97,7 +97,7 @@ namespace MolimoByLulucaGameDev
             if (!disableStandardListeners) return;
 
             CinemachineImpulseListener[] listeners =
-                FindObjectsByType<CinemachineImpulseListener>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+                FindObjectsByType<CinemachineImpulseListener>(FindObjectsInactive.Exclude);
 
             int disabled = 0;
             for (int i = 0; i < listeners.Length; i++)
@@ -210,7 +210,7 @@ namespace MolimoByLulucaGameDev
             Camera best = null;
             int bestScore = -1;
             CinemachineBrain[] brains =
-                FindObjectsByType<CinemachineBrain>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+                FindObjectsByType<CinemachineBrain>(FindObjectsInactive.Exclude);
 
             for (int i = 0; i < brains.Length; i++)
             {
