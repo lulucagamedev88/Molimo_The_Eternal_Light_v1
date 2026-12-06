@@ -6,9 +6,6 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Molimo/Scenes/Scene/Scene.unity
-    guid: b5358c9461c421941b01969c1984549d
-  - enabled: 1
     path: Assets/Molimo/Scenes/Core/Core.unity
     guid: 109c6be574e4df749a56eef0ab000e0a
   - enabled: 1
