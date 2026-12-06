@@ -53121,6 +53121,10 @@ PrefabInstance:
       propertyPath: maxHealth
       value: 500
       objectReference: {fileID: 0}
+    - target: {fileID: 8888348252507645586, guid: b84c1a158bf587842b3d0df949bebc54, type: 3}
+      propertyPath: bloodHitVfx
+      value: 
+      objectReference: {fileID: 8823248894449607716, guid: 15705a0d4c45a454c87719ced63944b7, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
