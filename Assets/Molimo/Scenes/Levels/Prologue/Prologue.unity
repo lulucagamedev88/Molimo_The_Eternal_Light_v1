@@ -66119,7 +66119,7 @@ MonoBehaviour:
   runSpeed: 6
   sprintSpeed: 9
   skidMinSpeed: 6
-  skidDeceleration: 15
+  skidDeceleration: 30
   skidCooldown: 0.5
   skidReleaseWindow: 0.15
   skidReleaseConfirmDelay: 0.1

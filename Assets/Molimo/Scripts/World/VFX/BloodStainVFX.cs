@@ -39,7 +39,7 @@ namespace MolimoByLulucaGameDev
 
         private static readonly int StainColorId = Shader.PropertyToID("_BaseColor");
 
-        private readonly MaterialPropertyBlock stainPropertyBlock = new MaterialPropertyBlock();
+        private MaterialPropertyBlock stainPropertyBlock;
         private Renderer stainRenderer;
         private Vector3 stainBaseScale;
         private Color stainBaseColor;
@@ -47,6 +47,7 @@ namespace MolimoByLulucaGameDev
 
         private void Awake()
         {
+            stainPropertyBlock = new MaterialPropertyBlock();
             ResolveStain();
         }
 
