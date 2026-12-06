@@ -2538,7 +2538,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 7793042228190279728}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c2db618e7dd2e0144b5427c8535f6716, type: 3}
+  m_Script: {fileID: 11500000, guid: a4f7c2d9e8b34f518c06d7e29b3a4f15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Molimo::MolimoByLulucaGameDev.DebrisExplosion
   explosionForce: 15
