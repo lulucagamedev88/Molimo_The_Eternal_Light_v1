@@ -38,11 +38,21 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Regista no Console a câmara escolhida e cada impulso recebido (com limite de frequência) — útil para confirmar a cadeia e afinar o Gain.")]
         [SerializeField] private bool logDiagnostics = true;
 
+        [Tooltip("Injeta um impulso de teste diretamente no manager do Cinemachine (2.5s após o arranque) para validar a cadeia manager→câmara, independente dos ImpulseSources do jogo.")]
+        [SerializeField] private bool runSelfTest = true;
+
         private static MolimoImpulseBridge instance;
         private bool autoCreated;
 
         private Camera cachedMainCamera;
         private float nextImpulseLogTime;
+        private float nextStatusLogTime;
+        private int statusLogCount;
+        private float lastImpulseSensedTime = -1f;
+        private float selfTestInjectTime;
+        private float selfTestDeadline;
+        private bool selfTestInjected;
+        private bool selfTestDone;
 
         private readonly List<Camera> shakenCameras = new();
         private readonly List<Vector3> shakenFinalPositions = new();
@@ -79,6 +89,9 @@ namespace MolimoByLulucaGameDev
             instance = this;
             DontDestroyOnLoad(gameObject);
             DisableStandardListeners();
+
+            nextStatusLogTime = Time.unscaledTime + 2f;
+            selfTestInjectTime = Time.unscaledTime + 2.5f;
         }
 
         private void OnEnable() => SceneManager.sceneLoaded += OnSceneLoaded;
@@ -126,6 +139,14 @@ namespace MolimoByLulucaGameDev
                 channelMask,
                 out Vector3 impulsePos,
                 out Quaternion impulseRot);
+
+            if (logDiagnostics)
+            {
+                if (haveImpulse) lastImpulseSensedTime = Time.unscaledTime;
+                LogStatus(main);
+            }
+
+            UpdateSelfTest(main, haveImpulse);
 
             if (!haveImpulse) return;
 
@@ -194,6 +215,71 @@ namespace MolimoByLulucaGameDev
             shakenFinalRotations.Clear();
             appliedPositionOffsets.Clear();
             appliedRotationOffsets.Clear();
+        }
+
+        private void LogStatus(Camera main)
+        {
+            if (Time.unscaledTime < nextStatusLogTime || statusLogCount >= 6) return;
+            nextStatusLogTime = Time.unscaledTime + 5f;
+            statusLogCount++;
+
+            CinemachineImpulseSource[] sources = FindObjectsByType<CinemachineImpulseSource>(FindObjectsInactive.Exclude);
+            string since = lastImpulseSensedTime < 0f
+                ? "nunca"
+                : $"{Time.unscaledTime - lastImpulseSensedTime:F1}s atrás";
+
+            Debug.Log($"[MolimoImpulseBridge] Estado: {sources.Length} ImpulseSource nas cenas carregadas | último impulso sentido: {since}", main);
+        }
+
+        private void UpdateSelfTest(Camera main, bool impulseSensed)
+        {
+            if (!runSelfTest || !logDiagnostics || selfTestDone) return;
+
+            if (!selfTestInjected)
+            {
+                if (Time.unscaledTime < selfTestInjectTime) return;
+
+                var e = CinemachineImpulseManager.Instance.NewImpulseEvent();
+                e.Envelope = new CinemachineImpulseManager.EnvelopeDefinition { SustainTime = 0.25f };
+                e.SignalSource = new SelfTestSignal();
+                e.Position = main.transform.position;
+                e.Radius = 9999999f;
+                e.Channel = 1;
+                e.DirectionMode = CinemachineImpulseManager.ImpulseEvent.DirectionModes.Fixed;
+                e.DissipationDistance = 0f;
+                e.PropagationSpeed = 9999999f;
+                CinemachineImpulseManager.Instance.AddImpulseEvent(e);
+
+                selfTestInjected = true;
+                selfTestDeadline = Time.unscaledTime + 2f;
+                Debug.Log("[MolimoImpulseBridge] Auto-teste: impulso injetado diretamente no manager (deves ver a câmara tremer ~0.25s)…", main);
+                return;
+            }
+
+            if (impulseSensed)
+            {
+                selfTestDone = true;
+                Debug.Log("[MolimoImpulseBridge] Auto-teste OK: a ponte sentiu o impulso injetado — a cadeia manager→câmara funciona. Se os impactos do jogo não abanarem a câmara, o problema está nos ImpulseSources/callers do jogo.", main);
+                return;
+            }
+
+            if (Time.unscaledTime > selfTestDeadline)
+            {
+                selfTestDone = true;
+                Debug.LogWarning("[MolimoImpulseBridge] Auto-teste FALHOU: o manager do Cinemachine não devolveu o impulso injetado — envia este log ao teu assistente para investigar a versão do pacote.", main);
+            }
+        }
+
+        private class SelfTestSignal : ISignalSource6D
+        {
+            public float SignalDuration => 0.25f;
+
+            public void GetSignal(float timeSinceSignalStart, out Vector3 pos, out Quaternion rot)
+            {
+                float decay = 1f - Mathf.Clamp01(timeSinceSignalStart / SignalDuration);
+                pos = new Vector3(0.4f, 0.3f, 0f) * decay;
+                rot = Quaternion.identity;
+            }
         }
 
         private Camera ResolveCamera()
