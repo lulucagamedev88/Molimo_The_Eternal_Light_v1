@@ -892,13 +892,6 @@ namespace MolimoByLulucaGameDev
             return closest;
         }
 
-        private bool IsSprintHeld()
-        {
-            return inputActions != null
-                && inputActions.Player.Sprint.enabled
-                && inputActions.Player.Sprint.IsPressed();
-        }
-
         private bool TryStartDashAttack()
         {
             if (!enableDashAttack || isDashAttackActive) return false;
@@ -1007,7 +1000,7 @@ namespace MolimoByLulucaGameDev
         {
             if (currentStage == AttackStage.None)
             {
-                if (enableDashAttack && brain != null && (brain.IsSprinting || IsSprintHeld()) && TryStartDashAttack()) return;
+                if (enableDashAttack && brain != null && (brain.IsSprinting || brain.IsSprintHeld) && TryStartDashAttack()) return;
 
                 EnterStage(AttackStage.Attack1, faceTarget: true);
                 return;

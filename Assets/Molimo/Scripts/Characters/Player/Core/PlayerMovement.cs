@@ -643,7 +643,7 @@ namespace MolimoByLulucaGameDev
             }
         }
 
-        private bool IsSprintHeld()
+        public bool IsSprintHeld()
         {
             if (sprintInputPressed) return true;
             if (inputActions == null) return false;
