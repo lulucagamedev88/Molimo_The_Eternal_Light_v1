@@ -29889,12 +29889,15 @@ MonoBehaviour:
   animator: {fileID: 1506334063}
   playerTag: Player
   facingMode: 1
-  turnSpeed: 540
+  turnSpeed: 2500
   followPlayerAllSides: 1
   desiredDistance: 7
   walkSpeed: 3.2
   walkFasterSpeed: 6.5
   fasterDistance: 7
+  moveStartDelay: 0.25
+  moveStopDelay: 0.35
+  directionSmoothSpeed: 8
   walkBool: Walk
   velocityParameterName: Velocity
   velocityWriteEpsilon: 0.01
@@ -29922,7 +29925,7 @@ Rigidbody:
   m_ImplicitTensor: 1
   m_UseGravity: 1
   m_IsKinematic: 0
-  m_Interpolate: 0
+  m_Interpolate: 1
   m_Constraints: 80
   m_CollisionDetection: 0
 --- !u!136 &1444086810

@@ -51442,7 +51442,7 @@ MonoBehaviour:
   skidReleaseWindow: 0.15
   skidReleaseConfirmDelay: 0.1
   ghostTrail: {fileID: 976523153}
-  rotationSpeed: 1500
+  rotationSpeed: 2500
   facingMode: 0
   walkThreshold: 0.1
   runThreshold: 0.6
