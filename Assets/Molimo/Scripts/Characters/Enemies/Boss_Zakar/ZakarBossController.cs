@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -16,12 +17,13 @@ namespace MolimoByLulucaGameDev
     /// FSM: Idle → Walk → Idle. O Zakar segue SEMPRE o Player (é o Boss,
     /// não o pode perder de vista). Círculo único de distância: quando o
     /// Player sai dele, o Zakar persegue; dentro do círculo fica parado.
-    /// Animator: só dois parâmetros — Velocity (Float, m/s reais) e Walk (Bool).
+    /// Animator: Velocity (Float, m/s reais), Walk (Bool) e os Triggers Hurt/Death.
+    /// Vida/dano via IDamageable + IEnemyHealthUI (a barra da Core liga-se pelos eventos).
     /// Facing retro 8/6/2. Os próximos passos acrescentarão ataques por cima.
     /// </summary>
     [DisallowMultipleComponent]
     [AddComponentMenu("Molimo/Boss/Zakar Boss Controller")]
-    public class ZakarBossController : MonoBehaviour
+    public class ZakarBossController : MonoBehaviour, IDamageable, IEnemyHealthUI
     {
         // ---------------------------------------------------------------
         // REFERÊNCIAS
@@ -62,6 +64,14 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Rapidez com que a direção do movimento se reorienta (só a direção; a velocidade mantém-se constante). Maior = responde mais depressa.")]
         [SerializeField, Min(0.1f)] private float directionSmoothSpeed = 8f;
 
+        [Header("=== vida / dano (passo 2 da campanha) ===")]
+        [Tooltip("Vida máxima do Zakar.")]
+        [SerializeField, Min(1f)] private float maxHealth = 500f;
+        [Tooltip("Nome do Trigger no Animator quando o Zakar é atingido.")]
+        [SerializeField] private string hurtTriggerName = "Hurt";
+        [Tooltip("Nome do Trigger no Animator quando o Zakar morre.")]
+        [SerializeField] private string deathTriggerName = "Death";
+
         [Header("=== animator ===")]
         [SerializeField] private string walkBool = "Walk";
         [SerializeField] private string velocityParameterName = "Velocity";
@@ -73,6 +83,10 @@ namespace MolimoByLulucaGameDev
         // ---------------------------------------------------------------
 
         private bool isWalking;
+
+        // Vida (passo 2 da campanha).
+        private float currentHealth;
+        private bool isDead;
 
         // Suavização temporal: janela de arranque/paragem + direção contínua.
         private bool motionEngaged;
@@ -86,6 +100,8 @@ namespace MolimoByLulucaGameDev
 
         private readonly HashSet<int> animatorParameterHashes = new HashSet<int>();
         private int velocityHash;
+        private int hurtTriggerHash;
+        private int deathTriggerHash;
         private float lastSentVelocity;
         private bool walkAnimOn;
 
@@ -114,7 +130,11 @@ namespace MolimoByLulucaGameDev
                 for (int i = 0; i < parameters.Length; i++)
                     animatorParameterHashes.Add(parameters[i].nameHash);
                 velocityHash = Animator.StringToHash(velocityParameterName);
+                hurtTriggerHash = Animator.StringToHash(hurtTriggerName);
+                deathTriggerHash = Animator.StringToHash(deathTriggerName);
             }
+
+            currentHealth = maxHealth;
         }
 
         // Toda a lógica corre no FixedUpdate: decisões e física no mesmo passo
@@ -124,6 +144,15 @@ namespace MolimoByLulucaGameDev
             // Seguro contra algo reativar o root motion em runtime.
             if (animator != null && animator.applyRootMotion)
                 animator.applyRootMotion = false;
+
+            // Morto: corpo parado, sem locomoção nem facing.
+            if (isDead)
+            {
+                StopMotion();
+                UpdateWalkAnimation(false);
+                UpdateVelocityParameter();
+                return;
+            }
 
             ResolvePlayerThrottled();
             if (!HasPlayer())
@@ -323,6 +352,53 @@ namespace MolimoByLulucaGameDev
             if (Mathf.Abs(speed - lastSentVelocity) <= velocityWriteEpsilon) return;
             animator.SetFloat(velocityHash, speed);
             lastSentVelocity = speed;
+        }
+
+        // ---------------------------------------------------------------
+        // VIDA / DANO (IDamageable + IEnemyHealthUI — passo 2 da campanha)
+        // ---------------------------------------------------------------
+
+        public event Action<float, float> OnHealthChanged;
+        public event Action OnDeath;
+
+        public float CurrentHealth => currentHealth;
+        public float MaxHealth => maxHealth;
+        public bool IsAlive => !isDead;
+
+        /// <summary>Recebe dano do EnemyWeaponHitbox (e de futuras fontes).
+        /// Atingido → Trigger Hurt; vida a zero → Trigger Death + fade da barra.
+        /// O knockback é ignorado: é um Boss.</summary>
+        public void TakeDamage(float amount, float knockbackDistance = -1f)
+        {
+            if (isDead || amount <= 0f) return;
+
+            currentHealth = Mathf.Max(0f, currentHealth - amount);
+            OnHealthChanged?.Invoke(currentHealth, maxHealth);
+
+            if (currentHealth <= 0f)
+            {
+                Die();
+                return;
+            }
+            SetAnimatorTrigger(hurtTriggerHash);
+        }
+
+        private void Die()
+        {
+            if (isDead) return;
+            isDead = true;
+            motionEngaged = false;
+            moveStartTimer = 0f;
+            moveStopTimer = 0f;
+            StopMotion();
+            SetAnimatorTrigger(deathTriggerHash);
+            OnDeath?.Invoke();
+        }
+
+        private void SetAnimatorTrigger(int triggerHash)
+        {
+            if (animator == null || !animatorParameterHashes.Contains(triggerHash)) return;
+            animator.SetTrigger(triggerHash);
         }
 
         // ---------------------------------------------------------------
