@@ -6644,7 +6644,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 865704a253b64ea58d8f696a2cef2b1c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  boss: {fileID: 0}
+  boss: {fileID: 1444086808}
   barShowRadius: 12
   fadeSpeed: 3
   hideWhenPlayerLeaves: 1
