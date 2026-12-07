@@ -88,6 +88,7 @@ namespace MolimoByLulucaGameDev
 
         public bool IsExhausted => (movementState != null && movementState.IsExhausted);
         public bool IsSprinting => (movementState != null && movementState.IsSprinting);
+        public bool IsSprintHeld => (movementState != null && movementState.IsSprintHeld());
         public bool IsGrounded => (movementState != null && movementState.IsGrounded);
         public Rigidbody PlayerRigidbody => playerRigidbody;
 
