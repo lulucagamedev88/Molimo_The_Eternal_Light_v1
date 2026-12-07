@@ -1,0 +1,83 @@
+using UnityEngine;
+
+namespace MolimoByLulucaGameDev
+{
+    /// <summary>
+    /// Ponte entre os Animation Events dos clips do Zakar e as hitboxes de combate.
+    /// TEM de viver no MESMO GameObject que o Animator do Zakar (é onde o Unity
+    /// procura as funções dos eventos). Métodos para usar nos eventos:
+    ///   HitEnable / HitDisable   -> janela de dano da ESPADA (Attack_01, Combo_All)
+    ///   KickEnable / KickDisable -> janela de dano do PÉ (Kick — esfera no corpo)
+    ///   AttackEnd                -> fim do ataque (devolve a locomoção ao controller)
+    /// Nota de grafia: o método correto é HitDisable (não "HitDesenable").
+    /// </summary>
+    [DisallowMultipleComponent]
+    [AddComponentMenu("Molimo/Boss/Zakar Animation Event Relay")]
+    public class ZakarAnimationEventRelay : MonoBehaviour
+    {
+        [Tooltip("EnemyWeaponHitbox da espada (Attack_01 / Combo_All).")]
+        [SerializeField] private EnemyWeaponHitbox swordHitbox;
+        [Tooltip("EnemyWeaponHitbox do pé (Kick — esfera no corpo do Zakar).")]
+        [SerializeField] private EnemyWeaponHitbox kickHitbox;
+        [Tooltip("Controller do Zakar (mesmo objeto; avisado do fim do ataque).")]
+        [SerializeField] private ZakarBossController boss;
+
+        private void Awake()
+        {
+            if (boss == null) boss = GetComponent<ZakarBossController>();
+
+            if (swordHitbox == null || kickHitbox == null)
+            {
+                EnemyWeaponHitbox[] boxes = GetComponentsInChildren<EnemyWeaponHitbox>();
+                for (int i = 0; i < boxes.Length; i++)
+                {
+                    if (boxes[i] == swordHitbox || boxes[i] == kickHitbox) continue;
+                    if (swordHitbox == null) swordHitbox = boxes[i];
+                    else if (kickHitbox == null) kickHitbox = boxes[i];
+                }
+            }
+        }
+
+        private void OnDisable()
+        {
+            ForceCloseAll();
+        }
+
+        /// <summary>Animation Event: abre a janela de dano da espada.</summary>
+        public void HitEnable()
+        {
+            if (swordHitbox != null) swordHitbox.BeginSwing();
+        }
+
+        /// <summary>Animation Event: fecha a janela de dano da espada.</summary>
+        public void HitDisable()
+        {
+            if (swordHitbox != null) swordHitbox.EndSwing();
+        }
+
+        /// <summary>Animation Event: abre a janela de dano do pé (esfera).</summary>
+        public void KickEnable()
+        {
+            if (kickHitbox != null) kickHitbox.BeginSwing();
+        }
+
+        /// <summary>Animation Event: fecha a janela de dano do pé (esfera).</summary>
+        public void KickDisable()
+        {
+            if (kickHitbox != null) kickHitbox.EndSwing();
+        }
+
+        /// <summary>Animation Event no fim do clip: devolve a locomoção ao Zakar.</summary>
+        public void AttackEnd()
+        {
+            if (boss != null) boss.NotifyAttackAnimationEnded();
+        }
+
+        /// <summary>Fecha todas as janelas de dano (morte, disable, segurança).</summary>
+        public void ForceCloseAll()
+        {
+            if (swordHitbox != null) swordHitbox.EndSwing();
+            if (kickHitbox != null) kickHitbox.EndSwing();
+        }
+    }
+}

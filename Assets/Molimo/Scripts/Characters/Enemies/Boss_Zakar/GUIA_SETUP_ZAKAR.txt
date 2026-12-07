@@ -152,8 +152,42 @@ APAGADO (não voltam — serão recriados de zero nos próximos passos):
     - Enable Command Phase OFF desliga a fase completamente.
 
 --------------------------------------------------------------------------------
-9. PRÓXIMOS PASSOS DA CAMPANHA (a definir um de cada vez)
+9. ATAQUES (PASSO 4 — FEITO)
 --------------------------------------------------------------------------------
-  Passo 4: primeiro ataque (sugerido DashStrike)
-  Passo 5: VFX e áudio de ataques
+  Triggers no Animator: Attack_01, Combo_All (espada) e Kick (pé).
+
+  ESPADA (Attack_01 / Combo_All):
+    - A EnemyWeaponHitbox está no osso da espada (colocada à mão).
+    - FALTA: adicionar um Collider (Box) com Is Trigger na lâmina,
+      para a hitbox ter volume.
+
+  KICK (esfera no corpo):
+    - SphereCollider (Is Trigger, raio 1.5, centro y=1.1) + EnemyWeaponHitbox
+      (dano 8) adicionados na RAIZ do Zakar.
+    - Ajustar raio/centro no Inspector conforme o alcance da perna.
+
+  ZakarAnimationEventRelay (na raiz, ao lado do controller):
+    - HitEnable / HitDisable  -> abre/fecha a janela da ESPADA
+    - KickEnable / KickDisable -> abre/fecha a janela do PÉ
+    - AttackEnd -> devolve a locomoção no fim do clip
+    (grafia correta: HitDisable, não "HitDesenable")
+
+  Animation Events já inseridos nos clips (normalizados; ajustar na janela
+  Animation se o timing do golpe pedir):
+    Z_Attack_01: HitEnable 0.35, HitDisable 0.75, AttackEnd 0.97
+    Z_Combo_All: HitEnable 0.22, HitDisable 0.42, HitEnable 0.58,
+                 HitDisable 0.80, AttackEnd 0.97
+    Z_Kick:      KickEnable 0.35, KickDisable 0.65, AttackEnd 0.97
+
+  COOLDOWNS (Inspector):
+    Attack_01: 2.5 s (alcance 3.2) | Combo_All: 6 s (alcance 3.6)
+    Kick: 4 s (alcance 2.4) | mínimo 0.9 | fallback de fim: 3 s
+    Só um ataque de cada vez; escolha aleatória entre os prontos;
+    durante o ataque o corpo fica parado (o clip manda).
+
+--------------------------------------------------------------------------------
+10. PRÓXIMOS PASSOS DA CAMPANHA (a definir um de cada vez)
+--------------------------------------------------------------------------------
+  Passo 5: VFX e áudio dos ataques
+  Passo 6: fases/vida por limite (ex.: enfurecer abaixo de 50%)
 ================================================================================
