@@ -14,8 +14,8 @@ namespace MolimoByLulucaGameDev
     /// <summary>
     /// Boss Controller do Zakar — LOCOMOÇÃO (passo 1 da campanha).
     /// FSM: Idle → Walk → Idle. O Zakar segue SEMPRE o Player (é o Boss,
-    /// não o pode perder de vista), mantendo uma distância média: longe
-    /// aproxima, perto demais recua, dentro da faixa fica parado.
+    /// não o pode perder de vista). Círculo único de distância: quando o
+    /// Player sai dele, o Zakar persegue; dentro do círculo fica parado.
     /// Animator: só dois parâmetros — Velocity (Float, m/s reais) e Walk (Bool).
     /// Facing retro 8/6/2. Os próximos passos acrescentarão ataques por cima.
     /// </summary>
@@ -45,10 +45,8 @@ namespace MolimoByLulucaGameDev
         [Header("=== seguimento do Player (sempre) ===")]
         [Tooltip("ON: o Zakar segue o Player em TODOS os lados (360°). OFF: só avança/recua no eixo do facing (estilo retrô restrito).")]
         [SerializeField] private bool followPlayerAllSides = true;
-        [Tooltip("Distância média que o Zakar mantém do Player (plano XZ).")]
+        [Tooltip("Raio do círculo único: fora dele o Zakar persegue o Player; dentro dele fica parado.")]
         [SerializeField] private float desiredDistance = 3.5f;
-        [Tooltip("Tolerância em torno da distância média — dentro desta faixa o Zakar fica parado.")]
-        [SerializeField] private float distanceTolerance = 0.6f;
         [Tooltip("Velocidade de caminhada (bool Walk a true, Velocity ~ este valor).")]
         [SerializeField] private float walkSpeed = 3.2f;
         [Tooltip("Velocidade quando está longe (clip Z_Walk_Faster_Velocity via float Velocity).")]
@@ -112,13 +110,11 @@ namespace MolimoByLulucaGameDev
 
             float distance = ZakarCombatUtility.FlatDistance(transform.position, playerTarget.position);
 
-            // Segue SEMPRE o Player: longe → aproxima; perto demais → recua;
-            // dentro da faixa da distância média → parado.
+            // Círculo único: o Player saiu dele → Zakar persegue;
+            // dentro do círculo → parado.
             Vector3 moveDir = Vector3.zero;
-            if (distance > desiredDistance + distanceTolerance)
+            if (distance > desiredDistance)
                 moveDir = ZakarCombatUtility.Flat(playerTarget.position - transform.position).normalized;
-            else if (distance < desiredDistance - distanceTolerance)
-                moveDir = -ZakarCombatUtility.Flat(playerTarget.position - transform.position).normalized;
 
             if (moveDir.sqrMagnitude > 0.0001f && !followPlayerAllSides)
                 moveDir = ConstrainToFacingAxis(moveDir);
@@ -261,8 +257,6 @@ namespace MolimoByLulucaGameDev
         {
             Gizmos.color = new Color(0.3f, 0.8f, 1f, 0.6f);
             Gizmos.DrawWireSphere(transform.position, desiredDistance);
-            Gizmos.DrawWireSphere(transform.position, desiredDistance - distanceTolerance);
-            Gizmos.DrawWireSphere(transform.position, desiredDistance + distanceTolerance);
         }
     }
 
