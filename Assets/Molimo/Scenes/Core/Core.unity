@@ -1,5 +1,7 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
 --- !u!29 &1
 OcclusionCullingSettings:
   m_ObjectHideFlags: 0
@@ -10370,7 +10372,6 @@ GameObject:
   m_Component:
   - component: {fileID: 278367406}
   - component: {fileID: 278367408}
-  - component: {fileID: 278367407}
   m_Layer: 5
   m_Name: ZakarBossBar
   m_TagString: Untagged
@@ -10394,26 +10395,6 @@ Transform:
   - {fileID: 1391978172}
   m_Father: {fileID: 1958780108}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &278367407
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 278367405}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f6a1fab5a8ace438e50fb7448902f3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.ZakarBossHealthBarUI
-  boss: {fileID: 0}
-  canvasGroup: {fileID: 278367408}
-  fillImage: {fileID: 1439750483}
-  fadeInDuration: 0.6
-  fadeOutDelay: 1.6
-  fadeOutDuration: 0.8
-  fillLerpSpeed: 10
-  hideOnDeath: 1
 --- !u!225 &278367408
 CanvasGroup:
   m_ObjectHideFlags: 0

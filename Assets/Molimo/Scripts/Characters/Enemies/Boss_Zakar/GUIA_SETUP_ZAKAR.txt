@@ -1,127 +1,112 @@
-===============================================================================
-  GUIA DE SETUP — BOSS ZAKAR (RESET — LOCOMOÇÃO)
-  Molimo: A Luz Eterna (Luluca GameDev)
-===============================================================================
+================================================================================
+BOSS ZAKAR (LOCOMOÇÃO — base da campanha de refinamento)
+================================================================================
+Estado atual: RESET COMPLETO. O Zakar tem APENAS locomoção:
+Idle -> Walk -> Idle. Um único script autossuficiente. Sem vida, sem dano,
+sem ataques, sem barra de UI — tudo isso será montado por partes nos
+próximos passos da campanha.
 
-O ZakarBossController foi RESETADO para a campanha de refinamento
-passo a passo. Nesta fase o boss só tem LOCOMOÇÃO:
+--------------------------------------------------------------------------------
+1. O QUE FICOU (e o que foi apagado)
+--------------------------------------------------------------------------------
+FICOU:
+  - ZakarBossController.cs  (único script; ZakarFacingMode + ZakarCombatUtility
+    embutidos no mesmo ficheiro)
+  - Zakar_Anim_Controller.controller (reconstruído de zero)
+  - GUIA_SETUP_ZAKAR.txt (este ficheiro)
 
-   Idle → Walk → Idle
+APAGADO (não voltam — serão recriados de zero nos próximos passos):
+  - ZakarBossHealthBarUI.cs (+ componente na Core.unity)
+  - ZakarClone.prefab (clone/siege/telegraphs)
+  - Todos os scripts de ataques, fases, fadiga, telegraph e pattern do FSM antigo
 
-   - Segue o Player mantendo uma DISTÂNCIA MÉDIA (desiredDistance).
-   - Perto demais: recua para recuperar o espaço.
-   - Dentro da faixa de tolerância: fica parado.
-   - O Player parou? O Zakar também para (regra fixa).
-   - Facing retro 8/6/2 (igual ao Satanon e ao Player).
+--------------------------------------------------------------------------------
+2. COMPORTAMENTO DE LOCOMOÇÃO
+--------------------------------------------------------------------------------
+  - O Zakar segue SEMPRE o Player (é o Boss, não pode perder de vista).
+    Não há "perder interesse", não há porta de Player-parado.
+  - Zona de distanciamento (plano XZ):
+      longe  (> média + tolerância) -> aproxima-se do Player
+      perto  (< média - tolerância) -> recua
+      faixa  (dentro da tolerância) -> fica PARADO
+  - Se estiver muito longe (> fasterDistance), corre (Z_Walk_Faster_Velocity);
+    caso contrário, caminha (Z_Walk).
+  - Facing retro com o mesmo sistema do Satanon/Player:
+      Directions8 -> olha em 8 direções (N/NE/E/SE/S/SO/O/NO)
+      Directions6 -> nunca olha Norte/Sul (cone vertical ±45° mantém o facing)
+      Directions2 -> só Este/Oeste (SUPER RETRO)
+    O MOVIMENTO é sempre em 8 direções; o facing é que é filtrado.
+  - followPlayerAllSides ON  = move em todas as direções (360°).
+    followPlayerAllSides OFF = só avança/recua no eixo do facing (retrô restrito).
 
-Os ataques, fases, fadiga e cerco de clones serão reconstruídos
-nos próximos passos da campanha. Os componentes ZakarTelegraphDirector
-e ZakarCloneSiege continuam a existir no projeto, mas o controller
-ainda não os usa.
+--------------------------------------------------------------------------------
+3. ANIMATOR (Zakar_Anim_Controller) — 2 parâmetros, somente
+--------------------------------------------------------------------------------
+  Parâmetros:
+    Velocity  (Float)  — velocidade horizontal real em m/s (Rigidbody)
+    Walk      (Bool)   — true quando está a mover-se
 
+  Estados:
+    Z_Idle (default)  | clip Z_Idle
+    Z_Walk            | clip Z_Walk
+    Z_Walk_Faster_Velocity | clip corre
 
-===============================================================================
-  PARTE 1 — MONTAR O BOSS NA CENA
-===============================================================================
+  Transições:
+    Z_Idle -> Z_Walk        : Walk is true
+    Z_Walk -> Z_Idle        : Walk is false
+    Z_Walk -> Z_Walk_Faster : Velocity > 5   (Float Greater)
+    Z_Walk_Faster -> Z_Walk : Velocity < 4.5 (Float Less)
 
-O script principal e o ZakarBossController.
-Ele resolve sozinho o Rigidbody e o Animator (mesmo em filhos).
+  O script escreve Velocity em m/s reais (caminhar ~3.2, correr ~6.5) e o
+  Walk bool com guarda de existência (só escreve parâmetros que existem).
 
-PASSO 1 — GameObject do boss
-  1. Coloque o prefab do Zakar na cena (ou crie um GameObject vazio
-     com o modelo dele).
-  2. Garanta que ele tem:
-        - Rigidbody (a rotação é congelada pelo próprio controller)
-        - Collider
-        - Animator (pode estar num filho)
-  3. Adicione o componente: ZakarBossController
+--------------------------------------------------------------------------------
+4. SETUP NO INSPECTOR (ZakarBossController)
+--------------------------------------------------------------------------------
+  References:
+    Body       -> Rigidbody do Zakar (auto-resolvido se vazio)
+    Animator   -> Animator do Zakar (auto-resolvido em filhos se vazio)
+    Player Tag -> "Player"
 
+  Facing:
+    Facing Mode        -> Directions6 (padrão; igual Satanon)
+    Turn Speed         -> 540
 
-===============================================================================
-  PARTE 2 — CAMPOS DO ZAKARBOSSCONTROLLER (INSPECTOR)
-===============================================================================
+  Seguimento:
+    Follow Player All Sides -> ON
+    Desired Distance        -> 3.5  (distância média mantida)
+    Distance Tolerance      -> 0.6  (faixa parada: 2.9 .. 4.1)
+    Walk Speed              -> 3.2
+    Walk Faster Speed       -> 6.5
+    Faster Distance         -> 7    (> 7 corre)
 
-REFERÊNCIAS
-  - Body       -> auto-resolve no Awake (Rigidbody do boss).
-  - Animator   -> auto-resolve no Awake (primeiro Animator nos filhos).
-  - Player Tag -> "Player" (usado só se a resolução por PlayerBrain falhar).
+  Animator:
+    Walk Bool               -> Walk
+    Velocity Parameter Name -> Velocity
+    Velocity Write Epsilon  -> 0.01
 
-FACING (ROTAÇÃO RETRO 8/6/2)
-  - Facing Mode:
-      Directions8  -> todas as direções (Norte/Sul incluídos).
-      Directions6  -> Este, Oeste e diagonais; NUNCA olha N/S
-                      (cone vertical de ±45° mantém o último facing).
-                      [PADRÃO — igual ao Satanon e ao Player]
-      Directions2  -> SUPER RETRO: só Este/Oeste; movimento vertical
-                      mantém o facing.
-  - Turn Speed  -> velocidade de rotação (graus/segundo). Padrão 540.
+--------------------------------------------------------------------------------
+5. COMO TESTAR
+--------------------------------------------------------------------------------
+  1. Entra na Level_01 com o Zakar e o Player na cena.
+  2. Seleciona o Zakar: vê os GIZMOS AZUIS — 3 esferas concêntricas
+     (interna = recua, média = distância alvo, externa = começa a correr).
+  3. Aproxima-te do Zakar: ele recua para sair da faixa interna.
+  4. Afasta-te: ele caminha (Z_Walk) atrás de ti, SEMPRE.
+  5. Afasta-te mais de 7 m: ele corre (Z_Walk_Faster_Velocity).
+  6. Fica dentro da faixa azul: ele fica PARADO (Idle).
+  7. Na janela Animator, vê o float Velocity a variar (0 / ~3.2 / ~6.5)
+     e o bool Walk a ligar/desligar.
 
-SEGUIMENTO DO PLAYER
-  - Follow Player All Sides (PADRÃO ON):
-      ON  -> segue o Player em TODOS os lados (360°), respeitando
-             a distância média.
-      OFF -> estilo retrô restrito: só avança/recua no eixo do
-             facing; correções laterais não movem (o facing gira
-             primeiro e o passo seguinte resolve).
-  - Desired Distance   -> distância média que ele mantém (padrão 3.5 m).
-  - Distance Tolerance -> meia-largura da faixa parada (padrão 0.6 m).
-                         Longe: aproxima. Perto: recua. Dentro: parado.
-  - Walk Speed         -> velocidade andando (padrão 3.2).
-  - Walk Faster Speed  -> velocidade correndo (padrão 6.5).
-  - Faster Distance    -> acima desta distância ele corre (padrão 7 m).
+  NOTA: se a janela Animator der NullReferenceException (ParameterControllerView),
+  é cache obsoleta do editor depois de um git pull — fecha a janela Animator,
+  clica com o botão direito no .controller no Project e faz Reimport.
 
-ATIVAÇÃO
-  - Detection Radius    -> raio em que o boss entra em combate
-                           (dispara o evento OnEngage → barra de vida).
-  - Lose Interest Radius -> acima desta distância ele deixa de seguir
-                           (fica em Idle até o Player voltar).
-
-PLAYER PARADO → ZAKAR PARADO
-  - Player Stop Speed      -> abaixo desta velocidade (m/s) o Player
-                              considera-se parado (padrão 0.15).
-  - Player Speed Smoothing -> suavização da medição (padrão 0.15 s),
-                              evita soluços com micro-ajustes de input.
-
-VIDA
-  - Max Health -> padrão 600. Dano entra por IDamageable
-                  (a espada do Player chama TakeDamage).
-
-ANIMATOR (ligado ao Zakar_Anim_Controller)
-  - Walk Bool        = "Walk"       (true enquanto anda)
-  - Velocity Float   = "Velocity"   (velocidade horizontal REAL do Zakar
-                       em m/s — vai de 0 (parado) até à velocidade atual;
-                       é o que faz o blend do Z_Walk_Faster_Velocity.
-                       Mesma semântica do Satanon.)
-  - Walk_Faster Bool = "Walk_Faster" (OPCIONAL — só é escrito se ainda
-                       existir no controller)
-  - Hurt Trigger     = "Hurt"      (disparado ao levar dano)
-  - Death Trigger    = "Death"
-  Bools/params em falta no controller são ignorados com segurança
-  (o controller indexa os parâmetros reais no Awake).
-
-
-===============================================================================
-  PARTE 3 — BARRA DE VIDA (CORE)
-===============================================================================
-
-  - A barra (ZakarBossHealthBarUI) já está montada na cena Core
-    (ZakarBossBar). Ela liga-se ao ZakarBossController:
-        - OnEngage        -> mostra a barra quando a luta começa
-                             (Player entra no Detection Radius).
-        - OnHealthChanged -> atualiza o fill.
-        - OnDeath         -> fade-out.
-
-
-===============================================================================
-  PARTE 4 — TESTAR E AJUSTAR
-===============================================================================
-
-  - Selecione o boss e entre em Play: com ele selecionado aparecem
-    os gizmos de tuning:
-        amarelo  -> Detection Radius
-        azul     -> Desired Distance e faixa de tolerância
-        vermelho -> Lose Interest Radius
-  - Teste: ande com o Player -> o Zakar segue; pare -> o Zakar para;
-    chegue perto -> ele recua até recuperar a distância média.
-  - Facing: mude o Facing Mode no Inspector (8/6/2) e veja a diferença
-    na rotação do corpo.
+--------------------------------------------------------------------------------
+6. PRÓXIMOS PASSOS DA CAMPANHA (a definir um de cada vez)
+--------------------------------------------------------------------------------
+  Passo 2: vida/dano (IDamageable + IEnemyHealthUI)
+  Passo 3: barra de vida (recriar de zero)
+  Passo 4: primeiro ataque (sugerido DashStrike)
+  Passo 5: VFX e áudio
+================================================================================

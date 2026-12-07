@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -10,6 +9,261 @@ namespace MolimoByLulucaGameDev
         Directions8,
         Directions6,
         Directions2
+    }
+
+    /// <summary>
+    /// Boss Controller do Zakar — LOCOMOÇÃO (passo 1 da campanha).
+    /// FSM: Idle → Walk → Idle. O Zakar segue SEMPRE o Player (é o Boss,
+    /// não o pode perder de vista), mantendo uma distância média: longe
+    /// aproxima, perto demais recua, dentro da faixa fica parado.
+    /// Animator: só dois parâmetros — Velocity (Float, m/s reais) e Walk (Bool).
+    /// Facing retro 8/6/2. Os próximos passos acrescentarão ataques por cima.
+    /// </summary>
+    [DisallowMultipleComponent]
+    [AddComponentMenu("Molimo/Boss/Zakar Boss Controller")]
+    public class ZakarBossController : MonoBehaviour
+    {
+        // ---------------------------------------------------------------
+        // REFERÊNCIAS
+        // ---------------------------------------------------------------
+
+        [Header("=== referências ===")]
+        [Tooltip("Rigidbody do Zakar (auto-resolvido se vazio). O movimento é 100% por aqui.")]
+        [SerializeField] private Rigidbody body;
+        [SerializeField] private Animator animator;
+        [Tooltip("Tag do Player (usado só se a resolução por PlayerBrain falhar).")]
+        [SerializeField] private string playerTag = "Player";
+
+        [Header("=== facing (rotação retro 8/6/2, igual Satanon/Player) ===")]
+        [Tooltip("Directions8 = todas as direções (Norte/Sul incluídos); " +
+                 "Directions6 = Este, Oeste e diagonais (nunca olha para Norte/Sul); " +
+                 "Directions2 = SUPER RETRO, só Este/Oeste. O movimento continua sempre em 8 direções.")]
+        [SerializeField] private ZakarFacingMode facingMode = ZakarFacingMode.Directions6;
+        [Tooltip("Velocidade de rotação (graus/segundo).")]
+        [SerializeField] private float turnSpeed = 540f;
+
+        [Header("=== seguimento do Player (sempre) ===")]
+        [Tooltip("ON: o Zakar segue o Player em TODOS os lados (360°). OFF: só avança/recua no eixo do facing (estilo retrô restrito).")]
+        [SerializeField] private bool followPlayerAllSides = true;
+        [Tooltip("Distância média que o Zakar mantém do Player (plano XZ).")]
+        [SerializeField] private float desiredDistance = 3.5f;
+        [Tooltip("Tolerância em torno da distância média — dentro desta faixa o Zakar fica parado.")]
+        [SerializeField] private float distanceTolerance = 0.6f;
+        [Tooltip("Velocidade de caminhada (bool Walk a true, Velocity ~ este valor).")]
+        [SerializeField] private float walkSpeed = 3.2f;
+        [Tooltip("Velocidade quando está longe (clip Z_Walk_Faster_Velocity via float Velocity).")]
+        [SerializeField] private float walkFasterSpeed = 6.5f;
+        [Tooltip("Acima desta distância o Zakar corre em vez de andar.")]
+        [SerializeField] private float fasterDistance = 7f;
+
+        [Header("=== animator ===")]
+        [SerializeField] private string walkBool = "Walk";
+        [SerializeField] private string velocityParameterName = "Velocity";
+        [Tooltip("Variação mínima de Velocity para reescrever o parâmetro.")]
+        [SerializeField, Min(0f)] private float velocityWriteEpsilon = 0.01f;
+
+        // ---------------------------------------------------------------
+        // ESTADO INTERNO
+        // ---------------------------------------------------------------
+
+        private bool isWalking;
+
+        private Transform playerTarget;
+        private PlayerBrain playerBrain;
+        private float nextPlayerResolveTime;
+
+        private readonly HashSet<int> animatorParameterHashes = new HashSet<int>();
+        private int velocityHash;
+        private float lastSentVelocity;
+        private bool walkAnimOn;
+
+        // ---------------------------------------------------------------
+        // CICLO
+        // ---------------------------------------------------------------
+
+        private void Awake()
+        {
+            if (body == null) body = GetComponent<Rigidbody>();
+            if (animator == null) animator = GetComponentInChildren<Animator>();
+
+            // Rodopio: sem isto, colisões giram o corpo do boss.
+            if (body != null) body.freezeRotation = true;
+
+            // Índice dos parâmetros reais do controller — só escreve o que existir.
+            if (animator != null)
+            {
+                AnimatorControllerParameter[] parameters = animator.parameters;
+                for (int i = 0; i < parameters.Length; i++)
+                    animatorParameterHashes.Add(parameters[i].nameHash);
+                velocityHash = Animator.StringToHash(velocityParameterName);
+            }
+        }
+
+        private void Update()
+        {
+            ResolvePlayerThrottled();
+            if (!HasPlayer())
+            {
+                StopMotion();
+                UpdateWalkAnimation(false);
+                UpdateVelocityParameter();
+                return;
+            }
+
+            float distance = ZakarCombatUtility.FlatDistance(transform.position, playerTarget.position);
+
+            // Segue SEMPRE o Player: longe → aproxima; perto demais → recua;
+            // dentro da faixa da distância média → parado.
+            Vector3 moveDir = Vector3.zero;
+            if (distance > desiredDistance + distanceTolerance)
+                moveDir = ZakarCombatUtility.Flat(playerTarget.position - transform.position).normalized;
+            else if (distance < desiredDistance - distanceTolerance)
+                moveDir = -ZakarCombatUtility.Flat(playerTarget.position - transform.position).normalized;
+
+            if (moveDir.sqrMagnitude > 0.0001f && !followPlayerAllSides)
+                moveDir = ConstrainToFacingAxis(moveDir);
+
+            if (moveDir.sqrMagnitude > 0.0001f)
+            {
+                float speed = distance > fasterDistance ? walkFasterSpeed : walkSpeed;
+                ApplyMotion(moveDir, speed);
+                isWalking = true;
+            }
+            else
+            {
+                StopMotion();
+                isWalking = false;
+            }
+
+            FacePlayer();
+            UpdateWalkAnimation(isWalking);
+            UpdateVelocityParameter();
+        }
+
+        // ---------------------------------------------------------------
+        // MOVIMENTO / FACING
+        // ---------------------------------------------------------------
+
+        private void ApplyMotion(Vector3 direction, float speed)
+        {
+            Vector3 velocity = direction.normalized * speed;
+            if (body != null)
+                body.linearVelocity = new Vector3(velocity.x, body.linearVelocity.y, velocity.z);
+            else
+                transform.position += velocity * Time.deltaTime;
+        }
+
+        private void StopMotion()
+        {
+            if (body != null)
+                body.linearVelocity = new Vector3(0f, body.linearVelocity.y, 0f);
+        }
+
+        /// <summary>Modo retro restrito (followPlayerAllSides OFF): só avança/recua no eixo do facing;
+        /// correção puramente lateral não move — o facing gira e o passo seguinte resolve.</summary>
+        private Vector3 ConstrainToFacingAxis(Vector3 direction)
+        {
+            Vector3 facingAxis = ZakarCombatUtility.Flat(transform.forward).normalized;
+            float along = Vector3.Dot(direction, facingAxis);
+            if (Mathf.Abs(along) < 0.35f) return Vector3.zero;
+            return facingAxis * Mathf.Sign(along);
+        }
+
+        /// <summary>Encara o Player com o filtro retro do modo escolhido (8/6/2).</summary>
+        private void FacePlayer()
+        {
+            if (playerTarget == null) return;
+
+            Vector3 currentFacing = ZakarCombatUtility.Flat(transform.forward);
+            Vector3 desired = ZakarCombatUtility.SnapToFacing(playerTarget.position - transform.position, facingMode, currentFacing);
+            if (desired.sqrMagnitude < 0.0001f) return;
+
+            Quaternion target = Quaternion.LookRotation(desired);
+            if (Quaternion.Angle(transform.rotation, target) < 0.5f) return;
+
+            if (body != null && !body.isKinematic)
+                body.MoveRotation(Quaternion.RotateTowards(transform.rotation, target, turnSpeed * Time.deltaTime));
+            else
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, target, turnSpeed * Time.deltaTime);
+        }
+
+        // ---------------------------------------------------------------
+        // PLAYER
+        // ---------------------------------------------------------------
+
+        private void ResolvePlayerThrottled()
+        {
+            if (Time.time < nextPlayerResolveTime) return;
+            nextPlayerResolveTime = Time.time + 0.5f;
+
+            if (playerBrain != null && !playerBrain.gameObject.activeInHierarchy) playerBrain = null;
+            if (playerTarget != null && !playerTarget.gameObject.activeInHierarchy) playerTarget = null;
+
+            if (playerBrain == null && playerTarget != null)
+                playerBrain = playerTarget.GetComponentInParent<PlayerBrain>();
+            if (playerBrain == null)
+                playerBrain = FindAnyObjectByType<PlayerBrain>();
+            if (playerBrain != null && playerTarget == null)
+                playerTarget = playerBrain.transform;
+            if (playerTarget == null)
+            {
+                GameObject candidate = GameObject.FindGameObjectWithTag(playerTag);
+                if (candidate != null) playerTarget = candidate.transform;
+            }
+        }
+
+        private bool HasPlayer()
+        {
+            if (playerTarget == null || !playerTarget.gameObject.activeInHierarchy) return false;
+            if (playerBrain != null && !playerBrain.IsAlive) return false;
+            return true;
+        }
+
+        // ---------------------------------------------------------------
+        // ANIMATOR (Velocity Float + Walk Bool, somente)
+        // ---------------------------------------------------------------
+
+        private void UpdateWalkAnimation(bool moving)
+        {
+            if (animator == null) return;
+
+            int walkHash = Animator.StringToHash(walkBool);
+            if (animatorParameterHashes.Contains(walkHash) && walkAnimOn != moving)
+            {
+                walkAnimOn = moving;
+                animator.SetBool(walkHash, moving);
+            }
+        }
+
+        /// <summary>Float Velocity = velocidade horizontal real do Zakar em m/s
+        /// (mesma semântica do Satanon: lê o linearVelocity do Rigidbody no plano XZ).</summary>
+        private void UpdateVelocityParameter()
+        {
+            if (animator == null || !animatorParameterHashes.Contains(velocityHash)) return;
+
+            float speed = 0f;
+            if (body != null)
+            {
+                Vector3 v = body.linearVelocity;
+                speed = Mathf.Sqrt(v.x * v.x + v.z * v.z);
+            }
+
+            if (Mathf.Abs(speed - lastSentVelocity) <= velocityWriteEpsilon) return;
+            animator.SetFloat(velocityHash, speed);
+            lastSentVelocity = speed;
+        }
+
+        // ---------------------------------------------------------------
+        // GIZMOS (tuning no editor)
+        // ---------------------------------------------------------------
+
+        private void OnDrawGizmosSelected()
+        {
+            Gizmos.color = new Color(0.3f, 0.8f, 1f, 0.6f);
+            Gizmos.DrawWireSphere(transform.position, desiredDistance);
+            Gizmos.DrawWireSphere(transform.position, desiredDistance - distanceTolerance);
+            Gizmos.DrawWireSphere(transform.position, desiredDistance + distanceTolerance);
+        }
     }
 
     /// <summary>Utilitários de combate do Zakar — embutidos no controlador (o boss é autossuficiente).</summary>
@@ -111,445 +365,6 @@ namespace MolimoByLulucaGameDev
                 }
             }
             return bestVector;
-        }
-    }
-
-    /// <summary>
-    /// Boss Controller do Zakar — RESET da campanha de refinamento passo a passo.
-    /// Passo atual: LOCOMOÇÃO (Idle → Walk). O Zakar segue o Player mantendo uma
-    /// distância média (para quando chega à faixa, recua se o Player aperta),
-    /// pára sempre que o Player pára, e o facing usa a rotação retro 8/6/2
-    /// (mesma semântica do Satanon e do Player). Dano/vida via IDamageable +
-    /// IEnemyHealthUI — os ataques serão reconstruídos nos próximos passos.
-    /// </summary>
-    [DisallowMultipleComponent]
-    [AddComponentMenu("Molimo/Boss/Zakar Boss Controller")]
-    public class ZakarBossController : MonoBehaviour, IDamageable, IEnemyHealthUI
-    {
-        public enum ZakarState { Idle, Walk, Die }
-
-        // ---------------------------------------------------------------
-        // REFERÊNCIAS
-        // ---------------------------------------------------------------
-
-        [Header("=== referências ===")]
-        [Tooltip("Rigidbody do Zakar (auto-resolvido se vazio). O movimento é 100% por aqui.")]
-        [SerializeField] private Rigidbody body;
-        [SerializeField] private Animator animator;
-        [Tooltip("Tag do Player (usado só se a resolução por PlayerBrain falhar).")]
-        [SerializeField] private string playerTag = "Player";
-
-        [Header("=== facing (rotação retro 8/6/2, igual Satanon/Player) ===")]
-        [Tooltip("Directions8 = todas as direções (Norte/Sul incluídos); " +
-                 "Directions6 = Este, Oeste e diagonais (nunca olha para Norte/Sul); " +
-                 "Directions2 = SUPER RETRO, só Este/Oeste. O movimento continua sempre em 8 direções.")]
-        [SerializeField] private ZakarFacingMode facingMode = ZakarFacingMode.Directions6;
-        [Tooltip("Velocidade de rotação (graus/segundo).")]
-        [SerializeField] private float turnSpeed = 540f;
-
-        [Header("=== seguimento do Player ===")]
-        [Tooltip("ON: o Zakar segue o Player em TODOS os lados (360°). OFF: só avança/recua no eixo do facing (estilo retrô restrito).")]
-        [SerializeField] private bool followPlayerAllSides = true;
-        [Tooltip("Distância média que o Zakar mantém do Player (plano XZ).")]
-        [SerializeField] private float desiredDistance = 3.5f;
-        [Tooltip("Tolerância em torno da distância média — dentro desta faixa o Zakar fica parado.")]
-        [SerializeField] private float distanceTolerance = 0.6f;
-        [Tooltip("Velocidade de caminhada (bool Walk).")]
-        [SerializeField] private float walkSpeed = 3.2f;
-        [Tooltip("Velocidade quando está longe (bool Walk_Faster — clip Z_Walk_Faster_Velocity).")]
-        [SerializeField] private float walkFasterSpeed = 6.5f;
-        [Tooltip("Acima desta distância o Zakar corre (Walk_Faster) em vez de andar.")]
-        [SerializeField] private float fasterDistance = 7f;
-
-        [Header("=== ativação ===")]
-        [Tooltip("Raio de ativação do boss (entra em combate).")]
-        [SerializeField] private float detectionRadius = 14f;
-        [Tooltip("Acima desta distância o Zakar deixa de seguir (fica em Idle até o Player voltar).")]
-        [SerializeField] private float loseInterestRadius = 26f;
-
-        [Header("=== Player parado → Zakar parado ===")]
-        [Tooltip("O Zakar só anda quando o Player anda. Abaixo desta velocidade (m/s) o Player considera-se parado.")]
-        [SerializeField] private float playerStopSpeed = 0.15f;
-        [Tooltip("Suavização da velocidade medida do Player (segundos) — evita soluços com micro-ajustes de input.")]
-        [SerializeField] private float playerSpeedSmoothing = 0.15f;
-
-        [Header("=== vida ===")]
-        [SerializeField] private float maxHealth = 600f;
-
-        [Header("=== animator (ligado ao Zakar_Anim_Controller) ===")]
-        [SerializeField] private string walkBool = "Walk";
-        [Tooltip("Bool opcional: só é escrito se existir no controller (a versão nova usa o float Velocity).")]
-        [SerializeField] private string walkFasterBool = "Walk_Faster";
-        [Tooltip("Float: velocidade horizontal real do Zakar em m/s (mesma semântica do Satanon — clip Z_Walk_Faster_Velocity e blend por Velocity).")]
-        [SerializeField] private string velocityParameterName = "Velocity";
-        [Tooltip("Variação mínima de Velocity para reescrever o parâmetro.")]
-        [SerializeField, Min(0f)] private float velocityWriteEpsilon = 0.01f;
-        [SerializeField] private string hurtTrigger = "Hurt";
-        [SerializeField] private string deathTrigger = "Death";
-
-        // ---------------------------------------------------------------
-        // ESTADO INTERNO
-        // ---------------------------------------------------------------
-
-        private ZakarState state = ZakarState.Idle;
-        private bool isDead;
-        private float currentHealth;
-
-        private Transform playerTarget;
-        private PlayerBrain playerBrain;
-        private float nextPlayerResolveTime;
-
-        private Vector3 lastPlayerPosition;
-        private bool hasLastPlayerPosition;
-        private float smoothedPlayerSpeed;
-
-        private readonly HashSet<int> animatorParameterHashes = new HashSet<int>();
-        private int velocityHash;
-        private float lastSentVelocity;
-        private bool walkAnimOn;
-        private bool fasterAnimOn;
-        private bool engaged;
-
-        // ---------------------------------------------------------------
-        // API pública (UI / debug — mesmo padrão de SatanoController)
-        // ---------------------------------------------------------------
-
-        public ZakarState CurrentState => state;
-        public float CurrentHealth => currentHealth;
-        public float MaxHealth => maxHealth;
-        public bool IsAlive => !isDead && currentHealth > 0f;
-
-        public event Action<float, float> OnHealthChanged;
-        public event Action OnDeath;
-
-        /// <summary>Disparado quando a batalha começa (sai de Idle) — usado pela barra de boss em screen-space.</summary>
-        public event Action OnEngage;
-
-        // ---------------------------------------------------------------
-        // CICLO
-        // ---------------------------------------------------------------
-
-        private void Awake()
-        {
-            if (body == null) body = GetComponent<Rigidbody>();
-            if (animator == null) animator = GetComponentInChildren<Animator>();
-
-            // Rodopio: sem isto, colisões giram o corpo do boss.
-            if (body != null) body.freezeRotation = true;
-
-            // Índice dos parâmetros reais do controller — TryTrigger ignora os que não existem.
-            if (animator != null)
-            {
-                AnimatorControllerParameter[] parameters = animator.parameters;
-                for (int i = 0; i < parameters.Length; i++)
-                    animatorParameterHashes.Add(parameters[i].nameHash);
-                velocityHash = Animator.StringToHash(velocityParameterName);
-            }
-
-            currentHealth = maxHealth;
-        }
-
-        private void Update()
-        {
-            if (isDead) return;
-
-            ResolvePlayerThrottled();
-            if (!HasPlayer())
-            {
-                state = ZakarState.Idle;
-                StopMotion();
-                UpdateLocomotionAnimation(false, false);
-                UpdateVelocityParameter();
-                return;
-            }
-
-            TrackPlayerSpeed();
-            float distance = FlatDistanceToPlayer();
-            bool playerMoving = smoothedPlayerSpeed > playerStopSpeed;
-
-            if (!engaged && distance <= detectionRadius)
-                Engage();
-
-            Vector3 moveDir = Vector3.zero;
-            float speed = 0f;
-
-            if (engaged && playerMoving && distance <= loseInterestRadius)
-            {
-                // Segue o Player em todos os lados, respeitando a distância média:
-                // longe → aproxima; perto demais → recua; dentro da faixa → parado.
-                Vector3 toPlayer = ZakarCombatUtility.Flat(playerTarget.position - transform.position).normalized;
-
-                if (distance > desiredDistance + distanceTolerance)
-                    moveDir = toPlayer;
-                else if (distance < desiredDistance - distanceTolerance)
-                    moveDir = -toPlayer;
-
-                if (moveDir.sqrMagnitude > 0.0001f && !followPlayerAllSides)
-                    moveDir = ConstrainToFacingAxis(moveDir);
-
-                if (moveDir.sqrMagnitude > 0.0001f)
-                {
-                    speed = distance > fasterDistance ? walkFasterSpeed : walkSpeed;
-                    state = ZakarState.Walk;
-                }
-            }
-
-            if (moveDir.sqrMagnitude < 0.0001f)
-            {
-                // Player parou, distância respeitada ou fora de interesse → Zakar para.
-                state = ZakarState.Idle;
-                StopMotion();
-            }
-            else
-            {
-                ApplyMotion(moveDir, speed);
-            }
-
-            FacePlayer();
-            UpdateLocomotionAnimation(state == ZakarState.Walk, state == ZakarState.Walk && distance > fasterDistance);
-            UpdateVelocityParameter();
-        }
-
-        private void Engage()
-        {
-            engaged = true;
-            state = ZakarState.Idle;
-            OnEngage?.Invoke();
-        }
-
-        // ---------------------------------------------------------------
-        // MOVIMENTO / FACING
-        // ---------------------------------------------------------------
-
-        private void ApplyMotion(Vector3 direction, float speed)
-        {
-            Vector3 velocity = direction.normalized * speed;
-            if (body != null)
-                body.linearVelocity = new Vector3(velocity.x, body.linearVelocity.y, velocity.z);
-            else
-                transform.position += velocity * Time.deltaTime;
-        }
-
-        private void StopMotion()
-        {
-            if (body != null)
-                body.linearVelocity = new Vector3(0f, body.linearVelocity.y, 0f);
-        }
-
-        /// <summary>Modo retro restrito (followPlayerAllSides OFF): só avança/recua no eixo do facing;
-        /// correção puramente lateral não move — o facing gira e o passo seguinte resolve.</summary>
-        private Vector3 ConstrainToFacingAxis(Vector3 direction)
-        {
-            Vector3 facingAxis = ZakarCombatUtility.Flat(transform.forward).normalized;
-            float along = Vector3.Dot(direction, facingAxis);
-            if (Mathf.Abs(along) < 0.35f) return Vector3.zero;
-            return facingAxis * Mathf.Sign(along);
-        }
-
-        /// <summary>Encara o Player com o filtro retro do modo escolhido (8/6/2).</summary>
-        private void FacePlayer()
-        {
-            if (playerTarget == null) return;
-
-            Vector3 currentFacing = ZakarCombatUtility.Flat(transform.forward);
-            Vector3 desired = ZakarCombatUtility.SnapToFacing(playerTarget.position - transform.position, facingMode, currentFacing);
-            if (desired.sqrMagnitude < 0.0001f) return;
-
-            Quaternion target = Quaternion.LookRotation(desired);
-            if (Quaternion.Angle(transform.rotation, target) < 0.5f) return;
-
-            if (body != null && !body.isKinematic)
-                body.MoveRotation(Quaternion.RotateTowards(transform.rotation, target, turnSpeed * Time.deltaTime));
-            else
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, target, turnSpeed * Time.deltaTime);
-        }
-
-        // ---------------------------------------------------------------
-        // VELOCIDADE DO PLAYER (para quando ele para)
-        // ---------------------------------------------------------------
-
-        private void TrackPlayerSpeed()
-        {
-            if (playerTarget == null) return;
-
-            if (!hasLastPlayerPosition)
-            {
-                lastPlayerPosition = playerTarget.position;
-                hasLastPlayerPosition = true;
-                return;
-            }
-
-            float dt = Time.deltaTime;
-            if (dt <= 0f) return;
-
-            float instant = ZakarCombatUtility.FlatDistance(playerTarget.position, lastPlayerPosition) / dt;
-            smoothedPlayerSpeed = Mathf.Lerp(smoothedPlayerSpeed, instant,
-                1f - Mathf.Exp(-dt / Mathf.Max(0.01f, playerSpeedSmoothing)));
-
-            lastPlayerPosition = playerTarget.position;
-        }
-
-        // ---------------------------------------------------------------
-        // DANO / MORTE (IDamageable + IEnemyHealthUI)
-        // ---------------------------------------------------------------
-
-        public void TakeDamage(float amount, float knockbackDistance = -1f)
-        {
-            if (isDead || amount <= 0f) return;
-
-            currentHealth = Mathf.Max(0f, currentHealth - amount);
-            OnHealthChanged?.Invoke(currentHealth, maxHealth);
-            TryTrigger(hurtTrigger);
-
-            if (currentHealth <= 0f)
-                Die();
-        }
-
-        private void Die()
-        {
-            isDead = true;
-            state = ZakarState.Die;
-
-            if (body != null)
-            {
-                body.linearVelocity = Vector3.zero;
-                body.isKinematic = true;
-            }
-
-            // Congela a locomoção ao morrer — sem isto o clip Z_Walk continua no Animator.
-            walkAnimOn = false;
-            fasterAnimOn = false;
-            if (animator != null)
-            {
-                animator.SetBool(walkBool, false);
-                animator.SetBool(walkFasterBool, false);
-                if (animatorParameterHashes.Contains(velocityHash))
-                    animator.SetFloat(velocityHash, 0f);
-                lastSentVelocity = 0f;
-            }
-
-            TryTrigger(deathTrigger);
-            OnDeath?.Invoke();
-        }
-
-        // ---------------------------------------------------------------
-        // PLAYER (mesma resolução robusta dos outros inimigos)
-        // ---------------------------------------------------------------
-
-        private void ResolvePlayerThrottled()
-        {
-            if (Time.time < nextPlayerResolveTime) return;
-            nextPlayerResolveTime = Time.time + 0.5f;
-
-            // Referência obsoleta (player desativado) → limpar e re-resolver.
-            if (playerBrain != null && !playerBrain.gameObject.activeInHierarchy) playerBrain = null;
-            if (playerTarget != null && !playerTarget.gameObject.activeInHierarchy) playerTarget = null;
-
-            if (playerBrain == null && playerTarget != null)
-                playerBrain = playerTarget.GetComponentInParent<PlayerBrain>();
-            if (playerBrain == null)
-                playerBrain = FindAnyObjectByType<PlayerBrain>();
-            if (playerBrain != null && playerTarget == null)
-                playerTarget = playerBrain.transform;
-            if (playerTarget == null)
-            {
-                GameObject candidate = GameObject.FindGameObjectWithTag(playerTag);
-                if (candidate != null) playerTarget = candidate.transform;
-            }
-
-            if (playerTarget != null && hasLastPlayerPosition &&
-                ZakarCombatUtility.FlatDistance(lastPlayerPosition, playerTarget.position) > 50f)
-            {
-                // Teletransporte do player → reiniciar a medição de velocidade.
-                hasLastPlayerPosition = false;
-                smoothedPlayerSpeed = 0f;
-            }
-        }
-
-        private bool HasPlayer()
-        {
-            if (playerTarget == null || !playerTarget.gameObject.activeInHierarchy) return false;
-            if (playerBrain != null && !playerBrain.IsAlive) return false;
-            return true;
-        }
-
-        private float FlatDistanceToPlayer()
-        {
-            return playerTarget != null
-                ? ZakarCombatUtility.FlatDistance(transform.position, playerTarget.position)
-                : Mathf.Infinity;
-        }
-
-        // ---------------------------------------------------------------
-        // ANIMATOR
-        // ---------------------------------------------------------------
-
-        /// <summary>
-        /// Locomoção no controller: Walk liga o bool Walk; longe liga também
-        /// Walk_Faster (clip Z_Walk_Faster_Velocity); parado volta ao Z_Idle.
-        /// </summary>
-        private void UpdateLocomotionAnimation(bool moving, bool faster)
-        {
-            if (animator == null) return;
-
-            int walkHash = Animator.StringToHash(walkBool);
-            if (animatorParameterHashes.Contains(walkHash) && walkAnimOn != moving)
-            {
-                walkAnimOn = moving;
-                animator.SetBool(walkHash, moving);
-            }
-
-            // Bools opcionais: só escritos se existirem no controller.
-            int fasterHash = Animator.StringToHash(walkFasterBool);
-            if (animatorParameterHashes.Contains(fasterHash) && fasterAnimOn != faster)
-            {
-                fasterAnimOn = faster;
-                animator.SetBool(fasterHash, faster);
-            }
-        }
-
-        /// <summary>Float Velocity = velocidade horizontal real do Zakar em m/s
-        /// (mesma semântica do Satanon: lê o linearVelocity do Rigidbody no plano XZ).</summary>
-        private void UpdateVelocityParameter()
-        {
-            if (animator == null || !animatorParameterHashes.Contains(velocityHash)) return;
-
-            float speed = 0f;
-            if (body != null)
-            {
-                Vector3 v = body.linearVelocity;
-                speed = Mathf.Sqrt(v.x * v.x + v.z * v.z);
-            }
-
-            if (Mathf.Abs(speed - lastSentVelocity) <= velocityWriteEpsilon) return;
-            animator.SetFloat(velocityHash, speed);
-            lastSentVelocity = speed;
-        }
-
-        private void TryTrigger(string trigger)
-        {
-            if (animator == null || string.IsNullOrEmpty(trigger)) return;
-            int hash = Animator.StringToHash(trigger);
-            if (!animatorParameterHashes.Contains(hash)) return;
-            animator.SetTrigger(hash);
-        }
-
-        // ---------------------------------------------------------------
-        // GIZMOS (tuning no editor)
-        // ---------------------------------------------------------------
-
-        private void OnDrawGizmosSelected()
-        {
-            Gizmos.color = new Color(1f, 0.9f, 0.2f, 0.8f);
-            Gizmos.DrawWireSphere(transform.position, detectionRadius);
-
-            Gizmos.color = new Color(0.3f, 0.8f, 1f, 0.5f);
-            Gizmos.DrawWireSphere(transform.position, desiredDistance);
-            Gizmos.DrawWireSphere(transform.position, desiredDistance - distanceTolerance);
-            Gizmos.DrawWireSphere(transform.position, desiredDistance + distanceTolerance);
-
-            Gizmos.color = new Color(1f, 0.3f, 0.3f, 0.4f);
-            Gizmos.DrawWireSphere(transform.position, loseInterestRadius);
         }
     }
 }
