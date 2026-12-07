@@ -127,9 +127,33 @@ APAGADO (não voltam — serão recriados de zero nos próximos passos):
     - Fill via Image Filled do Fill (fillAmount = vida/max)
 
 --------------------------------------------------------------------------------
-7. PRÓXIMOS PASSOS DA CAMPANHA (a definir um de cada vez)
+7. SONS (PASSO 3 — FEITO)
 --------------------------------------------------------------------------------
-  Passo 3: clips/estados Hurt e Death no Animator (triggers já prontos)
+  Padrão do Satanon: SoundData (Scripts/Core/Audio) + AudioSource 3D
+  auto-criada no corpo do Zakar (playOnAwake off).
+    Hit Impact Sounds -> impacto do golpe no CORPO (cada TakeDamage)
+    Hurt Voice Sounds -> VOZ de dor do Zakar (cada TakeDamage)
+    Command Voice Sounds -> VOZ do comando aos capangas
+  Preencher os arrays (Element +) com assets SoundData no Inspector.
+
+--------------------------------------------------------------------------------
+8. COMANDO DOS CAPANGAS (PASSO 3 — FEITO)
+--------------------------------------------------------------------------------
+  Recuperado do script antigo, em versão leve:
+    - Ao engajar (Player sai do círculo), SE houver capangas atribuídos
+      (Minion Objects) e a fase ainda não ocorreu:
+        * dispara o TRIGGER "Command" no Animator
+        * toca a VOZ do comando (Command Voice Sounds)
+        * ativa os capangas pré-desativados (Activate Minions On Command)
+        * o Zakar fica PARADO, virado para o Player
+    - Entra em ação (persegue) só quando TODOS os capangas caírem
+      (IDamageable.IsAlive; sem IDamageable, conta como vivo enquanto ativo).
+    - Sem capangas atribuídos, a fase é ignorada (locomução normal).
+    - Enable Command Phase OFF desliga a fase completamente.
+
+--------------------------------------------------------------------------------
+9. PRÓXIMOS PASSOS DA CAMPANHA (a definir um de cada vez)
+--------------------------------------------------------------------------------
   Passo 4: primeiro ataque (sugerido DashStrike)
-  Passo 5: VFX e áudio
+  Passo 5: VFX e áudio de ataques
 ================================================================================
