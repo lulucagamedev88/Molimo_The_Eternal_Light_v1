@@ -130,17 +130,13 @@ namespace MolimoByLulucaGameDev
         [Tooltip("if active, o Attack com o Sprint a ser mantido (Sprint + Attack) lança o Player em dash sobre o inimigo vivo mais próximo dentro do perímetro (dashTargetingRadius). Sem inimigo no perímetro, dá dash na direção em que corre. O Attack sozinho é sempre o golpe normal.")]
         [SerializeField] private bool enableDashAttack = true;
 
-        [Tooltip("valor do dano aplicado ao inimigo atingido pelo dash.")]
+        [Tooltip("valor do dano que a espada dá durante o dash (aplicado via WeaponHitBox com SetCustomDamage; reposto no fim do dash).")]
         [Min(0f)]
         [SerializeField] private float dashAttackDamage = 15f;
 
         [Tooltip("rapidez (m/s) do dash.")]
         [Min(0.1f)]
         [SerializeField] private float dashSpeed = 14f;
-
-        [Tooltip("raio (m) de contacto à volta do Player durante o dash: o primeiro inimigo vivo que entrar é atingido e o dash termina.")]
-        [Min(0f)]
-        [SerializeField] private float dashContactRadius = 1.2f;
 
         [Tooltip("duração máxima (s) do dash antes de abortar (failsafe).")]
         [Min(0.05f)]
@@ -940,6 +936,10 @@ namespace MolimoByLulucaGameDev
 
             playerHaptics?.PlayDashAttack(dashMaxDuration);
 
+            // O dano do dash sai pela hitbox da espada (a animação abre a janela com
+            // EnableWeaponHitBox); aqui só se define o valor, reposto no fim do dash.
+            weaponHitBox?.SetCustomDamage(dashAttackDamage);
+
             return true;
         }
 
@@ -957,16 +957,9 @@ namespace MolimoByLulucaGameDev
                 return;
             }
 
-            Collider hit = FindDashContact();
-            if (hit != null)
-            {
-                LandDashAttack(hit);
-                return;
-            }
-
             if (!IsGroundAhead(dashDirection))
             {
-                EndDashAttack(landed: false);
+                EndDashAttack();
                 return;
             }
 
@@ -977,44 +970,7 @@ namespace MolimoByLulucaGameDev
                 dashDirection.z * dashSpeed);
         }
 
-        private Collider FindDashContact()
-        {
-            int count = Physics.OverlapSphereNonAlloc(transform.position, dashContactRadius, targetScanBuffer, enemyLayer);
-
-            for (int i = 0; i < count; i++)
-            {
-                Collider col = targetScanBuffer[i];
-                if (col != null && IsTargetAlive(col)) return col;
-            }
-
-            return null;
-        }
-
-        private void LandDashAttack(Collider hit)
-        {
-            if (rb != null && !rb.isKinematic)
-            {
-                float verticalVelocity = rb.linearVelocity.y;
-                rb.linearVelocity = new Vector3(0f, verticalVelocity, 0f);
-            }
-
-            IDamageable damageable = hit != null
-                ? hit.GetComponentInParent<IDamageable>()
-                : null;
-
-            bool targetWasAlive = damageable != null && damageable.CurrentHealth > 0f;
-
-            EndDashAttack(landed: true);
-
-            if (targetWasAlive)
-                damageable.TakeDamage(dashAttackDamage);
-
-            if (isAttacking || IsBlocking) return;
-
-            EnterStage(AttackStage.Attack1, faceTarget: false);
-        }
-
-        private void EndDashAttack(bool landed)
+        private void EndDashAttack()
         {
             bool ownedLock = dashOwnedMovementLock;
 
@@ -1025,29 +981,26 @@ namespace MolimoByLulucaGameDev
 
             movement?.SetDashAttacking(false);
             playerVFX?.StopDashAttackVFX();
-
-            if (landed) playerHaptics?.PlayDashAttackLanding();
+            weaponHitBox?.DisableHit();
             playerHaptics?.StopDashAttack();
 
-            // Devolve o Animator a um estado limpo: se o dash não aterrOU no golpe,
-            // volta ao Locomotion; se aterrou, o EnterStage(Attack1) logo a seguir
-            // volta a ativar IsAttacking e dispara o trigger do golpe.
+            // Devolve o Animator a um estado limpo: o dash livre termina sempre no Locomotion.
             if (animator != null)
             {
                 if (hasIsAttackingParameter) animator.SetBool(isAttackingParameterHash, false);
                 ResetAttackTriggers();
 
-                if (!landed && combatAllowed && animator.HasState(0, locomotionStateHash))
+                if (combatAllowed && animator.HasState(0, locomotionStateHash))
                     animator.CrossFadeInFixedTime(locomotionStateHash, 0.1f);
             }
 
-            if (ownedLock && !landed && !isAttacking && !IsBlocking)
+            if (ownedLock && !isAttacking && !IsBlocking)
                 brain?.SetMovementInputLocked(false);
         }
 
         public void CancelDashAttack()
         {
-            if (isDashAttackActive) EndDashAttack(landed: false);
+            if (isDashAttackActive) EndDashAttack();
         }
 
         private void HandleAttackInput()
@@ -1189,7 +1142,7 @@ namespace MolimoByLulucaGameDev
 
         private void ResetAttackState()
         {
-            if (isDashAttackActive) EndDashAttack(landed: false);
+            if (isDashAttackActive) EndDashAttack();
 
             isAttacking = false;
             currentStage = AttackStage.None;
@@ -1285,9 +1238,6 @@ namespace MolimoByLulucaGameDev
 
             if (enableDashAttack)
             {
-                Gizmos.color = Color.yellow;
-                Gizmos.DrawWireSphere(transform.position, dashContactRadius);
-
                 Gizmos.color = Color.cyan;
                 Gizmos.DrawWireSphere(transform.position, dashTargetingRadius);
             }
