@@ -1,7 +1,5 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
-%YAML 1.1
-%TAG !u! tag:unity3d.com,2011:
 --- !u!29 &1
 OcclusionCullingSettings:
   m_ObjectHideFlags: 0
@@ -51445,7 +51443,7 @@ MonoBehaviour:
   skidReleaseConfirmDelay: 0.1
   ghostTrail: {fileID: 976523153}
   rotationSpeed: 1500
-  facingMode: 2
+  facingMode: 0
   walkThreshold: 0.1
   runThreshold: 0.6
   jumpHeight: 1.5

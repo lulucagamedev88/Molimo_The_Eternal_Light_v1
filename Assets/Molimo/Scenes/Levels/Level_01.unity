@@ -29891,8 +29891,7 @@ MonoBehaviour:
   facingMode: 1
   turnSpeed: 540
   followPlayerAllSides: 1
-  desiredDistance: 3.5
-  distanceTolerance: 0.6
+  desiredDistance: 7
   walkSpeed: 3.2
   walkFasterSpeed: 6.5
   fasterDistance: 7
@@ -29907,7 +29906,7 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1444086805}
   serializedVersion: 5
-  m_Mass: 1
+  m_Mass: 20
   m_LinearDamping: 0
   m_AngularDamping: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}
