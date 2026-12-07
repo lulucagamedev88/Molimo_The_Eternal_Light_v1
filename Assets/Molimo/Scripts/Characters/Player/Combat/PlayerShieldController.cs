@@ -187,8 +187,7 @@ namespace MolimoByLulucaGameDev
             if (!hasShield) return;
             if (combat == null || !combat.CanStartBlock) return;
 
-            // O block substitui o ataque/dash em curso (comportamento original).
-            combat.CancelDashAttack();
+            // O block substitui o ataque em curso (comportamento original).
             combat.CancelAttack();
 
             StartBlock();
