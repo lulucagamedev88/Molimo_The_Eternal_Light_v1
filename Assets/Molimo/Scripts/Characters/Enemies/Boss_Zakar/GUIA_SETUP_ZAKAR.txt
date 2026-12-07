@@ -110,10 +110,26 @@ APAGADO (não voltam — serão recriados de zero nos próximos passos):
   clica com o botão direito no .controller no Project e faz Reimport.
 
 --------------------------------------------------------------------------------
-6. PRÓXIMOS PASSOS DA CAMPANHA (a definir um de cada vez)
+6. VIDA / DANO (PASSO 2 — FEITO)
 --------------------------------------------------------------------------------
-  Passo 2: vida/dano (IDamageable + IEnemyHealthUI)
-  Passo 3: barra de vida (recriar de zero)
+  O ZakarBossController agora implementa IDamageable + IEnemyHealthUI:
+    - Max Health (default 500) — ajustável no Inspector
+    - Dano entra pelo EnemyWeaponHitbox do Player (IDamageable.TakeDamage)
+    - Ao ser atingido: dispara o TRIGGER "Hurt" no Animator
+    - Ao morrer: dispara o TRIGGER "Death", para a locomoção e emite OnDeath
+  Parâmetros do Animator: Velocity (Float), Walk (Bool), Hurt (Trigger),
+  Death (Trigger). FALTA: criar os estados/transições Hurt e Death quando
+  houver os clips (os triggers já estão prontos no controller).
+
+  BARRA DE VIDA (Core): ZakarBossBar tem o componente ZakarBossHealthBarUI:
+    - Fade IN quando o Player entra no perímetro (Bar Show Radius = 12)
+    - Fade OUT quando o Zakar morre (e quando o Player sai do perímetro)
+    - Fill via Image Filled do Fill (fillAmount = vida/max)
+
+--------------------------------------------------------------------------------
+7. PRÓXIMOS PASSOS DA CAMPANHA (a definir um de cada vez)
+--------------------------------------------------------------------------------
+  Passo 3: clips/estados Hurt e Death no Animator (triggers já prontos)
   Passo 4: primeiro ataque (sugerido DashStrike)
   Passo 5: VFX e áudio
 ================================================================================
