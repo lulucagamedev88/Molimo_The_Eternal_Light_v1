@@ -72,6 +72,26 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Nome do Trigger no Animator quando o Zakar morre.")]
         [SerializeField] private string deathTriggerName = "Death";
 
+        [Header("=== sons (padrão Satanon: SoundData + AudioSource 3D) ===")]
+        [Tooltip("AudioSource do Zakar. Se vazio, é adicionado automaticamente (3D, playOnAwake off).")]
+        [SerializeField] private AudioSource audioSource;
+        [Tooltip("Impacto do golpe no CORPO do Zakar — tocado em cada TakeDamage.")]
+        [SerializeField] private SoundData[] hitImpactSounds = new SoundData[0];
+        [Tooltip("VOZ de dor do Zakar — tocada em cada TakeDamage, junto do impacto.")]
+        [SerializeField] private SoundData[] hurtVoiceSounds = new SoundData[0];
+        [Tooltip("VOZ do COMANDO aos capangas — tocada no momento em que ordena o ataque.")]
+        [SerializeField] private SoundData[] commandVoiceSounds = new SoundData[0];
+
+        [Header("=== comando dos capangas (voz Command) ===")]
+        [Tooltip("ON: ao engajar, o Zakar ordena os capangas (voz Command) e AGUARDA parado enquanto eles atacam; entra em ação só quando todos caírem. Sem capangas atribuídos, a fase é ignorada.")]
+        [SerializeField] private bool enableCommandPhase = true;
+        [Tooltip("Capangas do Zakar (Array +). Podem estar pré-desativados na cena.")]
+        [SerializeField] private GameObject[] minionObjects = new GameObject[0];
+        [Tooltip("Se ON, ativa os GameObjects dos capangas no momento da ordem.")]
+        [SerializeField] private bool activateMinionsOnCommand = true;
+        [Tooltip("Nome do Trigger no Animator para o gesto de comando.")]
+        [SerializeField] private string commandTriggerName = "Command";
+
         [Header("=== animator ===")]
         [SerializeField] private string walkBool = "Walk";
         [SerializeField] private string velocityParameterName = "Velocity";
@@ -87,6 +107,17 @@ namespace MolimoByLulucaGameDev
         // Vida (passo 2 da campanha).
         private float currentHealth;
         private bool isDead;
+
+        // Comando dos capangas.
+        private class MinionEntry
+        {
+            public GameObject go;
+            public IDamageable health;
+        }
+
+        private List<MinionEntry> minionRoster;
+        private bool commandOrdered;
+        private int commandTriggerHash;
 
         // Suavização temporal: janela de arranque/paragem + direção contínua.
         private bool motionEngaged;
@@ -132,9 +163,24 @@ namespace MolimoByLulucaGameDev
                 velocityHash = Animator.StringToHash(velocityParameterName);
                 hurtTriggerHash = Animator.StringToHash(hurtTriggerName);
                 deathTriggerHash = Animator.StringToHash(deathTriggerName);
+                commandTriggerHash = Animator.StringToHash(commandTriggerName);
             }
 
             currentHealth = maxHealth;
+            EnsureAudioSource();
+        }
+
+        // AudioSource 3D, playOnAwake off — mesmo padrão do Satanon.
+        private void EnsureAudioSource()
+        {
+            if (audioSource != null) return;
+            audioSource = GetComponent<AudioSource>();
+            if (audioSource == null)
+            {
+                audioSource = gameObject.AddComponent<AudioSource>();
+                audioSource.playOnAwake = false;
+                audioSource.spatialBlend = 1f;
+            }
         }
 
         // Toda a lógica corre no FixedUpdate: decisões e física no mesmo passo
@@ -169,6 +215,19 @@ namespace MolimoByLulucaGameDev
             float distance = ZakarCombatUtility.FlatDistance(transform.position, playerTarget.position);
             float dt = Time.fixedDeltaTime;
 
+            // Fase Command: capangas atacam primeiro — o Zakar aguarda PARADO,
+            // virado para o Player, e só entra em ação quando todos caírem.
+            if (minionRoster != null)
+            {
+                StopMotion();
+                isWalking = false;
+                UpdateWalkAnimation(false);
+                FacePlayer();
+                UpdateVelocityParameter();
+                if (AllMinionsDefeated()) minionRoster = null;
+                return;
+            }
+
             // Círculo único + janelas de tempo: o Player TEM de se manter fora do
             // círculo durante moveStartDelay para o Zakar arrancar, e dentro dele
             // durante moveStopDelay para o Zakar parar. Assim a animação deixa de
@@ -187,8 +246,17 @@ namespace MolimoByLulucaGameDev
 
             if (!motionEngaged && moveStartTimer >= moveStartDelay)
             {
-                motionEngaged = true;
-                smoothedDir = CurrentTargetDirection();
+                if (enableCommandPhase && !commandOrdered && HasMinionsToOrder())
+                {
+                    // Capangas primeiro: ordem + voz Command, e o Zakar aguarda.
+                    BeginCommanding();
+                    moveStartTimer = 0f;
+                }
+                else
+                {
+                    motionEngaged = true;
+                    smoothedDir = CurrentTargetDirection();
+                }
             }
             else if (motionEngaged && moveStopTimer >= moveStopDelay)
             {
@@ -381,6 +449,7 @@ namespace MolimoByLulucaGameDev
                 return;
             }
             SetAnimatorTrigger(hurtTriggerHash);
+            PlayHitSounds();
         }
 
         private void Die()
@@ -390,6 +459,7 @@ namespace MolimoByLulucaGameDev
             motionEngaged = false;
             moveStartTimer = 0f;
             moveStopTimer = 0f;
+            minionRoster = null;
             StopMotion();
             SetAnimatorTrigger(deathTriggerHash);
             OnDeath?.Invoke();
@@ -399,6 +469,97 @@ namespace MolimoByLulucaGameDev
         {
             if (animator == null || !animatorParameterHashes.Contains(triggerHash)) return;
             animator.SetTrigger(triggerHash);
+        }
+
+        // ---------------------------------------------------------------
+        // COMANDO DOS CAPANGAS (voz Command + espera até caírem todos)
+        // ---------------------------------------------------------------
+
+        private bool HasMinionsToOrder()
+        {
+            if (minionObjects == null) return false;
+            for (int i = 0; i < minionObjects.Length; i++)
+                if (minionObjects[i] != null) return true;
+            return false;
+        }
+
+        /// <summary>Ordena o avanço dos capangas: Trigger Command + voz Command,
+        /// ativa-os se necessário e fica a aguardar até caírem todos.</summary>
+        private void BeginCommanding()
+        {
+            commandOrdered = true;
+            motionEngaged = false;
+            moveStartTimer = 0f;
+            moveStopTimer = 0f;
+            StopMotion();
+            isWalking = false;
+            UpdateWalkAnimation(false);
+
+            OrderMinions();
+            SetAnimatorTrigger(commandTriggerHash);
+            PlayRandomSound(commandVoiceSounds);
+        }
+
+        private void OrderMinions()
+        {
+            minionRoster = new List<MinionEntry>();
+            if (minionObjects == null) return;
+            for (int i = 0; i < minionObjects.Length; i++)
+            {
+                GameObject minion = minionObjects[i];
+                if (minion == null) continue;
+                if (activateMinionsOnCommand && !minion.activeSelf) minion.SetActive(true);
+                minionRoster.Add(new MinionEntry
+                {
+                    go = minion,
+                    health = minion.GetComponentInParent<IDamageable>()
+                });
+            }
+        }
+
+        private bool AllMinionsDefeated()
+        {
+            if (minionRoster == null || minionRoster.Count == 0) return true;
+            for (int i = 0; i < minionRoster.Count; i++)
+            {
+                MinionEntry entry = minionRoster[i];
+                if (entry.go == null) continue; // destruído = derrotado
+                if (entry.health != null)
+                {
+                    if (entry.health.IsAlive) return false;
+                }
+                else if (entry.go.activeInHierarchy)
+                {
+                    return false; // sem IDamageable: considera vivo enquanto ativo
+                }
+            }
+            return true;
+        }
+
+        // ---------------------------------------------------------------
+        // SONS (mesmo padrão do Satanon: SoundData + PlayOneShot 3D)
+        // ---------------------------------------------------------------
+
+        /// <summary>Impacto do golpe no corpo + voz de dor (cada TakeDamage).</summary>
+        private void PlayHitSounds()
+        {
+            PlayRandomSound(hitImpactSounds);
+            PlayRandomSound(hurtVoiceSounds);
+        }
+
+        private void PlayRandomSound(SoundData[] sounds)
+        {
+            if (sounds == null || sounds.Length == 0) return;
+            PlayOne(sounds[Random.Range(0, sounds.Length)]);
+        }
+
+        private void PlayOne(SoundData selectedSound)
+        {
+            if (selectedSound == null || selectedSound.clip == null || audioSource == null) return;
+            audioSource.pitch = selectedSound.GetPitch();
+            audioSource.minDistance = selectedSound.minDistance;
+            audioSource.maxDistance = selectedSound.maxDistance;
+            audioSource.PlayOneShot(selectedSound.clip, selectedSound.volume);
         }
 
         // ---------------------------------------------------------------
