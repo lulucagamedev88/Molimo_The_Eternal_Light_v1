@@ -28,6 +28,12 @@ APAGADO (não voltam — serão recriados de zero nos próximos passos):
   - Círculo único de distância (plano XZ):
       fora  do círculo -> o Zakar PERSEGUE o Player
       dentro do círculo -> fica PARADO
+  - Suavização temporal (janela de tempo, NÃO é aceleração):
+      o Player tem de se manter FORA do círculo durante Move Start Delay
+      (0.25 s) para o Zakar começar a mover-se; e DENTRO do círculo durante
+      Move Stop Delay (0.35 s) para parar. A direção do movimento reorienta-se
+      de forma contínua (Direction Smooth Speed) — a velocidade é constante.
+      Resultado: a animação deixa de piscar a cada passo/direção do Player.
   - Se estiver muito longe (> fasterDistance), corre (Z_Walk_Faster_Velocity);
     caso contrário, caminha (Z_Walk).
   - Facing retro com o mesmo sistema do Satanon/Player:
@@ -77,6 +83,9 @@ APAGADO (não voltam — serão recriados de zero nos próximos passos):
     Walk Speed              -> 3.2
     Walk Faster Speed       -> 6.5
     Faster Distance         -> 7    (> 7 corre)
+    Move Start Delay        -> 0.25 (janela para começar a mover-se)
+    Move Stop Delay         -> 0.35 (janela para parar)
+    Direction Smooth Speed  -> 8    (reorientação contínua da direção)
 
   Animator:
     Walk Bool               -> Walk

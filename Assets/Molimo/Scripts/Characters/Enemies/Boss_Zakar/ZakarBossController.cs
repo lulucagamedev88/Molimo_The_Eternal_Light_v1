@@ -54,6 +54,14 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Acima desta distância o Zakar corre em vez de andar.")]
         [SerializeField] private float fasterDistance = 7f;
 
+        [Header("=== suavização temporal (janela de tempo, não é aceleração) ===")]
+        [Tooltip("Segundos que o Player tem de permanecer FORA do círculo antes de o Zakar começar a mover-se. Evita que a animação pisque a cada passo do Player.")]
+        [SerializeField, Min(0f)] private float moveStartDelay = 0.25f;
+        [Tooltip("Segundos que o Player tem de permanecer DENTRO do círculo antes de o Zakar parar. Durante a janela o Zakar continua o movimento atual.")]
+        [SerializeField, Min(0f)] private float moveStopDelay = 0.35f;
+        [Tooltip("Rapidez com que a direção do movimento se reorienta (só a direção; a velocidade mantém-se constante). Maior = responde mais depressa.")]
+        [SerializeField, Min(0.1f)] private float directionSmoothSpeed = 8f;
+
         [Header("=== animator ===")]
         [SerializeField] private string walkBool = "Walk";
         [SerializeField] private string velocityParameterName = "Velocity";
@@ -65,6 +73,12 @@ namespace MolimoByLulucaGameDev
         // ---------------------------------------------------------------
 
         private bool isWalking;
+
+        // Suavização temporal: janela de arranque/paragem + direção contínua.
+        private bool motionEngaged;
+        private float moveStartTimer;
+        private float moveStopTimer;
+        private Vector3 smoothedDir;
 
         private Transform playerTarget;
         private PlayerBrain playerBrain;
@@ -114,6 +128,9 @@ namespace MolimoByLulucaGameDev
             ResolvePlayerThrottled();
             if (!HasPlayer())
             {
+                motionEngaged = false;
+                moveStartTimer = 0f;
+                moveStopTimer = 0f;
                 StopMotion();
                 UpdateWalkAnimation(false);
                 UpdateVelocityParameter();
@@ -121,20 +138,46 @@ namespace MolimoByLulucaGameDev
             }
 
             float distance = ZakarCombatUtility.FlatDistance(transform.position, playerTarget.position);
+            float dt = Time.fixedDeltaTime;
 
-            // Círculo único: o Player saiu dele → Zakar persegue;
-            // dentro do círculo → parado.
-            Vector3 moveDir = Vector3.zero;
-            if (distance > desiredDistance)
-                moveDir = ZakarCombatUtility.Flat(playerTarget.position - transform.position).normalized;
-
-            if (moveDir.sqrMagnitude > 0.0001f && !followPlayerAllSides)
-                moveDir = ConstrainToFacingAxis(moveDir);
-
-            if (moveDir.sqrMagnitude > 0.0001f)
+            // Círculo único + janelas de tempo: o Player TEM de se manter fora do
+            // círculo durante moveStartDelay para o Zakar arrancar, e dentro dele
+            // durante moveStopDelay para o Zakar parar. Assim a animação deixa de
+            // piscar a cada passo/direção nova do Player.
+            bool outsideCircle = distance > desiredDistance;
+            if (outsideCircle)
             {
+                moveStartTimer += dt;
+                moveStopTimer = 0f;
+            }
+            else
+            {
+                moveStopTimer += dt;
+                moveStartTimer = 0f;
+            }
+
+            if (!motionEngaged && moveStartTimer >= moveStartDelay)
+            {
+                motionEngaged = true;
+                smoothedDir = CurrentTargetDirection();
+            }
+            else if (motionEngaged && moveStopTimer >= moveStopDelay)
+            {
+                motionEngaged = false;
+            }
+
+            if (motionEngaged)
+            {
+                // Reorienta só a DIREÇÃO, de forma contínua; a velocidade é constante.
+                Vector3 targetDir = CurrentTargetDirection();
+                if (targetDir.sqrMagnitude > 0.0001f)
+                {
+                    float t = 1f - Mathf.Exp(-directionSmoothSpeed * dt);
+                    smoothedDir = Vector3.Slerp(smoothedDir, targetDir, t).normalized;
+                }
+
                 float speed = distance > fasterDistance ? walkFasterSpeed : walkSpeed;
-                ApplyMotion(moveDir, speed);
+                ApplyMotion(smoothedDir, speed);
                 isWalking = true;
             }
             else
@@ -146,6 +189,19 @@ namespace MolimoByLulucaGameDev
             FacePlayer();
             UpdateWalkAnimation(isWalking);
             UpdateVelocityParameter();
+        }
+
+        /// <summary>Direção de perseguição deste passo (zero se dentro do círculo).</summary>
+        private Vector3 CurrentTargetDirection()
+        {
+            if (playerTarget == null) return Vector3.zero;
+            float distance = ZakarCombatUtility.FlatDistance(transform.position, playerTarget.position);
+            if (distance <= desiredDistance) return Vector3.zero;
+
+            Vector3 dir = ZakarCombatUtility.Flat(playerTarget.position - transform.position).normalized;
+            if (!followPlayerAllSides)
+                dir = ConstrainToFacingAxis(dir);
+            return dir;
         }
 
         // ---------------------------------------------------------------
