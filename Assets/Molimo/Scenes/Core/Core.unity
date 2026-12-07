@@ -30848,7 +30848,7 @@ Transform:
   m_GameObject: {fileID: 732964361}
   serializedVersion: 2
   m_LocalRotation: {x: 0.3420201, y: 0, z: 0, w: 0.9396927}
-  m_LocalPosition: {x: 0, y: 50.61, z: -53}
+  m_LocalPosition: {x: 0, y: 50.61, z: -60}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -51070,7 +51070,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9f0b054d397bf714fa739aceffa3fc39, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9f0b054d397bf714fa739aceffa3fc39, type: 3}
       propertyPath: m_LocalRotation.w
@@ -51328,7 +51328,6 @@ MonoBehaviour:
   attack1TriggerName: Attack1
   attack2TriggerName: Attack2
   comboTriggerName: Combo
-  dashAttackTriggerName: DashAttack
   locomotionStateName: Locomotion
   inputBufferDuration: 0.15
   attackSafetyTimeout: 4
@@ -51379,14 +51378,6 @@ MonoBehaviour:
   enemyLayer:
     serializedVersion: 2
     m_Bits: 32768
-  enableDashAttack: 1
-  dashAttackDamage: 5
-  dashSpeed: 14
-  dashContactRadius: 1.2
-  dashMaxDuration: 0.5
-  ghostTrail: {fileID: 976523153}
-  playerVFX: {fileID: 976523148}
-  playerHaptics: {fileID: 976523155}
   weaponHitBox: {fileID: 0}
   shield: {fileID: 1219763532}
 --- !u!114 &976523136
@@ -51473,6 +51464,7 @@ MonoBehaviour:
   skidReleaseConfirmDelay: 0.1
   ghostTrail: {fileID: 976523153}
   rotationSpeed: 1500
+  facingMode: 2
   walkThreshold: 0.1
   runThreshold: 0.6
   jumpHeight: 1.5
@@ -51741,8 +51733,6 @@ MonoBehaviour:
   levelUpPS: {fileID: 0}
   blockImpactPS: {fileID: 0}
   blockAuraPS: {fileID: 0}
-  dashAttackVFX:
-  - {fileID: 1660847345}
   climbPS: {fileID: 1681860110}
   enableClimbVFX: 1
   debugClimbVFX: 0
@@ -52037,10 +52027,6 @@ MonoBehaviour:
   - lowFrequency: 0.25
     highFrequency: 0.2
     duration: 0.12
-  dashAttackLanding:
-  - lowFrequency: 0.8
-    highFrequency: 0.4
-    duration: 0.2
   deathPulse:
   - lowFrequency: 0.9
     highFrequency: 0.2
@@ -52051,8 +52037,6 @@ MonoBehaviour:
   - lowFrequency: 0.3
     highFrequency: 0.05
     duration: 0.5
-  dashRampPeakLow: 0.4
-  dashRampPeakHigh: 0.15
 --- !u!137 &998645438 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: -5298346090799404558, guid: 9f0b054d397bf714fa739aceffa3fc39, type: 3}
@@ -57190,7 +57174,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1177207299
 Transform:
   m_ObjectHideFlags: 0
@@ -83789,7 +83773,7 @@ Transform:
   m_GameObject: {fileID: 1735468876}
   serializedVersion: 2
   m_LocalRotation: {x: 0.3420201, y: 0, z: 0, w: 0.9396927}
-  m_LocalPosition: {x: 0, y: 50.61, z: -53}
+  m_LocalPosition: {x: 0, y: 50.61, z: -60}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
