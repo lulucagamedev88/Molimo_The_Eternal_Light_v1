@@ -550,7 +550,7 @@ namespace MolimoByLulucaGameDev
         private void PlayRandomSound(SoundData[] sounds)
         {
             if (sounds == null || sounds.Length == 0) return;
-            PlayOne(sounds[Random.Range(0, sounds.Length)]);
+            PlayOne(sounds[UnityEngine.Random.Range(0, sounds.Length)]);
         }
 
         private void PlayOne(SoundData selectedSound)
