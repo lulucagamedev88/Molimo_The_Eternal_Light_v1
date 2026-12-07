@@ -37902,31 +37902,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1444086807}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1637960704
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1637960702}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 164d3df5456528c478c7a96991ab1396, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.ZakarCloneSiege
-  clonePrefab: {fileID: 50685364460214404, guid: 3308d801ac4d68447ac06dda271fd6ee, type: 3}
-  slotPattern: 2
-  cloneCount: 5
-  ringRadius: 3.2
-  slotApproachSpeed: 16
-  approachTimeout: 2
-  beatBetweenClones: 0.35
-  telegraphTime: 0.7
-  strikeLength: 5
-  strikeWidth: 1.2
-  strikeDamage: 22
-  telegraphColor: {r: 0.85, g: 0.1, b: 0.5, a: 0.7}
-  initialPoolSize: 6
 --- !u!1 &1642630374
 GameObject:
   m_ObjectHideFlags: 0
@@ -44554,24 +44529,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1762698598
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1762698597}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9ed6a56da5837c84b807139eff649ffd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.ZakarTelegraphDirector
-  indicatorPrefab: {fileID: 0}
-  groundOffset: 0.05
-  initialPoolSize: 16
-  fadeOut: 1
-  defaultColor: {r: 1, g: 0.25, b: 0.15, a: 0.55}
-  comboColor: {r: 0.85, g: 0.1, b: 0.5, a: 0.7}
 --- !u!4 &1762698599
 Transform:
   m_ObjectHideFlags: 0
