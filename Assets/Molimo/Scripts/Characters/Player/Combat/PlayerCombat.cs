@@ -127,7 +127,7 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private LayerMask enemyLayer;
 
         [Header("Dash Attack Settings")]
-        [Tooltip("if active, o Attack com o Sprint a ser mantido (Sprint + Attack) lança o Player em dash na direção em que corre. O Attack sozinho é sempre o golpe normal — sem deteção automática de inimigos.")]
+        [Tooltip("if active, o Attack com o Sprint a ser mantido (Sprint + Attack) lança o Player em dash sobre o inimigo vivo mais próximo dentro do perímetro (dashTargetingRadius). Sem inimigo no perímetro, dá dash na direção em que corre. O Attack sozinho é sempre o golpe normal.")]
         [SerializeField] private bool enableDashAttack = true;
 
         [Tooltip("valor do dano aplicado ao inimigo atingido pelo dash.")]
@@ -145,6 +145,10 @@ namespace MolimoByLulucaGameDev
         [Tooltip("duração máxima (s) do dash antes de abortar (failsafe).")]
         [Min(0.05f)]
         [SerializeField] private float dashMaxDuration = 0.5f;
+
+        [Tooltip("perímetro (m) de deteção no arranque do DashAttack: o inimigo vivo mais próximo dentro deste raio define a direção do dash.")]
+        [Min(0f)]
+        [SerializeField] private float dashTargetingRadius = 4f;
 
         [Tooltip("GhostTrail usado para gerar os rastos do Player durante o dash.")]
         [SerializeField] private GhostTrail ghostTrail;
@@ -850,12 +854,61 @@ namespace MolimoByLulucaGameDev
             return forward.sqrMagnitude > 0.0001f ? forward.normalized : Vector3.zero;
         }
 
+        private Vector3 ResolveDashAttackDirection()
+        {
+            Transform target = GetDashTarget();
+            if (target != null)
+            {
+                Vector3 toTarget = target.position - transform.position;
+                toTarget.y = 0f;
+                if (toTarget.sqrMagnitude > 0.001f) return toTarget.normalized;
+            }
+
+            return ResolveDashDirection();
+        }
+
+        private Transform GetDashTarget()
+        {
+            if (dashTargetingRadius <= 0f) return null;
+
+            int count = Physics.OverlapSphereNonAlloc(transform.position, dashTargetingRadius, targetScanBuffer, enemyLayer);
+            if (count == 0) return null;
+
+            Transform closest = null;
+            float minDistance = float.MaxValue;
+
+            for (int i = 0; i < count; i++)
+            {
+                Collider col = targetScanBuffer[i];
+                if (col == null || !IsTargetAlive(col)) continue;
+
+                Vector3 dirToEnemy = col.transform.position - transform.position;
+                dirToEnemy.y = 0f;
+                float distance = dirToEnemy.magnitude;
+
+                if (distance < minDistance)
+                {
+                    minDistance = distance;
+                    closest = col.transform;
+                }
+            }
+
+            return closest;
+        }
+
+        private bool IsSprintHeld()
+        {
+            return inputActions != null
+                && inputActions.Player.Sprint.enabled
+                && inputActions.Player.Sprint.IsPressed();
+        }
+
         private bool TryStartDashAttack()
         {
             if (!enableDashAttack || isDashAttackActive) return false;
             if (IsBlocking) return false;
 
-            Vector3 direction = ResolveDashDirection();
+            Vector3 direction = ResolveDashAttackDirection();
             if (direction.sqrMagnitude <= 0.0001f) return false;
 
             dashDirection = direction;
@@ -1001,7 +1054,7 @@ namespace MolimoByLulucaGameDev
         {
             if (currentStage == AttackStage.None)
             {
-                if (enableDashAttack && brain != null && brain.IsSprinting && TryStartDashAttack()) return;
+                if (enableDashAttack && brain != null && (brain.IsSprinting || IsSprintHeld()) && TryStartDashAttack()) return;
 
                 EnterStage(AttackStage.Attack1, faceTarget: true);
                 return;
@@ -1234,6 +1287,9 @@ namespace MolimoByLulucaGameDev
             {
                 Gizmos.color = Color.yellow;
                 Gizmos.DrawWireSphere(transform.position, dashContactRadius);
+
+                Gizmos.color = Color.cyan;
+                Gizmos.DrawWireSphere(transform.position, dashTargetingRadius);
             }
         }
 
