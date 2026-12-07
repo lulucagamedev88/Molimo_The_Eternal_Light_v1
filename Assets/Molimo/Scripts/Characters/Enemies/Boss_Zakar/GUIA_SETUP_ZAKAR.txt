@@ -25,10 +25,9 @@ APAGADO (não voltam — serão recriados de zero nos próximos passos):
 --------------------------------------------------------------------------------
   - O Zakar segue SEMPRE o Player (é o Boss, não pode perder de vista).
     Não há "perder interesse", não há porta de Player-parado.
-  - Zona de distanciamento (plano XZ):
-      longe  (> média + tolerância) -> aproxima-se do Player
-      perto  (< média - tolerância) -> recua
-      faixa  (dentro da tolerância) -> fica PARADO
+  - Círculo único de distância (plano XZ):
+      fora  do círculo -> o Zakar PERSEGUE o Player
+      dentro do círculo -> fica PARADO
   - Se estiver muito longe (> fasterDistance), corre (Z_Walk_Faster_Velocity);
     caso contrário, caminha (Z_Walk).
   - Facing retro com o mesmo sistema do Satanon/Player:
@@ -74,8 +73,7 @@ APAGADO (não voltam — serão recriados de zero nos próximos passos):
 
   Seguimento:
     Follow Player All Sides -> ON
-    Desired Distance        -> 3.5  (distância média mantida)
-    Distance Tolerance      -> 0.6  (faixa parada: 2.9 .. 4.1)
+    Desired Distance        -> 3.5  (raio do círculo único)
     Walk Speed              -> 3.2
     Walk Faster Speed       -> 6.5
     Faster Distance         -> 7    (> 7 corre)
@@ -89,12 +87,12 @@ APAGADO (não voltam — serão recriados de zero nos próximos passos):
 5. COMO TESTAR
 --------------------------------------------------------------------------------
   1. Entra na Level_01 com o Zakar e o Player na cena.
-  2. Seleciona o Zakar: vê os GIZMOS AZUIS — 3 esferas concêntricas
-     (interna = recua, média = distância alvo, externa = começa a correr).
-  3. Aproxima-te do Zakar: ele recua para sair da faixa interna.
-  4. Afasta-te: ele caminha (Z_Walk) atrás de ti, SEMPRE.
+  2. Seleciona o Zakar: vê o GIZMO AZUL — UM ÚNICO círculo
+     (fora dele o Zakar persegue; dentro dele fica parado).
+  3. Aproxima-te e entra no círculo: ele fica PARADO (Idle).
+  4. Afasta-te e sai do círculo: ele caminha (Z_Walk) atrás de ti, SEMPRE.
   5. Afasta-te mais de 7 m: ele corre (Z_Walk_Faster_Velocity).
-  6. Fica dentro da faixa azul: ele fica PARADO (Idle).
+  6. Entra no círculo azul: ele fica PARADO (Idle).
   7. Na janela Animator, vê o float Velocity a variar (0 / ~3.2 / ~6.5)
      e o bool Walk a ligar/desligar.
 
