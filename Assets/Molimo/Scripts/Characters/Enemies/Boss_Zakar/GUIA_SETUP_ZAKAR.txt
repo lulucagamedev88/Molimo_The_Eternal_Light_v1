@@ -1,13 +1,23 @@
 ===============================================================================
-  GUIA DE SETUP — BOSS ZAKAR
+  GUIA DE SETUP — BOSS ZAKAR (RESET — LOCOMOÇÃO)
   Molimo: A Luz Eterna (Luluca GameDev)
 ===============================================================================
 
-Este guia explica, passo a passo, como montar o Boss Zakar na cena.
-Sao 4 partes: (1) montar o boss, (2) barra de vida na tela,
-(3) capangas, (4) testar e ajustar.
+O ZakarBossController foi RESETADO para a campanha de refinamento
+passo a passo. Nesta fase o boss só tem LOCOMOÇÃO:
 
-Nao precisa escrever nenhum codigo. Tudo e feito no Inspector.
+   Idle → Walk → Idle
+
+   - Segue o Player mantendo uma DISTÂNCIA MÉDIA (desiredDistance).
+   - Perto demais: recua para recuperar o espaço.
+   - Dentro da faixa de tolerância: fica parado.
+   - O Player parou? O Zakar também para (regra fixa).
+   - Facing retro 8/6/2 (igual ao Satanon e ao Player).
+
+Os ataques, fases, fadiga e cerco de clones serão reconstruídos
+nos próximos passos da campanha. Os componentes ZakarTelegraphDirector
+e ZakarCloneSiege continuam a existir no projeto, mas o controller
+ainda não os usa.
 
 
 ===============================================================================
@@ -15,283 +25,103 @@ Nao precisa escrever nenhum codigo. Tudo e feito no Inspector.
 ===============================================================================
 
 O script principal e o ZakarBossController.
-Ele ja resolve sozinho Rigidbody, Animator, telegraphs e clones
-(se estiverem como filhos do boss).
+Ele resolve sozinho o Rigidbody e o Animator (mesmo em filhos).
 
 PASSO 1 — GameObject do boss
   1. Coloque o prefab do Zakar na cena (ou crie um GameObject vazio
      com o modelo dele).
   2. Garanta que ele tem:
-        - Rigidbody (recomendado: congelar rotacao X/Z)
+        - Rigidbody (a rotação é congelada pelo próprio controller)
         - Collider
         - Animator (pode estar num filho)
   3. Adicione o componente: ZakarBossController
 
-PASSO 2 — Filhos obrigatorios (crie como GameObjects filhos do boss)
-  a) Telegraph Director
-     - Crie um filho vazio chamado "Telegraphs".
-     - Adicione o componente: ZakarTelegraphDirector
-     - No campo "telegraph Prefab", use um prefab de Quad transparente
-       (material URP com Surface Type = Transparent,
-       cor amarela/avermelhada, alpha ~0.45).
 
-  b) Clone Siege
-     - Crie um filho vazio chamado "CloneSiege".
-     - Adicione o componente: ZakarCloneSiege
-     - Clone prefab: duplique o prefab do Zakar, adicione o componente
-       ZakarClone (aparece no menu Add Component) e arraste o prefab
-       para o campo "clone Prefab".
-     - A espada do clone também precisa de EnemyWeaponHitbox +
-       Collider Trigger (igual ao boss) — o golpe do clone é pesado
-       (Knockdown em block) se o EnemyHeavyAttack do clone tiver
-       "Strike" em heavy Attack Names.
-     - Animação do clone: usa os triggers do Zakar_Anim_Controller
-       (padrao: Kick no telegraph, Combo no golpe) — configuráveis
-       no componente ZakarClone.
+===============================================================================
+  PARTE 2 — CAMPOS DO ZAKARBOSSCONTROLLER (INSPECTOR)
+===============================================================================
 
-  c) Espada com EnemyWeaponHitbox (OBRIGATORIO — é a fonte de TODO o dano)
-     - O Zakar NAO causa dano por zona: todo o dano sai da hitbox
-       da espada (igual aos outros inimigos).
-     - Na espada do Zakar (osso da lâmina ou filho "HitPoint"):
-         1. Adicionar um BoxCollider (ou Capsule) com Is Trigger = ON
-         2. Adicionar o componente: EnemyWeaponHitbox
-         3. owner = raiz do Zakar (auto-resolve)
-         4. target Layers = layer do Player
-     - O controller abre/fecha a janela de dano sozinho em cada
-       golpe (Begin/End Swing) e ajusta o dano por ataque —
-       o campo "damage" da hitbox e só o valor inicial.
-     - Knockdown em block: adicionar EnemyHeavyAttack no Zakar e
-       preencher heavy Attack Names (Element +) com:
-           TwinRush, Siege
-       (DashStrike, Volley e SpiralDance são normais/blockáveis;
-        o matching é parcial e ignora maiusculas.)
+REFERÊNCIAS
+  - Body       -> auto-resolve no Awake (Rigidbody do boss).
+  - Animator   -> auto-resolve no Awake (primeiro Animator nos filhos).
+  - Player Tag -> "Player" (usado só se a resolução por PlayerBrain falhar).
 
-  d) Ghost Trail (opcional, recomendado)
-     - O dash do Zakar usa o MESMO componente GhostTrail do player.
-     - Se o boss tiver o componente GhostTrail (em si ou num filho),
-       o campo "ghost Trail" resolve sozinho no Play.
-     - Configure os "mesh Renderers" do Zakar nesse componente
-       (igual ao player) e o material fantasma.
+FACING (ROTAÇÃO RETRO 8/6/2)
+  - Facing Mode:
+      Directions8  -> todas as direções (Norte/Sul incluídos).
+      Directions6  -> Este, Oeste e diagonais; NUNCA olha N/S
+                      (cone vertical de ±45° mantém o último facing).
+                      [PADRÃO — igual ao Satanon e ao Player]
+      Directions2  -> SUPER RETRO: só Este/Oeste; movimento vertical
+                      mantém o facing.
+  - Turn Speed  -> velocidade de rotação (graus/segundo). Padrão 540.
 
-PASSO 3 — Campos obrigatorios no ZakarBossController (Inspector)
-  - player Mask  -> marque a layer do Player
-    (SEM ISSO O DANO NAO APLICA NO PLAYER!)
-  - ground Mask  -> marque a layer do chao
-    (usada para o dash nao sair da area)
+SEGUIMENTO DO PLAYER
+  - Follow Player All Sides (PADRÃO ON):
+      ON  -> segue o Player em TODOS os lados (360°), respeitando
+             a distância média.
+      OFF -> estilo retrô restrito: só avança/recua no eixo do
+             facing; correções laterais não movem (o facing gira
+             primeiro e o passo seguinte resolve).
+  - Desired Distance   -> distância média que ele mantém (padrão 3.5 m).
+  - Distance Tolerance -> meia-largura da faixa parada (padrão 0.6 m).
+                         Longe: aproxima. Perto: recua. Dentro: parado.
+  - Walk Speed         -> velocidade andando (padrão 3.2).
+  - Walk Faster Speed  -> velocidade correndo (padrão 6.5).
+  - Faster Distance    -> acima desta distância ele corre (padrão 7 m).
 
-  Os outros campos (dano, velocidade, radius etc.) ja vem com
-  valores razoaveis. So ajuste depois de testar.
+ATIVAÇÃO
+  - Detection Radius    -> raio em que o boss entra em combate
+                           (dispara o evento OnEngage → barra de vida).
+  - Lose Interest Radius -> acima desta distância ele deixa de seguir
+                           (fica em Idle até o Player voltar).
 
-PASSO 4 — Animator (triggers opcionais)
-  O boss funciona mesmo sem triggers. Para ligar os clips:
+PLAYER PARADO → ZAKAR PARADO
+  - Player Stop Speed      -> abaixo desta velocidade (m/s) o Player
+                              considera-se parado (padrão 0.15).
+  - Player Speed Smoothing -> suavização da medição (padrão 0.15 s),
+                              evita soluços com micro-ajustes de input.
 
-  1. Abra o Animator Controller do Zakar e crie os parametros
-     todos do tipo TRIGGER, com estes nomes EXATOS:
+VIDA
+  - Max Health -> padrão 600. Dano entra por IDamageable
+                  (a espada do Player chama TakeDamage).
 
-        Dash          -> clip do dash strike
-        Slash         -> clip do corte/volley
-        Combo         -> clips dos combos (Twin Rush e Spiral Dance)
-        Siege         -> clip de invocar o cerco de clones
-        Hurt          -> clip de stagger
-        Death         -> clip de morte
-        Exhausted     -> clip de cansaco (janela de dano)
-        Command       -> clip de ordenar os capangas
-        EnterAction   -> clip de entrar em acao
-
-  2. Para cada trigger, crie uma transicao de Any State para o
-     clip correspondente com a condition do trigger.
-     Em cada transicao:
-        - Can Transition To Self  = OFF (excepto se o clip
-          for de loop)
-        - Transition Duration     = 0.05 (resposta seca, retro)
-        - Has Exit Time           = OFF
-
-  3. Os clips de Idle/Locomotion ficam no fluxo normal
-     (Idle <-> Locomotion por velocidade, como nos outros
-     inimigos).
-
-  IMPORTANTE: os nomes tem de ser exatos. Se o parametro nao
-  existir, o Unity mostra um warning no Console ao atacar.
+ANIMATOR (ligado ao Zakar_Anim_Controller)
+  - Walk Bool        = "Walk"       (true enquanto anda)
+  - Velocity Float   = "Velocity"   (velocidade horizontal REAL do Zakar
+                       em m/s — vai de 0 (parado) até à velocidade atual;
+                       é o que faz o blend do Z_Walk_Faster_Velocity.
+                       Mesma semântica do Satanon.)
+  - Walk_Faster Bool = "Walk_Faster" (OPCIONAL — só é escrito se ainda
+                       existir no controller)
+  - Hurt Trigger     = "Hurt"      (disparado ao levar dano)
+  - Death Trigger    = "Death"
+  Bools/params em falta no controller são ignorados com segurança
+  (o controller indexa os parâmetros reais no Awake).
 
 
 ===============================================================================
-  PARTE 2 — BARRA DE VIDA DO BOSS (NA TELA, COM FADE-IN)
+  PARTE 3 — BARRA DE VIDA (CORE)
 ===============================================================================
 
-ATENCAO: a barra do Zakar NAO usa a barra de mundo dos outros inimigos.
-NAO adicione EnemyHealthUIController ao boss!
-
-A barra dele aparece com fade-in no centro inferior da tela quando a
-batalha comeca, e some com fade-out quando ele morre.
-
-PASSO 1 — Criar a barra no Canvas
-  1. Na cena (de preferencia no Core, junto da UI que ja existe),
-     dentro do Canvas, crie:
-        GameObject vazio "ZakarBossBar"
-        └── Image "Fill" (Image Type = Filled, Fill Method = Horizontal)
-
-  2. Configure o "ZakarBossBar" (o root):
-        - Adicione o componente: Canvas Group
-        - Ancoras: centro inferior (bottom-center)
-        - Posicao Y: um pouco acima da borda inferior (ex.: 60 a 90)
-        - Tamanho: ex. 500 x 22
-
-  3. Configure o "Fill":
-        - Rect ancorado no root (stretch), margens ~2
-        - Source Image: sprite da barra (ouUISprite padrao)
-        - Cor: vermelho/roxo do boss
-        - Image Type: Filled -> Horizontal, Fill Amount = 1
-
-PASSO 2 — Ligar o componente
-  1. No root "ZakarBossBar", adicione: ZakarBossHealthBarUI
-  2. Arraste as referencias:
-        - canvas Group -> o CanvasGroup do proprio root
-        - fill Image   -> o Image "Fill"
-  3. O campo "boss" fica vazio: ele encontra o Zakar sozinho em Play.
+  - A barra (ZakarBossHealthBarUI) já está montada na cena Core
+    (ZakarBossBar). Ela liga-se ao ZakarBossController:
+        - OnEngage        -> mostra a barra quando a luta começa
+                             (Player entra no Detection Radius).
+        - OnHealthChanged -> atualiza o fill.
+        - OnDeath         -> fade-out.
 
 
 ===============================================================================
-  PARTE 3 — CAPANGAS (O ZAKAR MANDA ELES AVANCAREM PRIMEIRO)
+  PARTE 4 — TESTAR E AJUSTAR
 ===============================================================================
 
-Como funciona:
-  - Quando o player se aproxima, o Zakar acorda, da a ordem de
-    avancar e fica parado aguardando (estado Commanding).
-  - Os capangas avancam e lutam contra o player.
-  - Quando TODOS os capangas forem derrotados, o Zakar entra
-    sozinho em acao (com uma pequena pausa dramatica).
-
-PASSO 1 — Preparar os capangas na cena
-  1. Coloque os inimigos (Spider, Kankropt, etc.) na arena.
-  2. Se quiser que eles so aparecam quando o Zakar der a ordem,
-     deixe os GameObjects DESATIVADOS na cena — o Zakar os ativa
-     automaticamente no momento da ordem.
-
-PASSO 2 — Ligar no ZakarBossController
-  1. No campo "minion Objects" (Array), clique em "+" uma vez para
-     cada capanga e arraste o GameObject dele para o slot.
-  2. Campo "activate Minions On Command": ligado (padrao)
-     = ativa os capangas na hora da ordem.
-
-Se deixar o Array vazio, o Zakar simplesmente entra em acao
-diretamente (sem fase de capangas).
-
-
-===============================================================================
-  PARTE 4 — REGRAS DE COMBATE E AJUSTES (TUNING)
-===============================================================================
-
-COMO O DANO FUNCIONA:
-  - O Zakar LEVA DANO NORMAL em qualquer momento.
-
-COMO O DANO FUNCIONA:
-  - TODO o dano do Zakar e dos clones sai da EnemyWeaponHitbox
-    da espada (nao ha dano por zona). Os telegraphs sao leitura
-    visual; a esquiva e posicional (sair do alcance da lâmina).
-  - Os pontos do Crescent Volley e as linhas telegrafadas sao
-    visuais: o dano acontece quando a lâmina (hitbox) toca o
-    Player durante a janela aberta pelo controller.
-
-BLOCK DO PLAYER CONTRA O ZAKAR:
-  - Ataques NORMAIS (Dash Strike, Volley, cortes da Spiral
-    Dance): block ANULA o golpe — recuo leve no escudo
-    + VFX/SFX de impacto no Shield (a hitbox trata disto).
-  - Ataques PESADOS (TwinRush, Siege, golpes dos clones
-    "Strike"): o block NAO anula — dano reduzido
-    (Block Damage Reduction) + KNOCKDOWN.
-  - O que e pesado e definido em EnemyHeavyAttack >
-    heavy Attack Names (matching parcial, ignora maiusculas).
-  - Quando a vida dele cruza MARCOS, ele fica EXAUSTO
-    (interrompe o ataque, fica vulneravel e o dano recebido
-    e amplificado):
-        - Marco 1: metade da vida  (50%)
-        - Marco 2: quase no fim    (15%)
-  - Apos cada ataque ele tambem tem uma exaustao CURTA (piscada
-    de cansaco) que tambem amplifica o dano.
-  - Quando a vida chega a zero: estado Die, os clones do cerco
-    somem e a barra da tela faz fade-out.
-
-CAMPOS PARA AJUSTAR NO INSPECTOR (grupo "fadiga"):
-
-  exhausted Health Thresholds ... marcos de vida que disparam a
-      exaustao longa. Padrao: 0.5 e 0.15.
-      Pode adicionar mais (ex.: 0.75 para uma janela extra).
-
-  exhausted Milestone Duration ... duracao da janela longa (seg).
-      Padrao: 3. Maior = mais tempo para castigar.
-
-  exhausted Damage Multiplier .... quanto o dano recebido aumenta
-      enquanto exausto. Padrao: 2 (dano em dobro).
-
-  exhausted Duration ............. duracao da exaustao curta
-      pos-ataque. Padrao: 1.4.
-
-  guard While Not Exhausted ...... DEIXE DESLIGADO (padrao).
-      Se ligar, ele so aceita dano exausto (modo antigo).
-
-OUTROS AJUSTES UTEIS:
-
-  facing Mode .................... estilo retro do olhar, igual
-      ao Satanon:
-        Directions8 = todas as direcoes (Norte/Sul incluidas)
-        Directions6 = Este, Oeste e diagonais (nunca olha
-                      Norte/Sul) — PADRAO
-        Directions2 = SUPER RETRO, so Este/Oeste (movimento
-                      vertical mantem o facing)
-      O movimento e os dashes sao SEMPRE em 8 direcoes;
-      este campo so muda PARA ONDE ELE OLHA.
-      Os clones tem o mesmo campo no prefab (ZakarClone).
-
-  enter Action Delay ............. pausa dramatica antes do Zakar
-      entrar em acao apos o ultimo capanga cair. Padrao: 0.8.
-
-  dash Speed / dash Max Distance . velocidade e alcance do dash.
-
-  attack Interval ................ pausa entre ataques.
-
-  interrupts On Hit .............. se ligado, dano durante ataque
-      causa stagger curto. Padrao: desligado.
-
-
-===============================================================================
-  CHECKLIST RAPIDO (ANTES DE DAR PLAY)
-===============================================================================
-
-  [ ] ZakarBossController no boss
-  [ ] player Mask e ground Mask preenchidas
-  [ ] Filho "Telegraphs" com ZakarTelegraphDirector + prefab de Quad
-  [ ] Filho "CloneSiege" com ZakarCloneSiege + prefab do clone (ZakarClone)
-  [ ] minion Objects preenchido com os capangas (Array +)
-  [ ] Barra: root com CanvasGroup + Image Filled bottom-center
-  [ ] ZakarBossHealthBarUI no root da barra (refs ligadas)
-  [ ] SEM EnemyHealthUIController no Zakar (barra de mundo nao!)
-  [ ] Fluxo de cenas: dar Play no Core carrega o Level aditivo
-
-
-===============================================================================
-  FLUXO DA LUTA (RESUMO)
-===============================================================================
-
-  Player se aproxima
-        |
-        v
-  Zakar acorda -> barra faz fade-in na tela
-        |
-        v
-  Tem capangas? --> SIM: da a ordem, fica parado aguardando.
-        |                Capangas avancam e lutam.
-        |                Todos caem -> Zakar entra em acao.
-        |
-        NAO
-        |
-        v
-  Combate: persegue e ataca (dash, cortes, combos, cerco de clones)
-        |
-        v
-  Vida 50%  -> EXAUSTO 3s (dano em dobro)
-  Vida 15%  -> EXAUSTO 3s (dano em dobro)
-  Pos-ataque -> EXAUSTO curto 1.4s (dano em dobro)
-        |
-        v
-  Vida zero -> Die -> clones somem -> barra faz fade-out
-===============================================================================
+  - Selecione o boss e entre em Play: com ele selecionado aparecem
+    os gizmos de tuning:
+        amarelo  -> Detection Radius
+        azul     -> Desired Distance e faixa de tolerância
+        vermelho -> Lose Interest Radius
+  - Teste: ande com o Player -> o Zakar segue; pare -> o Zakar para;
+    chegue perto -> ele recua até recuperar a distância média.
+  - Facing: mude o Facing Mode no Inspector (8/6/2) e veja a diferença
+    na rotação do corpo.
