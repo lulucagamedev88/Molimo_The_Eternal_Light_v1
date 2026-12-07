@@ -29887,8 +29887,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.ZakarBossController
   body: {fileID: 1444086809}
   animator: {fileID: 0}
-  telegraphs: {fileID: 1762698598}
-  siege: {fileID: 1637960704}
   ghostTrail: {fileID: 1444086811}
   swordHitbox: {fileID: 0}
   heavyAttack: {fileID: 0}
@@ -37879,7 +37877,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1637960703}
-  - component: {fileID: 1637960704}
   m_Layer: 15
   m_Name: CloneSiege
   m_TagString: Untagged
@@ -44521,7 +44518,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1762698599}
-  - component: {fileID: 1762698598}
   m_Layer: 15
   m_Name: Telegraphs
   m_TagString: Untagged
