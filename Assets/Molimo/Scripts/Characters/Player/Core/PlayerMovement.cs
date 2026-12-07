@@ -8,6 +8,7 @@ namespace MolimoByLulucaGameDev
 
     public class PlayerMovement : MonoBehaviour
     {
+        public enum PlayerFacingMode { Directions8, Directions6, Directions2 }
 
         [Header("Camera & Orientation")]
         [Tooltip("If checked, movement is relative to Camera view (Isometric). If unchecked, moves directly along World axes (Grid / World).")]
@@ -71,6 +72,9 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private GhostTrail ghostTrail;
         [Tooltip("speed with that the personagem rotates is the nova direction.")]
         [SerializeField] private float rotationSpeed = 15f;
+
+        [Tooltip("modo de FACING (rotação), igual ao do Satanon: Directions6 (RETRO) nunca olha para Norte/Sul; Directions2 (SUPER RETRO) só Este/Oeste; Directions8 mantém a rotação original de 8 direções. O movimento é sempre em 8 direções — só o olhar muda.")]
+        [SerializeField] private PlayerFacingMode facingMode = PlayerFacingMode.Directions6;
 
         [Header("Locomotion Settings")]
         [Tooltip("magnitude minimum of the analog stick is exit of Idle (0). below disto the Speed of the Animator is exactly 0.")]
@@ -160,8 +164,6 @@ namespace MolimoByLulucaGameDev
         private float rollBufferTimer = 0f;
         private Vector3 rollDirection = Vector3.zero;
 
-        private bool isDashAttacking = false;
-
         private bool isExhausted = false;
 
         private bool isKnockedBack = false;
@@ -219,7 +221,6 @@ namespace MolimoByLulucaGameDev
 
         public bool IsRolling => isRolling;
         public float RollCooldownRemaining => rollCooldownTimer;
-        public bool IsDashAttacking => isDashAttacking;
 
         public bool IsExhausted => isExhausted;
         public bool IsKnockedBack => isKnockedBack;
@@ -474,8 +475,6 @@ namespace MolimoByLulucaGameDev
                 rollBufferTimer = 0f;
                 rollDirection = Vector3.zero;
 
-                isDashAttacking = false;
-
                 isExhausted = false;
 
                 isKnockedBack = false;
@@ -527,7 +526,6 @@ namespace MolimoByLulucaGameDev
                 landingTimer = 0f;
                 SetSprintingState(false);
                 CancelSkidWindow();
-                isDashAttacking = false;
                 currentAnimatorSpeed = 0f;
                 currentPhysicalSpeed = 0f;
 
@@ -571,8 +569,6 @@ namespace MolimoByLulucaGameDev
             rollBufferTimer = 0f;
             rollDirection = Vector3.zero;
 
-            isDashAttacking = false;
-
             isKnockedBack = false;
             knockbackTimer = 0f;
             knockbackDirection = Vector3.zero;
@@ -614,8 +610,6 @@ namespace MolimoByLulucaGameDev
             if (rb != null && !rb.isKinematic && !isJumping && rb.linearVelocity.y > 0f)
                 rb.linearVelocity = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z);
 
-            if (isDashAttacking) return;
-
             ApplyJumpPhysics();
 
             if (isKnockedBack)
@@ -643,7 +637,7 @@ namespace MolimoByLulucaGameDev
             }
         }
 
-        public bool IsSprintHeld()
+        private bool IsSprintHeld()
         {
             if (sprintInputPressed) return true;
             if (inputActions == null) return false;
@@ -735,7 +729,7 @@ namespace MolimoByLulucaGameDev
         private bool SprintEndedByInputRelease()
         {
             if (isMovementInputLocked || isExhausted || isRolling || isJumping ||
-                isKnockedBack || isDashAttacking || !isGrounded) return false;
+                isKnockedBack || !isGrounded) return false;
 
             return !IsSprintHeld() || moveInput.sqrMagnitude <= 0.01f;
         }
@@ -772,10 +766,10 @@ namespace MolimoByLulucaGameDev
 
             if (!skidWindowOpen) return;
 
-            if (isRolling || isJumping || isKnockedBack || isDashAttacking ||
+            if (isRolling || isJumping || isKnockedBack ||
                 isMovementInputLocked || !isGrounded)
             {
-                CancelSkidWindow("estado bloqueante (roll/jump/knockback/dash/locked/no ar)");
+                CancelSkidWindow("estado bloqueante (roll/jump/knockback/locked/no ar)");
                 return;
             }
 
@@ -875,7 +869,7 @@ namespace MolimoByLulucaGameDev
 
         private bool ShouldAbortSkidSlide()
         {
-            return isRolling || isKnockedBack || isDashAttacking || isJumping || isFalling ||
+            return isRolling || isKnockedBack || isJumping || isFalling ||
                    !isGrounded || isMovementInputLocked || moveInput.sqrMagnitude > 0.01f;
         }
 
@@ -1039,12 +1033,72 @@ namespace MolimoByLulucaGameDev
             if (rb == null || rb.isKinematic || isMovementInputLocked || moveInput.sqrMagnitude <= 0.01f) return;
 
             Vector3 inputDir = GetInputDirection();
-            Vector3 eightDirection = GetEightDirection(inputDir);
+            Vector3 facingDirection = GetFacingDirection(inputDir);
 
-            Quaternion targetRotation = Quaternion.LookRotation(eightDirection, Vector3.up);
+            Quaternion targetRotation = Quaternion.LookRotation(facingDirection, Vector3.up);
 
             Quaternion newRotation = Quaternion.Slerp(rb.rotation, targetRotation, rotationSpeed * Time.fixedDeltaTime);
             rb.MoveRotation(newRotation);
+        }
+
+        // FACING retro (igual ao do Satanon): o movimento é sempre em 8 direções;
+        // só a direção do olhar é filtrada pelo modo escolhido.
+        private Vector3 GetFacingDirection(Vector3 inputDir)
+        {
+            Vector3 flat = inputDir;
+            flat.y = 0f;
+            if (flat.sqrMagnitude < 0.0001f) return transform.forward;
+            flat.Normalize();
+
+            switch (facingMode)
+            {
+                case PlayerFacingMode.Directions2:
+                    // SUPER RETRO: só Este/Oeste. Movimento puramente vertical mantém o último facing.
+                    if (Mathf.Abs(flat.x) < 0.01f) return transform.forward;
+                    return flat.x > 0f ? Vector3.right : Vector3.left;
+
+                case PlayerFacingMode.Directions6:
+                    // RETRO: 6 direções — o Player NUNCA olha para Norte ou Sul.
+                    // Cone vertical (±45° em torno de N/S) mantém o último facing.
+                    float angle = Mathf.Atan2(flat.x, flat.z) * Mathf.Rad2Deg;
+                    angle = (angle + 360f) % 360f;
+                    if (angle <= 45f || angle >= 315f) return transform.forward;   // cone Norte
+                    if (angle > 135f && angle < 225f) return transform.forward;    // cone Sul
+                    return SnapToNearestFacing(flat, FacingDirections6);
+
+                default:
+                    // COMPLETO: 8 direções (rotação original).
+                    return GetEightDirection(inputDir);
+            }
+        }
+
+        // FACING: conjuntos de direções de olhar por modo (iguais aos do Satanon).
+        private static readonly Vector3[] FacingDirections6 =
+        {
+            new Vector3(1f, 0f, 1f).normalized,
+            new Vector3(1f, 0f, 0f),
+            new Vector3(1f, 0f, -1f).normalized,
+            new Vector3(-1f, 0f, -1f).normalized,
+            new Vector3(-1f, 0f, 0f),
+            new Vector3(-1f, 0f, 1f).normalized
+        };
+
+        private static Vector3 SnapToNearestFacing(Vector3 flatDirection, Vector3[] directions)
+        {
+            Vector3 best = directions[0];
+            float bestDot = -2f;
+
+            for (int i = 0; i < directions.Length; i++)
+            {
+                float dot = Vector3.Dot(flatDirection, directions[i]);
+                if (dot > bestDot)
+                {
+                    bestDot = dot;
+                    best = directions[i];
+                }
+            }
+
+            return best;
         }
 
         private Vector3 GetEightDirection(Vector3 direction)
@@ -1268,15 +1322,6 @@ namespace MolimoByLulucaGameDev
 
             if (animator != null && isExhaustedParameterHash != 0)
                 animator.SetBool(isExhaustedParameterHash, isExhausted);
-        }
-
-        public void SetDashAttacking(bool dashing)
-        {
-            if (isDashAttacking == dashing) return;
-
-            isDashAttacking = dashing;
-
-            if (dashing) SetSprintingState(false);
         }
 
         public void ApplyKnockback()

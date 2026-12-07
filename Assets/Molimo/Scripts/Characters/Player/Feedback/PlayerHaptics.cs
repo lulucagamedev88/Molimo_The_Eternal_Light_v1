@@ -52,11 +52,6 @@ namespace MolimoByLulucaGameDev
             new HapticStep { lowFrequency = 0.25f, highFrequency = 0.20f, duration = 0.12f }
         };
 
-        [SerializeField] private HapticStep[] dashAttackLanding = new HapticStep[]
-        {
-            new HapticStep { lowFrequency = 0.80f, highFrequency = 0.40f, duration = 0.20f }
-        };
-
         [SerializeField] private HapticStep[] deathPulse = new HapticStep[]
         {
             new HapticStep { lowFrequency = 0.90f, highFrequency = 0.20f, duration = 0.25f },
@@ -65,9 +60,6 @@ namespace MolimoByLulucaGameDev
         };
 
         [Header("Dash Attack (rampa contínua)")]
-        [SerializeField, Range(0f, 1f)] private float dashRampPeakLow = 0.40f;
-        [SerializeField, Range(0f, 1f)] private float dashRampPeakHigh = 0.15f;
-
         private PlayerHealth health;
         private Coroutine _pulseRoutine;
         private Coroutine _continuousRoutine;
@@ -143,36 +135,10 @@ namespace MolimoByLulucaGameDev
 
         public void PlayHurtPulse() => PlayPulse(hurtPulse);
 
-        public void PlayDashAttackLanding() => PlayPulse(dashAttackLanding);
-
         public void PlayDeath() => PlayPulse(deathPulse);
-
-        public void PlayDashAttack(float duration)
-        {
-            if (!hapticsEnabled || duration <= 0f) return;
-
-            if (_continuousRoutine != null)
-                StopCoroutine(_continuousRoutine);
-
-            _continuousRoutine = StartCoroutine(DashRampRoutine(duration));
-        }
-
-        public void StopDashAttack()
-        {
-            if (_continuousRoutine != null)
-            {
-                StopCoroutine(_continuousRoutine);
-                _continuousRoutine = null;
-            }
-
-            _continuousLow = 0f;
-            _continuousHigh = 0f;
-        }
 
         public void StopAllHaptics()
         {
-            StopDashAttack();
-
             if (_pulseRoutine != null)
             {
                 StopCoroutine(_pulseRoutine);
@@ -214,25 +180,6 @@ namespace MolimoByLulucaGameDev
             _pulseLow = 0f;
             _pulseHigh = 0f;
             _pulseRoutine = null;
-        }
-
-        private IEnumerator DashRampRoutine(float duration)
-        {
-            float t = 0f;
-
-            while (t < duration)
-            {
-                t += Time.deltaTime;
-                float norm = Mathf.Clamp01(t / duration);
-
-                _continuousLow = dashRampPeakLow * norm;
-                _continuousHigh = dashRampPeakHigh * norm;
-                yield return null;
-            }
-
-            _continuousLow = 0f;
-            _continuousHigh = 0f;
-            _continuousRoutine = null;
         }
 
         private void ApplyMotors(float low, float high)
