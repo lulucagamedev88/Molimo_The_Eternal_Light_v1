@@ -5582,6 +5582,8 @@ MonoBehaviour:
   vfxDied: {fileID: 4776113996208637987, guid: a55c888ef51b08643a9f72458fd4c391, type: 3}
   vfxDiedOffset: {x: 0, y: 1, z: 0}
   lootDropper: {fileID: 6508956548776952912}
+  bloodHitVfx: {fileID: 0}
+  bloodHitOffset: {x: 0, y: 1, z: 0}
   hurtStateName: Sat_Hurt
   deathStateName: Sat_Died
   hurtParameterName: Hurt
@@ -5673,7 +5675,7 @@ MonoBehaviour:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    ImpulseDuration: 0.35
+    ImpulseDuration: 0.2
     ImpulseType: 0
     DissipationRate: 0.25
     RawSignal: {fileID: 0}
@@ -5704,7 +5706,7 @@ MonoBehaviour:
     DissipationMode: 2
     DissipationDistance: 100
     PropagationSpeed: 343
-  DefaultVelocity: {x: 0.06, y: -0.2, z: 0}
+  DefaultVelocity: {x: 0.06, y: -0.1, z: 0.1}
 --- !u!82 &7875570695876093321
 AudioSource:
   m_ObjectHideFlags: 0

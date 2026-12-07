@@ -30821,7 +30821,7 @@ Camera:
     height: 1
   near clip plane: 0.03
   far clip plane: 10000
-  field of view: 3
+  field of view: 8
   orthographic: 0
   orthographic size: 4.5
   m_Depth: 0
@@ -57309,7 +57309,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineImpulseSource
   ImpulseDefinition:
     ImpulseChannel: 1
-    ImpulseShape: 3
+    ImpulseShape: 1
     CustomImpulseShape:
       serializedVersion: 2
       m_Curve: []
@@ -57347,7 +57347,7 @@ MonoBehaviour:
     DissipationMode: 2
     DissipationDistance: 100
     PropagationSpeed: 343
-  DefaultVelocity: {x: 0.1, y: -0.3, z: 4}
+  DefaultVelocity: {x: 0.1, y: -0.2, z: 1}
 --- !u!1 &1263371290
 GameObject:
   m_ObjectHideFlags: 0
@@ -58289,7 +58289,7 @@ Camera:
     height: 1
   near clip plane: 0.03
   far clip plane: 10000
-  field of view: 3
+  field of view: 8
   orthographic: 0
   orthographic size: 4.5
   m_Depth: 0
@@ -64079,14 +64079,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineImpulseSource
   ImpulseDefinition:
     ImpulseChannel: 1
-    ImpulseShape: 3
+    ImpulseShape: 1
     CustomImpulseShape:
       serializedVersion: 2
       m_Curve: []
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    ImpulseDuration: 0.1
+    ImpulseDuration: 0.3
     ImpulseType: 0
     DissipationRate: 0.25
     RawSignal: {fileID: 0}
@@ -64117,7 +64117,7 @@ MonoBehaviour:
     DissipationMode: 2
     DissipationDistance: 100
     PropagationSpeed: 343
-  DefaultVelocity: {x: 0.08, y: -0.8, z: 0}
+  DefaultVelocity: {x: 0.05, y: -0.1, z: 0.08}
 --- !u!114 &1623992719
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -83761,7 +83761,7 @@ MonoBehaviour:
     LookAtTarget: {fileID: 0}
     CustomLookAtTarget: 0
   Lens:
-    FieldOfView: 3
+    FieldOfView: 8
     OrthographicSize: 4.5
     NearClipPlane: 0.03
     FarClipPlane: 10000
