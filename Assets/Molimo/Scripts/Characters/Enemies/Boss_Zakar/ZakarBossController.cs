@@ -180,8 +180,7 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private string walkBool = "Walk";
         [Tooltip("Bool opcional: só é escrito se existir no controller (a versão nova usa o float Velocity).")]
         [SerializeField] private string walkFasterBool = "Walk_Faster";
-        [Tooltip("Float: velocidade horizontal real do Zakar em m/s (mesma semântica do Satanon —
-clip Z_Walk_Faster_Velocity e blend por Velocity).")]
+        [Tooltip("Float: velocidade horizontal real do Zakar em m/s (mesma semântica do Satanon — clip Z_Walk_Faster_Velocity e blend por Velocity).")]
         [SerializeField] private string velocityParameterName = "Velocity";
         [Tooltip("Variação mínima de Velocity para reescrever o parâmetro.")]
         [SerializeField, Min(0f)] private float velocityWriteEpsilon = 0.01f;
