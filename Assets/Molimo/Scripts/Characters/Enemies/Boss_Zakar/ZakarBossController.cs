@@ -87,6 +87,12 @@ namespace MolimoByLulucaGameDev
             // Rodopio: sem isto, colisões giram o corpo do boss.
             if (body != null) body.freezeRotation = true;
 
+            // Física manda: sem isto, o Animator (clips humanoides têm root motion
+            // implícito) escreve a velocity do Rigidbody por cima do controlador
+            // e o boss fica parado — mesmo problema já resolvido no Satanon.
+            if (animator != null && animator.applyRootMotion)
+                animator.applyRootMotion = false;
+
             // Índice dos parâmetros reais do controller — só escreve o que existir.
             if (animator != null)
             {
@@ -97,8 +103,14 @@ namespace MolimoByLulucaGameDev
             }
         }
 
-        private void Update()
+        // Toda a lógica corre no FixedUpdate: decisões e física no mesmo passo
+        // (padrão do Satanon — determinístico e seguro para o Rigidbody).
+        private void FixedUpdate()
         {
+            // Seguro contra algo reativar o root motion em runtime.
+            if (animator != null && animator.applyRootMotion)
+                animator.applyRootMotion = false;
+
             ResolvePlayerThrottled();
             if (!HasPlayer())
             {
@@ -142,17 +154,24 @@ namespace MolimoByLulucaGameDev
 
         private void ApplyMotion(Vector3 direction, float speed)
         {
-            Vector3 velocity = direction.normalized * speed;
-            if (body != null)
-                body.linearVelocity = new Vector3(velocity.x, body.linearVelocity.y, velocity.z);
+            if (body != null && !body.isKinematic)
+            {
+                Vector3 velocity = direction.normalized * speed;
+                // Y nunca sobe por causa do movimento (gravidade manda, igual Satanon).
+                body.linearVelocity = new Vector3(velocity.x, Mathf.Min(body.linearVelocity.y, 0f), velocity.z);
+            }
             else
-                transform.position += velocity * Time.deltaTime;
+            {
+                Vector3 step = direction.normalized * (speed * Time.fixedDeltaTime);
+                if (body != null) body.MovePosition(body.position + step);
+                else transform.position += step;
+            }
         }
 
         private void StopMotion()
         {
-            if (body != null)
-                body.linearVelocity = new Vector3(0f, body.linearVelocity.y, 0f);
+            if (body != null && !body.isKinematic)
+                body.linearVelocity = new Vector3(0f, Mathf.Min(body.linearVelocity.y, 0f), 0f);
         }
 
         /// <summary>Modo retro restrito (followPlayerAllSides OFF): só avança/recua no eixo do facing;
@@ -177,10 +196,11 @@ namespace MolimoByLulucaGameDev
             Quaternion target = Quaternion.LookRotation(desired);
             if (Quaternion.Angle(transform.rotation, target) < 0.5f) return;
 
+            float step = turnSpeed * Time.fixedDeltaTime;
             if (body != null && !body.isKinematic)
-                body.MoveRotation(Quaternion.RotateTowards(transform.rotation, target, turnSpeed * Time.deltaTime));
+                body.MoveRotation(Quaternion.RotateTowards(transform.rotation, target, step));
             else
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, target, turnSpeed * Time.deltaTime);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, target, step);
         }
 
         // ---------------------------------------------------------------
