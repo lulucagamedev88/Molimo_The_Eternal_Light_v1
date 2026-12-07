@@ -92,6 +92,30 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Nome do Trigger no Animator para o gesto de comando.")]
         [SerializeField] private string commandTriggerName = "Command";
 
+        [Header("=== ataques (cooldowns — passo 4) ===")]
+        [Tooltip("ON: o Zakar ataca quando o Player está ao alcance, respeitando os cooldowns. Os danos são configurados nas EnemyWeaponHitbox (espada e pé), não aqui.")]
+        [SerializeField] private bool enableAttacks = true;
+        [Tooltip("Cooldown do Attack_01 (espada) em segundos.")]
+        [SerializeField, Min(0.1f)] private float attack01Cooldown = 2.5f;
+        [Tooltip("Cooldown do Combo_All (espada) em segundos.")]
+        [SerializeField, Min(0.1f)] private float comboCooldown = 6f;
+        [Tooltip("Cooldown do Kick (pé/esfera) em segundos.")]
+        [SerializeField, Min(0.1f)] private float kickCooldown = 4f;
+        [Tooltip("Alcance máximo (plano XZ) do Attack_01.")]
+        [SerializeField, Min(0.5f)] private float attack01Range = 3.2f;
+        [Tooltip("Alcance máximo do Combo_All.")]
+        [SerializeField, Min(0.5f)] private float comboRange = 3.6f;
+        [Tooltip("Alcance máximo do Kick.")]
+        [SerializeField, Min(0.5f)] private float kickRange = 2.4f;
+        [Tooltip("Alcance mínimo: mais perto do que isto não tenta golpe.")]
+        [SerializeField, Min(0f)] private float attackMinRange = 0.9f;
+        [Tooltip("Segurança: encerra o ataque se o Animation Event AttackEnd não chegar.")]
+        [SerializeField, Min(0.5f)] private float attackEndFallback = 3f;
+        [Tooltip("Nomes dos Triggers no Animator.")]
+        [SerializeField] private string attack01TriggerName = "Attack_01";
+        [SerializeField] private string comboTriggerName = "Combo_All";
+        [SerializeField] private string kickTriggerName = "Kick";
+
         [Header("=== animator ===")]
         [SerializeField] private string walkBool = "Walk";
         [SerializeField] private string velocityParameterName = "Velocity";
@@ -118,6 +142,15 @@ namespace MolimoByLulucaGameDev
         private List<MinionEntry> minionRoster;
         private bool commandOrdered;
         private int commandTriggerHash;
+
+        // Ataques (passo 4): 0 = Attack_01, 1 = Combo_All, 2 = Kick.
+        private ZakarAnimationEventRelay attackRelay;
+        private bool attacking;
+        private float attackEndTime;
+        private readonly float[] attackLastUseTime = { -999f, -999f, -999f };
+        private int attack01Hash;
+        private int comboHash;
+        private int kickHash;
 
         // Suavização temporal: janela de arranque/paragem + direção contínua.
         private bool motionEngaged;
@@ -164,7 +197,13 @@ namespace MolimoByLulucaGameDev
                 hurtTriggerHash = Animator.StringToHash(hurtTriggerName);
                 deathTriggerHash = Animator.StringToHash(deathTriggerName);
                 commandTriggerHash = Animator.StringToHash(commandTriggerName);
+                attack01Hash = Animator.StringToHash(attack01TriggerName);
+                comboHash = Animator.StringToHash(comboTriggerName);
+                kickHash = Animator.StringToHash(kickTriggerName);
             }
+
+            attackRelay = GetComponent<ZakarAnimationEventRelay>();
+            if (attackRelay == null) attackRelay = GetComponentInChildren<ZakarAnimationEventRelay>();
 
             currentHealth = maxHealth;
             EnsureAudioSource();
@@ -206,9 +245,22 @@ namespace MolimoByLulucaGameDev
                 motionEngaged = false;
                 moveStartTimer = 0f;
                 moveStopTimer = 0f;
+                EndAttack();
                 StopMotion();
                 UpdateWalkAnimation(false);
                 UpdateVelocityParameter();
+                return;
+            }
+
+            // Ataque em curso: corpo parado (o clip manda); termina por evento
+            // AttackEnd ou pelo fallback de segurança.
+            if (attacking)
+            {
+                StopMotion();
+                isWalking = false;
+                UpdateWalkAnimation(false);
+                UpdateVelocityParameter();
+                if (Time.time >= attackEndTime) EndAttack();
                 return;
             }
 
@@ -284,6 +336,7 @@ namespace MolimoByLulucaGameDev
             }
 
             FacePlayer();
+            TryStartAttack(distance);
             UpdateWalkAnimation(isWalking);
             UpdateVelocityParameter();
         }
@@ -460,6 +513,7 @@ namespace MolimoByLulucaGameDev
             moveStartTimer = 0f;
             moveStopTimer = 0f;
             minionRoster = null;
+            EndAttack();
             StopMotion();
             SetAnimatorTrigger(deathTriggerHash);
             OnDeath?.Invoke();
@@ -469,6 +523,56 @@ namespace MolimoByLulucaGameDev
         {
             if (animator == null || !animatorParameterHashes.Contains(triggerHash)) return;
             animator.SetTrigger(triggerHash);
+        }
+
+        // ---------------------------------------------------------------
+        // ATAQUES (passo 4): Attack_01 / Combo_All (espada) e Kick (esfera)
+        // ---------------------------------------------------------------
+
+        /// <summary>Escolhe um ataque pronto (no alcance e fora de cooldown) e dispara-o.
+        /// As janelas de dano abrem/fecham por Animation Events no ZakarAnimationEventRelay.</summary>
+        private void TryStartAttack(float distance)
+        {
+            if (!enableAttacks || isDead || attacking) return;
+
+            float maxRange = Mathf.Max(attack01Range, Mathf.Max(comboRange, kickRange));
+            if (distance > maxRange) return;
+
+            float now = Time.time;
+            bool a01Ready = distance >= attackMinRange && distance <= attack01Range &&
+                            now >= attackLastUseTime[0] + attack01Cooldown;
+            bool comboReady = distance >= attackMinRange && distance <= comboRange &&
+                              now >= attackLastUseTime[1] + comboCooldown;
+            bool kickReady = distance >= attackMinRange && distance <= kickRange &&
+                             now >= attackLastUseTime[2] + kickCooldown;
+
+            int[] ready = new int[3];
+            int n = 0;
+            if (a01Ready) ready[n++] = 0;
+            if (comboReady) ready[n++] = 1;
+            if (kickReady) ready[n++] = 2;
+            if (n == 0) return;
+
+            int pick = ready[UnityEngine.Random.Range(0, n)];
+            attacking = true;
+            attackEndTime = now + attackEndFallback;
+            attackLastUseTime[pick] = now;
+
+            StopMotion();
+            isWalking = false;
+            SetAnimatorTrigger(pick == 0 ? attack01Hash : pick == 1 ? comboHash : kickHash);
+        }
+
+        private void EndAttack()
+        {
+            attacking = false;
+        }
+
+        /// <summary>Chamado pelo ZakarAnimationEventRelay (Animation Event AttackEnd):
+        /// devolve a locomoção ao Zakar no fim exato do clip.</summary>
+        public void NotifyAttackAnimationEnded()
+        {
+            EndAttack();
         }
 
         // ---------------------------------------------------------------
@@ -570,6 +674,11 @@ namespace MolimoByLulucaGameDev
         {
             Gizmos.color = new Color(0.3f, 0.8f, 1f, 0.6f);
             Gizmos.DrawWireSphere(transform.position, desiredDistance);
+
+            Gizmos.color = new Color(1f, 0.85f, 0.2f, 0.7f);
+            Gizmos.DrawWireSphere(transform.position, Mathf.Max(attack01Range, Mathf.Max(comboRange, kickRange)));
+            Gizmos.color = new Color(1f, 0.4f, 0.2f, 0.6f);
+            Gizmos.DrawWireSphere(transform.position, attackMinRange);
         }
     }
 
