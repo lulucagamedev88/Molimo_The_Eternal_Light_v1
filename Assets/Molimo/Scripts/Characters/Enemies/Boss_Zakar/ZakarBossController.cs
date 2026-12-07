@@ -68,7 +68,13 @@ namespace MolimoByLulucaGameDev
 
         [Header("=== animator (ligado ao Zakar_Anim_Controller) ===")]
         [SerializeField] private string walkBool = "Walk";
+        [Tooltip("Bool opcional: só é escrito se existir no controller (a versão nova usa o float Velocity).")]
         [SerializeField] private string walkFasterBool = "Walk_Faster";
+        [Tooltip("Float: velocidade horizontal real do Zakar em m/s (mesma semântica do Satanon —
+clip Z_Walk_Faster_Velocity e blend por Velocity).")]
+        [SerializeField] private string velocityParameterName = "Velocity";
+        [Tooltip("Variação mínima de Velocity para reescrever o parâmetro.")]
+        [SerializeField, Min(0f)] private float velocityWriteEpsilon = 0.01f;
         [SerializeField] private string hurtTrigger = "Hurt";
         [SerializeField] private string deathTrigger = "Death";
 
@@ -89,6 +95,8 @@ namespace MolimoByLulucaGameDev
         private float smoothedPlayerSpeed;
 
         private readonly HashSet<int> animatorParameterHashes = new HashSet<int>();
+        private int velocityHash;
+        private float lastSentVelocity;
         private bool walkAnimOn;
         private bool fasterAnimOn;
         private bool engaged;
@@ -126,6 +134,7 @@ namespace MolimoByLulucaGameDev
                 AnimatorControllerParameter[] parameters = animator.parameters;
                 for (int i = 0; i < parameters.Length; i++)
                     animatorParameterHashes.Add(parameters[i].nameHash);
+                velocityHash = Animator.StringToHash(velocityParameterName);
             }
 
             currentHealth = maxHealth;
@@ -141,6 +150,7 @@ namespace MolimoByLulucaGameDev
                 state = ZakarState.Idle;
                 StopMotion();
                 UpdateLocomotionAnimation(false, false);
+                UpdateVelocityParameter();
                 return;
             }
 
@@ -188,6 +198,7 @@ namespace MolimoByLulucaGameDev
 
             FacePlayer();
             UpdateLocomotionAnimation(state == ZakarState.Walk, state == ZakarState.Walk && distance > fasterDistance);
+            UpdateVelocityParameter();
         }
 
         private void Engage()
@@ -303,6 +314,9 @@ namespace MolimoByLulucaGameDev
             {
                 animator.SetBool(walkBool, false);
                 animator.SetBool(walkFasterBool, false);
+                if (animatorParameterHashes.Contains(velocityHash))
+                    animator.SetFloat(velocityHash, 0f);
+                lastSentVelocity = 0f;
             }
 
             TryTrigger(deathTrigger);
@@ -369,16 +383,38 @@ namespace MolimoByLulucaGameDev
         {
             if (animator == null) return;
 
-            if (walkAnimOn != moving)
+            int walkHash = Animator.StringToHash(walkBool);
+            if (animatorParameterHashes.Contains(walkHash) && walkAnimOn != moving)
             {
                 walkAnimOn = moving;
-                animator.SetBool(walkBool, moving);
+                animator.SetBool(walkHash, moving);
             }
-            if (fasterAnimOn != faster)
+
+            // Bools opcionais: só escritos se existirem no controller.
+            int fasterHash = Animator.StringToHash(walkFasterBool);
+            if (animatorParameterHashes.Contains(fasterHash) && fasterAnimOn != faster)
             {
                 fasterAnimOn = faster;
-                animator.SetBool(walkFasterBool, faster);
+                animator.SetBool(fasterHash, faster);
             }
+        }
+
+        /// <summary>Float Velocity = velocidade horizontal real do Zakar em m/s
+        /// (mesma semântica do Satanon: lê o linearVelocity do Rigidbody no plano XZ).</summary>
+        private void UpdateVelocityParameter()
+        {
+            if (animator == null || !animatorParameterHashes.Contains(velocityHash)) return;
+
+            float speed = 0f;
+            if (body != null)
+            {
+                Vector3 v = body.linearVelocity;
+                speed = Mathf.Sqrt(v.x * v.x + v.z * v.z);
+            }
+
+            if (Mathf.Abs(speed - lastSentVelocity) <= velocityWriteEpsilon) return;
+            animator.SetFloat(velocityHash, speed);
+            lastSentVelocity = speed;
         }
 
         private void TryTrigger(string trigger)

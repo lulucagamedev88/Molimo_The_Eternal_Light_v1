@@ -87,8 +87,13 @@ VIDA
                   (a espada do Player chama TakeDamage).
 
 ANIMATOR (ligado ao Zakar_Anim_Controller)
-  - Walk Bool        = "Walk"
-  - Walk Faster Bool = "Walk_Faster"
+  - Walk Bool        = "Walk"       (true enquanto anda)
+  - Velocity Float   = "Velocity"   (velocidade horizontal REAL do Zakar
+                       em m/s — vai de 0 (parado) até à velocidade atual;
+                       é o que faz o blend do Z_Walk_Faster_Velocity.
+                       Mesma semântica do Satanon.)
+  - Walk_Faster Bool = "Walk_Faster" (OPCIONAL — só é escrito se ainda
+                       existir no controller)
   - Hurt Trigger     = "Hurt"      (disparado ao levar dano)
   - Death Trigger    = "Death"
   Bools/params em falta no controller são ignorados com segurança
