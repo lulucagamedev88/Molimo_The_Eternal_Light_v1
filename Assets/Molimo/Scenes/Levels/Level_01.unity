@@ -30373,7 +30373,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9ed6a56da5837c84b807139eff649ffd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.ZakarTelegraphDirector
-  indicatorPrefab: {fileID: 0}
+  indicatorPrefab: {fileID: 1738992347367744274, guid: f068796c49d402b448b557078fbe24f0, type: 3}
   groundOffset: 0.05
   initialPoolSize: 16
   fadeOut: 1
@@ -30391,7 +30391,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 164d3df5456528c478c7a96991ab1396, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.ZakarCloneSiege
-  clonePrefab: {fileID: 0}
+  clonePrefab: {fileID: 4690890192536724956, guid: 3308d801ac4d68447ac06dda271fd6ee, type: 3}
   slotPattern: 0
   cloneCount: 5
   ringRadius: 3.2
@@ -31120,9 +31120,6 @@ PrefabInstance:
       addedObject: {fileID: 1506334065}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1506334064}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 1506334068}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
       insertIndex: -1
@@ -31136,6 +31133,15 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1506334069}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1444086904}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1444086905}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1506334064}
     - targetCorrespondingSourceObject: {fileID: 4286182763616267428, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2109981532}
