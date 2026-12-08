@@ -30,7 +30,7 @@ namespace MolimoByLulucaGameDev
         public bool InPosition { get; private set; }
         public bool IsAvailable { get; private set; }
 
-        private readonly HashSet<int> parameterHashes = new HashSet<int>();
+        private readonly HashSet<int> triggerHashes = new HashSet<int>();
         private EnemyWeaponHitbox hitbox;
         private EnemyHeavyAttack heavyAttack;
         private Renderer[] cachedRenderers;
@@ -43,6 +43,7 @@ namespace MolimoByLulucaGameDev
             EnsureAttackSetup();
             CacheComponents();
             CacheAnimatorParameters();
+            EnsureAnimationEventReceiver();
             SetVisibleAndCollidable(false);
             if (animator != null) animator.enabled = false;
             IsAvailable = true;
@@ -126,12 +127,39 @@ namespace MolimoByLulucaGameDev
 
         private void CacheAnimatorParameters()
         {
-            parameterHashes.Clear();
+            triggerHashes.Clear();
             if (animator == null || animator.runtimeAnimatorController == null) return;
 
             AnimatorControllerParameter[] parameters = animator.parameters;
             for (int i = 0; i < parameters.Length; i++)
-                parameterHashes.Add(parameters[i].nameHash);
+                if (parameters[i].type == AnimatorControllerParameterType.Trigger)
+                    triggerHashes.Add(parameters[i].nameHash);
+        }
+
+        private void EnsureAnimationEventReceiver()
+        {
+            if (animator == null) return;
+            ZakarCloneAnimationEventReceiver receiver =
+                animator.GetComponent<ZakarCloneAnimationEventReceiver>();
+            if (receiver == null)
+                receiver = animator.gameObject.AddComponent<ZakarCloneAnimationEventReceiver>();
+            receiver.Bind(this);
+        }
+
+        public void OnAnimationSwoosh()
+        {
+            // O prefab pode não ter AudioSource/clip de swoosh. Recebe o evento
+            // sem warnings e sem inventar uma fonte sonora.
+        }
+
+        public void OnAnimationKickEnable()
+        {
+            // A janela de dano é controlada pelo ZakarCloneSiege.
+        }
+
+        public void OnAnimationKickDisable()
+        {
+            // A janela de dano é fechada pelo ZakarCloneSiege.
         }
 
         private void OnDestroy()
@@ -216,7 +244,7 @@ namespace MolimoByLulucaGameDev
         private void ResetAnimationTriggers()
         {
             if (animator == null) return;
-            foreach (int hash in parameterHashes)
+            foreach (int hash in triggerHashes)
                 animator.ResetTrigger(hash);
         }
 
@@ -261,7 +289,7 @@ namespace MolimoByLulucaGameDev
         {
             if (animator == null || !animator.enabled || string.IsNullOrEmpty(trigger)) return;
             int hash = Animator.StringToHash(trigger);
-            if (parameterHashes.Contains(hash))
+            if (triggerHashes.Contains(hash))
             {
                 animator.ResetTrigger(hash);
                 animator.SetTrigger(hash);
