@@ -738,7 +738,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.ZakarClone
   animator: {fileID: 4709005434679176704}
   telegraphTrigger: Kick
-  strikeTrigger: Combo_All
+  strikeTriggers:
+  - Attack_01
+  - DashAtack
+  - Kick
   strikeAttackName: Strike
 --- !u!1 &3118952009992044341 stripped
 GameObject:
