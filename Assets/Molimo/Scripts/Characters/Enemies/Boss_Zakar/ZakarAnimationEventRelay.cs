@@ -73,6 +73,20 @@ namespace MolimoByLulucaGameDev
             if (boss != null) boss.NotifyAttackAnimationEnded();
         }
 
+        /// <summary>Animation Event: som da espada (swoosh) com SoundData no
+        /// objectReferenceParameter do evento (podes escolher o som por swing).</summary>
+        public void PlaySwooshSound(SoundData sound)
+        {
+            if (boss != null) boss.PlaySoundOneShot(sound);
+        }
+
+        /// <summary>Animation Event: som da espada (swoosh) sem parâmetro —
+        /// toca um aleatório do attackSwooshSounds do ZakarBossController.</summary>
+        public void PlaySwooshSound()
+        {
+            if (boss != null) boss.PlaySwooshSound();
+        }
+
         /// <summary>Fecha todas as janelas de dano (morte, disable, segurança).</summary>
         public void ForceCloseAll()
         {

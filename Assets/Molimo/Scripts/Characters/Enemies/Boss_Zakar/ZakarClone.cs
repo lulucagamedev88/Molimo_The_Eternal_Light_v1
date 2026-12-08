@@ -17,8 +17,8 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Trigger do telegraph (preparação do golpe). Padrão: Kick — clip curto existente.")]
         [SerializeField] private string telegraphTrigger = "Kick";
 
-        [Tooltip("Trigger do golpe (impacto). Padrão: Combo_All — Z_Combo_All é o golpe poderoso existente.")]
-        [SerializeField] private string strikeTrigger = "Combo_All";
+        [Tooltip("Triggers do golpe (impacto) — o clone escolhe um ALEATÓRIO por golpe. Padrão: Attack_01 / DashAtack / Kick.")]
+        [SerializeField] private string[] strikeTriggers = { "Attack_01", "DashAtack", "Kick" };
 
         [Tooltip("Nome do golpe no EnemyHeavyAttack do clone (marcar \"Strike\" em heavyAttackNames = pesado).")]
         [SerializeField] private string strikeAttackName = "Strike";
@@ -90,7 +90,17 @@ namespace MolimoByLulucaGameDev
         }
 
         public void PlayTelegraph() => PlayTrigger(telegraphTrigger);
-        public void PlayStrike() => PlayTrigger(strikeTrigger);
+
+        /// <summary>Golpe com animação ALEATÓRIA: Attack_01, DashAtack ou Kick (strikeTriggers).</summary>
+        public void PlayStrike()
+        {
+            if (strikeTriggers == null || strikeTriggers.Length == 0)
+            {
+                PlayTrigger("Attack_01");
+                return;
+            }
+            PlayTrigger(strikeTriggers[UnityEngine.Random.Range(0, strikeTriggers.Length)]);
+        }
 
         private void PlayTrigger(string trigger)
         {

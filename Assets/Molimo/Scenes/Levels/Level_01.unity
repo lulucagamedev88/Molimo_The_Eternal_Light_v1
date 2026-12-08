@@ -30205,17 +30205,29 @@ MonoBehaviour:
   activateMinionsOnCommand: 1
   commandTriggerName: Command
   enableAttacks: 1
-  attack01Cooldown: 2.5
-  comboCooldown: 6
-  kickCooldown: 4
-  attack01Range: 3.2
-  comboRange: 3.6
-  kickRange: 2.4
+  attacks:
+  - enabled: 1
+    triggerName: Attack_01
+    cooldown: 2.5
+    range: 3.2
+  - enabled: 1
+    triggerName: Attack_02
+    cooldown: 2.5
+    range: 3.2
+  - enabled: 1
+    triggerName: Combo_01
+    cooldown: 4
+    range: 3.6
+  - enabled: 1
+    triggerName: Combo_02
+    cooldown: 4
+    range: 3.6
+  - enabled: 0
+    triggerName: Combo_All
+    cooldown: 6
+    range: 3.6
   attackMinRange: 0.9
   attackEndFallback: 3
-  attack01TriggerName: Attack_01
-  comboTriggerName: Combo_All
-  kickTriggerName: Kick
   enableStrongAttacks: 1
   telegraphs: {fileID: 1444086904}
   telegraphLeadTime: 0.45
@@ -30395,7 +30407,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 164d3df5456528c478c7a96991ab1396, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.ZakarCloneSiege
-  clonePrefab: {fileID: 2085803271760522944, guid: 3308d801ac4d68447ac06dda271fd6ee, type: 2}
+  clonePrefab: {fileID: 4690890192536724956, guid: 3308d801ac4d68447ac06dda271fd6ee, type: 2}
   slotPattern: 0
   cloneCount: 5
   ringRadius: 3.2

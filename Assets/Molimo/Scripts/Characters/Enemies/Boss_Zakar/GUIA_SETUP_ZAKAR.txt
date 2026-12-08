@@ -154,7 +154,24 @@ APAGADO (não voltam — serão recriados de zero nos próximos passos):
 --------------------------------------------------------------------------------
 9. ATAQUES (PASSO 4 — FEITO)
 --------------------------------------------------------------------------------
-  Triggers no Animator: Attack_01, Combo_All (espada) e Kick (pé).
+  Triggers no Animator: Attack_01, Attack_02, Combo_01, Combo_02 (espada),
+  Combo_All (opcional) e DashAtack (usado pelos CLONES). Kick (pé) saiu do
+  pool do boss — os clones usam-no; para repor no boss, acrescenta uma
+  entrada com triggerName "Kick" na lista Attacks.
+
+  LISTA "ATTACKS" (Inspector — cada entrada = Trigger + cooldown + alcance):
+    Attack_01: 2.5 s, 3.2 m (ON)   Attack_02: 2.5 s, 3.2 m (ON)
+    Combo_01: 4 s, 3.6 m (ON)      Combo_02: 4 s, 3.6 m (ON)
+    Combo_All: 6 s, 3.6 m (OFF — opcional, liga quando quiseres)
+    mínimo 0.9 m | fallback de fim: 3 s | escolha ALEATÓRIA entre os
+    prontos; durante o ataque o corpo fica parado (o clip manda).
+
+  ESTADOS NO ANIMATOR (criados por nós; motions PLACEHOLDER):
+    Z_Attack_02 usa o motion do Z_Attack_01 e Z_Combo_01/Z_Combo_02 usam o
+    do Z_Combo_All — quando criares os clips novos (Z_Attack_02.anim,
+    Z_Combo_01.anim, Z_Combo_02.anim), basta arrastar cada um para o campo
+    Motion do seu estado. Os Triggers já existem: Attack_02, Combo_01,
+    Combo_02 (+ DashAtack para os clones, aponta para o estado Z_Dash).
 
   ESPADA (Attack_01 / Combo_All):
     - A EnemyWeaponHitbox está no osso da espada (colocada à mão).
@@ -172,12 +189,25 @@ APAGADO (não voltam — serão recriados de zero nos próximos passos):
     - AttackEnd -> devolve a locomoção no fim do clip
     (grafia correta: HitDisable, não "HitDesenable")
 
+  SOM DA ESPADA (swoosh) — por Animation Event (não no arranque do ataque):
+    - Evento PlaySwooshSound inserido nos clips em CADA swing (nos mesmos
+      tempos dos HitEnable), com o SoundData sd_sfx_zak_swoosh_01 no
+      objectReferenceParameter — podes trocar o som por swing na janela
+      Animation (evento PlaySwooshSound + arrastar outro SoundData).
+    - Duas variantes no relay: PlaySwooshSound (com SoundData) e
+      PlaySwooshSound sem parâmetro (usa o attackSwooshSounds do boss).
+    - NOTA: os clones usam os MESMOS clips (Attack_01/Kick) — o Unity
+      pode avisar "no receiver" para os eventos nos clones; é inofensivo.
+
   Animation Events já inseridos nos clips (normalizados; ajustar na janela
   Animation se o timing do golpe pedir):
-    Z_Attack_01: HitEnable 0.35, HitDisable 0.75, AttackEnd 0.97
-    Z_Combo_All: HitEnable 0.22, HitDisable 0.42, HitEnable 0.58,
-                 HitDisable 0.80, AttackEnd 0.97
-    Z_Kick:      KickEnable 0.35, KickDisable 0.65, AttackEnd 0.97
+    Z_Attack_01: PlaySwooshSound 0.5, HitEnable 0.5, HitDisable 0.75,
+                 PlaySwooshSound 1.4166, HitEnable 1.4166, HitDisable 1.6666,
+                 AttackEnd 2.0833
+    Z_Combo_All: PlaySwooshSound+HitEnable 0.4166/1.0833/1.8333/2.5,
+                 HitDisable 0.5833/1.25/2.0833/2.6666, AttackEnd 3.75
+    Z_Kick:      PlaySwooshSound 0.5, KickEnable 0.5, KickDisable 0.75,
+                 AttackEnd 1.0833
 
   COOLDOWNS (Inspector):
     Attack_01: 2.5 s (alcance 3.2) | Combo_All: 6 s (alcance 3.6)
@@ -237,6 +267,24 @@ APAGADO (não voltam — serão recriados de zero nos próximos passos):
       do golpe; só o snap retro pode corrigir a direção.
     - O TwinRush tranca a direção no momento do telegraph e mantém-na na
       investida (a esquiva é ler a linha e sair do caminho).
+
+  CORREÇÕES (clones invisíveis, ghost trail, command):
+    - CLONES INVISÍVEIS: o clonePrefab apontava ao GO raiz "stripped" do
+      ZakarClone.prefab (variante do FBX) — essa referência não resolve e
+      o cerco corria com proxies invisíveis. Ficou apontado ao COMPONENTE
+      ZakarClone do prefab (é assim que o Unity serializa quando arrastas
+      o prefab para um campo de componente).
+    - GHOST TRAIL DO DASH: agora é determinístico — o controller spawna um
+      ghost a cada 0.03 s DENTRO do passo de física da investida
+      (GhostTrail.SpawnGhostNow), em vez da coroutine por tempo que
+      podia falhar/ficar atrás do dash.
+    - COMMAND: só dispara se a lista minionObjects tiver um minion válido
+      (não nulo; e ativo noHierarchy quando activateMinionsOnCommand está
+      OFF). Com a lista vazia o Zakar nunca comanda.
+    - GOLPES DOS CLONES: cada clone escolhe ALEATORIAMENTE o trigger do
+      golpe entre Attack_01, DashAtack e Kick (campo strikeTriggers no
+      ZakarClone do prefab). O trigger DashAtack foi acrescentado ao
+      ZakarAnimController e aponta para o estado Z_Dash.
 
   SONS DE COMBATE + GHOST TRAIL (FEITO):
     - 3 SoundData novos em Assets/Molimo/Data/SoundData/SD_Characters/
