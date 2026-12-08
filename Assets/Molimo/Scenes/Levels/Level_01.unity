@@ -30209,7 +30209,6 @@ MonoBehaviour:
   attack01TriggerName: Attack_01
   comboTriggerName: Combo_All
   kickTriggerName: Kick
-  attackFaceSpeed: 720
   enableStrongAttacks: 1
   telegraphs: {fileID: 1444086904}
   telegraphLeadTime: 0.45
@@ -30218,8 +30217,8 @@ MonoBehaviour:
   twinRushCooldown: 8
   twinRushMinRange: 3.5
   twinRushMaxRange: 9
-  twinRushSpeed: 14
-  twinRushDuration: 0.55
+  twinRushSpeed: 24
+  twinRushDuration: 0.4
   twinRushTriggerName: TwinRush
   enableCloneSiege: 1
   cloneSiege: {fileID: 1444086905}
@@ -30373,7 +30372,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9ed6a56da5837c84b807139eff649ffd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.ZakarTelegraphDirector
-  indicatorPrefab: {fileID: 1738992347367744274, guid: f068796c49d402b448b557078fbe24f0, type: 3}
+  indicatorPrefab: {fileID: 1738992347367744274, guid: f068796c49d402b448b557078fbe24f0, type: 2}
   groundOffset: 0.05
   initialPoolSize: 16
   fadeOut: 1
@@ -30391,15 +30390,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 164d3df5456528c478c7a96991ab1396, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.ZakarCloneSiege
-  clonePrefab: {fileID: 4690890192536724956, guid: 3308d801ac4d68447ac06dda271fd6ee, type: 3}
+  clonePrefab: {fileID: 2085803271760522944, guid: 3308d801ac4d68447ac06dda271fd6ee, type: 2}
   slotPattern: 0
   cloneCount: 5
   ringRadius: 3.2
   slotApproachSpeed: 16
   approachTimeout: 2
   beatBetweenClones: 0.35
-  telegraphTime: 0.7
-  lungeSpeed: 20
+  telegraphTime: 0.5
+  lungeSpeed: 24
   lungeOvershoot: 1.5
   strikeWidth: 1.2
   strikeDamage: 22
