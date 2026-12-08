@@ -71,6 +71,11 @@ namespace MolimoByLulucaGameDev
             ShowAt((from + to) * 0.5f, width, length, yaw, duration, color);
         }
 
+        public void ShowLine(Vector3 from, Vector3 to, float width, float duration)
+        {
+            ShowLine(from, to, width, duration, defaultColor);
+        }
+
         /// <summary>Padrão geométrico completo — um indicador por ponto (círculo, estrela, hexágono...).</summary>
         public void ShowPattern(IReadOnlyList<Vector3> points, float pointDiameter, float duration, Color color)
         {
