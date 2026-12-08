@@ -186,8 +186,41 @@ APAGADO (não voltam — serão recriados de zero nos próximos passos):
     durante o ataque o corpo fica parado (o clip manda).
 
 --------------------------------------------------------------------------------
-10. PRÓXIMOS PASSOS DA CAMPANHA (a definir um de cada vez)
+10. SANGUE / MORTE / LOOT (PASSO 5 — FEITO)
 --------------------------------------------------------------------------------
-  Passo 5: VFX e áudio dos ataques
-  Passo 6: fases/vida por limite (ex.: enfurecer abaixo de 50%)
+  SANGUE EM CADA HIT (padrão Satanon):
+    - Campo bloodHitVfx no ZakarBossController já apontado para o prefab
+      Assets/Molimo/Prefabs/Prefab_VFX/VFX_Blood_Pixel.prefab.
+    - Em TODOS os TakeDamage (incluindo o golpe fatal) é instanciado um clone
+      SEM parent (sobrevive à destruição do Zakar) na posição do corpo +
+      bloodHitOffset (0, 1, 0).
+    - O ciclo de vida do clone é gerido pelo prefab (BloodStainVFX /
+      IVfxPlayback) ou pelo VFXAutoDestroy existente — o loop das partículas
+      é forçado OFF e o clone auto-destrói-se sozinho.
+    - Ajustar bloodHitOffset no Inspector se o sangue nascer alto/baixo.
+
+  MORTE (destruição do objeto):
+    - Trigger Death → animação Z_Death toca; hitboxes fechadas (ForceCloseAll
+      via relay) e movimento parado.
+    - Após a morte, o próprio Zakar ganha um VFXAutoDestroy em runtime
+      (script já existente, sem campos novos no controller): sem partículas
+      na raiz usa o fallback 6 s + buffer 0.5 s ≈ 6.5 s e depois
+      Destroy(gameObject). Para alterar o tempo, adiciona o VFXAutoDestroy à
+      mão no Zakar com o fallbackDuration que quiseres — o controller só
+      acrescenta o componente se ainda não existir.
+
+  LOOT DE HP:
+    - Novo componente LootDropper na RAIZ do Zakar (campo lootDropper do
+      controller já ligado), com a nova LootTable_Zakar.asset (só
+      LootItem_HP, 100% de chance).
+    - Na morte, DropLoot() spawna o prefab do item HP à frente do corpo
+      (fallbackSpawnHeight 0.35 / forwardOffset 0.45, força pop-up 2.5).
+    - Para mudar o drop, edita a LootTable_Zakar no Inspector (ou troca a
+      tabela no LootDropper).
+
+--------------------------------------------------------------------------------
+11. PRÓXIMOS PASSOS DA CAMPANHA (a definir um de cada vez)
+--------------------------------------------------------------------------------
+  VFX e áudio dos ataques
+  Fases/vida por limite (ex.: enfurecer abaixo de 50%)
 ================================================================================
