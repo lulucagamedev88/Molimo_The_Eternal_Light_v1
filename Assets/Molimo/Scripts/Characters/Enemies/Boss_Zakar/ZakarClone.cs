@@ -4,41 +4,61 @@ using UnityEngine;
 namespace MolimoByLulucaGameDev
 {
     /// <summary>
-    /// Componente mínimo do clone do cerco: identidade visual + triggers de animação + janela de dano.
-    /// Toda a lógica vive no ZakarCloneSiege — o clone mantém-se burro e barato de poolar.
-    /// Animação: usa os parâmetros do Zakar_Anim_Controller (padrão: Kick no telegraph, Combo no golpe).
-    /// Dano: EnemyWeaponHitbox da espada do clone (auto-resolvida) com janela curta no impacto;
-    /// pesado se o nome "Strike" constar no EnemyHeavyAttack do clone — causa Knockdown em block.
+    /// Clone de cerco pré-colocado na Hierarquia. Permanece ativo como componente,
+    /// invisível e sem colisões enquanto segue o CloneFollowTarget do Player.
+    /// É ativado visualmente/fisicamente quando o Zakar o convoca.
     /// </summary>
+    [DisallowMultipleComponent]
     public class ZakarClone : MonoBehaviour
     {
+        [Header("Animator")]
         [SerializeField] private Animator animator;
-
-        [Tooltip("Trigger do telegraph (preparação do golpe). Padrão: Kick — clip curto existente.")]
         [SerializeField] private string telegraphTrigger = "Kick";
-
-        [Tooltip("Triggers do golpe (impacto) — o clone escolhe um ALEATÓRIO por golpe. Padrão: Attack_01 / DashAtack / Kick.")]
         [SerializeField] private string[] strikeTriggers = { "Attack_01", "DashAtack", "Kick" };
-
-        [Tooltip("Nome do golpe no EnemyHeavyAttack do clone (marcar \"Strike\" em heavyAttackNames = pesado).")]
         [SerializeField] private string strikeAttackName = "Strike";
 
+        [Header("Dormant follow")]
+        [Tooltip("Offset local em relação ao CloneFollowTarget enquanto este clone está oculto.")]
+        [SerializeField] private Vector3 dormantLocalOffset;
+
         public bool InPosition { get; private set; }
+        public bool IsAvailable { get; private set; }
 
         private readonly HashSet<int> parameterHashes = new HashSet<int>();
         private EnemyWeaponHitbox hitbox;
         private EnemyHeavyAttack heavyAttack;
+        private Renderer[] cachedRenderers;
+        private Collider[] cachedColliders;
+        private Transform followTarget;
+        private bool isDormant = true;
 
         private void Awake()
         {
-            if (animator == null) animator = GetComponentInChildren<Animator>();
-            if (hitbox == null) hitbox = GetComponentInChildren<EnemyWeaponHitbox>();
-            if (heavyAttack == null) heavyAttack = GetComponentInChildren<EnemyHeavyAttack>();
+            CacheComponents();
+            CacheAnimatorParameters();
+            SetVisibleAndCollidable(false);
+            if (animator != null) animator.enabled = false;
+            IsAvailable = true;
+        }
 
-            // O golpe do clone BLOQUEIA o Player (movimento + animação):
-            // qualquer ligação da hitbox → knockdown (input travado + animação
-            // de knockdown, com recuperação pela própria animação/safety).
+        private void CacheComponents()
+        {
+            if (animator == null) animator = GetComponentInChildren<Animator>(true);
+            if (hitbox == null) hitbox = GetComponentInChildren<EnemyWeaponHitbox>(true);
+            if (heavyAttack == null) heavyAttack = GetComponentInChildren<EnemyHeavyAttack>(true);
+            cachedRenderers = GetComponentsInChildren<Renderer>(true);
+            cachedColliders = GetComponentsInChildren<Collider>(true);
             if (hitbox != null) hitbox.Hit += OnCloneHit;
+        }
+
+        private void CacheAnimatorParameters()
+        {
+            parameterHashes.Clear();
+            if (animator == null || animator.runtimeAnimatorController == null) return;
+
+            AnimatorControllerParameter[] parameters = animator.parameters;
+            for (int i = 0; i < parameters.Length; i++)
+                parameterHashes.Add(parameters[i].nameHash);
         }
 
         private void OnDestroy()
@@ -46,27 +66,93 @@ namespace MolimoByLulucaGameDev
             if (hitbox != null) hitbox.Hit -= OnCloneHit;
         }
 
+        private void OnDisable()
+        {
+            EndStrikeWindow();
+        }
+
+        private void LateUpdate()
+        {
+            if (!isDormant || followTarget == null) return;
+            transform.position = followTarget.TransformPoint(dormantLocalOffset);
+        }
+
         private void OnCloneHit(PlayerHealth health, Vector3 hitPoint)
         {
             if (health == null) return;
-
             PlayerBrain brain = health.GetComponentInParent<PlayerBrain>();
             if (brain == null) brain = PlayerBrain.Instance;
             if (brain != null) brain.TriggerKnockdown();
+        }
+
+        /// <summary>Regista o alvo que o clone seguirá enquanto estiver oculto.</summary>
+        public void SetDormantTarget(Transform target)
+        {
+            followTarget = target;
+            ReturnToDormant();
+        }
+
+        /// <summary>Prepara o clone para a formação, sem Instantiate/Destroy/SetActive.</summary>
+        public void ActivateAt(Vector3 position)
+        {
+            EndStrikeWindow();
+            InPosition = false;
+            IsAvailable = false;
+            isDormant = false;
+
+            transform.position = position;
+            SetVisibleAndCollidable(true);
 
             if (animator != null)
             {
-                AnimatorControllerParameter[] parameters = animator.parameters;
-                for (int i = 0; i < parameters.Length; i++)
-                    parameterHashes.Add(parameters[i].nameHash);
+                animator.enabled = true;
+                animator.speed = 1f;
+                animator.Rebind();
+                animator.Update(0f);
+                ResetAnimationTriggers();
             }
+        }
+
+        /// <summary>Oculta o clone, fecha a hitbox e volta a seguir o alvo do Player.</summary>
+        public void ReturnToDormant()
+        {
+            EndStrikeWindow();
+            InPosition = false;
+            IsAvailable = true;
+            isDormant = true;
+
+            if (animator != null)
+            {
+                ResetAnimationTriggers();
+                animator.enabled = false;
+            }
+
+            SetVisibleAndCollidable(false);
+            if (followTarget != null)
+                transform.position = followTarget.TransformPoint(dormantLocalOffset);
+        }
+
+        private void SetVisibleAndCollidable(bool enabledState)
+        {
+            if (cachedRenderers != null)
+                for (int i = 0; i < cachedRenderers.Length; i++)
+                    if (cachedRenderers[i] != null) cachedRenderers[i].enabled = enabledState;
+
+            if (cachedColliders != null)
+                for (int i = 0; i < cachedColliders.Length; i++)
+                    if (cachedColliders[i] != null) cachedColliders[i].enabled = enabledState;
+        }
+
+        private void ResetAnimationTriggers()
+        {
+            if (animator == null) return;
+            foreach (int hash in parameterHashes)
+                animator.ResetTrigger(hash);
         }
 
         public void MarkMoving() => InPosition = false;
         public void MarkInPosition() => InPosition = true;
 
-        /// <summary>Os clones olham TOTALMENTE para o alvo — sem snap retro de 8/6/2 direções:
-        /// a rotação é a exata em direção ao Player (regra do cerco).</summary>
         public void FaceTowards(Vector3 flatDirection)
         {
             Vector3 dir = ZakarCombatUtility.Flat(flatDirection);
@@ -74,7 +160,6 @@ namespace MolimoByLulucaGameDev
                 transform.rotation = Quaternion.LookRotation(dir.normalized);
         }
 
-        /// <summary>Abre a janela de dano da espada do clone no momento do impacto.</summary>
         public void BeginStrikeWindow(float damage)
         {
             if (hitbox == null) return;
@@ -91,7 +176,6 @@ namespace MolimoByLulucaGameDev
 
         public void PlayTelegraph() => PlayTrigger(telegraphTrigger);
 
-        /// <summary>Golpe com animação ALEATÓRIA: Attack_01, DashAtack ou Kick (strikeTriggers).</summary>
         public void PlayStrike()
         {
             if (strikeTriggers == null || strikeTriggers.Length == 0)
@@ -99,15 +183,19 @@ namespace MolimoByLulucaGameDev
                 PlayTrigger("Attack_01");
                 return;
             }
-            PlayTrigger(strikeTriggers[UnityEngine.Random.Range(0, strikeTriggers.Length)]);
+
+            PlayTrigger(strikeTriggers[Random.Range(0, strikeTriggers.Length)]);
         }
 
         private void PlayTrigger(string trigger)
         {
-            if (animator == null || string.IsNullOrEmpty(trigger)) return;
+            if (animator == null || !animator.enabled || string.IsNullOrEmpty(trigger)) return;
             int hash = Animator.StringToHash(trigger);
-            if (!parameterHashes.Contains(hash)) return;
-            animator.SetTrigger(hash);
+            if (parameterHashes.Contains(hash))
+            {
+                animator.ResetTrigger(hash);
+                animator.SetTrigger(hash);
+            }
         }
     }
 }
