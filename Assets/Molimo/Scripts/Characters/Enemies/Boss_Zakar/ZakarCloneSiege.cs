@@ -5,23 +5,21 @@ using UnityEngine;
 namespace MolimoByLulucaGameDev
 {
     /// <summary>
-    /// Cerco do Zakar com seis clones colocados manualmente na Hierarquia.
-    /// Não instancia prefabs: os clones ficam ocultos, sem colisores e seguem
-    /// o CloneFollowTarget do Player até serem convocados para a formação.
+    /// Cerco do Zakar com pool dinâmico de clones. Os clones são criados a partir
+    /// do prefab e reutilizados entre ataques; não exigem objetos pré-colocados
+    /// na Hierarquia.
     /// </summary>
     [DisallowMultipleComponent]
     public class ZakarCloneSiege : MonoBehaviour
     {
-        [Header("Clones colocados na Hierarquia")]
-        [Tooltip("Arrasta aqui os seis objetos ZakarClone já colocados na cena. Não são prefabs.")]
-        [SerializeField] private ZakarClone[] hierarchyClones = new ZakarClone[6];
-
-        [Tooltip("Target filho do Player chamado CloneFollowTarget. Os clones ocultos seguem este Transform.")]
-        [SerializeField] private Transform cloneFollowTarget;
+        [Header("Pool de clones")]
+        [Tooltip("Prefab com o modelo, Animator, ZakarClone e EnemyWeaponHitbox. Se vazio, cria um clone vazio.")]
+        [SerializeField] private ZakarClone clonePrefab;
+        [SerializeField, Min(1)] private int initialPoolSize = 6;
 
         [Header("Formação")]
         [SerializeField] private ZakarPatternShape slotPattern = ZakarPatternShape.Circle;
-        [SerializeField, Range(1, 6)] private int cloneCount = 6;
+        [SerializeField, Range(2, 6)] private int cloneCount = 6;
         [SerializeField, Min(0.5f)] private float ringRadius = 3.2f;
         [SerializeField, Min(0.1f)] private float slotApproachSpeed = 16f;
         [SerializeField, Min(0f)] private float approachTimeout = 2f;
@@ -37,15 +35,20 @@ namespace MolimoByLulucaGameDev
         [SerializeField, Min(0f)] private float strikeDamage = 22f;
         [SerializeField] private Color telegraphColor = new Color(0.85f, 0.1f, 0.5f, 0.7f);
 
-        private readonly Queue<ZakarClone> available = new Queue<ZakarClone>();
+        private readonly Queue<ZakarClone> pool = new Queue<ZakarClone>();
         private readonly List<ZakarClone> active = new List<ZakarClone>();
+        private Transform container;
         private PlayerBrain frozenBrain;
         private bool isRunning;
 
         private void Awake()
         {
-            ResolveCloneFollowTarget(null);
-            PrepareHierarchyClones();
+            container = new GameObject("ClonePool").transform;
+            container.SetParent(transform, false);
+
+            int count = Mathf.Max(1, initialPoolSize);
+            for (int i = 0; i < count; i++)
+                pool.Enqueue(CreateClone());
         }
 
         private void OnDisable()
@@ -53,84 +56,23 @@ namespace MolimoByLulucaGameDev
             ReturnAll();
         }
 
-        private void PrepareHierarchyClones()
-        {
-            available.Clear();
-
-            if (hierarchyClones == null || hierarchyClones.Length == 0)
-            {
-                Debug.LogError("[ZakarCloneSiege] Atribui os seis clones da Hierarquia no campo Hierarchy Clones.", this);
-                return;
-            }
-
-            for (int i = 0; i < hierarchyClones.Length; i++)
-            {
-                ZakarClone clone = hierarchyClones[i];
-                if (clone == null) continue;
-
-                clone.SetDormantTarget(cloneFollowTarget);
-                if (!available.Contains(clone)) available.Enqueue(clone);
-            }
-
-            if (available.Count < 6)
-                Debug.LogWarning($"[ZakarCloneSiege] Só existem {available.Count}/6 clones atribuídos. O cerco usará os disponíveis.", this);
-        }
-
-        private void ResolveCloneFollowTarget(Transform player)
-        {
-            if (cloneFollowTarget != null) return;
-
-            Transform root = player;
-            if (root == null && PlayerBrain.Instance != null)
-                root = PlayerBrain.Instance.transform;
-
-            if (root == null) return;
-
-            Transform[] children = root.GetComponentsInChildren<Transform>(true);
-            for (int i = 0; i < children.Length; i++)
-            {
-                if (children[i].name == "CloneFollowTarget")
-                {
-                    cloneFollowTarget = children[i];
-                    break;
-                }
-            }
-
-            if (cloneFollowTarget == null)
-            {
-                Debug.LogError("[ZakarCloneSiege] Não encontrei 'CloneFollowTarget'. Cria um Empty filho do Player e atribui-o no Inspector.", this);
-                cloneFollowTarget = root;
-            }
-        }
-
-        /// <summary>Executa o cerco. spawnOrigin é mantido para compatibilidade com o BossController.</summary>
         public IEnumerator RunSiege(Transform player, ZakarTelegraphDirector telegraphs, Vector3 spawnOrigin)
         {
             if (player == null || isRunning) yield break;
 
-            ResolveCloneFollowTarget(player);
-            PrepareHierarchyClones();
-
-            int count = Mathf.Min(Mathf.Clamp(cloneCount, 1, 6), available.Count);
-            if (count == 0)
-            {
-                Debug.LogError("[ZakarCloneSiege] Nenhum clone disponível. Verifica as seis referências da Hierarquia.", this);
-                yield break;
-            }
-
             isRunning = true;
-
             frozenBrain = player.GetComponentInParent<PlayerBrain>();
             if (frozenBrain == null) frozenBrain = PlayerBrain.Instance;
             if (frozenBrain != null) frozenBrain.SetMovementFrozen(true);
 
             Vector3 center = player.position;
+            int count = Mathf.Clamp(cloneCount, 2, 6);
             Vector3[] slots = ZakarGeometricPattern.Build(
                 slotPattern, center, ringRadius, count, Random.Range(0f, 360f));
 
             for (int i = 0; i < count; i++)
             {
-                ZakarClone clone = Rent(slots[i]);
+                ZakarClone clone = Rent(spawnOrigin);
                 if (clone == null) continue;
 
                 clone.MarkMoving();
@@ -164,19 +106,14 @@ namespace MolimoByLulucaGameDev
         {
             StopAllCoroutines();
 
-            for (int i = active.Count - 1; i >= 0; i--)
-                Return(active[i]);
+            while (active.Count > 0)
+            {
+                ZakarClone clone = active[active.Count - 1];
+                Return(clone);
+            }
 
-            active.Clear();
             ReleasePlayer();
             isRunning = false;
-
-            if (hierarchyClones != null)
-                for (int i = 0; i < hierarchyClones.Length; i++)
-                    if (hierarchyClones[i] != null)
-                        hierarchyClones[i].SetDormantTarget(cloneFollowTarget);
-
-            RebuildAvailableQueue();
         }
 
         private void ReleasePlayer()
@@ -188,18 +125,53 @@ namespace MolimoByLulucaGameDev
             }
         }
 
-        private void RebuildAvailableQueue()
+        private ZakarClone CreateClone()
         {
-            available.Clear();
-            if (hierarchyClones == null) return;
+            ZakarClone clone;
+            if (clonePrefab != null)
+                clone = Instantiate(clonePrefab, container);
+            else
+                clone = new GameObject("ZakarClone", typeof(ZakarClone)).GetComponent<ZakarClone>();
 
-            for (int i = 0; i < hierarchyClones.Length; i++)
+            clone.transform.SetParent(container, false);
+            clone.ReturnToDormant();
+            clone.gameObject.SetActive(false);
+            return clone;
+        }
+
+        private ZakarClone Rent(Vector3 position)
+        {
+            while (pool.Count > 0)
             {
-                ZakarClone clone = hierarchyClones[i];
-                if (clone == null || active.Contains(clone)) continue;
-                clone.ReturnToDormant();
-                if (!available.Contains(clone)) available.Enqueue(clone);
+                ZakarClone clone = pool.Dequeue();
+                if (clone == null) continue;
+
+                clone.gameObject.SetActive(true);
+                clone.ActivateAt(position);
+                active.Add(clone);
+                return clone;
             }
+
+            // O pool expande-se automaticamente se o número de clones exceder
+            // a capacidade inicial, sem criar referências manuais no Inspector.
+            ZakarClone created = CreateClone();
+            if (created == null) return null;
+            created.gameObject.SetActive(true);
+            created.ActivateAt(position);
+            active.Add(created);
+            return created;
+        }
+
+        private void Return(ZakarClone clone)
+        {
+            if (clone == null) return;
+
+            active.Remove(clone);
+            clone.ReturnToDormant();
+            clone.gameObject.SetActive(false);
+
+            if (!pool.Contains(clone))
+                pool.Enqueue(clone);
         }
 
         private IEnumerator MoveToSlot(Transform t, ZakarClone clone, Vector3 center, Vector3 slot, float speed)
@@ -218,6 +190,7 @@ namespace MolimoByLulucaGameDev
                 yield return null;
             }
 
+            if (t == null) yield break;
             t.position = slot;
             if (clone != null)
             {
@@ -235,16 +208,19 @@ namespace MolimoByLulucaGameDev
             aim.Normalize();
 
             Vector3 strikeEnd = center + aim * lungeOvershoot;
-
             clone.FaceTowards(aim);
             clone.PlayTelegraph();
+
             if (telegraphs != null)
                 telegraphs.ShowLine(origin, strikeEnd, strikeWidth, telegraphTime, telegraphColor);
 
-            if (telegraphTime > 0f) yield return new WaitForSeconds(telegraphTime);
+            if (telegraphTime > 0f)
+                yield return new WaitForSeconds(telegraphTime);
 
-            clone.PlayStrike();
+            // Cada clone abre uma janela nova. BeginSwing limpa a lista de alvos
+            // atingidos anteriormente, permitindo dano em todas as sequências.
             clone.BeginStrikeWindow(strikeDamage);
+            clone.PlayStrike();
 
             float duration = ZakarCombatUtility.FlatDistance(origin, strikeEnd) / Mathf.Max(1f, lungeSpeed);
             float elapsed = 0f;
@@ -263,31 +239,9 @@ namespace MolimoByLulucaGameDev
         private bool AllInPosition()
         {
             for (int i = 0; i < active.Count; i++)
-                if (active[i] != null && !active[i].InPosition) return false;
+                if (active[i] != null && !active[i].InPosition)
+                    return false;
             return true;
-        }
-
-        private ZakarClone Rent(Vector3 position)
-        {
-            while (available.Count > 0)
-            {
-                ZakarClone clone = available.Dequeue();
-                if (clone == null || active.Contains(clone)) continue;
-
-                clone.ActivateAt(position);
-                active.Add(clone);
-                return clone;
-            }
-
-            return null;
-        }
-
-        private void Return(ZakarClone clone)
-        {
-            if (clone == null) return;
-            active.Remove(clone);
-            clone.SetDormantTarget(cloneFollowTarget);
-            if (!available.Contains(clone)) available.Enqueue(clone);
         }
     }
 }
