@@ -71,8 +71,12 @@ namespace MolimoByLulucaGameDev
         private bool isMovementLocked = false;
         private float movementLockTimer = 0f;
 
-        // Freeze total (movimento + animação) — usado pelo cerco de clones do Zakar.
+        // Freeze total (movimento + animação), reservado para sequências que o exigem.
         private bool isFrozen = false;
+
+        // Freeze apenas horizontal: mantém o Player no lugar, mas permite animações de combate/escudo.
+        private bool isMovementFrozen = false;
+        private RigidbodyConstraints movementFreezeOriginalConstraints;
 
         private Rigidbody playerRigidbody;
 
@@ -284,7 +288,7 @@ namespace MolimoByLulucaGameDev
 
         private void EndMovementLock()
         {
-            if (isFrozen) return; // o freeze mantém o lock até ser levantado por SetFrozen(false)
+            if (isFrozen || isMovementFrozen) return; // qualquer freeze mantém o lock até ser levantado
 
             isMovementLocked = false;
             movementLockTimer = 0f;
@@ -317,6 +321,68 @@ namespace MolimoByLulucaGameDev
             else
             {
                 if (animator != null) animator.speed = 1f;
+
+                // Um freeze horizontal ativo continua a impedir a locomoção.
+                if (isMovementFrozen)
+                {
+                    isMovementLocked = true;
+                    movementLockTimer = 0f;
+                    return;
+                }
+
+                isMovementLocked = false;
+                movementLockTimer = 0f;
+
+                if (isAlive && !isKnockedDown && !isWakingUp && _isAwakened)
+                    SetMovementInputLocked(false);
+            }
+        }
+
+        /// <summary>
+        /// Congela apenas a deslocação horizontal do Player. Ao contrário de SetFrozen,
+        /// mantém o Animator ativo para que o jogador possa executar a defesa com o escudo.
+        /// As constraints originais do Rigidbody são restauradas ao terminar a sequência.
+        /// </summary>
+        public void SetMovementFrozen(bool frozen)
+        {
+            if (isMovementFrozen == frozen) return;
+            isMovementFrozen = frozen;
+
+            if (frozen)
+            {
+                isMovementLocked = true;
+                movementLockTimer = 0f;
+                SetMovementInputLocked(true);
+
+                if (playerRigidbody != null && !playerRigidbody.isKinematic)
+                {
+                    movementFreezeOriginalConstraints = playerRigidbody.constraints;
+                    playerRigidbody.constraints = movementFreezeOriginalConstraints |
+                        RigidbodyConstraints.FreezePositionX |
+                        RigidbodyConstraints.FreezePositionZ;
+
+                    Vector3 velocity = playerRigidbody.linearVelocity;
+                    velocity.x = 0f;
+                    velocity.z = 0f;
+                    playerRigidbody.linearVelocity = velocity;
+                    playerRigidbody.angularVelocity = Vector3.zero;
+                }
+            }
+            else
+            {
+                if (playerRigidbody != null && !playerRigidbody.isKinematic)
+                {
+                    playerRigidbody.constraints = movementFreezeOriginalConstraints;
+                    Vector3 velocity = playerRigidbody.linearVelocity;
+                    velocity.x = 0f;
+                    velocity.z = 0f;
+                    playerRigidbody.linearVelocity = velocity;
+                    playerRigidbody.angularVelocity = Vector3.zero;
+                }
+
+                // Não levantar um freeze total que possa estar ativo em paralelo.
+                if (isFrozen) return;
+
                 isMovementLocked = false;
                 movementLockTimer = 0f;
 
@@ -579,7 +645,7 @@ namespace MolimoByLulucaGameDev
         public void SetMovementInputLocked(bool locked)
         {
 
-            if (!locked && (!isAlive || isKnockedDown || isMovementLocked || isWakingUp || !_isAwakened))
+            if (!locked && (!isAlive || isKnockedDown || isMovementLocked || isMovementFrozen || isFrozen || isWakingUp || !_isAwakened))
                 return;
 
             if (movementState != null) movementState.SetMovementInputLocked(locked);
