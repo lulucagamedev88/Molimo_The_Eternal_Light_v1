@@ -255,10 +255,18 @@ APAGADO (não voltam — serão recriados de zero nos próximos passos):
       (siegeHealthThreshold 0.7) e depois repete por cooldown 18 s.
     - O Zakar lança o Trigger CloneSiege (estado Z_CloneSiege; motion do
       Z_Command até teres clip próprio) e fica PARADO; o ZakarCloneSiege
-      spawna 5 clones em círculo (raio 3.2) à volta do Player, cada um
-      OLHA TOTALMENTE PARA O PLAYER (sem snap retro), telegrafa uma linha
-      (0.7 s) e golpeia um por um (dano 22, pesado "Strike" → Knockdown
-      em block), com batida de 0.35 s entre clones.
+      spawna 5 clones em círculo (raio 3.2) à volta do PONTO onde o Player
+      estava — centro do cerco FIXO.
+    - Os clones NUNCA seguem o Player: ancoram-se aos seus slots e olham
+      APENAS para o centro do seu círculo (sem snap retro).
+    - Ataque de cada clone: telegraph da linha A→B (0.7 s) e depois
+      INVESTIDA rápida e ININTERRUPTA do ponto A (slot) ao ponto B
+      (atravessa o centro + 1.5 m além; lungeSpeed 20 m/s), com a janela
+      de dano aberta durante TODO o trajeto (dano 22). Um clone de cada
+      vez, batida de 0.35 s entre clones.
+    - Se o golpe do clone ligar ao Player (block ou não), o Player fica
+      BLOQUEADO: knockdown — movimento travado + animação de knockdown,
+      com recuperação pela própria animação.
     - Na morte/interrupção do boss todos os clones regressam ao pool.
 
   ANIMATOR — ADICIONADO POR NÓS (não precisas de criar nada):
