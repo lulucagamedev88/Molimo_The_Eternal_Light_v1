@@ -56,7 +56,7 @@ namespace MolimoByLulucaGameDev
         private readonly List<ZakarClone> active = new List<ZakarClone>();
         private Transform container;
 
-        // Player congelado durante cada investida de clone (movimento + animação).
+        // Player imobilizado durante todo o cerco, mantendo o Animator ativo para o escudo.
         private PlayerBrain frozenBrain;
 
         private void Awake()
@@ -79,9 +79,11 @@ namespace MolimoByLulucaGameDev
         {
             if (player == null) yield break;
 
-            // Brain do Player para o freeze durante as investidas dos clones.
+            // Imobiliza o Player antes de capturar o centro: a formação e todas as
+            // investidas permanecem centradas nele. O Animator continua ativo para o escudo.
             frozenBrain = player.GetComponentInParent<PlayerBrain>();
             if (frozenBrain == null) frozenBrain = PlayerBrain.Instance;
+            if (frozenBrain != null) frozenBrain.SetMovementFrozen(true);
 
             int count = Mathf.Max(2, cloneCount);
             // Centro do cerco FIXO no momento da invocação: os clones NUNCA seguem
@@ -119,6 +121,10 @@ namespace MolimoByLulucaGameDev
                 if (clone != null && active.Contains(clone)) Return(clone);
                 yield return new WaitForSeconds(beatBetweenClones);
             }
+
+            // Só devolve a locomoção depois de todos os clones terminarem.
+            if (frozenBrain != null) frozenBrain.SetMovementFrozen(false);
+            frozenBrain = null;
         }
 
         /// <summary>Despawn imediato de todos os clones (morte/interrupção do boss).
@@ -128,7 +134,7 @@ namespace MolimoByLulucaGameDev
             StopAllCoroutines();
             if (frozenBrain != null)
             {
-                frozenBrain.SetFrozen(false);
+                frozenBrain.SetMovementFrozen(false);
                 frozenBrain = null;
             }
             for (int i = active.Count - 1; i >= 0; i--)
@@ -180,13 +186,9 @@ namespace MolimoByLulucaGameDev
 
             yield return new WaitForSeconds(telegraphTime);
 
-            // Investida A→B: RÁPIDA e ININTERRUPTA — a varrida corre sempre do
-            // início ao fim (sem checks de aborto a meio), com a janela de dano
-            // aberta durante TODO o trajeto. O Player fica CONGELADO (movimento
-            // + animação) durante a investida: bloqueio total. Quem for apanhado
-            // sofre o golpe e cai em knockdown (recuperação pela própria animação).
-            if (frozenBrain != null) frozenBrain.SetFrozen(true);
-
+            // Investida A→B: RÁPIDA e ININTERRUPTA — a janela de dano fica aberta
+            // durante TODO o trajeto. O Player já está imobilizado desde a invocação
+            // do cerco, mas mantém o Animator ativo para poder defender-se com o escudo.
             clone.PlayStrike();
             clone.BeginStrikeWindow(strikeDamage);
 
@@ -202,8 +204,6 @@ namespace MolimoByLulucaGameDev
             t.position = strikeEnd;
 
             clone.EndStrikeWindow();
-
-            if (frozenBrain != null) frozenBrain.SetFrozen(false);
         }
 
         private bool AllInPosition()
