@@ -87,7 +87,17 @@ namespace MolimoByLulucaGameDev
                 box.center = attackHitboxCenter;
             }
 
-            // Corrige o owner mesmo quando os clones estão dentro de um Clone_Group
+            // Garante que os callbacks OnTriggerEnter/Stay são entregues pelo Unity.
+            // O Rigidbody é cinemático e só é criado quando o prefab não possui nenhum
+            // Rigidbody na hierarquia do próprio clone (não reutiliza o Rigidbody do Boss).
+            if (GetComponentInChildren<Rigidbody>(true) == null)
+            {
+                Rigidbody body = gameObject.AddComponent<Rigidbody>();
+                body.isKinematic = true;
+                body.useGravity = false;
+            }
+
+            // Corrige o owner mesmo quando os clones estão dentro de um ClonePool
             // e assegura a ligação ao EnemyHeavyAttack deste clone.
             hitbox.ConfigureAttackContext(transform, heavyAttack);
         }
