@@ -34,6 +34,8 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Rigidbody do Zakar (auto-resolvido se vazio). O movimento é 100% por aqui.")]
         [SerializeField] private Rigidbody body;
         [SerializeField] private Animator animator;
+        [Tooltip("GhostTrail do dash (TwinRush). Se vazio, é procurado no mesmo GameObject/filhos.")]
+        [SerializeField] private GhostTrail ghostTrail;
         [Tooltip("Tag do Player (usado só se a resolução por PlayerBrain falhar).")]
         [SerializeField] private string playerTag = "Player";
 
@@ -94,6 +96,12 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private SoundData[] hurtVoiceSounds = new SoundData[0];
         [Tooltip("VOZ do COMANDO aos capangas — tocada no momento em que ordena o ataque.")]
         [SerializeField] private SoundData[] commandVoiceSounds = new SoundData[0];
+        [Tooltip("SWOOSH da espada — tocado no arranque de cada golpe normal (Attack_01/Combo_All/Kick).")]
+        [SerializeField] private SoundData[] attackSwooshSounds = new SoundData[0];
+        [Tooltip("DASH ATTACK (TwinRush) — tocado no momento em que a investida arranca.")]
+        [SerializeField] private SoundData[] twinRushSounds = new SoundData[0];
+        [Tooltip("INVOCAR CLONES (CloneSiege) — tocado no gesto de cerco, antes dos clones surgirem.")]
+        [SerializeField] private SoundData[] summonSounds = new SoundData[0];
 
         [Header("=== comando dos capangas (voz Command) ===")]
         [Tooltip("ON: ao engajar, o Zakar ordena os capangas (voz Command) e AGUARDA parado enquanto eles atacam; entra em ação só quando todos caírem. Sem capangas atribuídos, a fase é ignorada.")]
@@ -280,6 +288,14 @@ namespace MolimoByLulucaGameDev
 
             currentHealth = maxHealth;
             EnsureAudioSource();
+            EnsureGhostTrail();
+        }
+
+        private void EnsureGhostTrail()
+        {
+            if (ghostTrail != null) return;
+            ghostTrail = GetComponent<GhostTrail>();
+            if (ghostTrail == null) ghostTrail = GetComponentInChildren<GhostTrail>(true);
         }
 
         // AudioSource 3D, playOnAwake off — mesmo padrão do Satanon.
@@ -757,6 +773,7 @@ namespace MolimoByLulucaGameDev
             isWalking = false;
             FacePlayer(); // golpe nasce já virado para o Player (facing retro, turnSpeed)
             SetAnimatorTrigger(pick == 0 ? attack01Hash : pick == 1 ? comboHash : kickHash);
+            PlayRandomSound(attackSwooshSounds); // swoosh da espada no arranque do golpe
         }
 
         // ---------------------------------------------------------------
@@ -811,6 +828,8 @@ namespace MolimoByLulucaGameDev
 
             dashActive = true;
             dashEndTime = Time.time + twinRushDuration;
+            PlayRandomSound(twinRushSounds); // som do dash attack
+            if (ghostTrail != null) ghostTrail.ShowGhostTrail(twinRushDuration); // ghosts durante a investida (API de dash, igual Player)
             if (attackRelay != null) attackRelay.HitEnable(); // espada aberta durante a investida
 
             while (Time.time < dashEndTime && !isDead)
@@ -832,6 +851,7 @@ namespace MolimoByLulucaGameDev
             isWalking = false;
             UpdateWalkAnimation(false);
             SetAnimatorTrigger(siegeHash);
+            PlayRandomSound(summonSounds); // som de invocar clones
             siegeRoutine = StartCoroutine(SiegeRoutine());
         }
 
