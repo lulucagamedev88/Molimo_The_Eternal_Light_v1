@@ -34,10 +34,10 @@ namespace MolimoByLulucaGameDev
 
         [Header("golpe do clone")]
         [Tooltip("Tempo de telegraph antes do impacto — janela de esquiva do player.")]
-        [SerializeField] private float telegraphTime = 0.7f;
+        [SerializeField] private float telegraphTime = 0.5f;
 
         [Tooltip("Velocidade da investida do clone do ponto A (slot) ao ponto B (m/s).")]
-        [SerializeField, Min(1f)] private float lungeSpeed = 20f;
+        [SerializeField, Min(1f)] private float lungeSpeed = 24f;
 
         [Tooltip("Distância que o clone avança ALÉM do centro do cerco (m).")]
         [SerializeField, Min(0f)] private float lungeOvershoot = 1.5f;
@@ -55,6 +55,9 @@ namespace MolimoByLulucaGameDev
         private readonly Queue<ZakarClone> pool = new Queue<ZakarClone>();
         private readonly List<ZakarClone> active = new List<ZakarClone>();
         private Transform container;
+
+        // Player congelado durante cada investida de clone (movimento + animação).
+        private PlayerBrain frozenBrain;
 
         private void Awake()
         {
@@ -75,6 +78,10 @@ namespace MolimoByLulucaGameDev
         public IEnumerator RunSiege(Transform player, ZakarTelegraphDirector telegraphs, Vector3 spawnOrigin)
         {
             if (player == null) yield break;
+
+            // Brain do Player para o freeze durante as investidas dos clones.
+            frozenBrain = player.GetComponentInParent<PlayerBrain>();
+            if (frozenBrain == null) frozenBrain = PlayerBrain.Instance;
 
             int count = Mathf.Max(2, cloneCount);
             // Centro do cerco FIXO no momento da invocação: os clones NUNCA seguem
@@ -114,10 +121,16 @@ namespace MolimoByLulucaGameDev
             }
         }
 
-        /// <summary>Despawn imediato de todos os clones (morte/interrupção do boss).</summary>
+        /// <summary>Despawn imediato de todos os clones (morte/interrupção do boss).
+        /// Segurança: nunca deixa o Player congelado.</summary>
         public void ReturnAll()
         {
             StopAllCoroutines();
+            if (frozenBrain != null)
+            {
+                frozenBrain.SetFrozen(false);
+                frozenBrain = null;
+            }
             for (int i = active.Count - 1; i >= 0; i--)
                 Return(active[i]);
         }
@@ -169,8 +182,11 @@ namespace MolimoByLulucaGameDev
 
             // Investida A→B: RÁPIDA e ININTERRUPTA — a varrida corre sempre do
             // início ao fim (sem checks de aborto a meio), com a janela de dano
-            // aberta durante TODO o trajeto. Quem for apanhado sofre o golpe e
-            // o Player fica bloqueado (knockdown: movimento + animação).
+            // aberta durante TODO o trajeto. O Player fica CONGELADO (movimento
+            // + animação) durante a investida: bloqueio total. Quem for apanhado
+            // sofre o golpe e cai em knockdown (recuperação pela própria animação).
+            if (frozenBrain != null) frozenBrain.SetFrozen(true);
+
             clone.PlayStrike();
             clone.BeginStrikeWindow(strikeDamage);
 
@@ -186,6 +202,8 @@ namespace MolimoByLulucaGameDev
             t.position = strikeEnd;
 
             clone.EndStrikeWindow();
+
+            if (frozenBrain != null) frozenBrain.SetFrozen(false);
         }
 
         private bool AllInPosition()

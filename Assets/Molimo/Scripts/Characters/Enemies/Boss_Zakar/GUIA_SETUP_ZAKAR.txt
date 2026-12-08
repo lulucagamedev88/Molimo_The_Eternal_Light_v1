@@ -229,9 +229,12 @@ APAGADO (não voltam — serão recriados de zero nos próximos passos):
 --------------------------------------------------------------------------------
 11. ATAQUES DIRECIONADOS + ATAQUES FORTES (PASSO 6 — FEITO)
 --------------------------------------------------------------------------------
-  DIREÇÃO (fix "ataques direcionados ao Player"):
-    - Antes e durante QUALQUER ataque o corpo do Zakar encara o Player em
-      360° (sem o filtro retro da locomoção) a attackFaceSpeed 720°/s.
+  DIREÇÃO (ataques direcionados ao Player, facing RETRO):
+    - Antes e durante QUALQUER ataque o corpo do Zakar encara o Player com
+      o MESMO facing retro da locomoção (8/6/2 direções), ao turnSpeed do
+      modo — não existe campo attackFaceSpeed (foi removido; reaproveita
+      o Facing Mode Turn Speed). Nos ataques a mira fica trancada antes
+      do golpe; só o snap retro pode corrigir a direção.
     - O TwinRush tranca a direção no momento do telegraph e mantém-na na
       investida (a esquiva é ler a linha e sair do caminho).
 
@@ -245,9 +248,9 @@ APAGADO (não voltam — serão recriados de zero nos próximos passos):
     - telegraphLeadTime 0.45 s de aviso antes do golpe; largura 1.5 m;
       cor normal vermelha, cor de combo/rosa nos golpes dos clones.
 
-  TWINRUSH (investida com espada):
+  TWINRUSH (investida com espada — RÁPIDA):
     - Dispara a 3.5–9 m do Player, cooldown 8 s: linha telegrafada →
-      Trigger TwinRush (estado Z_Dash) → investida a 14 m/s durante 0.55 s
+      Trigger TwinRush (estado Z_Dash) → investida a 24 m/s durante 0.4 s
       com a espada ABERTA (dano = dano da EnemyWeaponHitbox da espada).
 
   CLONESIEGE (cerco de clones):
@@ -259,14 +262,16 @@ APAGADO (não voltam — serão recriados de zero nos próximos passos):
       estava — centro do cerco FIXO.
     - Os clones NUNCA seguem o Player: ancoram-se aos seus slots e olham
       APENAS para o centro do seu círculo (sem snap retro).
-    - Ataque de cada clone: telegraph da linha A→B (0.7 s) e depois
-      INVESTIDA rápida e ININTERRUPTA do ponto A (slot) ao ponto B
-      (atravessa o centro + 1.5 m além; lungeSpeed 20 m/s), com a janela
-      de dano aberta durante TODO o trajeto (dano 22). Um clone de cada
-      vez, batida de 0.35 s entre clones.
-    - Se o golpe do clone ligar ao Player (block ou não), o Player fica
-      BLOQUEADO: knockdown — movimento travado + animação de knockdown,
-      com recuperação pela própria animação.
+    - Ataque de cada clone: telegraph da linha A→B (0.5 s — janela de
+      esquiva) e depois INVESTIDA rápida e ININTERRUPTA do ponto A (slot)
+      ao ponto B (atravessa o centro + 1.5 m além; lungeSpeed 24 m/s),
+      com a janela de dano aberta durante TODO o trajeto (dano 22). Um
+      clone de cada vez, batida de 0.35 s entre clones.
+    - DURANTE cada investida o Player fica CONGELADO por completo:
+      movimento travado + Rigidbody parado + Animator a speed 0 (nova API
+      PlayerBrain.SetFrozen). No fim da investida descongela — e se o
+      golpe ligou (block ou não), segue-se o knockdown normal (animação
+      de knockdown com recuperação pela própria animação).
     - Na morte/interrupção do boss todos os clones regressam ao pool.
 
   ANIMATOR — ADICIONADO POR NÓS (não precisas de criar nada):
@@ -283,22 +288,17 @@ APAGADO (não voltam — serão recriados de zero nos próximos passos):
     - Play @4.5 s: relança o VFX_Zakar_Dissolve (almas a subir) quando o
       corpo assenta.
 
-  SETUP MANUAL — SÓ FALTAM 2 PREFABS:
+  PREFABS — JÁ LIGADOS NA CENA (não precisas de fazer nada):
     1) INDICADOR DOS TELEGRAPHS:
-       - Cria um Quad, roda -90° no X, com material Unlit/Transparent
-         (Surface Type Transparent), guarda como prefab (ex.:
-         Assets/Molimo/Prefabs/Prefab_VFX/VFX_Telegraph_Line.prefab) e
-         arrasta para ZakarTelegraphDirector.indicatorPrefab no Zakar.
-       - Sem prefab não há visual (e não há erros) — os ataques fortes
-         continuam a funcionar.
+       - ZakarTelegraphDirector.indicatorPrefab → Indicator.prefab
+         (Assets/Molimo/Prefabs/Characters/Enemy/Prefab_Zakar/).
     2) PREFAB DO CLONE:
-       - Duplica o mesh do Zakar, adiciona ZakarClone (Animator com o
-         ZakarAnimController; EnemyWeaponHitbox na espada com um BoxCollider
-         Is Trigger; opcionalmente EnemyHeavyAttack com "Strike" em
-         heavyAttackNames), guarda como prefab e arrasta para
-         ZakarCloneSiege.clonePrefab.
+       - ZakarCloneSiege.clonePrefab → ZakarClone.prefab (variante do
+         Zakar com ZakarClone + EnemyWeaponHitbox no HitBox_Kick).
        - Sem Rigidbody/colliders de física no clone — o cerco é
-         coreografado; sem prefab os clones são invisíveis e só telegrafam.
+         coreografado.
+    - Se recriares algum destes prefabs, volta a arrastá-lo para o campo
+      correspondente no Zakar (Level_01).
 
 --------------------------------------------------------------------------------
 12. PRÓXIMOS PASSOS DA CAMPANHA (a definir um de cada vez)

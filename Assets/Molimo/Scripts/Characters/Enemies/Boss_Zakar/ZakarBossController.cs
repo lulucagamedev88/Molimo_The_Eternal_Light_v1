@@ -129,9 +129,9 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private string comboTriggerName = "Combo_All";
         [SerializeField] private string kickTriggerName = "Kick";
 
-        [Header("=== direção dos ataques (fix: ataques direcionados ao Player) ===")]
-        [Tooltip("Durante os ataques o corpo encara o Player em 360° (sem o filtro retro da locomoção), a esta velocidade (graus/s).")]
-        [SerializeField, Min(0f)] private float attackFaceSpeed = 720f;
+        // Direção dos ataques: antes e durante os ataques o corpo encara o Player com
+        // o MESMO facing retro da locomoção (8/6/2 direções), ao turnSpeed do modo —
+        // sem campo de velocidade extra (attackFaceSpeed removido).
 
         [Header("=== ataques fortes — telegraphs (passo 6) ===")]
         [Tooltip("ON: mostra telegraphs (linhas no chão) antes dos ataques fortes. Requer o ZakarTelegraphDirector com um indicadorPrefab.")]
@@ -153,9 +153,9 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Alcance máximo para arrancar a investida (comprimento da linha telegrafada).")]
         [SerializeField, Min(1f)] private float twinRushMaxRange = 9f;
         [Tooltip("Velocidade da investida (m/s).")]
-        [SerializeField, Min(1f)] private float twinRushSpeed = 14f;
+        [SerializeField, Min(1f)] private float twinRushSpeed = 24f;
         [Tooltip("Duração da investida (s).")]
-        [SerializeField, Min(0.1f)] private float twinRushDuration = 0.55f;
+        [SerializeField, Min(0.1f)] private float twinRushDuration = 0.4f;
         [Tooltip("Nome do Trigger no Animator da investida (estado Z_Dash).")]
         [SerializeField] private string twinRushTriggerName = "TwinRush";
 
@@ -342,7 +342,7 @@ namespace MolimoByLulucaGameDev
                 else
                 {
                     StopMotion();
-                    FacePlayerForAttack();
+                    FacePlayer();
                 }
 
                 if (Time.time >= attackEndTime) EndAttack();
@@ -755,7 +755,7 @@ namespace MolimoByLulucaGameDev
 
             StopMotion();
             isWalking = false;
-            FacePlayerForAttack(); // golpe nasce já virado para o Player
+            FacePlayer(); // golpe nasce já virado para o Player (facing retro, turnSpeed)
             SetAnimatorTrigger(pick == 0 ? attack01Hash : pick == 1 ? comboHash : kickHash);
         }
 
@@ -869,14 +869,6 @@ namespace MolimoByLulucaGameDev
             }
         }
 
-        /// <summary>Encara o Player em 360° SEM o filtro retro — usado antes e durante os ataques,
-        /// para os golpes ficarem sempre direcionados ao alvo.</summary>
-        private void FacePlayerForAttack()
-        {
-            if (playerTarget == null) return;
-            FaceDirection(ZakarCombatUtility.Flat(playerTarget.position - transform.position));
-        }
-
         private void FaceDirection(Vector3 flatDirection)
         {
             if (flatDirection.sqrMagnitude < 0.0001f) return;
@@ -884,7 +876,7 @@ namespace MolimoByLulucaGameDev
             Quaternion target = Quaternion.LookRotation(flatDirection.normalized);
             if (Quaternion.Angle(transform.rotation, target) < 0.5f) return;
 
-            float step = attackFaceSpeed * Time.fixedDeltaTime;
+            float step = turnSpeed * Time.fixedDeltaTime;
             if (body != null && !body.isKinematic)
                 body.MoveRotation(Quaternion.RotateTowards(transform.rotation, target, step));
             else
