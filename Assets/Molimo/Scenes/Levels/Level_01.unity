@@ -35053,6 +35053,8 @@ MonoBehaviour:
   velocityWriteEpsilon: 0.01
   bloodHitVfx: {fileID: 8823248894449607716, guid: 5d8a1c92f3e64b7081a9d2c4e6f8b013, type: 2}
   bloodHitOffset: {x: 0, y: 1, z: 0}
+  vfxDied: {fileID: 4776113996208637987, guid: a55c888ef51b08643a9f72458fd4c391, type: 2}
+  vfxDiedOffset: {x: 0, y: 1, z: 0}
   lootDropper: {fileID: 1444086903}
 --- !u!54 &1444086809
 Rigidbody:
