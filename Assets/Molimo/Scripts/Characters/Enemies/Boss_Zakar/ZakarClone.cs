@@ -4,9 +4,9 @@ using UnityEngine;
 namespace MolimoByLulucaGameDev
 {
     /// <summary>
-    /// Clone de cerco pré-colocado na Hierarquia. Permanece ativo como componente,
-    /// invisível e sem colisões enquanto segue o CloneFollowTarget do Player.
-    /// É ativado visualmente/fisicamente quando o Zakar o convoca.
+    /// Clone de cerco pré-colocado. Em repouso fica invisível, sem colisões e
+    /// acompanha o CloneFollowTarget. Ao ser convocado ativa uma hitbox de ataque
+    /// Trigger própria, mesmo que o modelo não tenha colliders configurados.
     /// </summary>
     [DisallowMultipleComponent]
     public class ZakarClone : MonoBehaviour
@@ -16,6 +16,12 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private string telegraphTrigger = "Kick";
         [SerializeField] private string[] strikeTriggers = { "Attack_01", "DashAtack", "Kick" };
         [SerializeField] private string strikeAttackName = "Strike";
+
+        [Header("Attack Hitbox")]
+        [Tooltip("Dimensão da hitbox automática. É criada apenas se o clone ainda não tiver uma EnemyWeaponHitbox com Collider Trigger.")]
+        [SerializeField] private Vector3 attackHitboxSize = new Vector3(1.4f, 1.8f, 1.4f);
+        [Tooltip("Centro local da hitbox automática. Pressupõe que a raiz do clone está ao nível do chão.")]
+        [SerializeField] private Vector3 attackHitboxCenter = new Vector3(0f, 0.9f, 0f);
 
         [Header("Dormant follow")]
         [Tooltip("Offset local em relação ao CloneFollowTarget enquanto este clone está oculto.")]
@@ -34,6 +40,7 @@ namespace MolimoByLulucaGameDev
 
         private void Awake()
         {
+            EnsureAttackSetup();
             CacheComponents();
             CacheAnimatorParameters();
             SetVisibleAndCollidable(false);
@@ -41,13 +48,69 @@ namespace MolimoByLulucaGameDev
             IsAvailable = true;
         }
 
+        /// <summary>
+        /// Garante que o clone tem uma hitbox funcional. O modelo pode não ter
+        /// qualquer Collider: é criado um BoxCollider Trigger dedicado no clone.
+        /// </summary>
+        private void EnsureAttackSetup()
+        {
+            if (animator == null) animator = GetComponentInChildren<Animator>(true);
+
+            heavyAttack = GetComponentInChildren<EnemyHeavyAttack>(true);
+            if (heavyAttack == null)
+                heavyAttack = gameObject.AddComponent<EnemyHeavyAttack>();
+
+            if (!string.IsNullOrWhiteSpace(strikeAttackName))
+                heavyAttack.AddHeavyAttackName(strikeAttackName);
+
+            hitbox = GetComponentInChildren<EnemyWeaponHitbox>(true);
+            if (hitbox == null)
+            {
+                GameObject hitboxObject = new GameObject("ZakarClone_AttackHitbox");
+                hitboxObject.transform.SetParent(transform, false);
+                hitboxObject.transform.localPosition = Vector3.zero;
+                hitboxObject.transform.localRotation = Quaternion.identity;
+                hitboxObject.transform.localScale = Vector3.one;
+
+                BoxCollider box = hitboxObject.AddComponent<BoxCollider>();
+                box.isTrigger = true;
+                box.size = attackHitboxSize;
+                box.center = attackHitboxCenter;
+
+                hitbox = hitboxObject.AddComponent<EnemyWeaponHitbox>();
+            }
+            else if (!HasTriggerCollider(hitbox))
+            {
+                BoxCollider box = hitbox.gameObject.AddComponent<BoxCollider>();
+                box.isTrigger = true;
+                box.size = attackHitboxSize;
+                box.center = attackHitboxCenter;
+            }
+
+            // Corrige o owner mesmo quando os clones estão dentro de um Clone_Group
+            // e assegura a ligação ao EnemyHeavyAttack deste clone.
+            hitbox.ConfigureAttackContext(transform, heavyAttack);
+        }
+
+        private static bool HasTriggerCollider(EnemyWeaponHitbox weaponHitbox)
+        {
+            if (weaponHitbox == null) return false;
+            Collider[] colliders = weaponHitbox.GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < colliders.Length; i++)
+                if (colliders[i] != null && colliders[i].isTrigger)
+                    return true;
+            return false;
+        }
+
         private void CacheComponents()
         {
             if (animator == null) animator = GetComponentInChildren<Animator>(true);
             if (hitbox == null) hitbox = GetComponentInChildren<EnemyWeaponHitbox>(true);
             if (heavyAttack == null) heavyAttack = GetComponentInChildren<EnemyHeavyAttack>(true);
+
             cachedRenderers = GetComponentsInChildren<Renderer>(true);
             cachedColliders = GetComponentsInChildren<Collider>(true);
+
             if (hitbox != null) hitbox.Hit += OnCloneHit;
         }
 
@@ -85,14 +148,12 @@ namespace MolimoByLulucaGameDev
             if (brain != null) brain.TriggerKnockdown();
         }
 
-        /// <summary>Regista o alvo que o clone seguirá enquanto estiver oculto.</summary>
         public void SetDormantTarget(Transform target)
         {
             followTarget = target;
             ReturnToDormant();
         }
 
-        /// <summary>Prepara o clone para a formação, sem Instantiate/Destroy/SetActive.</summary>
         public void ActivateAt(Vector3 position)
         {
             EndStrikeWindow();
@@ -113,7 +174,6 @@ namespace MolimoByLulucaGameDev
             }
         }
 
-        /// <summary>Oculta o clone, fecha a hitbox e volta a seguir o alvo do Player.</summary>
         public void ReturnToDormant()
         {
             EndStrikeWindow();
