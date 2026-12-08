@@ -30399,7 +30399,8 @@ MonoBehaviour:
   approachTimeout: 2
   beatBetweenClones: 0.35
   telegraphTime: 0.7
-  strikeLength: 5
+  lungeSpeed: 20
+  lungeOvershoot: 1.5
   strikeWidth: 1.2
   strikeDamage: 22
   telegraphColor: {r: 0.85, g: 0.1, b: 0.5, a: 0.7}
