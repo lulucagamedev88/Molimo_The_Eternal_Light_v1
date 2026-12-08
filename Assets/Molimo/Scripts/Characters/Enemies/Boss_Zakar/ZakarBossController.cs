@@ -113,29 +113,22 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Nome do Trigger no Animator para o gesto de comando.")]
         [SerializeField] private string commandTriggerName = "Command";
 
-        [Header("=== ataques (cooldowns — passo 4) ===")]
+        [Header("=== ataques (lista configurável) ===")]
         [Tooltip("ON: o Zakar ataca quando o Player está ao alcance, respeitando os cooldowns. Os danos são configurados nas EnemyWeaponHitbox (espada e pé), não aqui.")]
         [SerializeField] private bool enableAttacks = true;
-        [Tooltip("Cooldown do Attack_01 (espada) em segundos.")]
-        [SerializeField, Min(0.1f)] private float attack01Cooldown = 2.5f;
-        [Tooltip("Cooldown do Combo_All (espada) em segundos.")]
-        [SerializeField, Min(0.1f)] private float comboCooldown = 6f;
-        [Tooltip("Cooldown do Kick (pé/esfera) em segundos.")]
-        [SerializeField, Min(0.1f)] private float kickCooldown = 4f;
-        [Tooltip("Alcance máximo (plano XZ) do Attack_01.")]
-        [SerializeField, Min(0.5f)] private float attack01Range = 3.2f;
-        [Tooltip("Alcance máximo do Combo_All.")]
-        [SerializeField, Min(0.5f)] private float comboRange = 3.6f;
-        [Tooltip("Alcance máximo do Kick.")]
-        [SerializeField, Min(0.5f)] private float kickRange = 2.4f;
+        [Tooltip("Golpes disponíveis: cada entrada = Trigger do Animator + cooldown + alcance. Combo_All fica OPCIONAL (enabled OFF por defeito); para repor o Kick do boss, acrescenta uma entrada com triggerName Kick.")]
+        [SerializeField] private List<ZakarAttackSetup> attacks = new List<ZakarAttackSetup>
+        {
+            new ZakarAttackSetup { enabled = true,  triggerName = "Attack_01", cooldown = 2.5f, range = 3.2f },
+            new ZakarAttackSetup { enabled = true,  triggerName = "Attack_02", cooldown = 2.5f, range = 3.2f },
+            new ZakarAttackSetup { enabled = true,  triggerName = "Combo_01",  cooldown = 4f,   range = 3.6f },
+            new ZakarAttackSetup { enabled = true,  triggerName = "Combo_02",  cooldown = 4f,   range = 3.6f },
+            new ZakarAttackSetup { enabled = false, triggerName = "Combo_All", cooldown = 6f,   range = 3.6f },
+        };
         [Tooltip("Alcance mínimo: mais perto do que isto não tenta golpe.")]
         [SerializeField, Min(0f)] private float attackMinRange = 0.9f;
         [Tooltip("Segurança: encerra o ataque se o Animation Event AttackEnd não chegar.")]
         [SerializeField, Min(0.5f)] private float attackEndFallback = 3f;
-        [Tooltip("Nomes dos Triggers no Animator.")]
-        [SerializeField] private string attack01TriggerName = "Attack_01";
-        [SerializeField] private string comboTriggerName = "Combo_All";
-        [SerializeField] private string kickTriggerName = "Kick";
 
         // Direção dos ataques: antes e durante os ataques o corpo encara o Player com
         // o MESMO facing retro da locomoção (8/6/2 direções), ao turnSpeed do modo —
@@ -207,11 +200,11 @@ namespace MolimoByLulucaGameDev
         private bool commandOrdered;
         private int commandTriggerHash;
 
-        // Ataques (passo 4): 0 = Attack_01, 1 = Combo_All, 2 = Kick.
+        // Ataques (lista configurável): hashes/cooldowns por entrada, construídos no Awake.
         private ZakarAnimationEventRelay attackRelay;
         private bool attacking;
         private float attackEndTime;
-        private readonly float[] attackLastUseTime = { -999f, -999f, -999f };
+        private float[] attackLastUseTime = new float[0];
 
         // Ataques fortes (passo 6): telegraph + TwinRush + CloneSiege.
         private Coroutine telegraphRoutine;
@@ -219,12 +212,11 @@ namespace MolimoByLulucaGameDev
         private bool dashActive;
         private Vector3 dashAim;
         private float dashEndTime;
+        private float nextDashGhostTime;
         private float twinRushLastUse = -999f;
         private float lastSiegeTime = -999f;
         private bool deathVfxPlayed;
-        private int attack01Hash;
-        private int comboHash;
-        private int kickHash;
+        private int[] attackHashes = new int[0];
         private int twinRushHash;
         private int siegeHash;
 
@@ -273,9 +265,13 @@ namespace MolimoByLulucaGameDev
                 hurtTriggerHash = Animator.StringToHash(hurtTriggerName);
                 deathTriggerHash = Animator.StringToHash(deathTriggerName);
                 commandTriggerHash = Animator.StringToHash(commandTriggerName);
-                attack01Hash = Animator.StringToHash(attack01TriggerName);
-                comboHash = Animator.StringToHash(comboTriggerName);
-                kickHash = Animator.StringToHash(kickTriggerName);
+                attackHashes = new int[attacks != null ? attacks.Count : 0];
+                attackLastUseTime = new float[attackHashes.Length];
+                for (int i = 0; i < attackHashes.Length; i++)
+                {
+                    attackHashes[i] = Animator.StringToHash(attacks[i].triggerName);
+                    attackLastUseTime[i] = -999f;
+                }
                 twinRushHash = Animator.StringToHash(twinRushTriggerName);
                 siegeHash = Animator.StringToHash(siegeTriggerName);
             }
@@ -354,6 +350,13 @@ namespace MolimoByLulucaGameDev
                 {
                     FaceDirection(dashAim); // investida trancada na direção telegrafada
                     ApplyDashMotion();
+                    // Ghost trail determinístico: spawna em lockstep com a física
+                    // da investida (coroutines de timer podiam falhar/ficar behind).
+                    if (ghostTrail != null && Time.time >= nextDashGhostTime)
+                    {
+                        nextDashGhostTime = Time.time + 0.03f; // ghostInterval
+                        ghostTrail.SpawnGhostNow();
+                    }
                 }
                 else
                 {
@@ -745,23 +748,19 @@ namespace MolimoByLulucaGameDev
         private void TryStartAttack(float distance)
         {
             if (!enableAttacks || isDead || attacking) return;
-
-            float maxRange = Mathf.Max(attack01Range, Mathf.Max(comboRange, kickRange));
-            if (distance > maxRange) return;
+            if (attacks == null || attacks.Count == 0) return;
 
             float now = Time.time;
-            bool a01Ready = distance >= attackMinRange && distance <= attack01Range &&
-                            now >= attackLastUseTime[0] + attack01Cooldown;
-            bool comboReady = distance >= attackMinRange && distance <= comboRange &&
-                              now >= attackLastUseTime[1] + comboCooldown;
-            bool kickReady = distance >= attackMinRange && distance <= kickRange &&
-                             now >= attackLastUseTime[2] + kickCooldown;
-
-            int[] ready = new int[3];
+            int[] ready = new int[attacks.Count];
             int n = 0;
-            if (a01Ready) ready[n++] = 0;
-            if (comboReady) ready[n++] = 1;
-            if (kickReady) ready[n++] = 2;
+            for (int i = 0; i < attacks.Count; i++)
+            {
+                ZakarAttackSetup a = attacks[i];
+                if (a == null || !a.enabled) continue;
+                if (distance < attackMinRange || distance > a.range) continue;
+                if (now < attackLastUseTime[i] + a.cooldown) continue;
+                ready[n++] = i;
+            }
             if (n == 0) return;
 
             int pick = ready[UnityEngine.Random.Range(0, n)];
@@ -772,8 +771,9 @@ namespace MolimoByLulucaGameDev
             StopMotion();
             isWalking = false;
             FacePlayer(); // golpe nasce já virado para o Player (facing retro, turnSpeed)
-            SetAnimatorTrigger(pick == 0 ? attack01Hash : pick == 1 ? comboHash : kickHash);
-            PlayRandomSound(attackSwooshSounds); // swoosh da espada no arranque do golpe
+            SetAnimatorTrigger(attackHashes[pick]);
+            // O som da espada (swoosh) é disparado por Animation Event nos clips
+            // (PlaySwooshSound — no ZakarAnimationEventRelay), no momento do swing.
         }
 
         // ---------------------------------------------------------------
@@ -828,8 +828,8 @@ namespace MolimoByLulucaGameDev
 
             dashActive = true;
             dashEndTime = Time.time + twinRushDuration;
+            nextDashGhostTime = 0f; // o primeiro ghost spawna já no próximo passo de física
             PlayRandomSound(twinRushSounds); // som do dash attack
-            if (ghostTrail != null) ghostTrail.ShowGhostTrail(twinRushDuration); // ghosts durante a investida (API de dash, igual Player)
             if (attackRelay != null) attackRelay.HitEnable(); // espada aberta durante a investida
 
             while (Time.time < dashEndTime && !isDead)
@@ -937,9 +937,16 @@ namespace MolimoByLulucaGameDev
 
         private bool HasMinionsToOrder()
         {
-            if (minionObjects == null) return false;
+            // Só comanda se a lista tiver um minion VÁLIDO: sem ativação por
+            // comando, um minion inativo não conta (não há nada para comandar).
+            if (minionObjects == null || minionObjects.Length == 0) return false;
             for (int i = 0; i < minionObjects.Length; i++)
-                if (minionObjects[i] != null) return true;
+            {
+                GameObject minion = minionObjects[i];
+                if (minion == null) continue;
+                if (!activateMinionsOnCommand && !minion.activeInHierarchy) continue;
+                return true;
+            }
             return false;
         }
 
@@ -1013,6 +1020,14 @@ namespace MolimoByLulucaGameDev
             PlayOne(sounds[UnityEngine.Random.Range(0, sounds.Length)]);
         }
 
+        /// <summary>Animation Event: toca um SoundData específico (definir no
+        /// objectReferenceParameter do evento, ex.: sd_sfx_zak_swoosh_01).</summary>
+        public void PlaySoundOneShot(SoundData sound) => PlayOne(sound);
+
+        /// <summary>Animation Event sem parâmetros: toca um swoosh aleatório do
+        /// attackSwooshSounds (o som da espada).</summary>
+        public void PlaySwooshSound() => PlayRandomSound(attackSwooshSounds);
+
         private void PlayOne(SoundData selectedSound)
         {
             if (selectedSound == null || selectedSound.clip == null || audioSource == null) return;
@@ -1032,10 +1047,31 @@ namespace MolimoByLulucaGameDev
             Gizmos.DrawWireSphere(transform.position, desiredDistance);
 
             Gizmos.color = new Color(1f, 0.85f, 0.2f, 0.7f);
-            Gizmos.DrawWireSphere(transform.position, Mathf.Max(attack01Range, Mathf.Max(comboRange, kickRange)));
+            float maxAttackRange = 0f;
+            if (attacks != null)
+            {
+                for (int i = 0; i < attacks.Count; i++)
+                    if (attacks[i] != null && attacks[i].enabled) maxAttackRange = Mathf.Max(maxAttackRange, attacks[i].range);
+            }
+            Gizmos.DrawWireSphere(transform.position, maxAttackRange);
             Gizmos.color = new Color(1f, 0.4f, 0.2f, 0.6f);
             Gizmos.DrawWireSphere(transform.position, attackMinRange);
         }
+    }
+
+    /// <summary>Configuração de um golpe normal do Zakar (lista "Attacks" no Inspector).
+    /// Cada entrada = Trigger no Animator + cooldown + alcance máximo.</summary>
+    [Serializable]
+    public class ZakarAttackSetup
+    {
+        [Tooltip("ON/OFF deste golpe.")]
+        public bool enabled = true;
+        [Tooltip("Nome do Trigger no Animator (tem de existir como Trigger e estado).")]
+        public string triggerName = "Attack_01";
+        [Tooltip("Cooldown em segundos.")]
+        [Min(0.1f)] public float cooldown = 2.5f;
+        [Tooltip("Alcance máximo (plano XZ) em metros.")]
+        [Min(0.5f)] public float range = 3.2f;
     }
 
     /// <summary>Utilitários de combate do Zakar — embutidos no controlador (o boss é autossuficiente).</summary>
