@@ -134,6 +134,13 @@ namespace MolimoByLulucaGameDev
             UpdateActiveGhosts();
         }
 
+        /// <summary>Spawna UM ghost imediatamente (alpha 1). Para trails determinísticos
+        /// chamados a cada passo de física (ex.: investida do Zakar) — não depende de timers.</summary>
+        public void SpawnGhostNow()
+        {
+            SpawnGhost(1f);
+        }
+
         public void ShowGhostTrail(float dashDuration)
         {
             StopCurrentTrailRoutine();
