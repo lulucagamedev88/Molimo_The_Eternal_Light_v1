@@ -35,6 +35,25 @@ namespace MolimoByLulucaGameDev
             if (hitbox == null) hitbox = GetComponentInChildren<EnemyWeaponHitbox>();
             if (heavyAttack == null) heavyAttack = GetComponentInChildren<EnemyHeavyAttack>();
 
+            // O golpe do clone BLOQUEIA o Player (movimento + animação):
+            // qualquer ligação da hitbox → knockdown (input travado + animação
+            // de knockdown, com recuperação pela própria animação/safety).
+            if (hitbox != null) hitbox.Hit += OnCloneHit;
+        }
+
+        private void OnDestroy()
+        {
+            if (hitbox != null) hitbox.Hit -= OnCloneHit;
+        }
+
+        private void OnCloneHit(PlayerHealth health, Vector3 hitPoint)
+        {
+            if (health == null) return;
+
+            PlayerBrain brain = health.GetComponentInParent<PlayerBrain>();
+            if (brain == null) brain = PlayerBrain.Instance;
+            if (brain != null) brain.TriggerKnockdown();
+
             if (animator != null)
             {
                 AnimatorControllerParameter[] parameters = animator.parameters;
