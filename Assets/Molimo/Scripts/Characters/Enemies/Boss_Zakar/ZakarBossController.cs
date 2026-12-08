@@ -72,6 +72,14 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Nome do Trigger no Animator quando o Zakar morre.")]
         [SerializeField] private string deathTriggerName = "Death";
 
+        [Header("=== vfx / loot (passo 5) ===")]
+        [Tooltip("Prefab de sangue instanciado em cada golpe recebido (padrão Satanon). Criado SEM parent — sobrevive à destruição do Zakar — e limpa-se sozinho via VFXAutoDestroy/IVfxPlayback.")]
+        [SerializeField] private GameObject bloodHitVfx;
+        [Tooltip("Deslocamento do ponto de spawn do sangue relativamente à raiz do Zakar.")]
+        [SerializeField] private Vector3 bloodHitOffset = new Vector3(0f, 1f, 0f);
+        [Tooltip("LootDropper chamado na morte. Se vazio, é procurado em filhos; sem LootDropper não há drop.")]
+        [SerializeField] private LootDropper lootDropper;
+
         [Header("=== sons (padrão Satanon: SoundData + AudioSource 3D) ===")]
         [Tooltip("AudioSource do Zakar. Se vazio, é adicionado automaticamente (3D, playOnAwake off).")]
         [SerializeField] private AudioSource audioSource;
@@ -495,6 +503,8 @@ namespace MolimoByLulucaGameDev
 
             currentHealth = Mathf.Max(0f, currentHealth - amount);
             OnHealthChanged?.Invoke(currentHealth, maxHealth);
+            PlayHitSounds();
+            PlayBloodHitVFX();
 
             if (currentHealth <= 0f)
             {
@@ -502,7 +512,6 @@ namespace MolimoByLulucaGameDev
                 return;
             }
             SetAnimatorTrigger(hurtTriggerHash);
-            PlayHitSounds();
         }
 
         private void Die()
@@ -517,6 +526,80 @@ namespace MolimoByLulucaGameDev
             StopMotion();
             SetAnimatorTrigger(deathTriggerHash);
             OnDeath?.Invoke();
+            BeginDeathCleanup();
+        }
+
+        // Sangue em TODOS os hits (inclui o golpe fatal): instanciado SEM parent — sobrevive
+        // à destruição do Zakar — e limpa-se sozinho quando a animação de partículas termina.
+        private void PlayBloodHitVFX()
+        {
+            if (bloodHitVfx == null) return;
+
+            Vector3 spawnPosition = transform.position + bloodHitOffset;
+            Quaternion spawnRotation = bloodHitVfx.transform.rotation;
+
+            GameObject vfxInstance = Instantiate(bloodHitVfx, spawnPosition, spawnRotation);
+
+            VFXAutoDestroy autoDestroy = vfxInstance.GetComponent<VFXAutoDestroy>();
+            if (autoDestroy == null)
+            {
+                // Prefabs com gestão própria (ex.: sangue pixel com mancha no chão) tratam
+                // do próprio ciclo de vida via IVfxPlayback.
+                IVfxPlayback playback = vfxInstance.GetComponent<IVfxPlayback>();
+                if (playback != null)
+                {
+                    playback.Play();
+                    return;
+                }
+
+                autoDestroy = vfxInstance.AddComponent<VFXAutoDestroy>();
+            }
+
+            // O prefab de sangue chega tipicamente em loop do editor: cada hit teria de deixar
+            // um emissor eterno a replicar partículas na cena. O clone é sempre one-shot.
+            ParticleSystem[] bloodSystems = vfxInstance.GetComponentsInChildren<ParticleSystem>(true);
+            for (int i = 0; i < bloodSystems.Length; i++)
+            {
+                ParticleSystem.MainModule main = bloodSystems[i].main;
+                main.loop = false;
+            }
+
+            // Se o Awake do VFXAutoDestroy correu com o loop ainda ligado (prefab já trazia o
+            // componente), o lifetime caiu no fallback — reagenda a destruição com o valor real.
+            float looplessLifetime = VFXAutoDestroy.EstimateLifetime(vfxInstance, autoDestroy.LifetimeSeconds);
+            if (looplessLifetime < autoDestroy.LifetimeSeconds)
+                Destroy(vfxInstance, looplessLifetime + 0.5f);
+
+            autoDestroy.Play();
+        }
+
+        // Morte: larga o loot (se houver LootDropper) e programa a destruição do objeto com o
+        // VFXAutoDestroy já existente (sem partículas na raiz = fallback 6s + buffer 0.5s).
+        private void BeginDeathCleanup()
+        {
+            DropLoot();
+
+            VFXAutoDestroy autoDestroy = GetComponent<VFXAutoDestroy>();
+            if (autoDestroy == null)
+                autoDestroy = gameObject.AddComponent<VFXAutoDestroy>();
+            autoDestroy.enabled = true;
+        }
+
+        private void DropLoot()
+        {
+            if (lootDropper == null)
+            {
+                lootDropper = GetComponentInChildren<LootDropper>();
+
+                if (lootDropper == null)
+                {
+                    Debug.LogWarning("[ZakarBossController] Sem LootDropper — nenhum drop foi largado. " +
+                                     "Adiciona o componente (com uma LootTable) ao Zakar.", this);
+                    return;
+                }
+            }
+
+            lootDropper.DropLoot();
         }
 
         private void SetAnimatorTrigger(int triggerHash)

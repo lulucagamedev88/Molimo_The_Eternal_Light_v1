@@ -35051,6 +35051,9 @@ MonoBehaviour:
   walkBool: Walk
   velocityParameterName: Velocity
   velocityWriteEpsilon: 0.01
+  bloodHitVfx: {fileID: 8823248894449607716, guid: 5d8a1c92f3e64b7081a9d2c4e6f8b013, type: 2}
+  bloodHitOffset: {x: 0, y: 1, z: 0}
+  lootDropper: {fileID: 1444086903}
 --- !u!54 &1444086809
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -35165,6 +35168,24 @@ MonoBehaviour:
   swordHitbox: {fileID: 2109981532}
   kickHitbox: {fileID: 1319693562}
   boss: {fileID: 1444086808}
+--- !u!114 &1444086903
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1444086805}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33efaf534e8ad1d4d9aa713d931b8452, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.LootDropper
+  lootTable: {fileID: 11400000, guid: ca7b9e1c7af64fd49c360c10e6eec57e, type: 2}
+  dropPoint: {fileID: 0}
+  fallbackSpawnHeight: 0.35
+  fallbackSpawnForwardOffset: 0.45
+  applyPopUpForce: 1
+  dropForce: 2.5
 --- !u!4 &1445077312 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 41641120112618927, guid: 5bba041c37f8acc47903540a97a7d97b, type: 3}
