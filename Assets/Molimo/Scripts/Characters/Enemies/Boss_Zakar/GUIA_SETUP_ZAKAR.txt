@@ -199,6 +199,14 @@ APAGADO (não voltam — serão recriados de zero nos próximos passos):
       é forçado OFF e o clone auto-destrói-se sozinho.
     - Ajustar bloodHitOffset no Inspector se o sangue nascer alto/baixo.
 
+  MORTE — DISSOLVE (igual ao Satanon):
+    - Campo vfxDied no ZakarBossController já apontado para o prefab
+      Assets/Molimo/Prefabs/Prefab_VFX/VFX_Character_Dissolve.prefab.
+    - Nasce NO MOMENTO em que a morte é declarada (junto do Trigger Death),
+      não depois da animação — mesma lição do bug de atraso do Satanon.
+    - Instanciado SEM parent (sobrevive à destruição do Zakar) +
+      vfxDiedOffset (0, 1, 0); auto-destrói-se via VFXAutoDestroy.
+
   MORTE (destruição do objeto):
     - Trigger Death → animação Z_Death toca; hitboxes fechadas (ForceCloseAll
       via relay) e movimento parado.

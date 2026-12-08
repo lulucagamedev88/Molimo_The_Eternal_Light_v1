@@ -77,6 +77,10 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private GameObject bloodHitVfx;
         [Tooltip("Deslocamento do ponto de spawn do sangue relativamente à raiz do Zakar.")]
         [SerializeField] private Vector3 bloodHitOffset = new Vector3(0f, 1f, 0f);
+        [Tooltip("Prefab de DISSOLVE lançado no momento em que a morte é declarada (padrão Satanon). Criado SEM parent e auto-destrói-se.")]
+        [SerializeField] private GameObject vfxDied;
+        [Tooltip("Deslocamento do ponto de spawn do dissolve relativamente à raiz do Zakar.")]
+        [SerializeField] private Vector3 vfxDiedOffset = new Vector3(0f, 1f, 0f);
         [Tooltip("LootDropper chamado na morte. Se vazio, é procurado em filhos; sem LootDropper não há drop.")]
         [SerializeField] private LootDropper lootDropper;
 
@@ -525,8 +529,29 @@ namespace MolimoByLulucaGameDev
             EndAttack();
             StopMotion();
             SetAnimatorTrigger(deathTriggerHash);
+            // O dissolve nasce NO MOMENTO em que a morte é declarada — não no cleanup
+            // (mesma lição do Satanon: depois da animação demorava a surgir).
+            PlayDeathVFX();
             OnDeath?.Invoke();
             BeginDeathCleanup();
+        }
+
+        // Dissolve de morte (padrão Satanon): instanciado SEM parent — vive
+        // independentemente do Zakar — e limpa-se sozinho quando as partículas terminam.
+        private void PlayDeathVFX()
+        {
+            if (vfxDied == null) return;
+
+            Vector3 spawnPosition = transform.position + vfxDiedOffset;
+            Quaternion spawnRotation = vfxDied.transform.rotation;
+
+            GameObject vfxInstance = Instantiate(vfxDied, spawnPosition, spawnRotation);
+
+            VFXAutoDestroy autoDestroy = vfxInstance.GetComponent<VFXAutoDestroy>();
+            if (autoDestroy == null)
+                autoDestroy = vfxInstance.AddComponent<VFXAutoDestroy>();
+
+            autoDestroy.Play();
         }
 
         // Sangue em TODOS os hits (inclui o golpe fatal): instanciado SEM parent — sobrevive
