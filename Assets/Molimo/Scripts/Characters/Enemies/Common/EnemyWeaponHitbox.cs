@@ -60,6 +60,35 @@ namespace MolimoByLulucaGameDev
         private void OnTriggerEnter(Collider other) => TryHit(other);
         private void OnTriggerStay(Collider other) => TryHit(other);
 
+        private void FixedUpdate()
+        {
+            if (!_active) return;
+
+            // Fallback determinístico para armas que se deslocam por Transform
+            // durante coroutines. Não depende de OnTriggerEnter nem da matriz
+            // de colisões entre Layers; continua a respeitar Target Layers.
+            Collider[] ownColliders = GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < ownColliders.Length; i++)
+            {
+                Collider own = ownColliders[i];
+                if (own == null || !own.enabled || !own.isTrigger) continue;
+
+                Vector3 center = own.bounds.center;
+                Vector3 halfExtents = own.bounds.extents;
+                int mask = targetLayers.value == 0 ? Physics.AllLayers : targetLayers.value;
+                Collider[] overlaps = Physics.OverlapBox(
+                    center, halfExtents, Quaternion.identity, mask,
+                    QueryTriggerInteraction.Collide);
+
+                for (int j = 0; j < overlaps.Length; j++)
+                {
+                    Collider other = overlaps[j];
+                    if (other == null || other == own) continue;
+                    TryHit(other);
+                }
+            }
+        }
+
         public void NotifyTriggerEnter(Collider other) => TryHit(other);
         public void NotifyTriggerStay(Collider other) => TryHit(other);
 
@@ -150,9 +179,23 @@ namespace MolimoByLulucaGameDev
         private static PlayerHealth ResolveHealth(Collider col)
         {
             PlayerHealth health = col.GetComponentInParent<PlayerHealth>();
-            if (health == null && col.attachedRigidbody != null)
-                health = col.attachedRigidbody.GetComponentInChildren<PlayerHealth>();
-            return health;
+            if (health != null) return health;
+
+            if (col.attachedRigidbody != null)
+            {
+                health = col.attachedRigidbody.GetComponent<PlayerHealth>();
+                if (health == null)
+                    health = col.attachedRigidbody.GetComponentInChildren<PlayerHealth>();
+                if (health != null) return health;
+            }
+
+            // Em alguns rigs o collider está num ramo separado do PlayerHealth,
+            // mas continua sob o PlayerBrain que mantém a referência autoritativa.
+            PlayerBrain brain = col.GetComponentInParent<PlayerBrain>();
+            if (brain == null && col.attachedRigidbody != null)
+                brain = col.attachedRigidbody.GetComponentInParent<PlayerBrain>();
+
+            return brain != null ? brain.GetHealthState() : null;
         }
 
         private void OnDrawGizmosSelected()
