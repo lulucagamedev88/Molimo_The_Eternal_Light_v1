@@ -30167,6 +30167,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.ZakarBossController
   body: {fileID: 1444086809}
   animator: {fileID: 1506334063}
+  ghostTrail: {fileID: 1444086811}
   playerTag: 
   facingMode: 1
   turnSpeed: 2500
@@ -30193,6 +30194,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a579aaf80e1a9cf408ba4c817dceeba2, type: 2}
   commandVoiceSounds:
   - {fileID: 11400000, guid: 10f6b09a4249c34498fc82f55065eab9, type: 2}
+  attackSwooshSounds:
+  - {fileID: 11400000, guid: 0062643af6874e669d3054071b658c45, type: 2}
+  twinRushSounds:
+  - {fileID: 11400000, guid: 6bfbc347628a42b0865088460c09bd61, type: 2}
+  summonSounds:
+  - {fileID: 11400000, guid: c6db18e8e84040c4a5873a774d20b6ca, type: 2}
   enableCommandPhase: 1
   minionObjects: []
   activateMinionsOnCommand: 1
@@ -30290,9 +30297,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c4690415ccbe1047b2c584c2ee8497f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.GhostTrail
-  meshRenderers:
-  - {fileID: 0}
-  - {fileID: 0}
+  meshRenderers: []
   vfxContainer: {fileID: 1651224857}
   ghostMaterial: {fileID: 2100000, guid: a3e126315a20cd041bcc388f34e193ba, type: 2}
   colorPropertyName: _BaseColor

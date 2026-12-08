@@ -238,6 +238,30 @@ APAGADO (não voltam — serão recriados de zero nos próximos passos):
     - O TwinRush tranca a direção no momento do telegraph e mantém-na na
       investida (a esquiva é ler a linha e sair do caminho).
 
+  SONS DE COMBATE + GHOST TRAIL (FEITO):
+    - 3 SoundData novos em Assets/Molimo/Data/SoundData/SD_Characters/
+      SD_Enemy/SD_SFX_Zakar/, já ligados no ZakarBossController da Level_01:
+        · sd_sfx_zak_swoosh_01 (sfx_swosh_02.wav) → attackSwooshSounds:
+          swoosh no arranque de cada golpe normal (Attack_01/Combo_All/Kick).
+        · sd_sfx_zak_dash_01 (teleport.wav) → twinRushSounds: no momento
+          em que a investida do TwinRush arranca.
+        · sd_sfx_zak_summon_01 (SoulEnergy01.wav) → summonSounds: no gesto
+          de invocar os clones (CloneSiege).
+      Toca tudo pela AudioSource 3D do Zakar (mesmo padrão do Satanon).
+      Para trocar um som: substitui o clip no asset correspondente (não
+      precisas de tocar na cena).
+    - GHOST TRAIL no Dash Attack (TwinRush): o componente GhostTrail do
+      Zakar tinha o array meshRenderers com 2 entradas VAZIAS — isso
+      bloqueava o auto-resolve e nenhum ghost spawnava. Ficou vazio ([])
+      na cena: o Awake preenche sozinho com TODOS os renderers do Zakar
+      (corpo + espada). O vfxContainer já estava certo (Enemy_VFX_
+      Container) e o material é o M_GhostTrail (igual ao Player).
+      O controller chama ShowGhostTrail(dashDuration) no arranque da
+      investida (API de dash, igual ao Player) — se um dia quiseres ghosts
+      em mais situações, chama StartGhostTrail()/StopGhostTrail().
+      Para excluir uma peça do ghost (ex.: espada), arrasta só os
+      renderers que quiseres para meshRenderers no Inspector.
+
   KNOCKBACK FIX (cross-scene Core↔Level_01):
     - O PlayerBrain regista-se agora estaticamente (PlayerBrain.Instance)
       no OnEnable; o KnockbackReceiver usa esse registo primeiro. Funciona
