@@ -4,8 +4,8 @@ using UnityEngine;
 namespace MolimoByLulucaGameDev
 {
     /// <summary>
-    /// Clone de cerco pré-colocado. Em repouso fica invisível, sem colisões e
-    /// acompanha o CloneFollowTarget. Ao ser convocado ativa uma hitbox de ataque
+    /// Clone de cerco reutilizado pela pool dinâmica. Em repouso fica invisível e sem
+    /// colisões. Ao ser convocado activa uma hitbox de ataque
     /// Trigger própria, mesmo que o modelo não tenha colliders configurados.
     /// </summary>
     [DisallowMultipleComponent]
