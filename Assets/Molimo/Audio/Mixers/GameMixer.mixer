@@ -224,6 +224,7 @@ AudioMixerController:
     - 4edad0d5135503841b6a39631fca0200
     - e3d76b1119c78ed439df997f3a17b38f
     - 1b2ee33b2a667d74b90d9537c617be1c
+    - 93e81361166d0364bac545cd7fe69dd1
     name: View
   m_CurrentViewIndex: 0
   m_TargetSnapshot: {fileID: 24500006}
@@ -308,6 +309,25 @@ AudioMixerEffectController:
   m_SendTarget: {fileID: 0}
   m_EnableWetMix: 0
   m_Bypass: 0
+--- !u!243 &886725806340809705
+AudioMixerGroupController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Zakar
+  m_AudioMixer: {fileID: 24100000}
+  m_GroupID: 93e81361166d0364bac545cd7fe69dd1
+  m_Children: []
+  m_Volume: d7a00132543fcc64ba0ec3de55e1ce5c
+  m_Pitch: 71e3d2d219a735544a2d325a980a8cb9
+  m_Send: 00000000000000000000000000000000
+  m_Effects:
+  - {fileID: 1959477743313100304}
+  m_UserColorIndex: 0
+  m_Mute: 0
+  m_Solo: 0
+  m_BypassEffects: 0
 --- !u!243 &972371205634942701
 AudioMixerGroupController:
   m_ObjectHideFlags: 0
@@ -365,6 +385,20 @@ AudioMixerEffectController:
   m_EffectID: da22331861f1c9c4b8eeaf43ce553702
   m_EffectName: Attenuation
   m_MixLevel: 550a08e870088e44fa5818ca08333312
+  m_Parameters: []
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
+--- !u!244 &1959477743313100304
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_EffectID: 2b4db7974ca433c4d91d63669096cf74
+  m_EffectName: Attenuation
+  m_MixLevel: f7df07521ba919e4f874513a90ff0b70
   m_Parameters: []
   m_SendTarget: {fileID: 0}
   m_EnableWetMix: 0
@@ -531,6 +565,7 @@ AudioMixerGroupController:
   m_GroupID: e3d76b1119c78ed439df997f3a17b38f
   m_Children:
   - {fileID: -8438475798879554559}
+  - {fileID: 886725806340809705}
   m_Volume: 749ae77df29bca14c9efab832a24196c
   m_Pitch: 1f6de105335dbb7479e1dac833c24896
   m_Send: 00000000000000000000000000000000
