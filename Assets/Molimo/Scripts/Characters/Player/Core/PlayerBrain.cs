@@ -71,6 +71,9 @@ namespace MolimoByLulucaGameDev
         private bool isMovementLocked = false;
         private float movementLockTimer = 0f;
 
+        // Freeze total (movimento + animação) — usado pelo cerco de clones do Zakar.
+        private bool isFrozen = false;
+
         private Rigidbody playerRigidbody;
 
         private int deathTriggerHash;
@@ -281,11 +284,45 @@ namespace MolimoByLulucaGameDev
 
         private void EndMovementLock()
         {
+            if (isFrozen) return; // o freeze mantém o lock até ser levantado por SetFrozen(false)
+
             isMovementLocked = false;
             movementLockTimer = 0f;
 
             if (isAlive && !isKnockedDown && !isWakingUp && _isAwakened)
                 SetMovementInputLocked(false);
+        }
+
+        /// <summary>Congela o Player por completo (input travado + Rigidbody parado + Animator
+        /// a speed 0). Usado pelo cerco de clones do Zakar durante cada investida.
+        /// O descongelar respeita knockdown/wake-up: nunca destrava um knockdown ativo.</summary>
+        public void SetFrozen(bool frozen)
+        {
+            if (isFrozen == frozen) return;
+            isFrozen = frozen;
+
+            if (frozen)
+            {
+                isMovementLocked = true;
+                movementLockTimer = 0f;
+                SetMovementInputLocked(true);
+
+                if (playerRigidbody != null && !playerRigidbody.isKinematic)
+                {
+                    playerRigidbody.linearVelocity = Vector3.zero;
+                    playerRigidbody.angularVelocity = Vector3.zero;
+                }
+                if (animator != null) animator.speed = 0f;
+            }
+            else
+            {
+                if (animator != null) animator.speed = 1f;
+                isMovementLocked = false;
+                movementLockTimer = 0f;
+
+                if (isAlive && !isKnockedDown && !isWakingUp && _isAwakened)
+                    SetMovementInputLocked(false);
+            }
         }
 
         public void PrepareWakeUpHandoff()
