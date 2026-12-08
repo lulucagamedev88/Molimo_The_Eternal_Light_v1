@@ -386,7 +386,8 @@ namespace MolimoByLulucaGameDev
                 isMovementLocked = false;
                 movementLockTimer = 0f;
 
-                if (isAlive && !isKnockedDown && !isWakingUp && _isAwakened)
+                if (isAlive && !isKnockedDown && !isWakingUp && _isAwakened &&
+                    (combatState == null || !combatState.IsBlocking))
                     SetMovementInputLocked(false);
             }
         }
