@@ -36,8 +36,11 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Tempo de telegraph antes do impacto — janela de esquiva do player.")]
         [SerializeField] private float telegraphTime = 0.7f;
 
-        [Tooltip("Comprimento do corte em linha (a partir do clone, em direção trancada).")]
-        [SerializeField] private float strikeLength = 5f;
+        [Tooltip("Velocidade da investida do clone do ponto A (slot) ao ponto B (m/s).")]
+        [SerializeField, Min(1f)] private float lungeSpeed = 20f;
+
+        [Tooltip("Distância que o clone avança ALÉM do centro do cerco (m).")]
+        [SerializeField, Min(0f)] private float lungeOvershoot = 1.5f;
 
         [Tooltip("Largura da linha de corte (zona de dano).")]
         [SerializeField] private float strikeWidth = 1.2f;
@@ -74,18 +77,22 @@ namespace MolimoByLulucaGameDev
             if (player == null) yield break;
 
             int count = Mathf.Max(2, cloneCount);
+            // Centro do cerco FIXO no momento da invocação: os clones NUNCA seguem
+            // o Player — ancoram-se aos slots e olham apenas para o centro do
+            // seu círculo (onde o Player estava quando o cerco começou).
             Vector3 center = player.position;
             Vector3[] slots = ZakarGeometricPattern.Build(
                 slotPattern, center, ringRadius, count, UnityEngine.Random.Range(0f, 360f));
 
-            // 1) Cerco: todos os clones entram nos slots em paralelo (sempre virados para o Player).
+            // 1) Cerco: todos os clones entram nos slots em paralelo, virados
+            //    para o CENTRO do círculo (não para o Player em movimento).
             for (int i = 0; i < count; i++)
             {
                 ZakarClone clone = Rent(spawnOrigin);
                 if (clone == null) continue;
                 clone.MarkMoving();
-                clone.FaceTowards(player.position - clone.transform.position);
-                StartCoroutine(MoveToSlot(clone.transform, clone, player, slots[i], slotApproachSpeed));
+                clone.FaceTowards(center - clone.transform.position);
+                StartCoroutine(MoveToSlot(clone.transform, clone, center, slots[i], slotApproachSpeed));
             }
 
             float deadline = Time.time + approachTimeout;
@@ -101,7 +108,7 @@ namespace MolimoByLulucaGameDev
                     Return(clone);
                     continue;
                 }
-                yield return StrikeRoutine(clone, player, telegraphs);
+                yield return StrikeRoutine(clone, center, telegraphs);
                 if (clone != null && active.Contains(clone)) Return(clone);
                 yield return new WaitForSeconds(beatBetweenClones);
             }
@@ -115,7 +122,7 @@ namespace MolimoByLulucaGameDev
                 Return(active[i]);
         }
 
-        private IEnumerator MoveToSlot(Transform t, ZakarClone clone, Transform player, Vector3 slot, float speed)
+        private IEnumerator MoveToSlot(Transform t, ZakarClone clone, Vector3 center, Vector3 slot, float speed)
         {
             Vector3 start = t.position;
             float distance = ZakarCombatUtility.FlatDistance(start, slot);
@@ -127,46 +134,58 @@ namespace MolimoByLulucaGameDev
                 elapsed += Time.deltaTime;
                 float eased = 1f - Mathf.Pow(1f - Mathf.Clamp01(elapsed / duration), 3f);
                 t.position = Vector3.Lerp(start, slot, eased);
-                if (clone != null && player != null)
-                    clone.FaceTowards(player.position - t.position); // olhar TOTALMENTE para o Player
+                if (clone != null)
+                    clone.FaceTowards(center - t.position); // olhar só para o CENTRO do círculo
                 yield return null;
             }
 
             t.position = slot;
             if (clone != null)
             {
-                if (player != null) clone.FaceTowards(player.position - t.position);
+                clone.FaceTowards(center - t.position);
                 clone.MarkInPosition();
             }
         }
 
-        private IEnumerator StrikeRoutine(ZakarClone clone, Transform player, ZakarTelegraphDirector telegraphs)
+        private IEnumerator StrikeRoutine(ZakarClone clone, Vector3 center, ZakarTelegraphDirector telegraphs)
         {
             Transform t = clone.transform;
-            Vector3 origin = t.position;
-            // Mira EXATA no Player (sem snap de 8 direções) — o corte segue o aviso telegrafado.
-            Vector3 aim = ZakarCombatUtility.Flat(player.position - origin);
+            Vector3 origin = t.position; // ponto A (slot do cerco)
+            // Mira trancada no CENTRO do cerco (fixo) — nunca persegue o Player.
+            Vector3 aim = ZakarCombatUtility.Flat(center - origin);
             if (aim.sqrMagnitude < 0.01f) aim = t.forward;
             aim.Normalize();
 
-            // Direção trancada no início do telegraph — a esquiva é ler o aviso e sair da linha.
-            Vector3 strikeEnd = origin + aim * strikeLength;
+            // Ponto B: atravessa o centro e avança um pouco além dele.
+            Vector3 strikeEnd = center + aim * lungeOvershoot;
+
+            // Telegraph: direção trancada — a esquiva é ler a linha e sair do caminho.
             clone.FaceTowards(aim);
             clone.PlayTelegraph();
             if (telegraphs != null)
                 telegraphs.ShowLine(origin, strikeEnd, strikeWidth, telegraphTime, telegraphColor);
 
             yield return new WaitForSeconds(telegraphTime);
-            if (clone == null || !clone.gameObject.activeSelf) yield break;
 
+            // Investida A→B: RÁPIDA e ININTERRUPTA — a varrida corre sempre do
+            // início ao fim (sem checks de aborto a meio), com a janela de dano
+            // aberta durante TODO o trajeto. Quem for apanhado sofre o golpe e
+            // o Player fica bloqueado (knockdown: movimento + animação).
             clone.PlayStrike();
-            // Dano pela hitbox da espada do clone (janela curta no impacto).
-            // Pesado: em block o Player sofre Knockdown (nome "Strike" no EnemyHeavyAttack do clone).
             clone.BeginStrikeWindow(strikeDamage);
-            yield return new WaitForSeconds(0.12f);
-            clone.EndStrikeWindow();
 
-            Return(clone);
+            float duration = ZakarCombatUtility.FlatDistance(origin, strikeEnd) / Mathf.Max(1f, lungeSpeed);
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                t.position = Vector3.Lerp(origin, strikeEnd, Mathf.Clamp01(elapsed / duration));
+                clone.FaceTowards(center - t.position);
+                yield return null;
+            }
+            t.position = strikeEnd;
+
+            clone.EndStrikeWindow();
         }
 
         private bool AllInPosition()
