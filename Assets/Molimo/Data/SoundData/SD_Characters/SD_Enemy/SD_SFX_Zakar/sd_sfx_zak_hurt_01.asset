@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: sd_sfx_zak_hurt_01
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.SoundData
   soundName: sd_sfx_zak_hurt_01
-  clip: {fileID: 8300000, guid: 3c281b3baf7a2f341be6f3808d176340, type: 3}
-  volume: 0.1
+  clip: {fileID: 8300000, guid: a18fe5b5bf6c48b4e871ee2c35fc0de0, type: 3}
+  volume: 0.055
   pitch: 0.65
   pitchRandomness: 0.1
   loop: 0
