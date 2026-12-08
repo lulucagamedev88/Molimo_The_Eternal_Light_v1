@@ -227,7 +227,73 @@ APAGADO (não voltam — serão recriados de zero nos próximos passos):
       tabela no LootDropper).
 
 --------------------------------------------------------------------------------
-11. PRÓXIMOS PASSOS DA CAMPANHA (a definir um de cada vez)
+11. ATAQUES DIRECIONADOS + ATAQUES FORTES (PASSO 6 — FEITO)
+--------------------------------------------------------------------------------
+  DIREÇÃO (fix "ataques direcionados ao Player"):
+    - Antes e durante QUALQUER ataque o corpo do Zakar encara o Player em
+      360° (sem o filtro retro da locomoção) a attackFaceSpeed 720°/s.
+    - O TwinRush tranca a direção no momento do telegraph e mantém-na na
+      investida (a esquiva é ler a linha e sair do caminho).
+
+  KNOCKBACK FIX (cross-scene Core↔Level_01):
+    - O PlayerBrain regista-se agora estaticamente (PlayerBrain.Instance)
+      no OnEnable; o KnockbackReceiver usa esse registo primeiro. Funciona
+      com o Player na Core e os inimigos nas Level_xx. Fallbacks:
+      FindAnyObjectByType (inclui inativos) e tags "Player" / "Molimo".
+
+  TELEGRAPHS (ZakarTelegraphDirector — já na raiz do Zakar):
+    - telegraphLeadTime 0.45 s de aviso antes do golpe; largura 1.5 m;
+      cor normal vermelha, cor de combo/rosa nos golpes dos clones.
+
+  TWINRUSH (investida com espada):
+    - Dispara a 3.5–9 m do Player, cooldown 8 s: linha telegrafada →
+      Trigger TwinRush (estado Z_Dash) → investida a 14 m/s durante 0.55 s
+      com a espada ABERTA (dano = dano da EnemyWeaponHitbox da espada).
+
+  CLONESIEGE (cerco de clones):
+    - Fica disponível quando a vida desce abaixo de 70%
+      (siegeHealthThreshold 0.7) e depois repete por cooldown 18 s.
+    - O Zakar lança o Trigger CloneSiege (estado Z_CloneSiege; motion do
+      Z_Command até teres clip próprio) e fica PARADO; o ZakarCloneSiege
+      spawna 5 clones em círculo (raio 3.2) à volta do Player, cada um
+      OLHA TOTALMENTE PARA O PLAYER (sem snap retro), telegrafa uma linha
+      (0.7 s) e golpeia um por um (dano 22, pesado "Strike" → Knockdown
+      em block), com batida de 0.35 s entre clones.
+    - Na morte/interrupção do boss todos os clones regressam ao pool.
+
+  ANIMATOR — ADICIONADO POR NÓS (não precisas de criar nada):
+    - Triggers novos: TwinRush, CloneSiege.
+    - Estados novos: Z_Dash (motion Z_Dash.anim) e Z_CloneSiege (motion
+      Z_Command — troca o motion quando criares um clip dedicado).
+    - Transições Any State → estado (trigger, sem exit time) e saída para
+      Z_Idle por exit time 0.875. Se abrires a janela Animator depois do
+      pull e der NRE no ParameterControllerView: Reimport do controller.
+
+  Z_DEATH — Animation Events (já no clip):
+    - PlayDeathVFX @0 s: dissolve (guard — o Die() já lança no momento da
+      morte; o evento não duplica).
+    - Play @4.5 s: relança o VFX_Zakar_Dissolve (almas a subir) quando o
+      corpo assenta.
+
+  SETUP MANUAL — SÓ FALTAM 2 PREFABS:
+    1) INDICADOR DOS TELEGRAPHS:
+       - Cria um Quad, roda -90° no X, com material Unlit/Transparent
+         (Surface Type Transparent), guarda como prefab (ex.:
+         Assets/Molimo/Prefabs/Prefab_VFX/VFX_Telegraph_Line.prefab) e
+         arrasta para ZakarTelegraphDirector.indicatorPrefab no Zakar.
+       - Sem prefab não há visual (e não há erros) — os ataques fortes
+         continuam a funcionar.
+    2) PREFAB DO CLONE:
+       - Duplica o mesh do Zakar, adiciona ZakarClone (Animator com o
+         ZakarAnimController; EnemyWeaponHitbox na espada com um BoxCollider
+         Is Trigger; opcionalmente EnemyHeavyAttack com "Strike" em
+         heavyAttackNames), guarda como prefab e arrasta para
+         ZakarCloneSiege.clonePrefab.
+       - Sem Rigidbody/colliders de física no clone — o cerco é
+         coreografado; sem prefab os clones são invisíveis e só telegrafam.
+
+--------------------------------------------------------------------------------
+12. PRÓXIMOS PASSOS DA CAMPANHA (a definir um de cada vez)
 --------------------------------------------------------------------------------
   VFX e áudio dos ataques
   Fases/vida por limite (ex.: enfurecer abaixo de 50%)

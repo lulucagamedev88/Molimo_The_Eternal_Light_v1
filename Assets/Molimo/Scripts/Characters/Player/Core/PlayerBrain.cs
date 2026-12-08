@@ -179,13 +179,20 @@ namespace MolimoByLulucaGameDev
             if (isAlive && _isAwakened) ActivateAllSystems();
         }
 
+        // Registo estático: referência global ao Player, fiável entre cenas
+        // (o Player vive na Core e os inimigos nas Level_xx) — resolve o problema
+        // de FindAnyObjectByType/FindWithTag falharem através do limite de cena.
+        public static PlayerBrain Instance { get; private set; }
+
         private void OnEnable()
         {
+            Instance = this;
             if (isAlive && _isAwakened) ActivateAllSystems();
         }
 
         private void OnDisable()
         {
+            if (Instance == this) Instance = null;
             DeactivateAllSystems();
         }
 

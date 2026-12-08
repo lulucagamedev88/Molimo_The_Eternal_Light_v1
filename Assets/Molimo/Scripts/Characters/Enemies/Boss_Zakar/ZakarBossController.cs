@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -128,6 +129,49 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private string comboTriggerName = "Combo_All";
         [SerializeField] private string kickTriggerName = "Kick";
 
+        [Header("=== direção dos ataques (fix: ataques direcionados ao Player) ===")]
+        [Tooltip("Durante os ataques o corpo encara o Player em 360° (sem o filtro retro da locomoção), a esta velocidade (graus/s).")]
+        [SerializeField, Min(0f)] private float attackFaceSpeed = 720f;
+
+        [Header("=== ataques fortes — telegraphs (passo 6) ===")]
+        [Tooltip("ON: mostra telegraphs (linhas no chão) antes dos ataques fortes. Requer o ZakarTelegraphDirector com um indicadorPrefab.")]
+        [SerializeField] private bool enableStrongAttacks = true;
+        [Tooltip("ZakarTelegraphDirector (pool de indicadores). Se vazio, é procurado no mesmo GameObject.")]
+        [SerializeField] private ZakarTelegraphDirector telegraphs;
+        [Tooltip("Segundos de aviso antes do ataque forte arrancar (janela de esquiva).")]
+        [SerializeField, Min(0f)] private float telegraphLeadTime = 0.45f;
+        [Tooltip("Largura da linha telegrafada (m).")]
+        [SerializeField, Min(0.1f)] private float telegraphWidth = 1.5f;
+
+        [Header("=== ataque forte: TwinRush (investida com espada) ===")]
+        [Tooltip("ON: investida em linha reta com a espada aberta, com telegraph prévio.")]
+        [SerializeField] private bool enableTwinRush = true;
+        [Tooltip("Cooldown do TwinRush em segundos.")]
+        [SerializeField, Min(0.1f)] private float twinRushCooldown = 8f;
+        [Tooltip("Alcance mínimo para arrancar a investida.")]
+        [SerializeField, Min(0.5f)] private float twinRushMinRange = 3.5f;
+        [Tooltip("Alcance máximo para arrancar a investida (comprimento da linha telegrafada).")]
+        [SerializeField, Min(1f)] private float twinRushMaxRange = 9f;
+        [Tooltip("Velocidade da investida (m/s).")]
+        [SerializeField, Min(1f)] private float twinRushSpeed = 14f;
+        [Tooltip("Duração da investida (s).")]
+        [SerializeField, Min(0.1f)] private float twinRushDuration = 0.55f;
+        [Tooltip("Nome do Trigger no Animator da investida (estado Z_Dash).")]
+        [SerializeField] private string twinRushTriggerName = "TwinRush";
+
+        [Header("=== ataque forte: CloneSiege (cerco de clones) ===")]
+        [Tooltip("ON: cerco cíclico de clones ao redor do Player (cada clone olha TOTALMENTE para o Player, telegrafa e golpeia).")]
+        [SerializeField] private bool enableCloneSiege = true;
+        [Tooltip("ZakarCloneSiege (pool de clones). Se vazio, é procurado no mesmo GameObject.")]
+        [SerializeField] private ZakarCloneSiege cloneSiege;
+        [Tooltip("Cooldown entre cercos em segundos.")]
+        [SerializeField, Min(1f)] private float siegeCooldown = 18f;
+        [Tooltip("Fração de vida abaixo da qual o cerco fica disponível (0.7 = a partir de 70% de vida). 1 = desde o início.")]
+        [Range(0f, 1f)]
+        [SerializeField] private float siegeHealthThreshold = 0.7f;
+        [Tooltip("Nome do Trigger no Animator do gesto de cerco (estado Z_CloneSiege; usa o motion do Z_Command até teres clip próprio).")]
+        [SerializeField] private string siegeTriggerName = "CloneSiege";
+
         [Header("=== animator ===")]
         [SerializeField] private string walkBool = "Walk";
         [SerializeField] private string velocityParameterName = "Velocity";
@@ -160,9 +204,21 @@ namespace MolimoByLulucaGameDev
         private bool attacking;
         private float attackEndTime;
         private readonly float[] attackLastUseTime = { -999f, -999f, -999f };
+
+        // Ataques fortes (passo 6): telegraph + TwinRush + CloneSiege.
+        private Coroutine telegraphRoutine;
+        private Coroutine siegeRoutine;
+        private bool dashActive;
+        private Vector3 dashAim;
+        private float dashEndTime;
+        private float twinRushLastUse = -999f;
+        private float lastSiegeTime = -999f;
+        private bool deathVfxPlayed;
         private int attack01Hash;
         private int comboHash;
         private int kickHash;
+        private int twinRushHash;
+        private int siegeHash;
 
         // Suavização temporal: janela de arranque/paragem + direção contínua.
         private bool motionEngaged;
@@ -212,10 +268,15 @@ namespace MolimoByLulucaGameDev
                 attack01Hash = Animator.StringToHash(attack01TriggerName);
                 comboHash = Animator.StringToHash(comboTriggerName);
                 kickHash = Animator.StringToHash(kickTriggerName);
+                twinRushHash = Animator.StringToHash(twinRushTriggerName);
+                siegeHash = Animator.StringToHash(siegeTriggerName);
             }
 
             attackRelay = GetComponent<ZakarAnimationEventRelay>();
             if (attackRelay == null) attackRelay = GetComponentInChildren<ZakarAnimationEventRelay>();
+
+            if (telegraphs == null) telegraphs = GetComponent<ZakarTelegraphDirector>();
+            if (cloneSiege == null) cloneSiege = GetComponent<ZakarCloneSiege>();
 
             currentHealth = maxHealth;
             EnsureAudioSource();
@@ -264,14 +325,26 @@ namespace MolimoByLulucaGameDev
                 return;
             }
 
-            // Ataque em curso: corpo parado (o clip manda); termina por evento
-            // AttackEnd ou pelo fallback de segurança.
+            // Ataque em curso: termina por evento AttackEnd, pelo fallback de
+            // segurança ou pelo fim da investida/cerco. O corpo SEMPRE encara o
+            // Player (360°) — os ataques ficam direcionados ao alvo.
             if (attacking)
             {
-                StopMotion();
                 isWalking = false;
                 UpdateWalkAnimation(false);
                 UpdateVelocityParameter();
+
+                if (dashActive)
+                {
+                    FaceDirection(dashAim); // investida trancada na direção telegrafada
+                    ApplyDashMotion();
+                }
+                else
+                {
+                    StopMotion();
+                    FacePlayerForAttack();
+                }
+
                 if (Time.time >= attackEndTime) EndAttack();
                 return;
             }
@@ -349,6 +422,7 @@ namespace MolimoByLulucaGameDev
 
             FacePlayer();
             TryStartAttack(distance);
+            if (!attacking) TryStartStrongAttack(distance);
             UpdateWalkAnimation(isWalking);
             UpdateVelocityParameter();
         }
@@ -537,8 +611,21 @@ namespace MolimoByLulucaGameDev
         }
 
         // Dissolve de morte (padrão Satanon): instanciado SEM parent — vive
-        // independentemente do Zakar — e limpa-se sozinho quando as partículas terminam.
-        private void PlayDeathVFX()
+        // independente do Zakar — e limpa-se sozinho quando as partículas terminam.
+        // Público: é também o Animation Event "PlayDeathVFX" do clip Z_Death (t=0).
+        // O Die() já lança o dissolve no momento da morte — o guard evita spawn duplo.
+        public void PlayDeathVFX()
+        {
+            if (deathVfxPlayed) return;
+            deathVfxPlayed = true;
+            SpawnVfxDied();
+        }
+
+        /// <summary>Animation Event "Play" do clip Z_Death (t=4.5s): relança o dissolve
+        /// (almas a subir) no momento em que o corpo assenta.</summary>
+        public void Play() => SpawnVfxDied();
+
+        private void SpawnVfxDied()
         {
             if (vfxDied == null) return;
 
@@ -668,11 +755,160 @@ namespace MolimoByLulucaGameDev
 
             StopMotion();
             isWalking = false;
+            FacePlayerForAttack(); // golpe nasce já virado para o Player
             SetAnimatorTrigger(pick == 0 ? attack01Hash : pick == 1 ? comboHash : kickHash);
+        }
+
+        // ---------------------------------------------------------------
+        // ATAQUES FORTES (passo 6): telegraphs + TwinRush + CloneSiege
+        // ---------------------------------------------------------------
+
+        /// <summary>Ataques fortes em standby reativados: TwinRush (investida com telegraph)
+        /// e CloneSiege (cerco de clones). Correm fora do ciclo dos ataques normais.</summary>
+        private void TryStartStrongAttack(float distance)
+        {
+            if (!enableStrongAttacks || isDead || attacking || telegraphRoutine != null || siegeRoutine != null) return;
+
+            float now = Time.time;
+
+            // CloneSiege: disponível quando a vida desce abaixo do limiar, depois por cooldown.
+            if (enableCloneSiege && cloneSiege != null &&
+                currentHealth <= maxHealth * siegeHealthThreshold &&
+                now >= lastSiegeTime + siegeCooldown)
+            {
+                BeginSiege(now);
+                return;
+            }
+
+            if (!enableTwinRush) return;
+            bool rushReady = distance >= twinRushMinRange && distance <= twinRushMaxRange &&
+                             now >= twinRushLastUse + twinRushCooldown;
+            if (!rushReady) return;
+
+            twinRushLastUse = now;
+            attacking = true;
+            attackEndTime = now + telegraphLeadTime + twinRushDuration + 1.5f;
+            telegraphRoutine = StartCoroutine(TwinRushRoutine());
+        }
+
+        /// <summary>Telegraph em linha (direção trancada) → Trigger TwinRush → investida com a
+        /// espada aberta. A esquiva do Player é ler a linha e sair do caminho.</summary>
+        private IEnumerator TwinRushRoutine()
+        {
+            Vector3 origin = transform.position;
+            Vector3 aim = ZakarCombatUtility.Flat(playerTarget.position - origin);
+            if (aim.sqrMagnitude < 0.01f) aim = ZakarCombatUtility.Flat(transform.forward);
+            dashAim = aim.normalized;
+
+            if (telegraphs != null)
+                telegraphs.ShowLine(origin, origin + dashAim * twinRushMaxRange,
+                                    telegraphWidth, telegraphLeadTime + twinRushDuration * 0.5f);
+
+            if (telegraphLeadTime > 0f) yield return new WaitForSeconds(telegraphLeadTime);
+            if (isDead) yield break;
+
+            SetAnimatorTrigger(twinRushHash);
+
+            dashActive = true;
+            dashEndTime = Time.time + twinRushDuration;
+            if (attackRelay != null) attackRelay.HitEnable(); // espada aberta durante a investida
+
+            while (Time.time < dashEndTime && !isDead)
+                yield return null;
+
+            dashActive = false;
+            if (attackRelay != null) attackRelay.HitDisable();
+            EndAttack();
+        }
+
+        /// <summary>Corpo parado, gesto de cerco, e o ZakarCloneSiege corre o ciclo completo
+        /// (clones entram em formação, telegrafam e golpeiam um por um).</summary>
+        private void BeginSiege(float now)
+        {
+            lastSiegeTime = now;
+            attacking = true;
+            attackEndTime = now + 60f; // segurança; o fim real é o fim do cerco
+            StopMotion();
+            isWalking = false;
+            UpdateWalkAnimation(false);
+            SetAnimatorTrigger(siegeHash);
+            siegeRoutine = StartCoroutine(SiegeRoutine());
+        }
+
+        private IEnumerator SiegeRoutine()
+        {
+            // Pequena pausa para o gesto de invocação arrancar antes dos clones surgirem.
+            yield return new WaitForSeconds(0.35f);
+            if (isDead || playerTarget == null || cloneSiege == null)
+            {
+                siegeRoutine = null;
+                EndAttack();
+                yield break;
+            }
+
+            yield return StartCoroutine(cloneSiege.RunSiege(playerTarget, telegraphs, transform.position));
+
+            siegeRoutine = null;
+            if (!isDead) EndAttack();
+        }
+
+        /// <summary>Física da investida: velocity trancada na direção do telegraph (Y sempre cai).</summary>
+        private void ApplyDashMotion()
+        {
+            if (body != null && !body.isKinematic)
+            {
+                body.linearVelocity = new Vector3(dashAim.x * twinRushSpeed,
+                                                  Mathf.Min(body.linearVelocity.y, 0f),
+                                                  dashAim.z * twinRushSpeed);
+            }
+            else
+            {
+                Vector3 step = dashAim * (twinRushSpeed * Time.fixedDeltaTime);
+                if (body != null) body.MovePosition(body.position + step);
+                else transform.position += step;
+            }
+        }
+
+        /// <summary>Encara o Player em 360° SEM o filtro retro — usado antes e durante os ataques,
+        /// para os golpes ficarem sempre direcionados ao alvo.</summary>
+        private void FacePlayerForAttack()
+        {
+            if (playerTarget == null) return;
+            FaceDirection(ZakarCombatUtility.Flat(playerTarget.position - transform.position));
+        }
+
+        private void FaceDirection(Vector3 flatDirection)
+        {
+            if (flatDirection.sqrMagnitude < 0.0001f) return;
+
+            Quaternion target = Quaternion.LookRotation(flatDirection.normalized);
+            if (Quaternion.Angle(transform.rotation, target) < 0.5f) return;
+
+            float step = attackFaceSpeed * Time.fixedDeltaTime;
+            if (body != null && !body.isKinematic)
+                body.MoveRotation(Quaternion.RotateTowards(transform.rotation, target, step));
+            else
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, target, step);
         }
 
         private void EndAttack()
         {
+            if (telegraphRoutine != null)
+            {
+                StopCoroutine(telegraphRoutine);
+                telegraphRoutine = null;
+            }
+            if (siegeRoutine != null)
+            {
+                StopCoroutine(siegeRoutine);
+                siegeRoutine = null;
+                if (cloneSiege != null) cloneSiege.ReturnAll(); // morte/interrupção = clones regressam ao pool
+            }
+            if (dashActive)
+            {
+                dashActive = false;
+                if (attackRelay != null) attackRelay.HitDisable();
+            }
             attacking = false;
         }
 

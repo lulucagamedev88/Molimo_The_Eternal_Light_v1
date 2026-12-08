@@ -30209,6 +30209,23 @@ MonoBehaviour:
   attack01TriggerName: Attack_01
   comboTriggerName: Combo_All
   kickTriggerName: Kick
+  attackFaceSpeed: 720
+  enableStrongAttacks: 1
+  telegraphs: {fileID: 1444086904}
+  telegraphLeadTime: 0.45
+  telegraphWidth: 1.5
+  enableTwinRush: 1
+  twinRushCooldown: 8
+  twinRushMinRange: 3.5
+  twinRushMaxRange: 9
+  twinRushSpeed: 14
+  twinRushDuration: 0.55
+  twinRushTriggerName: TwinRush
+  enableCloneSiege: 1
+  cloneSiege: {fileID: 1444086905}
+  siegeCooldown: 18
+  siegeHealthThreshold: 0.7
+  siegeTriggerName: CloneSiege
   walkBool: Walk
   velocityParameterName: Velocity
   velocityWriteEpsilon: 0.01
@@ -30344,6 +30361,49 @@ MonoBehaviour:
   fallbackSpawnForwardOffset: 0.45
   applyPopUpForce: 1
   dropForce: 2.5
+--- !u!114 &1444086904
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1444086805}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ed6a56da5837c84b807139eff649ffd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.ZakarTelegraphDirector
+  indicatorPrefab: {fileID: 0}
+  groundOffset: 0.05
+  initialPoolSize: 16
+  fadeOut: 1
+  defaultColor: {r: 1, g: 0.25, b: 0.15, a: 0.55}
+  comboColor: {r: 0.85, g: 0.1, b: 0.5, a: 0.7}
+--- !u!114 &1444086905
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1444086805}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 164d3df5456528c478c7a96991ab1396, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.ZakarCloneSiege
+  clonePrefab: {fileID: 0}
+  slotPattern: 0
+  cloneCount: 5
+  ringRadius: 3.2
+  slotApproachSpeed: 16
+  approachTimeout: 2
+  beatBetweenClones: 0.35
+  telegraphTime: 0.7
+  strikeLength: 5
+  strikeWidth: 1.2
+  strikeDamage: 22
+  telegraphColor: {r: 0.85, g: 0.1, b: 0.5, a: 0.7}
+  initialPoolSize: 6
 --- !u!4 &1445077312 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 41641120112618927, guid: 5bba041c37f8acc47903540a97a7d97b, type: 3}
