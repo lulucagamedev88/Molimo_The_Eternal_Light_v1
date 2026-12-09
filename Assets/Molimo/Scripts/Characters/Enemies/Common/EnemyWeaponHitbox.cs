@@ -46,9 +46,11 @@ namespace MolimoByLulucaGameDev
             // "Clash". Evita adicionar o controlador a armas/inimigos sem essa animação.
             Animator ownerAnimator = GetComponentInParent<Animator>();
             if (ownerAnimator != null && HasClashTrigger(ownerAnimator) &&
-                GetComponent<EnemySwordClashController>() == null)
+                ownerAnimator.GetComponent<EnemySwordClashController>() == null)
             {
-                gameObject.AddComponent<EnemySwordClashController>();
+                // Um único controlador por Animator, mesmo quando o boss tem várias hitboxes
+                // (espada, kick e dash). Evita disparos/empurrões duplicados.
+                ownerAnimator.gameObject.AddComponent<EnemySwordClashController>();
             }
 
             if (!HasTriggerCollider())
