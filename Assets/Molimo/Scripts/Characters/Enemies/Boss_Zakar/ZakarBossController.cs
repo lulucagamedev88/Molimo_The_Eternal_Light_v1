@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Cinemachine;
 
 namespace MolimoByLulucaGameDev
 {
@@ -179,6 +180,12 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Variação mínima de Velocity para reescrever o parâmetro.")]
         [SerializeField, Min(0f)] private float velocityWriteEpsilon = 0.01f;
 
+        [Header("Camera Shake (Cinemachine Impulse)")]
+        [Tooltip("Componente CinemachineImpulseSource anexado ao Satanon. Gera impulso quando o Satanon " +
+                 "leva dano e no impacto do corpo ao chão na morte (via Animation Event GenerateDeathImpact). " +
+                 "Se vazio, auto-resolvido no próprio GameObject.")]
+        [SerializeField] private CinemachineImpulseSource impulseSource;
+
         // ---------------------------------------------------------------
         // ESTADO INTERNO
         // ---------------------------------------------------------------
@@ -281,6 +288,8 @@ namespace MolimoByLulucaGameDev
 
             if (telegraphs == null) telegraphs = GetComponent<ZakarTelegraphDirector>();
             if (cloneSiege == null) cloneSiege = GetComponent<ZakarCloneSiege>();
+
+            if (impulseSource == null) impulseSource = GetComponent<CinemachineImpulseSource>();
 
             currentHealth = maxHealth;
             EnsureAudioSource();
@@ -602,6 +611,9 @@ namespace MolimoByLulucaGameDev
             OnHealthChanged?.Invoke(currentHealth, maxHealth);
             PlayHitSounds();
             PlayBloodHitVFX();
+
+            GenerateImpulse();
+
 
             if (currentHealth <= 0f)
             {
@@ -1035,6 +1047,25 @@ namespace MolimoByLulucaGameDev
             audioSource.minDistance = selectedSound.minDistance;
             audioSource.maxDistance = selectedSound.maxDistance;
             audioSource.PlayOneShot(selectedSound.clip, selectedSound.volume);
+        }
+
+        /// <summary>Impulso de câmara (Cinemachine Impulse Source). Sem componente, não faz nada.
+        /// Público para poder ser chamado diretamente por Animation Events (ex.: impacto do golpe).</summary>
+        public void GenerateImpulse()
+        {
+            if (impulseSource == null) return;
+
+            impulseSource.GenerateImpulse();
+        }
+
+        /// <summary>Versão com força (para Animation Events com Float definido, ex.: GenerateImpulse 1.5).
+        /// O Unity Animation Event tenta primeiro a assinatura com o parâmetro do evento; com esta
+        /// sobrecarga o evento com Float funciona sem avisos na consola.</summary>
+        public void GenerateImpulse(float strength)
+        {
+            if (impulseSource == null) return;
+
+            impulseSource.GenerateImpulse(Mathf.Max(0f, strength));
         }
 
         // ---------------------------------------------------------------

@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.SoundData
   soundName: sd_sfx_zak_impact_01
   clip: {fileID: 8300000, guid: b934c16ab1cd10243a37e859dd21a0cb, type: 3}
-  volume: 0.2
+  volume: 0.1
   pitch: 1.5
-  pitchRandomness: 0.21
+  pitchRandomness: 0.254
   loop: 0
   priority: 128
   mixerGroup: {fileID: 886725806340809705, guid: 1b571bd4103a46d429c5e97d4046b989, type: 2}
