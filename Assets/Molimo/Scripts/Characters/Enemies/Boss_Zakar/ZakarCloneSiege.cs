@@ -43,8 +43,10 @@ namespace MolimoByLulucaGameDev
 
         private void Awake()
         {
-            container = new GameObject("ClonePool").transform;
-            container.SetParent(transform, false);
+            // Pool independente na raiz da cena: se fosse filho de Zakar, todos os clones
+            // herdariam o movimento dele e o círculo deslocar-se-ia de B para A.
+            container = new GameObject("ZakarClonePool_World").transform;
+            container.SetParent(null, true);
 
             int count = Mathf.Max(1, initialPoolSize);
             for (int i = 0; i < count; i++)
