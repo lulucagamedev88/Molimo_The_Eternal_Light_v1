@@ -24689,7 +24689,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1166964248
 Transform:
   m_ObjectHideFlags: 0
@@ -30209,6 +30209,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.ZakarBossController
   body: {fileID: 1444086809}
   animator: {fileID: 1506334063}
+  heavyAttack: {fileID: 1506334072}
   ghostTrail: {fileID: 1444086811}
   playerTag: Player
   facingMode: 1
@@ -30249,19 +30250,19 @@ MonoBehaviour:
   commandTriggerName: Command
   enableAttacks: 1
   attacks:
-  - enabled: 0
-    triggerName: Attack_01
-    cooldown: 1
-    range: 4
   - enabled: 1
+    triggerName: Attack_01
+    cooldown: 2
+    range: 4
+  - enabled: 0
     triggerName: Attack_02
     cooldown: 1
     range: 2.5
-  - enabled: 1
+  - enabled: 0
     triggerName: Combo_01
     cooldown: 1.5
     range: 2.6
-  - enabled: 1
+  - enabled: 0
     triggerName: Combo_02
     cooldown: 1
     range: 2.8
@@ -30287,6 +30288,9 @@ MonoBehaviour:
   siegeCooldown: 18
   siegeHealthThreshold: 0.7
   siegeTriggerName: CloneSiege
+  siegePreparationDistance: 8
+  siegePreparationSpeed: 3.5
+  siegePreparationTolerance: 0.08
   walkBool: Walk
   velocityParameterName: Velocity
   velocityWriteEpsilon: 0.01
@@ -31169,6 +31173,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1506334071}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1506334072}
     - targetCorrespondingSourceObject: {fileID: 4286182763616267428, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2109981532}
@@ -31479,6 +31486,21 @@ MonoBehaviour:
     DissipationDistance: 100
     PropagationSpeed: 343
   DefaultVelocity: {x: 0.05, y: 0.8, z: 0.05}
+--- !u!114 &1506334072
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1444086805}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f655bbf621f67664bacb98b77e521c73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.EnemyHeavyAttack
+  heavyAttackNames:
+  - DashAttack
+  debugLogs: 0
 --- !u!4 &1507991215 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 41641120112618927, guid: 5bba041c37f8acc47903540a97a7d97b, type: 3}
