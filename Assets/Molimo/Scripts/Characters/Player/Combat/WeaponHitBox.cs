@@ -118,8 +118,6 @@ namespace MolimoByLulucaGameDev
             }
         }
 
-        private void Start()
-
         private static bool HasClashTrigger(Animator targetAnimator)
         {
             AnimatorControllerParameter[] parameters = targetAnimator.parameters;
@@ -131,6 +129,7 @@ namespace MolimoByLulucaGameDev
             return false;
         }
 
+        private void Start()
         {
             PreloadAndWarmupSounds();
         }
