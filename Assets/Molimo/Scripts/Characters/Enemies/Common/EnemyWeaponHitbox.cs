@@ -42,6 +42,15 @@ namespace MolimoByLulucaGameDev
             _heavyAttack = GetComponentInParent<EnemyHeavyAttack>();
             BindChildTriggerRelays();
 
+            // Só ativa o sistema de Clash em inimigos cujo Animator tenha o Trigger
+            // "Clash". Evita adicionar o controlador a armas/inimigos sem essa animação.
+            Animator ownerAnimator = GetComponentInParent<Animator>();
+            if (ownerAnimator != null && HasClashTrigger(ownerAnimator) &&
+                GetComponent<EnemySwordClashController>() == null)
+            {
+                gameObject.AddComponent<EnemySwordClashController>();
+            }
+
             if (!HasTriggerCollider())
                 Debug.LogWarning($"[{nameof(EnemyWeaponHitbox)}] '{name}' não tem Collider Trigger; não causará dano.", this);
             else if (debugLogs)
@@ -49,6 +58,18 @@ namespace MolimoByLulucaGameDev
         }
 
         /// <summary>Permite ao controlador do clone corrigir owner e fonte do ataque pesado.</summary>
+        private static bool HasClashTrigger(Animator targetAnimator)
+        {
+            AnimatorControllerParameter[] parameters = targetAnimator.parameters;
+            for (int i = 0; i < parameters.Length; i++)
+                if (parameters[i].name == "Clash" &&
+                    parameters[i].type == AnimatorControllerParameterType.Trigger)
+                    return true;
+
+            return false;
+        }
+
+
         public void ConfigureAttackContext(Transform attackOwner, EnemyHeavyAttack heavyAttack)
         {
             if (attackOwner != null) _ownerObject = attackOwner.gameObject;
