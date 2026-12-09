@@ -221,6 +221,8 @@ namespace MolimoByLulucaGameDev
         private int currentAttackIndex = -1;
         private bool siegePreparing;
         private Vector3 siegePreparationTarget;
+        // Centro fixo do círculo: capturado na posição B antes de Zakar se deslocar para A.
+        private Vector3 siegeSpawnOrigin;
         private Vector3 siegeRetreatDirection;
         private bool siegePlayerFrozen;
         private float attackEndTime;
@@ -908,6 +910,9 @@ namespace MolimoByLulucaGameDev
                 siegePlayerFrozen = true;
             }
 
+            // Guardar B ANTES do recuo. A invocação nunca deve usar a posição final de Zakar (A).
+            siegeSpawnOrigin = transform.position;
+
             Vector3 away = ZakarCombatUtility.Flat(transform.position - playerTarget.position);
             if (away.sqrMagnitude < 0.0001f)
                 away = -ZakarCombatUtility.Flat(playerTarget.forward);
@@ -975,7 +980,7 @@ namespace MolimoByLulucaGameDev
                 yield break;
             }
 
-            yield return StartCoroutine(cloneSiege.RunSiege(playerTarget, telegraphs, transform.position));
+            yield return StartCoroutine(cloneSiege.RunSiege(playerTarget, telegraphs, siegeSpawnOrigin));
 
             siegeRoutine = null;
             if (!isDead) EndAttack();
