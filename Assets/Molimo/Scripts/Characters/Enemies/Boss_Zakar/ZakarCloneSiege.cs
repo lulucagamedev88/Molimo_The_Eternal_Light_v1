@@ -21,8 +21,6 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private ZakarPatternShape slotPattern = ZakarPatternShape.Circle;
         [SerializeField, Range(2, 6)] private int cloneCount = 6;
         [SerializeField, Min(0.5f)] private float ringRadius = 3.2f;
-        [SerializeField, Min(0.1f)] private float slotApproachSpeed = 16f;
-        [SerializeField, Min(0f)] private float approachTimeout = 2f;
 
         [Header("Ciclo")]
         [SerializeField, Min(0f)] private float beatBetweenClones = 0.35f;
@@ -175,31 +173,6 @@ namespace MolimoByLulucaGameDev
                 pool.Enqueue(clone);
         }
 
-        private IEnumerator MoveToSlot(Transform t, ZakarClone clone, Vector3 center, Vector3 slot, float speed)
-        {
-            Vector3 start = t.position;
-            float distance = ZakarCombatUtility.FlatDistance(start, slot);
-            float duration = distance > 0.01f ? distance / Mathf.Max(1f, speed) : 0f;
-            float elapsed = 0f;
-
-            while (elapsed < duration)
-            {
-                elapsed += Time.deltaTime;
-                float eased = 1f - Mathf.Pow(1f - Mathf.Clamp01(elapsed / duration), 3f);
-                t.position = Vector3.Lerp(start, slot, eased);
-                if (clone != null) clone.FaceTowards(center - t.position);
-                yield return null;
-            }
-
-            if (t == null) yield break;
-            t.position = slot;
-            if (clone != null)
-            {
-                clone.FaceTowards(center - t.position);
-                clone.MarkInPosition();
-            }
-        }
-
         private IEnumerator StrikeRoutine(ZakarClone clone, Vector3 center, ZakarTelegraphDirector telegraphs)
         {
             Transform t = clone.transform;
@@ -237,12 +210,6 @@ namespace MolimoByLulucaGameDev
             clone.EndStrikeWindow();
         }
 
-        private bool AllInPosition()
-        {
-            for (int i = 0; i < active.Count; i++)
-                if (active[i] != null && !active[i].InPosition)
-                    return false;
-            return true;
-        }
+
     }
 }
