@@ -107,9 +107,30 @@ namespace MolimoByLulucaGameDev
             EnsureVFXContainer();
             BuildVFXLookup();
             BuildSwordImpactLookup();
+
+            // Liga o Clash automaticamente apenas quando o Animator deste personagem
+            // declara o Trigger "Clash". O controlador regista os triggers da espada.
+            Animator ownerAnimator = GetComponentInParent<Animator>();
+            if (ownerAnimator != null && HasClashTrigger(ownerAnimator) &&
+                GetComponent<PlayerSwordClashController>() == null)
+            {
+                gameObject.AddComponent<PlayerSwordClashController>();
+            }
         }
 
         private void Start()
+
+        private static bool HasClashTrigger(Animator targetAnimator)
+        {
+            AnimatorControllerParameter[] parameters = targetAnimator.parameters;
+            for (int i = 0; i < parameters.Length; i++)
+                if (parameters[i].name == "Clash" &&
+                    parameters[i].type == AnimatorControllerParameterType.Trigger)
+                    return true;
+
+            return false;
+        }
+
         {
             PreloadAndWarmupSounds();
         }
