@@ -35,6 +35,8 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Rigidbody do Zakar (auto-resolvido se vazio). O movimento é 100% por aqui.")]
         [SerializeField] private Rigidbody body;
         [SerializeField] private Animator animator;
+        [Tooltip("EnemyHeavyAttack na raiz do Zakar. É usado para classificar o TwinRush/DashAttack como golpe pesado.")]
+        [SerializeField] private EnemyHeavyAttack heavyAttack;
         [Tooltip("GhostTrail do dash (TwinRush). Se vazio, é procurado no mesmo GameObject/filhos.")]
         [SerializeField] private GhostTrail ghostTrail;
         [Tooltip("Tag do Player (usado só se a resolução por PlayerBrain falhar).")]
@@ -173,6 +175,12 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private float siegeHealthThreshold = 0.7f;
         [Tooltip("Nome do Trigger no Animator do gesto de cerco (estado Z_CloneSiege; usa o motion do Z_Command até teres clip próprio).")]
         [SerializeField] private string siegeTriggerName = "CloneSiege";
+        [Tooltip("Distância final entre o Zakar e o Player antes de invocar os clones.")]
+        [SerializeField, Min(0.5f)] private float siegePreparationDistance = 5f;
+        [Tooltip("Velocidade a que o Zakar recua até ao ponto de preparação do cerco.")]
+        [SerializeField, Min(0.1f)] private float siegePreparationSpeed = 3.5f;
+        [Tooltip("Tolerância para considerar alcançado o ponto de preparação.")]
+        [SerializeField, Min(0.01f)] private float siegePreparationTolerance = 0.08f;
 
         [Header("=== animator ===")]
         [SerializeField] private string walkBool = "Walk";
@@ -210,6 +218,10 @@ namespace MolimoByLulucaGameDev
         // Ataques (lista configurável): hashes/cooldowns por entrada, construídos no Awake.
         private ZakarAnimationEventRelay attackRelay;
         private bool attacking;
+        private bool siegePreparing;
+        private Vector3 siegePreparationTarget;
+        private Vector3 siegeRetreatDirection;
+        private bool siegePlayerFrozen;
         private float attackEndTime;
         private float[] attackLastUseTime = new float[0];
 
@@ -286,6 +298,9 @@ namespace MolimoByLulucaGameDev
             attackRelay = GetComponent<ZakarAnimationEventRelay>();
             if (attackRelay == null) attackRelay = GetComponentInChildren<ZakarAnimationEventRelay>();
 
+            if (heavyAttack == null) heavyAttack = GetComponent<EnemyHeavyAttack>();
+            if (heavyAttack != null) heavyAttack.AddHeavyAttackName("DashAttack");
+
             if (telegraphs == null) telegraphs = GetComponent<ZakarTelegraphDirector>();
             if (cloneSiege == null) cloneSiege = GetComponent<ZakarCloneSiege>();
 
@@ -353,7 +368,6 @@ namespace MolimoByLulucaGameDev
             {
                 isWalking = false;
                 UpdateWalkAnimation(false);
-                UpdateVelocityParameter();
 
                 if (dashActive)
                 {
@@ -367,12 +381,31 @@ namespace MolimoByLulucaGameDev
                         ghostTrail.SpawnGhostNow();
                     }
                 }
+                else if (siegePreparing)
+                {
+                    FaceDirection(siegeRetreatDirection);
+                    Vector3 toPreparation = ZakarCombatUtility.Flat(siegePreparationTarget - transform.position);
+                    float remaining = toPreparation.magnitude;
+                    if (remaining <= siegePreparationTolerance)
+                    {
+                        StopMotion();
+                        siegePreparing = false;
+                        isWalking = false;
+                    }
+                    else
+                    {
+                        ApplyMotion(toPreparation / remaining, siegePreparationSpeed);
+                        isWalking = true;
+                    }
+                    UpdateWalkAnimation(isWalking);
+                }
                 else
                 {
                     StopMotion();
                     FacePlayer();
                 }
 
+                UpdateVelocityParameter();
                 if (Time.time >= attackEndTime) EndAttack();
                 return;
             }
@@ -620,7 +653,10 @@ namespace MolimoByLulucaGameDev
                 Die();
                 return;
             }
-            SetAnimatorTrigger(hurtTriggerHash);
+            // Durante qualquer ataque, o Zakar absorve o impacto sem entrar em Hurt.
+            // A animação/combinação actual termina normalmente; o Player só o pode
+            // interromper durante o cooldown. A morte continua a ter prioridade.
+            if (!attacking) SetAnimatorTrigger(hurtTriggerHash);
         }
 
         private void Die()
@@ -839,6 +875,7 @@ namespace MolimoByLulucaGameDev
             SetAnimatorTrigger(twinRushHash);
 
             dashActive = true;
+            if (heavyAttack != null) heavyAttack.SetAttackName("DashAttack");
             dashEndTime = Time.time + twinRushDuration;
             nextDashGhostTime = 0f; // o primeiro ghost spawna já no próximo passo de física
             PlayRandomSound(twinRushSounds); // som do dash attack
@@ -862,15 +899,68 @@ namespace MolimoByLulucaGameDev
             StopMotion();
             isWalking = false;
             UpdateWalkAnimation(false);
-            SetAnimatorTrigger(siegeHash);
-            PlayRandomSound(summonSounds); // som de invocar clones
+
+            // Mantém o Player no mesmo ponto durante o reposicionamento e o cerco.
+            if (playerBrain != null)
+            {
+                playerBrain.SetMovementFrozen(true);
+                siegePlayerFrozen = true;
+            }
+
+            Vector3 away = ZakarCombatUtility.Flat(transform.position - playerTarget.position);
+            if (away.sqrMagnitude < 0.0001f)
+                away = -ZakarCombatUtility.Flat(playerTarget.forward);
+            if (away.sqrMagnitude < 0.0001f)
+                away = -ZakarCombatUtility.Flat(transform.forward);
+            siegeRetreatDirection = away.normalized;
+
+            Vector3 playerPosition = playerTarget.position;
+            siegePreparationTarget = playerPosition + siegeRetreatDirection * siegePreparationDistance;
+            siegePreparationTarget.y = transform.position.y;
+            siegePreparing = true;
+
             siegeRoutine = StartCoroutine(SiegeRoutine());
         }
 
         private IEnumerator SiegeRoutine()
         {
-            // Pequena pausa para o gesto de invocação arrancar antes dos clones surgirem.
+            // Primeiro abre espaço: o Zakar vira as costas ao Player e recua
+            // até à distância configurada no Inspector.
+            while (siegePreparing && !isDead && playerTarget != null)
+                yield return new WaitForFixedUpdate();
+
+            if (isDead || playerTarget == null || cloneSiege == null)
+            {
+                siegeRoutine = null;
+                EndAttack();
+                yield break;
+            }
+
+            StopMotion();
+
+            // Só depois de alcançar o ponto de preparação volta a encarar o Player.
+            while (!isDead && playerTarget != null)
+            {
+                FacePlayer();
+                Vector3 desiredFacing = ZakarCombatUtility.Flat(playerTarget.position - transform.position);
+                if (desiredFacing.sqrMagnitude < 0.0001f ||
+                    Vector3.Angle(transform.forward, desiredFacing) <= 1.5f)
+                    break;
+                yield return new WaitForFixedUpdate();
+            }
+
+            if (isDead || playerTarget == null || cloneSiege == null)
+            {
+                siegeRoutine = null;
+                EndAttack();
+                yield break;
+            }
+
+            // O gesto e o som de invocação só acontecem depois do reposicionamento.
+            SetAnimatorTrigger(siegeHash);
+            PlayRandomSound(summonSounds);
             yield return new WaitForSeconds(0.35f);
+
             if (isDead || playerTarget == null || cloneSiege == null)
             {
                 siegeRoutine = null;
@@ -882,6 +972,13 @@ namespace MolimoByLulucaGameDev
 
             siegeRoutine = null;
             if (!isDead) EndAttack();
+        }
+
+        private void ReleaseSiegePlayer()
+        {
+            if (!siegePlayerFrozen) return;
+            siegePlayerFrozen = false;
+            if (playerBrain != null) playerBrain.SetMovementFrozen(false);
         }
 
         /// <summary>Física da investida: velocity trancada na direção do telegraph (Y sempre cai).</summary>
@@ -917,6 +1014,10 @@ namespace MolimoByLulucaGameDev
 
         private void EndAttack()
         {
+            siegePreparing = false;
+            if (heavyAttack != null) heavyAttack.ClearAttackName();
+            ReleaseSiegePlayer();
+
             if (telegraphRoutine != null)
             {
                 StopCoroutine(telegraphRoutine);
@@ -940,6 +1041,9 @@ namespace MolimoByLulucaGameDev
         /// devolve a locomoção ao Zakar no fim exato do clip.</summary>
         public void NotifyAttackAnimationEnded()
         {
+            // TwinRush e CloneSiege têm ciclo próprio; um Animation Event genérico
+            // não pode terminar a investida nem libertar o cerco antes dos clones.
+            if (dashActive || siegePreparing || siegeRoutine != null) return;
             EndAttack();
         }
 
