@@ -38,7 +38,7 @@ namespace MolimoByLulucaGameDev
 
         [Tooltip("Nome do STATE de Clash no Animator do enemy (ex.: Clash). Usado pelo " +
                  "watchdog que garante que o Clash toca DE IMEDIATO e desarma o trigger se não for consumido.")]
-        [SerializeField] private string clashStateName = "Clash";
+        [SerializeField] private string clashStateName = "Z_Clash";
 
         [Header("Regras do Clash")]
         [Tooltip("Só faz Clash se as DUAS janelas de ataque estiverem activas (golpes simultâneos).")]
