@@ -88,13 +88,17 @@ namespace MolimoByLulucaGameDev
 
         private void BindRelays()
         {
-            Collider[] colliders = GetComponentsInChildren<Collider>();
+            Collider[] colliders = GetComponentsInChildren<Collider>(true);
             int bound = 0;
 
             for (int i = 0; i < colliders.Length; i++)
             {
                 Collider c = colliders[i];
                 if (c == null || !c.isTrigger) continue;
+
+                // O controlador vive no Animator/root do inimigo: registar apenas
+                // triggers que pertençam a uma EnemyWeaponHitbox, nunca hitboxes do corpo.
+                if (c.GetComponentInParent<EnemyWeaponHitbox>() == null) continue;
 
                 SwordClashRelay relay = c.GetComponent<SwordClashRelay>();
                 if (relay == null)
