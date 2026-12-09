@@ -67,22 +67,21 @@ namespace MolimoByLulucaGameDev
 
             Vector3 center = player.position;
             int count = Mathf.Clamp(cloneCount, 2, 6);
+            // O círculo fica ancorado no ponto B recebido do Boss, nunca no Player
+            // nem na posição atual de Zakar (que já recuou para A).
             Vector3[] slots = ZakarGeometricPattern.Build(
-                slotPattern, center, ringRadius, count, Random.Range(0f, 360f));
+                slotPattern, spawnOrigin, ringRadius, count, Random.Range(0f, 360f));
 
+            // Os clones surgem diretamente nos pontos fixos do círculo em B.
+            // Depois atacam o Player a partir desses pontos, sem deslocar a formação.
             for (int i = 0; i < count; i++)
             {
-                ZakarClone clone = Rent(spawnOrigin);
+                ZakarClone clone = Rent(slots[i]);
                 if (clone == null) continue;
 
-                clone.MarkMoving();
                 clone.FaceTowards(center - clone.transform.position);
-                StartCoroutine(MoveToSlot(clone.transform, clone, center, slots[i], slotApproachSpeed));
+                clone.MarkInPosition();
             }
-
-            float deadline = Time.time + approachTimeout;
-            while (Time.time < deadline && !AllInPosition())
-                yield return null;
 
             while (active.Count > 0)
             {
