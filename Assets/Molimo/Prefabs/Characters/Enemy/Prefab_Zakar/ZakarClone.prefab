@@ -506,9 +506,6 @@ PrefabInstance:
       addedObject: {fileID: 4690890192536724956}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 3315545606064965698}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 2325387246165102151}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
       insertIndex: -1
@@ -576,21 +573,6 @@ MonoBehaviour:
   attackHitboxSize: {x: 1.4, y: 1.8, z: 1.4}
   attackHitboxCenter: {x: 0, y: 0.9, z: 0}
   dormantLocalOffset: {x: 0, y: 0, z: 0}
---- !u!114 &3315545606064965698
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2085803271760522944}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f655bbf621f67664bacb98b77e521c73, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.EnemyHeavyAttack
-  heavyAttackNames:
-  - DashAtack
-  debugLogs: 0
 --- !u!114 &2325387246165102151
 MonoBehaviour:
   m_ObjectHideFlags: 0
