@@ -940,13 +940,19 @@ namespace MolimoByLulucaGameDev
             StopMotion();
 
             // Só depois de alcançar o ponto de preparação volta a encarar o Player.
+            // Aqui usamos facing DIRECTO, sem o filtro Directions6/2 da locomoção:
+            // esse filtro pode recusar direções verticais e prender a rotina para sempre.
+            float turnDeadline = Time.time + 2f;
             while (!isDead && playerTarget != null)
             {
-                FacePlayer();
                 Vector3 desiredFacing = ZakarCombatUtility.Flat(playerTarget.position - transform.position);
-                if (desiredFacing.sqrMagnitude < 0.0001f ||
-                    Vector3.Angle(transform.forward, desiredFacing) <= 1.5f)
+                if (desiredFacing.sqrMagnitude < 0.0001f) break;
+
+                FaceDirection(desiredFacing);
+                if (Vector3.Angle(transform.forward, desiredFacing) <= 2f ||
+                    Time.time >= turnDeadline)
                     break;
+
                 yield return new WaitForFixedUpdate();
             }
 
