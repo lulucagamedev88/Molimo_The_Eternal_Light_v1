@@ -218,6 +218,7 @@ namespace MolimoByLulucaGameDev
         // Ataques (lista configurável): hashes/cooldowns por entrada, construídos no Awake.
         private ZakarAnimationEventRelay attackRelay;
         private bool attacking;
+        private int currentAttackIndex = -1;
         private bool siegePreparing;
         private Vector3 siegePreparationTarget;
         private Vector3 siegeRetreatDirection;
@@ -366,8 +367,8 @@ namespace MolimoByLulucaGameDev
             // Player (360°) — os ataques ficam direcionados ao alvo.
             if (attacking)
             {
-                isWalking = false;
-                UpdateWalkAnimation(false);
+                isWalking = siegePreparing && !dashActive;
+                UpdateWalkAnimation(isWalking);
 
                 if (dashActive)
                 {
@@ -394,7 +395,8 @@ namespace MolimoByLulucaGameDev
                     }
                     else
                     {
-                        ApplyMotion(toPreparation / remaining, siegePreparationSpeed);
+                        float preparationSpeed = Mathf.Min(siegePreparationSpeed, remaining / Time.fixedDeltaTime);
+                        ApplyMotion(toPreparation / remaining, preparationSpeed);
                         isWalking = true;
                     }
                     UpdateWalkAnimation(isWalking);
@@ -638,7 +640,9 @@ namespace MolimoByLulucaGameDev
         /// O knockback é ignorado: é um Boss.</summary>
         public void TakeDamage(float amount, float knockbackDistance = -1f)
         {
-            if (isDead || amount <= 0f) return;
+            // Invulnerável durante a sequência ofensiva: o dano só é aceite
+            // depois de EndAttack(), durante a janela de cooldown.
+            if (isDead || amount <= 0f || attacking) return;
 
             currentHealth = Mathf.Max(0f, currentHealth - amount);
             OnHealthChanged?.Invoke(currentHealth, maxHealth);
@@ -653,10 +657,7 @@ namespace MolimoByLulucaGameDev
                 Die();
                 return;
             }
-            // Durante qualquer ataque, o Zakar absorve o impacto sem entrar em Hurt.
-            // A animação/combinação actual termina normalmente; o Player só o pode
-            // interromper durante o cooldown. A morte continua a ter prioridade.
-            if (!attacking) SetAnimatorTrigger(hurtTriggerHash);
+            SetAnimatorTrigger(hurtTriggerHash);
         }
 
         private void Die()
@@ -814,7 +815,7 @@ namespace MolimoByLulucaGameDev
             int pick = ready[UnityEngine.Random.Range(0, n)];
             attacking = true;
             attackEndTime = now + attackEndFallback;
-            attackLastUseTime[pick] = now;
+            currentAttackIndex = pick;
 
             StopMotion();
             isWalking = false;
@@ -1014,6 +1015,9 @@ namespace MolimoByLulucaGameDev
 
         private void EndAttack()
         {
+            if (currentAttackIndex >= 0 && currentAttackIndex < attackLastUseTime.Length)
+                attackLastUseTime[currentAttackIndex] = Time.time;
+            currentAttackIndex = -1;
             siegePreparing = false;
             if (heavyAttack != null) heavyAttack.ClearAttackName();
             ReleaseSiegePlayer();
