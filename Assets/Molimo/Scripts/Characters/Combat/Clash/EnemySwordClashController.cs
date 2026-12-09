@@ -118,10 +118,17 @@ namespace MolimoByLulucaGameDev
             if (other == null) return;
             if (Time.time - _lastClashTime < clashCooldown) return;
 
-            WeaponHitBox playerHit = other.GetComponentInParent<WeaponHitBox>();
-            if (playerHit == null) return; // tocou noutra coisa qualquer (escudo, parede, corpo) — não é Clash de espadas.
+            // O relay pode estar em qualquer hitbox do mesmo inimigo. Validar a janela
+            // da hitbox que originou este contacto, não apenas a primeira encontrada.
+            EnemyWeaponHitbox contactingWeapon = selfWeapon != null
+                ? selfWeapon.GetComponentInParent<EnemyWeaponHitbox>()
+                : null;
+            if (contactingWeapon == null) contactingWeapon = weaponHitbox;
 
-            if (requireBothAttacking && !(weaponHitbox != null && weaponHitbox.IsActive && playerHit.IsHitWindowActive))
+            WeaponHitBox playerHit = other.GetComponentInParent<WeaponHitBox>();
+            if (playerHit == null || contactingWeapon == null) return;
+
+            if (requireBothAttacking && !(contactingWeapon.IsActive && playerHit.IsHitWindowActive))
             {
                 if (debugLogs)
                     Debug.Log($"[{nameof(EnemySwordClashController)}] Contacto espada↔espada mas não é simultâneo " +
