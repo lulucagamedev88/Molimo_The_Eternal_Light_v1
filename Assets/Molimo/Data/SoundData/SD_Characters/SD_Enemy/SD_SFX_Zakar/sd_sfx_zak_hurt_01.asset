@@ -14,16 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.SoundData
   soundName: sd_sfx_zak_hurt_01
   clip: {fileID: 8300000, guid: a18fe5b5bf6c48b4e871ee2c35fc0de0, type: 3}
-  volume: 0.055
-  pitch: 0.65
-  pitchRandomness: 0.1
+  volume: 0.05
+  pitch: 1.08
+  pitchRandomness: 0
   loop: 0
   priority: 128
   mixerGroup: {fileID: 886725806340809705, guid: 1b571bd4103a46d429c5e97d4046b989, type: 2}
   spatialBlend: 0
   minDistance: 1
   maxDistance: 50
-  enablePitchDescend: 1
+  enablePitchDescend: 0
   descendStartPitch: 1.8
   descendEndPitch: 0.15
   descendDuration: 3.5
@@ -52,6 +52,6 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   descendFadeOutDuration: 0.8
-  descendUseLowPass: 1
+  descendUseLowPass: 0
   descendLowPassStart: 18000
   descendLowPassEnd: 450

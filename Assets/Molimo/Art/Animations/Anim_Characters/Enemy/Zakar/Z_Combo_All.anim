@@ -107402,29 +107402,15 @@ AnimationClip:
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
-  - time: 1.0833334
-    functionName: PlaySwooshSound
+  - time: 0.41666666
+    functionName: HitEnable
     data: 
-    objectReferenceParameter: {fileID: 11400000, guid: 0062643af6874e669d3054071b658c45, type: 2}
-    floatParameter: 0
-    intParameter: 0
-    messageOptions: 0
-  - time: 1.8333334
-    functionName: PlaySwooshSound
-    data: 
-    objectReferenceParameter: {fileID: 11400000, guid: 0062643af6874e669d3054071b658c45, type: 2}
-    floatParameter: 0
-    intParameter: 0
-    messageOptions: 0
-  - time: 2.5
-    functionName: PlaySwooshSound
-    data: 
-    objectReferenceParameter: {fileID: 11400000, guid: 0062643af6874e669d3054071b658c45, type: 2}
+    objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 0.41666666
-    functionName: HitEnable
+    functionName: PlaySwooshSound
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
@@ -107444,6 +107430,13 @@ AnimationClip:
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
+  - time: 1.0833334
+    functionName: PlaySwooshSound
+    data: 
+    objectReferenceParameter: {fileID: 11400000, guid: 0062643af6874e669d3054071b658c45, type: 2}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
   - time: 1.25
     functionName: HitDisable
     data: 
@@ -107458,6 +107451,13 @@ AnimationClip:
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
+  - time: 1.8333334
+    functionName: PlaySwooshSound
+    data: 
+    objectReferenceParameter: {fileID: 11400000, guid: 0062643af6874e669d3054071b658c45, type: 2}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
   - time: 2.0833333
     functionName: HitDisable
     data: 
@@ -107469,6 +107469,13 @@ AnimationClip:
     functionName: HitEnable
     data: 
     objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
+  - time: 2.5
+    functionName: PlaySwooshSound
+    data: 
+    objectReferenceParameter: {fileID: 11400000, guid: 0062643af6874e669d3054071b658c45, type: 2}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0

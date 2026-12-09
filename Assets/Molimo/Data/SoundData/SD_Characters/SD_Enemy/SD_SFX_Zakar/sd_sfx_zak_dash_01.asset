@@ -13,20 +13,20 @@ MonoBehaviour:
   m_Name: sd_sfx_zak_dash_01
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.SoundData
   soundName: sd_sfx_zak_dash_01
-  clip: {fileID: 8300000, guid: d69f9149ed90c3944832d0bf76e4ea53, type: 3}
-  volume: 0.3
-  pitch: 1
-  pitchRandomness: 0.1
+  clip: {fileID: 8300000, guid: a855c0f799096984a99bd80328ea3960, type: 3}
+  volume: 0.1
+  pitch: 0.95
+  pitchRandomness: 0
   loop: 0
   priority: 128
   mixerGroup: {fileID: 886725806340809705, guid: 1b571bd4103a46d429c5e97d4046b989, type: 2}
   spatialBlend: 0
   minDistance: 1
   maxDistance: 50
-  enablePitchDescend: 0
-  descendStartPitch: 1.8
-  descendEndPitch: 0.15
-  descendDuration: 3.5
+  enablePitchDescend: 1
+  descendStartPitch: 3
+  descendEndPitch: 2.51
+  descendDuration: 1.51
   descendPitchCurve:
     serializedVersion: 2
     m_Curve:

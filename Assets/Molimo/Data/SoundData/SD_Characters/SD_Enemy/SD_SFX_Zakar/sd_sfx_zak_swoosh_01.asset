@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: sd_sfx_zak_swoosh_01
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.SoundData
   soundName: sd_sfx_zak_swoosh_01
-  clip: {fileID: 8300000, guid: 04333f7b9e4f8f54dbb9b27cc431d053, type: 3}
-  volume: 0.25
-  pitch: 0.9
-  pitchRandomness: 0.1
+  clip: {fileID: 8300000, guid: 3d26ffb3db962b1429891d67ad48603c, type: 3}
+  volume: 0.065
+  pitch: 0.82
+  pitchRandomness: 0.263
   loop: 0
   priority: 128
   mixerGroup: {fileID: 886725806340809705, guid: 1b571bd4103a46d429c5e97d4046b989, type: 2}

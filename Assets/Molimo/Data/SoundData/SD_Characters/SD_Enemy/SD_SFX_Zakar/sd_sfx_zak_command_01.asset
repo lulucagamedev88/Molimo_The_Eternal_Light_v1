@@ -16,7 +16,7 @@ MonoBehaviour:
   clip: {fileID: 8300000, guid: 26c0a38d7125d8c4c85d36b3b8202515, type: 3}
   volume: 0.14
   pitch: 0.8
-  pitchRandomness: 0.1
+  pitchRandomness: 0
   loop: 0
   priority: 128
   mixerGroup: {fileID: 886725806340809705, guid: 1b571bd4103a46d429c5e97d4046b989, type: 2}

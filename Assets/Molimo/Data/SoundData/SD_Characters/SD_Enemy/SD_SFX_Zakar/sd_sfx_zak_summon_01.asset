@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: sd_sfx_zak_summon_01
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.SoundData
   soundName: sd_sfx_zak_summon_01
-  clip: {fileID: 8300000, guid: 2c93e0cd876e3e84787e0f0449590e5b, type: 3}
-  volume: 0.35
+  clip: {fileID: 8300000, guid: c9d0828e12829064cbc3632f5c082958, type: 3}
+  volume: 0.075
   pitch: 0.85
   pitchRandomness: 0.1
   loop: 0
