@@ -6,7 +6,7 @@ namespace MolimoByLulucaGameDev
 {
     /// <summary>
     /// Barra de vida de mundo GLOBAL para qualquer inimigo que implemente IEnemyHealthUI
-    /// (SatanoController, KankroptController e futuros humanoids/spiders). Sem acoplamento
+    /// (inimigos atuais ou futuros). Sem acoplamento
     /// ao tipo concreto: resolve o controller pelo contrato de vida, no Inspector ou nos parents.
     /// </summary>
     public class EnemyHealthUIController : MonoBehaviour
@@ -15,7 +15,7 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Imagem da barra de vida que se esgota (Image Type deve ser Filled).")]
         [SerializeField] private Image healthFillImage;
 
-        [Tooltip("Controller do inimigo (SatanoController, KankroptController ou qualquer IEnemyHealthUI). " +
+        [Tooltip("Controller de qualquer inimigo que implemente IEnemyHealthUI. " +
                  "Podes arrastar o COMPONENTE do Inspector OU o GameObject da Hierarchy (ele encontra o " +
                  "controller sozinho). Se vazio, procura na hierarquia da UI.")]
         [FormerlySerializedAs("enemy")]
@@ -50,11 +50,11 @@ namespace MolimoByLulucaGameDev
                                  "não está com Image Type = Filled — o fillAmount não vai ter efeito visual!");
 
             if (enemyHealth == null)
-                Debug.LogWarning($"[EnemyHealthUI] nenhum IEnemyHealthUI (SatanoController, KankroptController, " +
+                Debug.LogWarning($"[EnemyHealthUI] nenhum componente que implemente IEnemyHealthUI, " +
                                  $"...) encontrado a partir de '{name}'. A barra não vai atualizar.");
         }
 
-        // Aceita: (1) o componente exato (KankroptController/SatanoController) arrastado no Inspector,
+        // Aceita: (1) o componente do inimigo arrastado no Inspector,
         // (2) o GameObject arrastado da Hierarchy (entra como Transform — procura o contrato no GO e
         // na hierarquia dele), ou (3) vazio — resolve pela própria hierarquia da UI. Funciona com
         // qualquer inimigo atual ou futuro que implemente IEnemyHealthUI.
