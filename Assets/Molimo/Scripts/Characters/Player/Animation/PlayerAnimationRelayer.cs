@@ -90,12 +90,6 @@ namespace MolimoByLulucaGameDev
             if (weaponHitBox != null)
                 weaponHitBox.SlashVFX(vfxName);
         }
-
-        public void StopSlashVFX(string vfxName)
-        {
-            if (weaponHitBox != null)
-                weaponHitBox.StopVFX(vfxName);
-        }
         #endregion
 
         #region Animation Event — SwordTrail
@@ -133,34 +127,7 @@ namespace MolimoByLulucaGameDev
         public void PlayImpact()
         {
             if (weaponHitBox != null)
-                weaponHitBox.PlayWeaponImpact();
-        }
-
-        public void StopImpact()
-        {
-            if (weaponHitBox != null)
-                weaponHitBox.StopWeaponImpact();
-        }
-        #endregion
-
-        #region Animation Event — Block
-
-        public void PlayBlockSound()
-        {
-            if (weaponHitBox != null)
-                weaponHitBox.PlayClashSound();
-        }
-
-        public void BlockVFX(string vfxName)
-        {
-            if (weaponHitBox != null)
-                weaponHitBox.BlockVFX(vfxName);
-        }
-
-        public void StopBlockVFX(string vfxName)
-        {
-            if (weaponHitBox != null)
-                weaponHitBox.StopBlockVFX(vfxName);
+                weaponHitBox.PlayImpact();
         }
         #endregion
     }
