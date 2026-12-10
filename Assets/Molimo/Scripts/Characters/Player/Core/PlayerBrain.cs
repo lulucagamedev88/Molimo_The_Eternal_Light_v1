@@ -33,6 +33,8 @@ namespace MolimoByLulucaGameDev
         [Tooltip("amount of animations of Knockdown in the Animator Controller.")]
         [SerializeField] private int knockdownVariantCount = 2;
         private int lastKnockdownVariant = 0;
+        // Número acumulado de knockdowns: 1.º larga a espada; 2.º larga o escudo.
+        private int knockdownCount = 0;
 
         [Header("Wake Up (Prologue)")]
         [Tooltip("duration of the sequence of wake (seconds). " +
@@ -503,7 +505,16 @@ namespace MolimoByLulucaGameDev
             if (movementState != null) movementState.ApplyKnockback();
             SetMovementInputLocked(true);
 
-            if (weaponEquip != null) weaponEquip.DropWeapon();
+            // Penalização progressiva: o primeiro KD larga só a espada;
+            // o segundo larga o escudo. Knockdowns seguintes não largam mais equipamento.
+            knockdownCount++;
+            if (weaponEquip != null)
+            {
+                if (knockdownCount == 1)
+                    weaponEquip.DropSwordOnly();
+                else if (knockdownCount == 2)
+                    weaponEquip.DropShield();
+            }
 
             if (animator != null && hasKnockdownParameter)
             {
