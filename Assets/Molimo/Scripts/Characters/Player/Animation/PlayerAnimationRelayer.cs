@@ -10,7 +10,6 @@ namespace MolimoByLulucaGameDev
         #region Inspector — references of combat
         [Header("=== references (combat) ===")]
         [SerializeField] private WeaponHitBox weaponHitBox;
-        [SerializeField] private WeaponVFX weaponVFX;
         #endregion
 
         #region Inspector — Eventos of prologue
@@ -24,11 +23,7 @@ namespace MolimoByLulucaGameDev
             if (weaponHitBox == null)
                 weaponHitBox = GetComponentInChildren<WeaponHitBox>(true);
 
-            if (weaponVFX == null)
-                weaponVFX = GetComponentInChildren<WeaponVFX>(true);
 
-            if (weaponVFX == null)
-                weaponVFX = GetComponentInParent<WeaponVFX>(true);
         }
         #endregion
 
@@ -107,44 +102,44 @@ namespace MolimoByLulucaGameDev
 
         public void PlaySwordTrailHorizontal()
         {
-            if (weaponVFX != null)
-                weaponVFX.EnableSwordTrail(WeaponVFX.VFXOrientation.Horizontal, false);
+            if (weaponHitBox != null)
+                weaponHitBox.EnableSwordTrail(WeaponHitBox.VFXOrientation.Horizontal, false);
         }
 
         public void PlaySwordTrailHorizontalReverse()
         {
-            if (weaponVFX != null)
-                weaponVFX.EnableSwordTrail(WeaponVFX.VFXOrientation.Horizontal, true);
+            if (weaponHitBox != null)
+                weaponHitBox.EnableSwordTrail(WeaponHitBox.VFXOrientation.Horizontal, true);
         }
 
         public void PlaySwordTrailVertical()
         {
-            if (weaponVFX != null)
-                weaponVFX.EnableSwordTrail(WeaponVFX.VFXOrientation.Vertical, false);
+            if (weaponHitBox != null)
+                weaponHitBox.EnableSwordTrail(WeaponHitBox.VFXOrientation.Vertical, false);
         }
 
         public void PlaySwordTrailVerticalReverse()
         {
-            if (weaponVFX != null)
-                weaponVFX.EnableSwordTrail(WeaponVFX.VFXOrientation.Vertical, true);
+            if (weaponHitBox != null)
+                weaponHitBox.EnableSwordTrail(WeaponHitBox.VFXOrientation.Vertical, true);
         }
 
         public void StopSwordTrail()
         {
-            if (weaponVFX != null)
-                weaponVFX.DisableSwordTrail();
+            if (weaponHitBox != null)
+                weaponHitBox.DisableSwordTrail();
         }
 
         public void PlayImpact()
         {
-            if (weaponVFX != null)
-                weaponVFX.PlayImpact();
+            if (weaponHitBox != null)
+                weaponHitBox.PlayWeaponImpact();
         }
 
         public void StopImpact()
         {
-            if (weaponVFX != null)
-                weaponVFX.StopImpact();
+            if (weaponHitBox != null)
+                weaponHitBox.StopWeaponImpact();
         }
         #endregion
 
