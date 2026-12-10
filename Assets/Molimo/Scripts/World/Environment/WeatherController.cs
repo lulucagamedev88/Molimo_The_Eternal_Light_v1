@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 
 namespace MolimoByLulucaGameDev
 {
@@ -44,7 +45,15 @@ namespace MolimoByLulucaGameDev
         );
 
         [Header("rain — Vento (reaction when the movement of the camera)")]
-        [SerializeField] private Transform cameraReference;
+        [Tooltip("Opcional: câmara da MESMA cena que este WeatherController. Deixa vazio para usar a " +
+                 "Camera.main (resolvida em runtime e NUNCA serializada — a MainCamera vive na Core, " +
+                 "e referências cross-scene não são suportadas).")]
+        [FormerlySerializedAs("cameraReference")]
+        [SerializeField] private Transform cameraOverride;
+
+        // Câmara resolvida em runtime. NonSerialized de propósito: guardar aqui a MainCamera da
+        // Core dentro da Level_xx gerava "Cross scene references are not supported" ao gravar a cena.
+        [System.NonSerialized] private Transform cameraReference;
         [SerializeField] private bool enableCameraWind = true;
         [SerializeField, Range(0f, 5f)] private float windSensitivity = 1.0f;
         [SerializeField, Range(0f, 30f)] private float maxWind = 6f;
@@ -150,8 +159,7 @@ namespace MolimoByLulucaGameDev
 
             if (!dirty) return;
 
-            if (cameraReference == null && Camera.main != null)
-                cameraReference = Camera.main.transform;
+            ResolveCameraReference();
 
             if (dayNightController == null)
                 dayNightController = FindAnyObjectByType<DayNightLightingController>();
@@ -159,13 +167,21 @@ namespace MolimoByLulucaGameDev
             CacheParticleDisableStates();
         }
 
+        /// <summary>Override do Inspector (mesma cena) → senão Camera.main. Só em memória.</summary>
+        private void ResolveCameraReference()
+        {
+            if (cameraReference != null) return;
+
+            if (cameraOverride != null) cameraReference = cameraOverride;
+            else if (Camera.main != null) cameraReference = Camera.main.transform;
+        }
+
         private void InitWeatherController()
         {
             if (dayNightController == null)
                 dayNightController = FindAnyObjectByType<DayNightLightingController>();
 
-            if (cameraReference == null && Camera.main != null)
-                cameraReference = Camera.main.transform;
+            ResolveCameraReference();
 
             CacheParticleDisableStates();
             ApplyWeatherColors();
