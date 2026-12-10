@@ -87,6 +87,7 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private string clashStateName = "K_Clash_01";
         [SerializeField] private bool requireBothAttacking = true;
         [SerializeField, Min(0f)] private float clashCooldown = 0.5f;
+        [SerializeField] private SoundData[] swordClashSounds;
         [SerializeField] private ParticleSystem[] clashVFX;
         [SerializeField] private bool moveVFXToImpactPoint = true;
         [SerializeField] private CinemachineImpulseSource impulseSource;
@@ -540,8 +541,8 @@ namespace MolimoByLulucaGameDev
 
         private void PlayClashSoundAt(Vector3 point)
         {
-            if (clashSounds == null || clashSounds.Length == 0) return;
-            SoundData sound = clashSounds[Random.Range(0, clashSounds.Length)];
+            if (swordClashSounds == null || swordClashSounds.Length == 0) return;
+            SoundData sound = swordClashSounds[Random.Range(0, swordClashSounds.Length)];
             if (sound == null || sound.GetClip() == null) return;
             EnsureSFXPool();
             _sfxPool?.Play(sound, point);
