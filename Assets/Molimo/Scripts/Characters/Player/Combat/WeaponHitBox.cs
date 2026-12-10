@@ -85,6 +85,7 @@ namespace MolimoByLulucaGameDev
         [Header("Sword Clash")]
         [SerializeField] private string clashTriggerName = "Clash";
         [SerializeField] private string clashStateName = "K_Clash_01";
+        [SerializeField] private bool requireBothAttacking = true;
         [SerializeField, Min(0f)] private float clashCooldown = 0.5f;
         [SerializeField] private ParticleSystem[] clashVFX;
         [SerializeField] private bool moveVFXToImpactPoint = true;
@@ -445,6 +446,137 @@ namespace MolimoByLulucaGameDev
             if (_sfxPool == null) return;
 
             _sfxPool.Play(soundData, spawnPosition);
+        }
+        #endregion
+
+        #region Sword Trail
+        private void InitializeSwordTrail()
+        {
+            if (swordTrail == null) return;
+            _swordTrailRenderer = swordTrail.GetComponent<ParticleSystemRenderer>();
+            _swordTrailBaseRotation = swordTrail.transform.localRotation;
+            if (_swordTrailRenderer != null) _swordTrailBaseFlip = _swordTrailRenderer.flip;
+            swordTrail.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        }
+
+        public void EnableSwordTrail() => EnableSwordTrail(defaultTrailOrientation, false);
+
+        public void EnableSwordTrail(VFXOrientation orientation, bool reverse)
+        {
+            if (swordTrail == null || _swordTrailRenderer == null) return;
+            float angle = orientation == VFXOrientation.Vertical ? 90f : 0f;
+            swordTrail.transform.localRotation = Quaternion.Euler(0f, 0f, angle) * _swordTrailBaseRotation;
+            Vector3 flip = _swordTrailBaseFlip;
+            if (reverse)
+            {
+                if (orientation == VFXOrientation.Horizontal) flip.x = _swordTrailBaseFlip.x >= 0.5f ? 0f : 1f;
+                else flip.y = _swordTrailBaseFlip.y >= 0.5f ? 0f : 1f;
+            }
+            _swordTrailRenderer.flip = flip;
+            swordTrail.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            swordTrail.Play(true);
+        }
+
+        public void DisableSwordTrail()
+        {
+            if (swordTrail != null) swordTrail.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        }
+
+        public void PlayWeaponImpact()
+        {
+            if (weaponImpact == null) return;
+            weaponImpact.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            weaponImpact.Play(true);
+        }
+
+        public void StopWeaponImpact()
+        {
+            if (weaponImpact != null) weaponImpact.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        }
+        #endregion
+
+        #region Sword Clash
+        private void BindClashRelays()
+        {
+            Collider[] colliders = GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < colliders.Length; i++)
+            {
+                Collider c = colliders[i];
+                if (c == null || !c.isTrigger || c.gameObject == gameObject) continue;
+                SwordClashRelay relay = c.GetComponent<SwordClashRelay>();
+                if (relay == null) relay = c.gameObject.AddComponent<SwordClashRelay>();
+                relay.Bind(this);
+            }
+        }
+
+        public void ReportWeaponContact(GameObject selfWeapon, Collider other)
+        {
+            if (other == null || Time.time - _lastClashTime < clashCooldown) return;
+            EnemyWeaponHitbox enemyHit = other.GetComponentInParent<EnemyWeaponHitbox>();
+            if (enemyHit == null) return;
+            if (requireBothAttacking && !(_isHitWindowActive && enemyHit.IsActive)) return;
+            _lastClashTime = Time.time;
+            Vector3 point = ComputeClashPoint(selfWeapon, other);
+            PlayClashSoundAt(point);
+            PlayClashVFX(point);
+            if (impulseSource != null) impulseSource.GenerateImpulseAt(point, Vector3.one);
+            if (playerMovement != null) playerMovement.ApplyClashPushback(enemyHit.transform.root.position);
+            Animator ownerAnimator = GetComponentInParent<Animator>();
+            if (ownerAnimator != null)
+            {
+                ownerAnimator.SetTrigger(_clashTriggerHash);
+                StartCoroutine(ClashWatchdog(ownerAnimator));
+            }
+            GetComponentInParent<IClashInterruptible>()?.InterruptAttack();
+            if (debugLogs) Debug.Log("[WeaponHitBox] CLASH em " + point + ".", this);
+        }
+
+        private static Vector3 ComputeClashPoint(GameObject selfWeapon, Collider other)
+        {
+            Collider own = selfWeapon != null ? selfWeapon.GetComponent<Collider>() : null;
+            return own != null ? (own.bounds.center + other.bounds.center) * 0.5f
+                : ((selfWeapon != null ? selfWeapon.transform.position : other.transform.position) + other.bounds.center) * 0.5f;
+        }
+
+        private void PlayClashSoundAt(Vector3 point)
+        {
+            if (clashSounds == null || clashSounds.Length == 0) return;
+            SoundData sound = clashSounds[Random.Range(0, clashSounds.Length)];
+            if (sound == null || sound.GetClip() == null) return;
+            EnsureSFXPool();
+            _sfxPool?.Play(sound, point);
+        }
+
+        public void PlayClashVFX(Vector3 point)
+        {
+            if (clashVFX == null) return;
+            for (int i = 0; i < clashVFX.Length; i++)
+            {
+                ParticleSystem ps = clashVFX[i];
+                if (ps == null) continue;
+                if (moveVFXToImpactPoint) ps.transform.position = point;
+                ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                ps.Play(true);
+            }
+        }
+
+        public void StopClashVFX()
+        {
+            if (clashVFX == null) return;
+            for (int i = 0; i < clashVFX.Length; i++)
+                if (clashVFX[i] != null) clashVFX[i].Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        }
+
+        private IEnumerator ClashWatchdog(Animator ownerAnimator)
+        {
+            yield return null;
+            yield return null;
+            if (ownerAnimator == null) yield break;
+            AnimatorStateInfo current = ownerAnimator.GetCurrentAnimatorStateInfo(0);
+            AnimatorStateInfo next = ownerAnimator.IsInTransition(0) ? ownerAnimator.GetNextAnimatorStateInfo(0) : current;
+            if (current.shortNameHash == _clashStateHash || next.shortNameHash == _clashStateHash) yield break;
+            ownerAnimator.ResetTrigger(_clashTriggerHash);
+            ownerAnimator.Play(_clashStateHash, 0, 0f);
         }
         #endregion
 
