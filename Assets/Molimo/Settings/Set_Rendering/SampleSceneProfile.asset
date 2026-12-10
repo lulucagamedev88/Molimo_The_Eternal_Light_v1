@@ -178,13 +178,13 @@ MonoBehaviour:
   active: 1
   postExposure:
     m_OverrideState: 1
-    m_Value: 0.19
+    m_Value: 0
   contrast:
     m_OverrideState: 1
     m_Value: 8
   colorFilter:
-    m_OverrideState: 1
-    m_Value: {r: 0.9716981, g: 0.8793336, b: 0.8204432, a: 1}
+    m_OverrideState: 0
+    m_Value: {r: 0.839, g: 0.7568299, b: 0.7092577, a: 1}
   hueShift:
     m_OverrideState: 0
     m_Value: 0
