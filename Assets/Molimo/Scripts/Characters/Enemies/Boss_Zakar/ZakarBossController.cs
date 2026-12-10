@@ -25,7 +25,7 @@ namespace MolimoByLulucaGameDev
     /// </summary>
     [DisallowMultipleComponent]
     [AddComponentMenu("Molimo/Boss/Zakar Boss Controller")]
-    public class ZakarBossController : MonoBehaviour, IDamageable, IEnemyHealthUI
+    public class ZakarBossController : MonoBehaviour, IDamageable, IEnemyHealthUI, IClashInterruptible
     {
         // ---------------------------------------------------------------
         // REFERÊNCIAS
@@ -1050,6 +1050,17 @@ namespace MolimoByLulucaGameDev
                 if (attackRelay != null) attackRelay.HitDisable();
             }
             attacking = false;
+        }
+
+        /// <summary>Interrompe o ataque em curso (chamado pelo Clash de espadas via IClashInterruptible).
+        /// Sem isto, o Zakar continuava a investida/lógica de ataque por cima do Clash — daí a
+        /// dessincronia com o Clash do Player.</summary>
+        public void InterruptAttack()
+        {
+            if (isDead || !attacking) return;
+            EndAttack();
+            StopMotion();
+            if (attackRelay != null) attackRelay.HitDisable();
         }
 
         /// <summary>Chamado pelo ZakarAnimationEventRelay (Animation Event AttackEnd):
