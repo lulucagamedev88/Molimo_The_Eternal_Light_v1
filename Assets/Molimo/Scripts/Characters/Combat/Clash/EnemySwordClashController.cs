@@ -18,7 +18,7 @@ namespace MolimoByLulucaGameDev
     ///   3) REPULSÃO: empurrão leve no enemy (KnockbackReceiver) que separa os dois
     ///     lutadores no fim do Clash.
     ///
-    /// O feedback mundial (SOM + VFX + camera shake) é tocado pelo PlayerSwordClashController
+    /// O feedback mundial (SOM + VFX + camera shake) é tocado pelo WeaponHitBox do Player
     /// na espada do Player — este componente trata apenas da animação/interrupção do enemy,
     /// para os efeitos não tocarem em duplicado.
     /// </summary>
