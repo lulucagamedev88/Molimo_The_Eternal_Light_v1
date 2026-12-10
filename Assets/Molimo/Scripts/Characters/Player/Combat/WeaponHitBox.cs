@@ -408,7 +408,6 @@ namespace MolimoByLulucaGameDev
             _lastClashTime = Time.time;
             Vector3 point = ComputeClashPoint(selfWeapon, other);
             PlayClashSoundAt(point);
-            SpawnImpact(point, Quaternion.identity);
             if (impulseSource != null) impulseSource.GenerateImpulseAt(point, Vector3.one);
             if (playerMovement != null) playerMovement.ApplyClashPushback(enemyHit.transform.root.position);
             Animator ownerAnimator = GetComponentInParent<Animator>();
