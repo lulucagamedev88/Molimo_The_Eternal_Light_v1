@@ -36,9 +36,6 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private string attack1TriggerName = "Attack1";
         [SerializeField] private string attack2TriggerName = "Attack2";
         [SerializeField] private string comboTriggerName = "Combo";
-        [Tooltip("Trigger do Animator que reproduz a animação dedicada do dash-attack com escudo.")]
-        [SerializeField] private string dashAttackTriggerName = "DashAttack";
-
         [Tooltip("Nome of the state of locomotion (Base Layer) used when the attack is cancelado.")]
         [SerializeField] private string locomotionStateName = "Locomotion";
 
@@ -126,45 +123,6 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private float visionConeDotThreshold = 0.2f;
         [SerializeField] private LayerMask enemyLayer;
 
-        [Header("Dash Attack Settings")]
-        [Tooltip("if active, o Attack com o Sprint a ser mantido (Sprint + Attack) faz o Player fazer dash direto até um inimigo na zona de deteção e aplica o golpe. Sem Sprint, o Attack é sempre normal.")]
-        [SerializeField] private bool enableDashAttack = true;
-
-        [Tooltip("se ativo, o dash-attack exige que o Sprint esteja a ser mantido no momento do Attack (combinação Sprint + Attack). Se inativo, volta a ser automático no Attack.")]
-        [SerializeField] private bool dashAttackRequiresSprint = true;
-
-        [Tooltip("raio (m) da zona de ataque: o inimigo entra neste raio e o próximo Attack com Sprint ativo dispara o dash.")]
-        [Min(0f)]
-        [SerializeField] private float dashDetectionRadius = 5f;
-
-        [Tooltip("valor do dano aplicado ao inimigo quando o dash chega ao alvo.")]
-        [Min(0f)]
-        [SerializeField] private float dashAttackDamage = 15f;
-
-        [Tooltip("rapidez (m/s) do dash direto ao inimigo.")]
-        [Min(0.1f)]
-        [SerializeField] private float dashSpeed = 14f;
-
-        [Tooltip("distância (m) do inimigo em que o dash termina e o golpe é aplicado.")]
-        [Min(0f)]
-        [SerializeField] private float dashStopDistance = 1.2f;
-
-        [Tooltip("duração máxima (s) do dash antes de abortar (failsafe).")]
-        [Min(0.05f)]
-        [SerializeField] private float dashMaxDuration = 0.5f;
-
-        [Tooltip("distância mínima (m) ao inimigo para o dash acontecer; se estiver mais perto (frente a frente), o Attack é normal.")]
-        [Min(0f)]
-        [SerializeField] private float dashAttackMinDistance = 3f;
-
-        [Tooltip("GhostTrail usado para gerar os rastos do Player durante o dash.")]
-        [SerializeField] private GhostTrail ghostTrail;
-
-        [Tooltip("PlayerVFX que controla os efeitos visuais do DashAttack (lista configurável no próprio PlayerVFX).")]
-        [SerializeField] private PlayerVFX playerVFX;
-
-        [SerializeField] private PlayerHaptics playerHaptics;
-
         [Tooltip("WeaponHitBox do Player — a janela de hit é FECHADA aqui quando o ataque é " +
                  "cancelado (Clash, block, troca de arma). Sem isto, um ataque interrompido " +
                  "deixava IsHitWindowActive true e o collider da espada ligado, e o Clash " +
@@ -204,24 +162,16 @@ namespace MolimoByLulucaGameDev
         private float currentStepSpeed = 0f;
         private Vector3 stepDirection = Vector3.forward;
 
-        private bool isDashAttackActive = false;
-        private float dashTimer = 0f;
-        private bool dashOwnedMovementLock = false;
-        private Vector3 dashDirection = Vector3.forward;
-        private Collider dashTarget = null;
-
         private int isAttackingParameterHash;
         private int attack1TriggerHash;
         private int attack2TriggerHash;
         private int comboTriggerHash;
-        private int dashAttackTriggerHash;
         private int locomotionStateHash;
 
         private bool hasIsAttackingParameter = false;
         private bool hasAttack1TriggerParameter = false;
         private bool hasAttack2TriggerParameter = false;
         private bool hasComboTriggerParameter = false;
-        private bool hasDashAttackTriggerParameter = false;
 
         private static readonly Collider[] targetScanBuffer = new Collider[24];
 
@@ -232,7 +182,6 @@ namespace MolimoByLulucaGameDev
         public int CurrentAttackStep => (int)currentStage;
         public bool IsBlocking => shield != null && shield.IsBlocking;
         public bool IsStepForwardActive => isStepForwardActive;
-        public bool IsDashAttackActive => isDashAttackActive;
         public float BlockDamageReduction => shield != null ? shield.BlockDamageReduction : 0.7f;
         public bool IsMashPenaltyActive => mashLockActive;
 
@@ -258,17 +207,6 @@ namespace MolimoByLulucaGameDev
             if (movement == null) movement = GetComponent<PlayerMovement>();
             if (movement == null) movement = GetComponentInParent<PlayerMovement>();
 
-            if (ghostTrail == null) ghostTrail = GetComponent<GhostTrail>();
-            if (ghostTrail == null) ghostTrail = GetComponentInChildren<GhostTrail>(true);
-
-            if (playerVFX == null) playerVFX = GetComponent<PlayerVFX>();
-            if (playerVFX == null) playerVFX = GetComponentInParent<PlayerVFX>();
-            if (playerVFX == null) playerVFX = GetComponentInChildren<PlayerVFX>(true);
-
-            if (playerHaptics == null) playerHaptics = GetComponent<PlayerHaptics>();
-            if (playerHaptics == null) playerHaptics = GetComponentInParent<PlayerHaptics>();
-            if (playerHaptics == null) playerHaptics = GetComponentInChildren<PlayerHaptics>(true);
-
             if (weaponHitBox == null) weaponHitBox = GetComponentInChildren<WeaponHitBox>(true);
 
             InitializeAnimatorParameters();
@@ -292,7 +230,6 @@ namespace MolimoByLulucaGameDev
             attack1TriggerHash = Animator.StringToHash(attack1TriggerName);
             attack2TriggerHash = Animator.StringToHash(attack2TriggerName);
             comboTriggerHash = Animator.StringToHash(comboTriggerName);
-            dashAttackTriggerHash = Animator.StringToHash(dashAttackTriggerName);
             locomotionStateHash = Animator.StringToHash(locomotionStateName);
         }
 
@@ -326,13 +263,11 @@ namespace MolimoByLulucaGameDev
             hasAttack1TriggerParameter = HasAnimatorParameter(attack1TriggerHash);
             hasAttack2TriggerParameter = HasAnimatorParameter(attack2TriggerHash);
             hasComboTriggerParameter = HasAnimatorParameter(comboTriggerHash);
-            hasDashAttackTriggerParameter = HasAnimatorParameter(dashAttackTriggerHash);
 
             if (!hasIsAttackingParameter) Debug.LogWarning($"[Combat] parameter '{isAttackingParameterName}' does not exist in the Animator.", this);
             if (!hasAttack1TriggerParameter) Debug.LogWarning($"[Combat] parameter '{attack1TriggerName}' does not exist in the Animator.", this);
             if (!hasAttack2TriggerParameter) Debug.LogWarning($"[Combat] parameter '{attack2TriggerName}' does not exist in the Animator.", this);
             if (!hasComboTriggerParameter) Debug.LogWarning($"[Combat] parameter '{comboTriggerName}' does not exist in the Animator.", this);
-            if (!hasDashAttackTriggerParameter) Debug.LogWarning($"[Combat] parameter '{dashAttackTriggerName}' does not exist in the Animator.", this);
         }
 
         private static StepForwardData[] DefaultStepForward()
@@ -393,7 +328,7 @@ namespace MolimoByLulucaGameDev
         /// <summary>
         /// Interrupção via Clash (IClashInterruptible): liberta os locks de movimento e o
         /// estado de ataque em código, mas NÃO força CrossFade para locomotion — é o Trigger
-        /// "Clash" disparado pelo PlayerSwordClashController (na espada) que decide a próxima animação
+        /// "Clash" disparado pelo WeaponHitBox (na espada) que decide a próxima animação
         /// (estado de Clash recuo → Exit Time → Idle/Move).
         /// </summary>
         public void InterruptAttack() => CancelAttack(forceReturnToLocomotion: false);
@@ -450,12 +385,6 @@ namespace MolimoByLulucaGameDev
         {
             if (!isInitialized || !hasWeapon) return;
 
-            if (isDashAttackActive)
-            {
-                UpdateDashAttackTimers(Time.fixedDeltaTime);
-                return;
-            }
-
             UpdateStepForwardTimers(Time.fixedDeltaTime);
             ApplyStepForwardPhysics();
         }
@@ -463,12 +392,6 @@ namespace MolimoByLulucaGameDev
         public void TickCombatLatePhysics()
         {
             if (!isInitialized || !hasWeapon) return;
-
-            if (isDashAttackActive)
-            {
-                ApplyDashAttackPhysics();
-                return;
-            }
 
             if (!hardenStepForward) return;
             if (!isStepForwardActive) return;
@@ -495,8 +418,7 @@ namespace MolimoByLulucaGameDev
             if (!animator.applyRootMotion) return;
 
             if (suppressRootMotionDuringStep
-                && ((isStepForwardActive && stepDelayTimer <= 0f && stepDurationTimer > 0f)
-                    || isDashAttackActive))
+                && (isStepForwardActive && stepDelayTimer <= 0f && stepDurationTimer > 0f))
             {
                 return;
             }
@@ -848,199 +770,10 @@ namespace MolimoByLulucaGameDev
                 stepDirection.z * currentStepSpeed);
         }
 
-        private Collider GetDashTargetCollider()
-        {
-            int count = Physics.OverlapSphereNonAlloc(transform.position, dashDetectionRadius, targetScanBuffer, enemyLayer);
-            if (count == 0) return null;
-
-            // O dash só acontece para inimigos realmente distantes; se o mais próximo
-            // já está frente a frente (dentro da distância mínima), o Attack é normal.
-            float minDashDistance = Mathf.Max(dashAttackMinDistance, dashStopDistance);
-
-            Collider closest = null;
-            float minDistance = float.MaxValue;
-
-            for (int i = 0; i < count; i++)
-            {
-                Collider col = targetScanBuffer[i];
-                if (col == null || !IsTargetAlive(col)) continue;
-
-                Vector3 dirToEnemy = col.transform.position - transform.position;
-                dirToEnemy.y = 0f;
-                float distance = dirToEnemy.magnitude;
-
-                if (distance <= minDashDistance) continue;
-
-                if (distance < minDistance)
-                {
-                    minDistance = distance;
-                    closest = col;
-                }
-            }
-
-            return closest;
-        }
-
-        private bool TryStartDashAttack()
-        {
-            if (!enableDashAttack || isDashAttackActive) return false;
-            if (IsBlocking) return false;
-            if (dashAttackRequiresSprint && brain != null && !brain.IsSprinting) return false;
-
-            Collider target = GetDashTargetCollider();
-            if (target == null) return false;
-
-            Vector3 direction = target.transform.position - transform.position;
-            direction.y = 0f;
-            if (direction.sqrMagnitude <= 0.0001f) return false;
-
-            dashTarget = target;
-            dashDirection = direction.normalized;
-            dashTimer = dashMaxDuration;
-            isDashAttackActive = true;
-
-            SetRotation(Quaternion.LookRotation(dashDirection));
-
-            brain?.SetMovementInputLocked(true);
-            dashOwnedMovementLock = true;
-            movement?.SetDashAttacking(true);
-
-            // Animação dedicada do dash-attack: IsAttacking impede o Idle/Locomotion de
-            // sobrepor-se e o trigger reproduz o estado DashAttack durante todo o dash.
-            if (animator != null)
-            {
-                if (hasIsAttackingParameter) animator.SetBool(isAttackingParameterHash, true);
-                ResetAttackTriggers();
-                if (hasDashAttackTriggerParameter) animator.SetTrigger(dashAttackTriggerHash);
-            }
-
-            float estimatedDashDuration = direction.magnitude / Mathf.Max(0.01f, dashSpeed);
-
-            if (ghostTrail != null)
-            {
-                ghostTrail.ShowGhostTrail(Mathf.Min(estimatedDashDuration, dashMaxDuration));
-            }
-
-            // O PlayerVFX controla os efeitos: o Combat apenas dispara o evento.
-            playerVFX?.PlayDashAttackVFX(dashDirection);
-
-            playerHaptics?.PlayDashAttack(Mathf.Min(estimatedDashDuration, dashMaxDuration));
-
-            return true;
-        }
-
-        private void UpdateDashAttackTimers(float dt)
-        {
-            dashTimer -= dt;
-            if (dashTimer <= 0f) CancelDashAttack();
-        }
-
-        private void ApplyDashAttackPhysics()
-        {
-            if (rb == null || rb.isKinematic)
-            {
-                CancelDashAttack();
-                return;
-            }
-
-            if (dashTarget == null || !IsTargetAlive(dashTarget))
-            {
-                EndDashAttack(landed: false);
-                return;
-            }
-
-            Vector3 toTarget = dashTarget.transform.position - transform.position;
-            toTarget.y = 0f;
-            float distance = toTarget.magnitude;
-
-            if (distance <= dashStopDistance)
-            {
-                LandDashAttack();
-                return;
-            }
-
-            dashDirection = toTarget.normalized;
-
-            if (!IsGroundAhead(dashDirection))
-            {
-                EndDashAttack(landed: false);
-                return;
-            }
-
-            float verticalVelocity = rb.linearVelocity.y;
-            rb.linearVelocity = new Vector3(
-                dashDirection.x * dashSpeed,
-                verticalVelocity,
-                dashDirection.z * dashSpeed);
-        }
-
-        private void LandDashAttack()
-        {
-            if (rb != null && !rb.isKinematic)
-            {
-                float verticalVelocity = rb.linearVelocity.y;
-                rb.linearVelocity = new Vector3(0f, verticalVelocity, 0f);
-            }
-
-            IDamageable damageable = dashTarget != null
-                ? dashTarget.GetComponentInParent<IDamageable>()
-                : null;
-
-            bool targetWasAlive = damageable != null && damageable.CurrentHealth > 0f;
-
-            EndDashAttack(landed: true);
-
-            if (targetWasAlive)
-                damageable.TakeDamage(dashAttackDamage);
-
-            if (isAttacking || IsBlocking) return;
-
-            EnterStage(AttackStage.Attack1, faceTarget: false);
-        }
-
-        private void EndDashAttack(bool landed)
-        {
-            bool ownedLock = dashOwnedMovementLock;
-
-            isDashAttackActive = false;
-            dashOwnedMovementLock = false;
-            dashTarget = null;
-            dashTimer = 0f;
-            dashDirection = Vector3.forward;
-
-            movement?.SetDashAttacking(false);
-            playerVFX?.StopDashAttackVFX();
-
-            if (landed) playerHaptics?.PlayDashAttackLanding();
-            playerHaptics?.StopDashAttack();
-
-            // Devolve o Animator a um estado limpo: se o dash não aterrOU no golpe,
-            // volta ao Locomotion; se aterrou, o EnterStage(Attack1) logo a seguir
-            // volta a ativar IsAttacking e dispara o trigger do golpe.
-            if (animator != null)
-            {
-                if (hasIsAttackingParameter) animator.SetBool(isAttackingParameterHash, false);
-                ResetAttackTriggers();
-
-                if (!landed && combatAllowed && animator.HasState(0, locomotionStateHash))
-                    animator.CrossFadeInFixedTime(locomotionStateHash, 0.1f);
-            }
-
-            if (ownedLock && !landed && !isAttacking && !IsBlocking)
-                brain?.SetMovementInputLocked(false);
-        }
-
-        public void CancelDashAttack()
-        {
-            if (isDashAttackActive) EndDashAttack(landed: false);
-        }
-
         private void HandleAttackInput()
         {
             if (currentStage == AttackStage.None)
             {
-                if (TryStartDashAttack()) return;
-
                 EnterStage(AttackStage.Attack1, faceTarget: true);
                 return;
             }
@@ -1142,7 +875,6 @@ namespace MolimoByLulucaGameDev
             if (hasAttack1TriggerParameter) animator.ResetTrigger(attack1TriggerHash);
             if (hasAttack2TriggerParameter) animator.ResetTrigger(attack2TriggerHash);
             if (hasComboTriggerParameter) animator.ResetTrigger(comboTriggerHash);
-            if (hasDashAttackTriggerParameter) animator.ResetTrigger(dashAttackTriggerHash);
         }
 
         private void UpdateAttackSafetyTimeout()
@@ -1174,8 +906,6 @@ namespace MolimoByLulucaGameDev
 
         private void ResetAttackState()
         {
-            if (isDashAttackActive) EndDashAttack(landed: false);
-
             isAttacking = false;
             currentStage = AttackStage.None;
             stageStartTime = 0f;
@@ -1232,7 +962,6 @@ namespace MolimoByLulucaGameDev
             if (!isInitialized || !hasWeapon || !combatAllowed) return;
             if (brain != null && !brain.IsAlive) return;
             if (IsBlocking) return;
-            if (isDashAttackActive) return;
 
             // Clique de chain legitimo (janela de combo aberta e o stage pode avancar): nunca
             // conta para o anti-mash. Com mashStrikesToLock/mashEarlyClickTime agressivos, o clique
@@ -1268,11 +997,6 @@ namespace MolimoByLulucaGameDev
             Gizmos.color = Color.red;
             Gizmos.DrawWireSphere(transform.position, groupDetectionRadius);
 
-            if (enableDashAttack)
-            {
-                Gizmos.color = Color.yellow;
-                Gizmos.DrawWireSphere(transform.position, dashDetectionRadius);
-            }
         }
 
         private void OnDestroy()

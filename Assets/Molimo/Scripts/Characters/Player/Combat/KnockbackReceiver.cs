@@ -99,10 +99,21 @@ namespace MolimoByLulucaGameDev
             if (playerTarget != null) { _player = playerTarget; return; }
             if (_player != null) return;
 
-            var brain = Object.FindAnyObjectByType<PlayerBrain>();
+            // 1) Registo estático do PlayerBrain — funciona SEMPRE entre cenas
+            //    (o Player vive na Core; os recebedores vivem nas Level_xx).
+            if (PlayerBrain.Instance != null)
+            {
+                _player = PlayerBrain.Instance.transform;
+                return;
+            }
+
+            // 2) procura normal (inclui objetos inativos).
+            var brain = Object.FindAnyObjectByType<PlayerBrain>(FindObjectsInactive.Include);
             if (brain != null) { _player = brain.transform; return; }
 
+            // 3) tags — o Player na Core usa a tag "Molimo"; mantemos "Player" como alternativa.
             GameObject go = GameObject.FindGameObjectWithTag("Player");
+            if (go == null) go = GameObject.FindGameObjectWithTag("Molimo");
             if (go != null) _player = go.transform;
         }
 

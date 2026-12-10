@@ -71,6 +71,13 @@ namespace MolimoByLulucaGameDev
         private bool isMovementLocked = false;
         private float movementLockTimer = 0f;
 
+        // Freeze total (movimento + animação), reservado para sequências que o exigem.
+        private bool isFrozen = false;
+
+        // Freeze apenas horizontal: mantém o Player no lugar, mas permite animações de combate/escudo.
+        private bool isMovementFrozen = false;
+        private RigidbodyConstraints movementFreezeOriginalConstraints;
+
         private Rigidbody playerRigidbody;
 
         private int deathTriggerHash;
@@ -179,13 +186,20 @@ namespace MolimoByLulucaGameDev
             if (isAlive && _isAwakened) ActivateAllSystems();
         }
 
+        // Registo estático: referência global ao Player, fiável entre cenas
+        // (o Player vive na Core e os inimigos nas Level_xx) — resolve o problema
+        // de FindAnyObjectByType/FindWithTag falharem através do limite de cena.
+        public static PlayerBrain Instance { get; private set; }
+
         private void OnEnable()
         {
+            Instance = this;
             if (isAlive && _isAwakened) ActivateAllSystems();
         }
 
         private void OnDisable()
         {
+            if (Instance == this) Instance = null;
             DeactivateAllSystems();
         }
 
@@ -274,11 +288,108 @@ namespace MolimoByLulucaGameDev
 
         private void EndMovementLock()
         {
+            if (isFrozen || isMovementFrozen) return; // qualquer freeze mantém o lock até ser levantado
+
             isMovementLocked = false;
             movementLockTimer = 0f;
 
             if (isAlive && !isKnockedDown && !isWakingUp && _isAwakened)
                 SetMovementInputLocked(false);
+        }
+
+        /// <summary>Congela o Player por completo (input travado + Rigidbody parado + Animator
+        /// a speed 0). Usado pelo cerco de clones do Zakar durante cada investida.
+        /// O descongelar respeita knockdown/wake-up: nunca destrava um knockdown ativo.</summary>
+        public void SetFrozen(bool frozen)
+        {
+            if (isFrozen == frozen) return;
+            isFrozen = frozen;
+
+            if (frozen)
+            {
+                isMovementLocked = true;
+                movementLockTimer = 0f;
+                SetMovementInputLocked(true);
+
+                if (playerRigidbody != null && !playerRigidbody.isKinematic)
+                {
+                    playerRigidbody.linearVelocity = Vector3.zero;
+                    playerRigidbody.angularVelocity = Vector3.zero;
+                }
+                if (animator != null) animator.speed = 0f;
+            }
+            else
+            {
+                if (animator != null) animator.speed = 1f;
+
+                // Um freeze horizontal ativo continua a impedir a locomoção.
+                if (isMovementFrozen)
+                {
+                    isMovementLocked = true;
+                    movementLockTimer = 0f;
+                    return;
+                }
+
+                isMovementLocked = false;
+                movementLockTimer = 0f;
+
+                if (isAlive && !isKnockedDown && !isWakingUp && _isAwakened)
+                    SetMovementInputLocked(false);
+            }
+        }
+
+        /// <summary>
+        /// Congela apenas a deslocação horizontal do Player. Ao contrário de SetFrozen,
+        /// mantém o Animator ativo para que o jogador possa executar a defesa com o escudo.
+        /// As constraints originais do Rigidbody são restauradas ao terminar a sequência.
+        /// </summary>
+        public void SetMovementFrozen(bool frozen)
+        {
+            if (isMovementFrozen == frozen) return;
+            isMovementFrozen = frozen;
+
+            if (frozen)
+            {
+                isMovementLocked = true;
+                movementLockTimer = 0f;
+                SetMovementInputLocked(true);
+
+                if (playerRigidbody != null && !playerRigidbody.isKinematic)
+                {
+                    movementFreezeOriginalConstraints = playerRigidbody.constraints;
+                    playerRigidbody.constraints = movementFreezeOriginalConstraints |
+                        RigidbodyConstraints.FreezePositionX |
+                        RigidbodyConstraints.FreezePositionZ;
+
+                    Vector3 velocity = playerRigidbody.linearVelocity;
+                    velocity.x = 0f;
+                    velocity.z = 0f;
+                    playerRigidbody.linearVelocity = velocity;
+                    playerRigidbody.angularVelocity = Vector3.zero;
+                }
+            }
+            else
+            {
+                if (playerRigidbody != null && !playerRigidbody.isKinematic)
+                {
+                    playerRigidbody.constraints = movementFreezeOriginalConstraints;
+                    Vector3 velocity = playerRigidbody.linearVelocity;
+                    velocity.x = 0f;
+                    velocity.z = 0f;
+                    playerRigidbody.linearVelocity = velocity;
+                    playerRigidbody.angularVelocity = Vector3.zero;
+                }
+
+                // Não levantar um freeze total que possa estar ativo em paralelo.
+                if (isFrozen) return;
+
+                isMovementLocked = false;
+                movementLockTimer = 0f;
+
+                if (isAlive && !isKnockedDown && !isWakingUp && _isAwakened &&
+                    (combatState == null || !combatState.IsBlocking))
+                    SetMovementInputLocked(false);
+            }
         }
 
         public void PrepareWakeUpHandoff()
@@ -535,7 +646,7 @@ namespace MolimoByLulucaGameDev
         public void SetMovementInputLocked(bool locked)
         {
 
-            if (!locked && (!isAlive || isKnockedDown || isMovementLocked || isWakingUp || !_isAwakened))
+            if (!locked && (!isAlive || isKnockedDown || isMovementLocked || isMovementFrozen || isFrozen || isWakingUp || !_isAwakened))
                 return;
 
             if (movementState != null) movementState.SetMovementInputLocked(locked);

@@ -48,10 +48,6 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private ParticleSystem levelUpPS;
         [SerializeField] private ParticleSystem blockImpactPS;
         [SerializeField] private ParticleSystem blockAuraPS;
-
-        [Header("Dash Attack VFX")]
-        [Tooltip("ParticleSystems disparados sempre que o DashAttack é ativado. VFX filhos do Player seguem a rotação do dash; VFX externos são reposicionados no Player e rodados para a direção do dash.")]
-        [SerializeField] private List<ParticleSystem> dashAttackVFX = new List<ParticleSystem>();
         #endregion
 
         #region PlayerClimb VFX Settings
@@ -99,8 +95,6 @@ namespace MolimoByLulucaGameDev
         private float _chargeMaxRate = 1f;
         private bool _chargeMaxRateCaptured;
         private bool _chargeAuthorized;
-
-        private readonly List<ParticleSystem> activeDashAttackVFX = new List<ParticleSystem>();
         #endregion
 
         #region Properties
@@ -397,75 +391,6 @@ namespace MolimoByLulucaGameDev
 
         public void PlayDashVFX() { if (vfxEnabled) PlayParticleSystem(dashTrailPS); }
 
-        // Dispara todos os VFX do DashAttack. Slots vazios (None) são ignorados com
-        // segurança; o Stop→Clear→Play reinicia emissões pendentes de dashes anteriores.
-        // VFX atribuídos como PREFAB asset são instanciados em cena (não podem ser
-        // tocados diretamente — é a causa de o Play não fazer nada); instâncias de
-        // cena são reproduzidas diretamente.
-        public void PlayDashAttackVFX(Vector3 dashDirection)
-        {
-            if (!vfxEnabled || dashAttackVFX == null || dashAttackVFX.Count == 0)
-                return;
-
-            Quaternion dashRotation = Quaternion.LookRotation(dashDirection);
-
-            activeDashAttackVFX.Clear();
-
-            for (int i = 0; i < dashAttackVFX.Count; i++)
-            {
-                ParticleSystem vfx = dashAttackVFX[i];
-
-                if (vfx == null)
-                    continue;
-
-                if (!vfx.gameObject.scene.IsValid())
-                {
-                    SpawnDashAttackVFX(vfx.gameObject, dashRotation);
-                    continue;
-                }
-
-                // VFX externos (não filhos do Player) são movidos para a origem do dash
-                // e alinhados com a direção; VFX filhos já seguem a rotação do corpo.
-                if (!vfx.transform.IsChildOf(transform))
-                    vfx.transform.SetPositionAndRotation(transform.position, dashRotation);
-
-                activeDashAttackVFX.Add(vfx);
-                PlayParticleSystem(vfx);
-            }
-        }
-
-        // Para a emissão dos VFX de DashAttack ativos. StopEmitting preserva as
-        // partículas já emitidas, que desaparecem naturalmente ao expirar.
-        public void StopDashAttackVFX()
-        {
-            for (int i = 0; i < activeDashAttackVFX.Count; i++)
-            {
-                ParticleSystem vfx = activeDashAttackVFX[i];
-
-                if (vfx == null)
-                    continue;
-
-                vfx.Stop(true, ParticleSystemStopBehavior.StopEmitting);
-            }
-
-            activeDashAttackVFX.Clear();
-        }
-
-        // Instancia um VFX configurado como prefab asset: nasce na posição do Player,
-        // alinhado à direção do dash, e autodestrói ao terminar (padrão SpawnVFX do
-        // WeaponHitBox).
-        private void SpawnDashAttackVFX(GameObject prefab, Quaternion dashRotation)
-        {
-            GameObject spawned = Instantiate(prefab, transform.position, dashRotation);
-
-            ParticleSystem ps = spawned.GetComponentInChildren<ParticleSystem>();
-            float destroyDelay = ps != null
-                ? ps.main.duration + ps.main.startLifetime.constantMax
-                : 2f;
-
-            Destroy(spawned, destroyDelay);
-        }
-
         public void PlayHurtVFX() { if (vfxEnabled) PlayParticleSystem(hurtImpactPS); }
 
         public void PlayHealVFX() { if (vfxEnabled) PlayParticleSystem(healBurstPS); }
@@ -492,8 +417,6 @@ namespace MolimoByLulucaGameDev
 
             if (dashTrailPS != null)
                 dashTrailPS.Stop(true, ParticleSystemStopBehavior.StopEmitting);
-
-            StopDashAttackVFX();
 
             if (blockAuraPS != null)
                 blockAuraPS.Stop(true, ParticleSystemStopBehavior.StopEmitting);

@@ -1091,6 +1091,14 @@ namespace MolimoByLulucaGameDev
 
         private void CachePlayer()
         {
+            if (playerTransform != null && !playerTransform.gameObject.activeInHierarchy)
+            {
+                playerBrain = null;
+                playerRigidbody = null;
+                playerTransform = null;
+                playerColliders = null;
+            }
+
             if (playerBrain != null && playerRigidbody != null && playerTransform != null) return;
 
             GameObject playerGo = null;

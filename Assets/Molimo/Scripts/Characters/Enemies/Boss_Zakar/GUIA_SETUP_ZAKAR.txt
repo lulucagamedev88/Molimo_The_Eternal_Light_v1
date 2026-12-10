@@ -1,0 +1,380 @@
+================================================================================
+BOSS ZAKAR (LOCOMOÇÃO — base da campanha de refinamento)
+================================================================================
+Estado atual: RESET COMPLETO. O Zakar tem APENAS locomoção:
+Idle -> Walk -> Idle. Um único script autossuficiente. Sem vida, sem dano,
+sem ataques, sem barra de UI — tudo isso será montado por partes nos
+próximos passos da campanha.
+
+--------------------------------------------------------------------------------
+1. O QUE FICOU (e o que foi apagado)
+--------------------------------------------------------------------------------
+FICOU:
+  - ZakarBossController.cs  (único script; ZakarFacingMode + ZakarCombatUtility
+    embutidos no mesmo ficheiro)
+  - Zakar_Anim_Controller.controller (reconstruído de zero)
+  - GUIA_SETUP_ZAKAR.txt (este ficheiro)
+
+APAGADO (não voltam — serão recriados de zero nos próximos passos):
+  - ZakarBossHealthBarUI.cs (+ componente na Core.unity)
+  - ZakarClone.prefab (clone/siege/telegraphs)
+  - Todos os scripts de ataques, fases, fadiga, telegraph e pattern do FSM antigo
+
+--------------------------------------------------------------------------------
+2. COMPORTAMENTO DE LOCOMOÇÃO
+--------------------------------------------------------------------------------
+  - O Zakar segue SEMPRE o Player (é o Boss, não pode perder de vista).
+    Não há "perder interesse", não há porta de Player-parado.
+  - Círculo único de distância (plano XZ):
+      fora  do círculo -> o Zakar PERSEGUE o Player
+      dentro do círculo -> fica PARADO
+  - Suavização temporal (janela de tempo, NÃO é aceleração):
+      o Player tem de se manter FORA do círculo durante Move Start Delay
+      (0.25 s) para o Zakar começar a mover-se; e DENTRO do círculo durante
+      Move Stop Delay (0.35 s) para parar. A direção do movimento reorienta-se
+      de forma contínua (Direction Smooth Speed) — a velocidade é constante.
+      Resultado: a animação deixa de piscar a cada passo/direção do Player.
+  - Se estiver muito longe (> fasterDistance), corre (Z_Walk_Faster_Velocity);
+    caso contrário, caminha (Z_Walk).
+  - Facing retro com o mesmo sistema do Satanon/Player:
+      Directions8 -> olha em 8 direções (N/NE/E/SE/S/SO/O/NO)
+      Directions6 -> nunca olha Norte/Sul (cone vertical ±45° mantém o facing)
+      Directions2 -> só Este/Oeste (SUPER RETRO)
+    O MOVIMENTO é sempre em 8 direções; o facing é que é filtrado.
+  - followPlayerAllSides ON  = move em todas as direções (360°).
+    followPlayerAllSides OFF = só avança/recua no eixo do facing (retrô restrito).
+
+--------------------------------------------------------------------------------
+3. ANIMATOR (Zakar_Anim_Controller) — 2 parâmetros, somente
+--------------------------------------------------------------------------------
+  Parâmetros:
+    Velocity  (Float)  — velocidade horizontal real em m/s (Rigidbody)
+    Walk      (Bool)   — true quando está a mover-se
+
+  Estados:
+    Z_Idle (default)  | clip Z_Idle
+    Z_Walk            | clip Z_Walk
+    Z_Walk_Faster_Velocity | clip corre
+
+  Transições:
+    Z_Idle -> Z_Walk        : Walk is true
+    Z_Walk -> Z_Idle        : Walk is false
+    Z_Walk -> Z_Walk_Faster : Velocity > 5   (Float Greater)
+    Z_Walk_Faster -> Z_Walk : Velocity < 4.5 (Float Less)
+
+  O script escreve Velocity em m/s reais (caminhar ~3.2, correr ~6.5) e o
+  Walk bool com guarda de existência (só escreve parâmetros que existem).
+
+--------------------------------------------------------------------------------
+4. SETUP NO INSPECTOR (ZakarBossController)
+--------------------------------------------------------------------------------
+  References:
+    Body       -> Rigidbody do Zakar (auto-resolvido se vazio)
+    Animator   -> Animator do Zakar (auto-resolvido em filhos se vazio)
+    Player Tag -> "Player"
+
+  Facing:
+    Facing Mode        -> Directions6 (padrão; igual Satanon)
+    Turn Speed         -> 540
+
+  Seguimento:
+    Follow Player All Sides -> ON
+    Desired Distance        -> 3.5  (raio do círculo único)
+    Walk Speed              -> 3.2
+    Walk Faster Speed       -> 6.5
+    Faster Distance         -> 7    (> 7 corre)
+    Move Start Delay        -> 0.25 (janela para começar a mover-se)
+    Move Stop Delay         -> 0.35 (janela para parar)
+    Direction Smooth Speed  -> 8    (reorientação contínua da direção)
+
+  Animator:
+    Walk Bool               -> Walk
+    Velocity Parameter Name -> Velocity
+    Velocity Write Epsilon  -> 0.01
+
+--------------------------------------------------------------------------------
+5. COMO TESTAR
+--------------------------------------------------------------------------------
+  1. Entra na Level_01 com o Zakar e o Player na cena.
+  2. Seleciona o Zakar: vê o GIZMO AZUL — UM ÚNICO círculo
+     (fora dele o Zakar persegue; dentro dele fica parado).
+  3. Aproxima-te e entra no círculo: ele fica PARADO (Idle).
+  4. Afasta-te e sai do círculo: ele caminha (Z_Walk) atrás de ti, SEMPRE.
+  5. Afasta-te mais de 7 m: ele corre (Z_Walk_Faster_Velocity).
+  6. Entra no círculo azul: ele fica PARADO (Idle).
+  7. Na janela Animator, vê o float Velocity a variar (0 / ~3.2 / ~6.5)
+     e o bool Walk a ligar/desligar.
+
+  NOTA: se a janela Animator der NullReferenceException (ParameterControllerView),
+  é cache obsoleta do editor depois de um git pull — fecha a janela Animator,
+  clica com o botão direito no .controller no Project e faz Reimport.
+
+--------------------------------------------------------------------------------
+6. VIDA / DANO (PASSO 2 — FEITO)
+--------------------------------------------------------------------------------
+  O ZakarBossController agora implementa IDamageable + IEnemyHealthUI:
+    - Max Health (default 500) — ajustável no Inspector
+    - Dano entra pelo EnemyWeaponHitbox do Player (IDamageable.TakeDamage)
+    - Ao ser atingido: dispara o TRIGGER "Hurt" no Animator
+    - Ao morrer: dispara o TRIGGER "Death", para a locomoção e emite OnDeath
+  Parâmetros do Animator: Velocity (Float), Walk (Bool), Hurt (Trigger),
+  Death (Trigger). FALTA: criar os estados/transições Hurt e Death quando
+  houver os clips (os triggers já estão prontos no controller).
+
+  BARRA DE VIDA (Core): ZakarBossBar tem o componente ZakarBossHealthBarUI:
+    - Fade IN quando o Player entra no perímetro (Bar Show Radius = 12)
+    - Fade OUT quando o Zakar morre (e quando o Player sai do perímetro)
+    - Fill via Image Filled do Fill (fillAmount = vida/max)
+
+--------------------------------------------------------------------------------
+7. SONS (PASSO 3 — FEITO)
+--------------------------------------------------------------------------------
+  Padrão do Satanon: SoundData (Scripts/Core/Audio) + AudioSource 3D
+  auto-criada no corpo do Zakar (playOnAwake off).
+    Hit Impact Sounds -> impacto do golpe no CORPO (cada TakeDamage)
+    Hurt Voice Sounds -> VOZ de dor do Zakar (cada TakeDamage)
+    Command Voice Sounds -> VOZ do comando aos capangas
+  Preencher os arrays (Element +) com assets SoundData no Inspector.
+
+--------------------------------------------------------------------------------
+8. COMANDO DOS CAPANGAS (PASSO 3 — FEITO)
+--------------------------------------------------------------------------------
+  Recuperado do script antigo, em versão leve:
+    - Ao engajar (Player sai do círculo), SE houver capangas atribuídos
+      (Minion Objects) e a fase ainda não ocorreu:
+        * dispara o TRIGGER "Command" no Animator
+        * toca a VOZ do comando (Command Voice Sounds)
+        * ativa os capangas pré-desativados (Activate Minions On Command)
+        * o Zakar fica PARADO, virado para o Player
+    - Entra em ação (persegue) só quando TODOS os capangas caírem
+      (IDamageable.IsAlive; sem IDamageable, conta como vivo enquanto ativo).
+    - Sem capangas atribuídos, a fase é ignorada (locomução normal).
+    - Enable Command Phase OFF desliga a fase completamente.
+
+--------------------------------------------------------------------------------
+9. ATAQUES (PASSO 4 — FEITO)
+--------------------------------------------------------------------------------
+  Triggers no Animator: Attack_01, Attack_02, Combo_01, Combo_02 (espada),
+  Combo_All (opcional) e DashAtack (usado pelos CLONES). Kick (pé) saiu do
+  pool do boss — os clones usam-no; para repor no boss, acrescenta uma
+  entrada com triggerName "Kick" na lista Attacks.
+
+  LISTA "ATTACKS" (Inspector — cada entrada = Trigger + cooldown + alcance):
+    Attack_01: 2.5 s, 3.2 m (ON)   Attack_02: 2.5 s, 3.2 m (ON)
+    Combo_01: 4 s, 3.6 m (ON)      Combo_02: 4 s, 3.6 m (ON)
+    Combo_All: 6 s, 3.6 m (OFF — opcional, liga quando quiseres)
+    mínimo 0.9 m | fallback de fim: 3 s | escolha ALEATÓRIA entre os
+    prontos; durante o ataque o corpo fica parado (o clip manda).
+
+  ESTADOS NO ANIMATOR (criados por nós; motions PLACEHOLDER):
+    Z_Attack_02 usa o motion do Z_Attack_01 e Z_Combo_01/Z_Combo_02 usam o
+    do Z_Combo_All — quando criares os clips novos (Z_Attack_02.anim,
+    Z_Combo_01.anim, Z_Combo_02.anim), basta arrastar cada um para o campo
+    Motion do seu estado. Os Triggers já existem: Attack_02, Combo_01,
+    Combo_02 (+ DashAtack para os clones, aponta para o estado Z_Dash).
+
+  ESPADA (Attack_01 / Combo_All):
+    - A EnemyWeaponHitbox está no osso da espada (colocada à mão).
+    - FALTA: adicionar um Collider (Box) com Is Trigger na lâmina,
+      para a hitbox ter volume.
+
+  KICK (esfera no corpo):
+    - SphereCollider (Is Trigger, raio 1.5, centro y=1.1) + EnemyWeaponHitbox
+      (dano 8) adicionados na RAIZ do Zakar.
+    - Ajustar raio/centro no Inspector conforme o alcance da perna.
+
+  ZakarAnimationEventRelay (na raiz, ao lado do controller):
+    - HitEnable / HitDisable  -> abre/fecha a janela da ESPADA
+    - KickEnable / KickDisable -> abre/fecha a janela do PÉ
+    - AttackEnd -> devolve a locomoção no fim do clip
+    (grafia correta: HitDisable, não "HitDesenable")
+
+  SOM DA ESPADA (swoosh) — por Animation Event (não no arranque do ataque):
+    - Evento PlaySwooshSound inserido nos clips em CADA swing (nos mesmos
+      tempos dos HitEnable), com o SoundData sd_sfx_zak_swoosh_01 no
+      objectReferenceParameter — podes trocar o som por swing na janela
+      Animation (evento PlaySwooshSound + arrastar outro SoundData).
+    - Duas variantes no relay: PlaySwooshSound (com SoundData) e
+      PlaySwooshSound sem parâmetro (usa o attackSwooshSounds do boss).
+    - NOTA: os clones usam os MESMOS clips (Attack_01/Kick) — o Unity
+      pode avisar "no receiver" para os eventos nos clones; é inofensivo.
+
+  Animation Events já inseridos nos clips (normalizados; ajustar na janela
+  Animation se o timing do golpe pedir):
+    Z_Attack_01: PlaySwooshSound 0.5, HitEnable 0.5, HitDisable 0.75,
+                 PlaySwooshSound 1.4166, HitEnable 1.4166, HitDisable 1.6666,
+                 AttackEnd 2.0833
+    Z_Combo_All: PlaySwooshSound+HitEnable 0.4166/1.0833/1.8333/2.5,
+                 HitDisable 0.5833/1.25/2.0833/2.6666, AttackEnd 3.75
+    Z_Kick:      PlaySwooshSound 0.5, KickEnable 0.5, KickDisable 0.75,
+                 AttackEnd 1.0833
+
+  COOLDOWNS (Inspector):
+    Attack_01: 2.5 s (alcance 3.2) | Combo_All: 6 s (alcance 3.6)
+    Kick: 4 s (alcance 2.4) | mínimo 0.9 | fallback de fim: 3 s
+    Só um ataque de cada vez; escolha aleatória entre os prontos;
+    durante o ataque o corpo fica parado (o clip manda).
+
+--------------------------------------------------------------------------------
+10. SANGUE / MORTE / LOOT (PASSO 5 — FEITO)
+--------------------------------------------------------------------------------
+  SANGUE EM CADA HIT (padrão Satanon):
+    - Campo bloodHitVfx no ZakarBossController já apontado para o prefab
+      Assets/Molimo/Prefabs/Prefab_VFX/VFX_Blood_Pixel.prefab.
+    - Em TODOS os TakeDamage (incluindo o golpe fatal) é instanciado um clone
+      SEM parent (sobrevive à destruição do Zakar) na posição do corpo +
+      bloodHitOffset (0, 1, 0).
+    - O ciclo de vida do clone é gerido pelo prefab (BloodStainVFX /
+      IVfxPlayback) ou pelo VFXAutoDestroy existente — o loop das partículas
+      é forçado OFF e o clone auto-destrói-se sozinho.
+    - Ajustar bloodHitOffset no Inspector se o sangue nascer alto/baixo.
+
+  MORTE — DISSOLVE (igual ao Satanon):
+    - Campo vfxDied no ZakarBossController já apontado para o prefab
+      Assets/Molimo/Prefabs/Prefab_VFX/VFX_Character_Dissolve.prefab.
+    - Nasce NO MOMENTO em que a morte é declarada (junto do Trigger Death),
+      não depois da animação — mesma lição do bug de atraso do Satanon.
+    - Instanciado SEM parent (sobrevive à destruição do Zakar) +
+      vfxDiedOffset (0, 1, 0); auto-destrói-se via VFXAutoDestroy.
+
+  MORTE (destruição do objeto):
+    - Trigger Death → animação Z_Death toca; hitboxes fechadas (ForceCloseAll
+      via relay) e movimento parado.
+    - Após a morte, o próprio Zakar ganha um VFXAutoDestroy em runtime
+      (script já existente, sem campos novos no controller): sem partículas
+      na raiz usa o fallback 6 s + buffer 0.5 s ≈ 6.5 s e depois
+      Destroy(gameObject). Para alterar o tempo, adiciona o VFXAutoDestroy à
+      mão no Zakar com o fallbackDuration que quiseres — o controller só
+      acrescenta o componente se ainda não existir.
+
+  LOOT DE HP:
+    - Novo componente LootDropper na RAIZ do Zakar (campo lootDropper do
+      controller já ligado), com a nova LootTable_Zakar.asset (só
+      LootItem_HP, 100% de chance).
+    - Na morte, DropLoot() spawna o prefab do item HP à frente do corpo
+      (fallbackSpawnHeight 0.35 / forwardOffset 0.45, força pop-up 2.5).
+    - Para mudar o drop, edita a LootTable_Zakar no Inspector (ou troca a
+      tabela no LootDropper).
+
+--------------------------------------------------------------------------------
+11. ATAQUES DIRECIONADOS + ATAQUES FORTES (PASSO 6 — FEITO)
+--------------------------------------------------------------------------------
+  DIREÇÃO (ataques direcionados ao Player, facing RETRO):
+    - Antes e durante QUALQUER ataque o corpo do Zakar encara o Player com
+      o MESMO facing retro da locomoção (8/6/2 direções), ao turnSpeed do
+      modo — não existe campo attackFaceSpeed (foi removido; reaproveita
+      o Facing Mode Turn Speed). Nos ataques a mira fica trancada antes
+      do golpe; só o snap retro pode corrigir a direção.
+    - O TwinRush tranca a direção no momento do telegraph e mantém-na na
+      investida (a esquiva é ler a linha e sair do caminho).
+
+  CORREÇÕES (clones invisíveis, ghost trail, command):
+    - CLONES INVISÍVEIS: o clonePrefab apontava ao GO raiz "stripped" do
+      ZakarClone.prefab (variante do FBX) — essa referência não resolve e
+      o cerco corria com proxies invisíveis. Ficou apontado ao COMPONENTE
+      ZakarClone do prefab (é assim que o Unity serializa quando arrastas
+      o prefab para um campo de componente).
+    - GHOST TRAIL DO DASH: agora é determinístico — o controller spawna um
+      ghost a cada 0.03 s DENTRO do passo de física da investida
+      (GhostTrail.SpawnGhostNow), em vez da coroutine por tempo que
+      podia falhar/ficar atrás do dash.
+    - COMMAND: só dispara se a lista minionObjects tiver um minion válido
+      (não nulo; e ativo noHierarchy quando activateMinionsOnCommand está
+      OFF). Com a lista vazia o Zakar nunca comanda.
+    - GOLPES DOS CLONES: cada clone escolhe ALEATORIAMENTE o trigger do
+      golpe entre Attack_01, DashAtack e Kick (campo strikeTriggers no
+      ZakarClone do prefab). O trigger DashAtack foi acrescentado ao
+      ZakarAnimController e aponta para o estado Z_Dash.
+
+  SONS DE COMBATE + GHOST TRAIL (FEITO):
+    - 3 SoundData novos em Assets/Molimo/Data/SoundData/SD_Characters/
+      SD_Enemy/SD_SFX_Zakar/, já ligados no ZakarBossController da Level_01:
+        · sd_sfx_zak_swoosh_01 (sfx_swosh_02.wav) → attackSwooshSounds:
+          swoosh no arranque de cada golpe normal (Attack_01/Combo_All/Kick).
+        · sd_sfx_zak_dash_01 (teleport.wav) → twinRushSounds: no momento
+          em que a investida do TwinRush arranca.
+        · sd_sfx_zak_summon_01 (SoulEnergy01.wav) → summonSounds: no gesto
+          de invocar os clones (CloneSiege).
+      Toca tudo pela AudioSource 3D do Zakar (mesmo padrão do Satanon).
+      Para trocar um som: substitui o clip no asset correspondente (não
+      precisas de tocar na cena).
+    - GHOST TRAIL no Dash Attack (TwinRush): o componente GhostTrail do
+      Zakar tinha o array meshRenderers com 2 entradas VAZIAS — isso
+      bloqueava o auto-resolve e nenhum ghost spawnava. Ficou vazio ([])
+      na cena: o Awake preenche sozinho com TODOS os renderers do Zakar
+      (corpo + espada). O vfxContainer já estava certo (Enemy_VFX_
+      Container) e o material é o M_GhostTrail (igual ao Player).
+      O controller chama ShowGhostTrail(dashDuration) no arranque da
+      investida (API de dash, igual ao Player) — se um dia quiseres ghosts
+      em mais situações, chama StartGhostTrail()/StopGhostTrail().
+      Para excluir uma peça do ghost (ex.: espada), arrasta só os
+      renderers que quiseres para meshRenderers no Inspector.
+
+  KNOCKBACK FIX (cross-scene Core↔Level_01):
+    - O PlayerBrain regista-se agora estaticamente (PlayerBrain.Instance)
+      no OnEnable; o KnockbackReceiver usa esse registo primeiro. Funciona
+      com o Player na Core e os inimigos nas Level_xx. Fallbacks:
+      FindAnyObjectByType (inclui inativos) e tags "Player" / "Molimo".
+
+  TELEGRAPHS (ZakarTelegraphDirector — já na raiz do Zakar):
+    - telegraphLeadTime 0.45 s de aviso antes do golpe; largura 1.5 m;
+      cor normal vermelha, cor de combo/rosa nos golpes dos clones.
+
+  TWINRUSH (investida com espada — RÁPIDA):
+    - Dispara a 3.5–9 m do Player, cooldown 8 s: linha telegrafada →
+      Trigger TwinRush (estado Z_Dash) → investida a 24 m/s durante 0.4 s
+      com a espada ABERTA (dano = dano da EnemyWeaponHitbox da espada).
+
+  CLONESIEGE (cerco de clones):
+    - Fica disponível quando a vida desce abaixo de 70%
+      (siegeHealthThreshold 0.7) e depois repete por cooldown 18 s.
+    - O Zakar lança o Trigger CloneSiege (estado Z_CloneSiege; motion do
+      Z_Command até teres clip próprio) e fica PARADO; o ZakarCloneSiege
+      spawna 5 clones em círculo (raio 3.2) à volta do PONTO onde o Player
+      estava — centro do cerco FIXO.
+    - Os clones NUNCA seguem o Player: ancoram-se aos seus slots e olham
+      APENAS para o centro do seu círculo (sem snap retro).
+    - Ataque de cada clone: telegraph da linha A→B (0.5 s — janela de
+      esquiva) e depois INVESTIDA rápida e ININTERRUPTA do ponto A (slot)
+      ao ponto B (atravessa o centro + 1.5 m além; lungeSpeed 24 m/s),
+      com a janela de dano aberta durante TODO o trajeto (dano 22). Um
+      clone de cada vez, batida de 0.35 s entre clones.
+    - DURANTE cada investida o Player fica CONGELADO por completo:
+      movimento travado + Rigidbody parado + Animator a speed 0 (nova API
+      PlayerBrain.SetFrozen). No fim da investida descongela — e se o
+      golpe ligou (block ou não), segue-se o knockdown normal (animação
+      de knockdown com recuperação pela própria animação).
+    - Na morte/interrupção do boss todos os clones regressam ao pool.
+
+  ANIMATOR — ADICIONADO POR NÓS (não precisas de criar nada):
+    - Triggers novos: TwinRush, CloneSiege.
+    - Estados novos: Z_Dash (motion Z_Dash.anim) e Z_CloneSiege (motion
+      Z_Command — troca o motion quando criares um clip dedicado).
+    - Transições Any State → estado (trigger, sem exit time) e saída para
+      Z_Idle por exit time 0.875. Se abrires a janela Animator depois do
+      pull e der NRE no ParameterControllerView: Reimport do controller.
+
+  Z_DEATH — Animation Events (já no clip):
+    - PlayDeathVFX @0 s: dissolve (guard — o Die() já lança no momento da
+      morte; o evento não duplica).
+    - Play @4.5 s: relança o VFX_Zakar_Dissolve (almas a subir) quando o
+      corpo assenta.
+
+  PREFABS — JÁ LIGADOS NA CENA (não precisas de fazer nada):
+    1) INDICADOR DOS TELEGRAPHS:
+       - ZakarTelegraphDirector.indicatorPrefab → Indicator.prefab
+         (Assets/Molimo/Prefabs/Characters/Enemy/Prefab_Zakar/).
+    2) PREFAB DO CLONE:
+       - ZakarCloneSiege.clonePrefab → ZakarClone.prefab (variante do
+         Zakar com ZakarClone + EnemyWeaponHitbox no HitBox_Kick).
+       - Sem Rigidbody/colliders de física no clone — o cerco é
+         coreografado.
+    - Se recriares algum destes prefabs, volta a arrastá-lo para o campo
+      correspondente no Zakar (Level_01).
+
+--------------------------------------------------------------------------------
+12. PRÓXIMOS PASSOS DA CAMPANHA (a definir um de cada vez)
+--------------------------------------------------------------------------------
+  VFX e áudio dos ataques
+  Fases/vida por limite (ex.: enfurecer abaixo de 50%)
+================================================================================

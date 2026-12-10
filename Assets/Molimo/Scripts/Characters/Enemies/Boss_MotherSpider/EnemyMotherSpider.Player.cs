@@ -157,6 +157,9 @@ namespace MolimoByLulucaGameDev
 
         private void ResolvePlayer()
         {
+            if (playerBrain != null && !playerBrain.gameObject.activeInHierarchy) playerBrain = null;
+            if (playerTarget != null && !playerTarget.gameObject.activeInHierarchy) playerTarget = null;
+
             bool hadPlayer = playerTarget != null;
             if (playerBrain == null) playerBrain = Object.FindAnyObjectByType<PlayerBrain>();
             if (playerBrain != null && playerTarget == null) playerTarget = playerBrain.transform;
@@ -177,7 +180,7 @@ namespace MolimoByLulucaGameDev
 
         private void RetryResolvePlayer()
         {
-            if (playerTarget != null)
+            if (playerTarget != null && playerTarget.gameObject.activeInHierarchy)
             {
                 if (_playerColliders == null || _playerColliders.Length == 0)
                 {

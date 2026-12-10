@@ -1049,6 +1049,9 @@ namespace MolimoByLulucaGameDev
 
         private void ResolvePlayer()
         {
+            if (playerBrain != null && !playerBrain.gameObject.activeInHierarchy) playerBrain = null;
+            if (playerTarget != null && !playerTarget.gameObject.activeInHierarchy) playerTarget = null;
+
             if (playerBrain == null && playerTarget != null)
                 playerBrain = playerTarget.GetComponentInParent<PlayerBrain>();
 
@@ -1070,7 +1073,9 @@ namespace MolimoByLulucaGameDev
             if (_resolvePlayerTimer > 0f) return;
             _resolvePlayerTimer = 1f;
 
-            if (playerTarget == null || playerBrain == null) ResolvePlayer();
+            bool staleTarget = playerTarget != null && !playerTarget.gameObject.activeInHierarchy;
+            bool staleBrain = playerBrain != null && !playerBrain.gameObject.activeInHierarchy;
+            if (staleTarget || staleBrain || playerTarget == null || playerBrain == null) ResolvePlayer();
             TryIgnorePlayerCollision();
         }
 
@@ -1132,7 +1137,7 @@ namespace MolimoByLulucaGameDev
 
         private bool HasPlayer()
         {
-            if (playerTarget == null) return false;
+            if (playerTarget == null || !playerTarget.gameObject.activeInHierarchy) return false;
             if (playerBrain != null)
             {
                 if (!playerBrain.IsAlive) return false;

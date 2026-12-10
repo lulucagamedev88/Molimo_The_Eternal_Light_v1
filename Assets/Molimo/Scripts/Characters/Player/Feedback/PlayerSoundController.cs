@@ -39,6 +39,9 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Tocado in the start of each healing: key Heal or rescue critical of Molimo (evento Health.OnHealingStarted).")]
         [SerializeField] private SoundData[] healSounds;
 
+        [Tooltip("Voz da Kim (esforço/gritos nos ataques) — chamada pelos AnimationEvents dos ataques e combos ('Voice').")]
+        [SerializeField] private SoundData[] voiceSounds;
+
         [Header("settings Gerais")]
         [Tooltip("uses the pool 3D (recommended). turn off only if quiser PlayOneShot 2D.")]
         [SerializeField] private bool use3DOneShotObjects = true;
@@ -126,7 +129,7 @@ namespace MolimoByLulucaGameDev
             SFXPool.Preload(
                 stepSounds, stepSoundsGrass, jumpSounds, rollSounds, climbSounds,
                 hurtSounds, kipUpSounds,
-                blockSounds, deathSounds, respawnSounds, healSounds);
+                blockSounds, deathSounds, respawnSounds, healSounds, voiceSounds);
         }
 
         private void WarmupAllClips()
@@ -137,7 +140,7 @@ namespace MolimoByLulucaGameDev
             _sfxPool.Warmup(
                 stepSounds, stepSoundsGrass, jumpSounds, rollSounds, climbSounds,
                 hurtSounds, kipUpSounds,
-                blockSounds, deathSounds, respawnSounds, healSounds);
+                blockSounds, deathSounds, respawnSounds, healSounds, voiceSounds);
         }
 
         public void PlaySoundCategory(string categoryName)
@@ -161,6 +164,7 @@ namespace MolimoByLulucaGameDev
                 case "climb": case "climbsounds": PlayRandomSoundFromList(climbSounds); break;
 
                 case "hurt": case "hurtsounds": PlayRandomSoundFromList(hurtSounds); break;
+                case "voice": case "voicesounds": PlayRandomSoundFromList(voiceSounds); break;
                 case "kipup": case "kipupsounds": HandleKipUpSound(); break;
                 case "block": case "blocksounds": PlayRandomSoundFromList(blockSounds); break;
                 case "death": case "deathsounds": PlayRandomSoundFromList(deathSounds); break;
@@ -169,7 +173,7 @@ namespace MolimoByLulucaGameDev
 
                 default:
                     Debug.LogWarning($"[PlayerSoundController] category '{categoryName}' not encontrada! " +
-                                     $"categories valid: step, stepgrass, jump, roll, climb, hurt, kipup, block, death, respawn, heal.");
+                                     $"categories valid: step, stepgrass, jump, roll, climb, hurt, voice, kipup, block, death, respawn, heal.");
                     break;
             }
         }

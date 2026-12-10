@@ -18,7 +18,7 @@ namespace MolimoByLulucaGameDev
     ///   3) REPULSÃO: empurrão leve no enemy (KnockbackReceiver) que separa os dois
     ///     lutadores no fim do Clash.
     ///
-    /// O feedback mundial (SOM + VFX + camera shake) é tocado pelo PlayerSwordClashController
+    /// O feedback mundial (SOM + VFX + camera shake) é tocado pelo WeaponHitBox do Player
     /// na espada do Player — este componente trata apenas da animação/interrupção do enemy,
     /// para os efeitos não tocarem em duplicado.
     /// </summary>
@@ -38,7 +38,7 @@ namespace MolimoByLulucaGameDev
 
         [Tooltip("Nome do STATE de Clash no Animator do enemy (ex.: Clash). Usado pelo " +
                  "watchdog que garante que o Clash toca DE IMEDIATO e desarma o trigger se não for consumido.")]
-        [SerializeField] private string clashStateName = "Clash";
+        [SerializeField] private string clashStateName = "Z_Clash";
 
         [Header("Regras do Clash")]
         [Tooltip("Só faz Clash se as DUAS janelas de ataque estiverem activas (golpes simultâneos).")]
@@ -88,13 +88,17 @@ namespace MolimoByLulucaGameDev
 
         private void BindRelays()
         {
-            Collider[] colliders = GetComponentsInChildren<Collider>();
+            Collider[] colliders = GetComponentsInChildren<Collider>(true);
             int bound = 0;
 
             for (int i = 0; i < colliders.Length; i++)
             {
                 Collider c = colliders[i];
                 if (c == null || !c.isTrigger) continue;
+
+                // O controlador vive no Animator/root do inimigo: registar apenas
+                // triggers que pertençam a uma EnemyWeaponHitbox, nunca hitboxes do corpo.
+                if (c.GetComponentInParent<EnemyWeaponHitbox>() == null) continue;
 
                 SwordClashRelay relay = c.GetComponent<SwordClashRelay>();
                 if (relay == null)
@@ -118,10 +122,17 @@ namespace MolimoByLulucaGameDev
             if (other == null) return;
             if (Time.time - _lastClashTime < clashCooldown) return;
 
-            WeaponHitBox playerHit = other.GetComponentInParent<WeaponHitBox>();
-            if (playerHit == null) return; // tocou noutra coisa qualquer (escudo, parede, corpo) — não é Clash de espadas.
+            // O relay pode estar em qualquer hitbox do mesmo inimigo. Validar a janela
+            // da hitbox que originou este contacto, não apenas a primeira encontrada.
+            EnemyWeaponHitbox contactingWeapon = selfWeapon != null
+                ? selfWeapon.GetComponentInParent<EnemyWeaponHitbox>()
+                : null;
+            if (contactingWeapon == null) contactingWeapon = weaponHitbox;
 
-            if (requireBothAttacking && !(weaponHitbox != null && weaponHitbox.IsActive && playerHit.IsHitWindowActive))
+            WeaponHitBox playerHit = other.GetComponentInParent<WeaponHitBox>();
+            if (playerHit == null || contactingWeapon == null) return;
+
+            if (requireBothAttacking && !(contactingWeapon.IsActive && playerHit.IsHitWindowActive))
             {
                 if (debugLogs)
                     Debug.Log($"[{nameof(EnemySwordClashController)}] Contacto espada↔espada mas não é simultâneo " +

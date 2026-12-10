@@ -149,15 +149,23 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private ParticleSystem swordVFX;
 
         [Header("Death — Loot & VFX de Almas")]
-        [Tooltip("Prefab do VFX de morte (almas a sair do corpo para o ar). É instanciado na posição " +
-                 "do corpo, SEM parent, e limpa-se sozinho (VFXAutoDestroy). Deixar vazio até o " +
-                 "prefab de VFX estar pronto.")]
+        [Tooltip("Prefab do VFX de morte (almas a sair do corpo para o ar). É instanciado NO MOMENTO em " +
+                 "que a morte é declarada (Trigger Died), na posição do corpo, SEM parent, e limpa-se " +
+                 "sozinho (VFXAutoDestroy). Deixar vazio até o prefab de VFX estar pronto.")]
         [SerializeField] private GameObject vfxDied;
         [Tooltip("Offset de spawn do VFX de morte, somado à posição do corpo.")]
         [SerializeField] private Vector3 vfxDiedOffset = new Vector3(0f, 1f, 0f);
         [Tooltip("LootDropper que larga o drop para o Molimo quando a morte termina. " +
                  "Se vazio, é auto-resolvido em children.")]
         [SerializeField] private LootDropper lootDropper;
+
+        [Header("Blood VFX (Hit)")]
+        [Tooltip("Prefab do VFX de sangue (com ParticleSystem) instanciado TODA VEZ que o Satanon leva " +
+                 "um hit — incluindo o golpe fatal. É instanciado na posição do corpo, SEM parent, e " +
+                 "limpa-se sozinho (VFXAutoDestroy). Deixar vazio enquanto o prefab não estiver pronto.")]
+        [SerializeField] private GameObject bloodHitVfx;
+        [Tooltip("Offset de spawn do sangue, somado à posição do corpo (ex.: peito).")]
+        [SerializeField] private Vector3 bloodHitOffset = new Vector3(0f, 1f, 0f);
 
         [Header("Hurt & Death (Animator)")]
         [Tooltip("Nome EXATO do STATE de Hurt no Animator. Enquanto estiver a tocar, o Satanon fica parado (stagger).")]
@@ -390,6 +398,8 @@ namespace MolimoByLulucaGameDev
             // Impacto da arma do Player no corpo do Satanon (toca em TODOS os hits,
             // incluindo o golpe fatal). A voz de dor (hurtSounds) toca por cima, em seguida.
             PlayRandomSound(impactSounds);
+
+            PlayBloodHitVFX();
 
             if (enableDebugLogs)
                 Debug.Log($"[{nameof(SatanoController)}] Levou {amount:F1} de dano. HP: {currentHealth:F0}/{maxHealth:F0}.", this);
@@ -952,8 +962,12 @@ namespace MolimoByLulucaGameDev
             ApplyStopMovement();
             SetPhysicsLock(false);
 
+            // O dissolve nasce NO MOMENTO em que a morte é declarada — antes demorava porque
+            // só nascia em BeginDeathCleanup (depois da animação de morte terminar).
+            PlayDeathVFX();
+
             if (enableDebugLogs)
-                Debug.Log("[SatanoController] Death — IA desligada; corpo assenta no fim da animação.", this);
+                Debug.Log("[SatanoController] Death — IA desligada; dissolve lançado; corpo assenta no fim da animação.", this);
         }
 
         // Espera a animação de Death terminar (normalizedTime >= 1 ou saída do state)
@@ -1004,7 +1018,6 @@ namespace MolimoByLulucaGameDev
         private void BeginDeathCleanup()
         {
             DropLoot();
-            PlayDeathVFX();
 
             if (enableDebugLogs)
                 Debug.Log($"[{nameof(SatanoController)}] Cleanup de morte concluído — carcaça em cena " +
@@ -1042,6 +1055,50 @@ namespace MolimoByLulucaGameDev
             VFXAutoDestroy autoDestroy = vfxInstance.GetComponent<VFXAutoDestroy>();
             if (autoDestroy == null)
                 autoDestroy = vfxInstance.AddComponent<VFXAutoDestroy>();
+
+            autoDestroy.Play();
+        }
+
+        // Sangue em TODOS os hits (inclui o golpe fatal): instanciado SEM parent — sobrevive
+        // à destruição do inimigo — e limpa-se sozinho quando a animação de partículas termina.
+        private void PlayBloodHitVFX()
+        {
+            if (bloodHitVfx == null) return;
+
+            Vector3 spawnPosition = transform.position + bloodHitOffset;
+            Quaternion spawnRotation = bloodHitVfx.transform.rotation;
+
+            GameObject vfxInstance = Instantiate(bloodHitVfx, spawnPosition, spawnRotation);
+
+            VFXAutoDestroy autoDestroy = vfxInstance.GetComponent<VFXAutoDestroy>();
+            if (autoDestroy == null)
+            {
+                // Prefabs com gestão própria (ex.: sangue pixel com mancha no chão) tratam
+                // do próprio ciclo de vida via IVfxPlayback.
+                IVfxPlayback playback = vfxInstance.GetComponent<IVfxPlayback>();
+                if (playback != null)
+                {
+                    playback.Play();
+                    return;
+                }
+
+                autoDestroy = vfxInstance.AddComponent<VFXAutoDestroy>();
+            }
+
+            // O prefab de sangue chega tipicamente em loop do editor: cada hit teria de deixar
+            // um emissor eterno a replicar partículas na cena. O clone é sempre one-shot.
+            ParticleSystem[] bloodSystems = vfxInstance.GetComponentsInChildren<ParticleSystem>(true);
+            for (int i = 0; i < bloodSystems.Length; i++)
+            {
+                ParticleSystem.MainModule main = bloodSystems[i].main;
+                main.loop = false;
+            }
+
+            // Se o Awake do VFXAutoDestroy correu com o loop ainda ligado (prefab já trazia o
+            // componente), o lifetime caiu no fallback — reagenda a destruição com o valor real.
+            float looplessLifetime = VFXAutoDestroy.EstimateLifetime(vfxInstance, autoDestroy.LifetimeSeconds);
+            if (looplessLifetime < autoDestroy.LifetimeSeconds)
+                Destroy(vfxInstance, looplessLifetime + 0.5f);
 
             autoDestroy.Play();
         }
@@ -1326,6 +1383,18 @@ namespace MolimoByLulucaGameDev
 
         private void UpdatePlayerReference()
         {
+            if (playerTarget != null && !playerTarget.gameObject.activeInHierarchy)
+            {
+                playerTarget = null;
+                player = null;
+                playerBrain = null;
+            }
+            else if (player != null && !player.gameObject.activeInHierarchy)
+            {
+                player = null;
+                playerBrain = null;
+            }
+
             if (playerTarget != null)
             {
                 SetPlayer(playerTarget);
@@ -1351,7 +1420,7 @@ namespace MolimoByLulucaGameDev
 
         private bool HasPlayer()
         {
-            if (player == null) return false;
+            if (player == null || !player.gameObject.activeInHierarchy) return false;
             if (playerBrain != null && !playerBrain.IsAlive) return false;
             return true;
         }

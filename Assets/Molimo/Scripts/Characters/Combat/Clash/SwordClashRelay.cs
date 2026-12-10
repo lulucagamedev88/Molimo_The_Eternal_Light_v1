@@ -3,7 +3,7 @@ using UnityEngine;
 namespace MolimoByLulucaGameDev
 {
     /// <summary>
-    /// Contrato dos componentes Clash por espada (PlayerSwordClashController e
+    /// Contrato dos componentes Clash por espada (WeaponHitBox do Player e
     /// EnemySwordClashController). Cada um trata apenas do SEU lado do Clash.
     /// </summary>
     public interface ISwordClashContactHandler
