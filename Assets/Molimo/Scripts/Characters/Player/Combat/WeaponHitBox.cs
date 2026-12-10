@@ -1,4 +1,6 @@
+using System.Collections;
 using System.Collections.Generic;
+using Unity.Cinemachine;
 using UnityEngine;
 
 namespace MolimoByLulucaGameDev
@@ -30,7 +32,7 @@ namespace MolimoByLulucaGameDev
     }
 
     [RequireComponent(typeof(Collider))]
-    public class WeaponHitBox : MonoBehaviour
+    public class WeaponHitBox : MonoBehaviour, ISwordClashContactHandler
     {
 
         [Header("settings of the attack")]
@@ -75,12 +77,34 @@ namespace MolimoByLulucaGameDev
         [Tooltip("if enabled, the sound of swing toca when the open the hitbox. DESLIGUE if use Animation Event 'WeaponSwing' in the Player.")]
         [SerializeField] private bool autoPlaySwingOnHitOpen = true;
 
+        [Header("Sword Trail / Impact VFX")]
+        [SerializeField] private ParticleSystem swordTrail;
+        [SerializeField] private ParticleSystem weaponImpact;
+        [SerializeField] private VFXOrientation defaultTrailOrientation = VFXOrientation.Horizontal;
+
+        [Header("Sword Clash")]
+        [SerializeField] private string clashTriggerName = "Clash";
+        [SerializeField] private string clashStateName = "K_Clash_01";
+        [SerializeField, Min(0f)] private float clashCooldown = 0.5f;
+        [SerializeField] private ParticleSystem[] clashVFX;
+        [SerializeField] private bool moveVFXToImpactPoint = true;
+        [SerializeField] private CinemachineImpulseSource impulseSource;
+        [SerializeField] private PlayerMovement playerMovement;
+
         [Header("Debug")]
         [SerializeField] private bool debugLogs = false;
+
+        public enum VFXOrientation { Horizontal, Vertical }
 
         private Collider _col;
         private SFXPool _sfxPool;
         private PlayerHaptics _haptics;
+        private ParticleSystemRenderer _swordTrailRenderer;
+        private Quaternion _swordTrailBaseRotation;
+        private Vector3 _swordTrailBaseFlip;
+        private float _lastClashTime = -Mathf.Infinity;
+        private int _clashTriggerHash;
+        private int _clashStateHash;
 
         private bool _isHitWindowActive;
         private float _hitWindowOpenTime;
@@ -107,27 +131,15 @@ namespace MolimoByLulucaGameDev
             EnsureVFXContainer();
             BuildVFXLookup();
             BuildSwordImpactLookup();
+            InitializeSwordTrail();
+            BindClashRelays();
 
-            // Liga o Clash automaticamente apenas quando o Animator deste personagem
-            // declara o Trigger "Clash". O controlador regista os triggers da espada.
-            Animator ownerAnimator = GetComponentInParent<Animator>();
-            if (ownerAnimator != null && HasClashTrigger(ownerAnimator) &&
-                GetComponent<PlayerSwordClashController>() == null)
-            {
-                gameObject.AddComponent<PlayerSwordClashController>();
-            }
+            _clashTriggerHash = Animator.StringToHash(clashTriggerName);
+            _clashStateHash = Animator.StringToHash(clashStateName);
+            if (impulseSource == null) impulseSource = GetComponentInChildren<CinemachineImpulseSource>(true);
+            if (playerMovement == null) playerMovement = GetComponentInParent<PlayerMovement>();
         }
 
-        private static bool HasClashTrigger(Animator targetAnimator)
-        {
-            AnimatorControllerParameter[] parameters = targetAnimator.parameters;
-            for (int i = 0; i < parameters.Length; i++)
-                if (parameters[i].name == "Clash" &&
-                    parameters[i].type == AnimatorControllerParameterType.Trigger)
-                    return true;
-
-            return false;
-        }
 
         private void Start()
         {
@@ -149,6 +161,9 @@ namespace MolimoByLulucaGameDev
         {
 
             if (_isHitWindowActive) DisableHit();
+            DisableSwordTrail();
+            StopWeaponImpact();
+            StopClashVFX();
         }
 
         private void EnsureSFXContainer()
