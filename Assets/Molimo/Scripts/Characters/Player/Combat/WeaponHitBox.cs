@@ -8,20 +8,6 @@ namespace MolimoByLulucaGameDev
 
     [System.Serializable]
 
-    public class WeaponVFXData
-    {
-        [Tooltip("Nome of the effect used in the Animation Event (ex: Swoosh1, Slash2, HeavyTrail, Block)")]
-        public string vfxName;
-
-        [Tooltip("ParticleSystem anexado to the sword (cortes and rastros of blade)")]
-        public ParticleSystem particleSystem;
-
-        [Tooltip("Prefab of effect instanciado in the position of the sword (optional)")]
-        public GameObject vfxPrefab;
-    }
-
-    [System.Serializable]
-
     public class SwordImpactSoundData
     {
         [Tooltip("Identificador used in the Animation Event SwordImpact(string) (ex: Flesh, Metal, Stone, Wood)")]
@@ -47,49 +33,46 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private LayerMask breakableLayerMask;
         [SerializeField] private LayerMask enemyLayerMask;
 
-        [Header("VFX — list of effects")]
-        [Tooltip("effects chamados by nome in the Animation Events (SlashVFX / BlockVFX).")]
-        [SerializeField] private List<WeaponVFXData> vfxList = new List<WeaponVFXData>();
-
-        [Header("VFX — impact")]
-        [Tooltip("effect instanciado when the acertar targets (must conter the ParticleSystem).")]
-        [SerializeField] private GameObject defaultImpactPrefab;
-
-        [Tooltip("Layers that can disparar the VFX of impact. empty = never shows impact.")]
-        [SerializeField] private LayerMask impactLayerMask;
-
-        [Tooltip("point fixo of the impact (optional). if empty, uses the point more next of the target.")]
-        [SerializeField] private Transform impactPointTransform;
-
-        [Tooltip("parent of the VFX instanciados. empty = search 'VFX Container' in the scene, otherwise root of the scene.")]
-        [SerializeField] private Transform vfxContainer;
-
-        [Header("audio of the sword (SoundData)")]
-        [SerializeField] private SoundData[] swingSounds;
-        [SerializeField] private SoundData[] clashSounds;
-
-        [Tooltip("sounds of impact of the sword callable by nome via Animation Event SwordImpact(string).")]
-        [SerializeField] private List<SwordImpactSoundData> swordImpactSounds = new List<SwordImpactSoundData>();
-
-        [Tooltip("Container of the sounds (Player_SFX). if empty, is localizado/created in the root shared with the PlayerSoundController.")]
-        [SerializeField] private Transform sfxContainer;
-
-        [Tooltip("if enabled, the sound of swing toca when the open the hitbox. DESLIGUE if use Animation Event 'WeaponSwing' in the Player.")]
-        [SerializeField] private bool autoPlaySwingOnHitOpen = true;
-
-        [Header("Sword Trail / Impact VFX")]
+        [Header("VFX — Trail da Espada")]
+        [Tooltip("Rastro da lâmina, controlado pelos Animation Events (PlaySwordTrailHorizontal/Vertical/Reverse).")]
         [SerializeField] private ParticleSystem swordTrail;
-        [SerializeField] private ParticleSystem weaponImpact;
+
         [SerializeField] private VFXOrientation defaultTrailOrientation = VFXOrientation.Horizontal;
 
-        [Header("Sword Clash")]
+        [Header("VFX — Impacto")]
+        [Tooltip("Prefab de impacto (faíscas) instanciado ao acertar um alvo, um objeto quebrável ou no clash.")]
+        [SerializeField] private GameObject impactPrefab;
+
+        [Tooltip("Layers que disparam o VFX de impacto ao acertar. Vazio = nunca mostra impacto.")]
+        [SerializeField] private LayerMask impactLayerMask;
+
+        [Tooltip("Ponto fixo de impacto (opcional). Se vazio, usa o ponto mais próximo do alvo.")]
+        [SerializeField] private Transform impactPointTransform;
+
+        [Tooltip("Pai dos VFX instanciados. Vazio = procura 'VFX Container' na cena.")]
+        [SerializeField] private Transform vfxContainer;
+
+        [Header("SFX — Espada")]
+        [Tooltip("Som de swing da espada.")]
+        [SerializeField] private SoundData[] swingSounds;
+
+        [Tooltip("Sons de impacto da lâmina, chamados por nome via Animation Event SwordImpact(string) (ex: Flesh, Metal, Stone, Wood).")]
+        [SerializeField] private List<SwordImpactSoundData> swordImpactSounds = new List<SwordImpactSoundData>();
+
+        [Tooltip("Som do clash de espadas, tocado no ponto de contato.")]
+        [SerializeField] private SoundData[] clashSounds;
+
+        [Tooltip("Container dos sons (Player_SFX). Se vazio, é localizado/criado na raiz compartilhada com o PlayerSoundController.")]
+        [SerializeField] private Transform sfxContainer;
+
+        [Tooltip("Se ativo, o som de swing toca ao abrir a hitbox. Desligue se usar o Animation Event 'PlaySwingSound'.")]
+        [SerializeField] private bool autoPlaySwingOnHitOpen = true;
+
+        [Header("Clash")]
         [SerializeField] private string clashTriggerName = "Clash";
         [SerializeField] private string clashStateName = "K_Clash_01";
         [SerializeField] private bool requireBothAttacking = true;
         [SerializeField, Min(0f)] private float clashCooldown = 0.5f;
-        [SerializeField] private SoundData[] swordClashSounds;
-        [SerializeField] private ParticleSystem[] clashVFX;
-        [SerializeField] private bool moveVFXToImpactPoint = true;
         [SerializeField] private CinemachineImpulseSource impulseSource;
         [SerializeField] private PlayerMovement playerMovement;
 
@@ -114,7 +97,6 @@ namespace MolimoByLulucaGameDev
         private float _currentKnockbackDistance;
 
         private readonly HashSet<Object> _hitTargetsThisAttack = new HashSet<Object>();
-        private readonly Dictionary<string, WeaponVFXData> _vfxLookup = new Dictionary<string, WeaponVFXData>();
         private readonly Dictionary<string, SoundData[]> _swordImpactLookup = new Dictionary<string, SoundData[]>();
 
         private void Awake()
@@ -131,7 +113,6 @@ namespace MolimoByLulucaGameDev
 
             EnsureSFXContainer();
             EnsureVFXContainer();
-            BuildVFXLookup();
             BuildSwordImpactLookup();
             InitializeSwordTrail();
             BindClashRelays();
@@ -164,8 +145,6 @@ namespace MolimoByLulucaGameDev
 
             if (_isHitWindowActive) DisableHit();
             DisableSwordTrail();
-            StopWeaponImpact();
-            StopClashVFX();
         }
 
         private void EnsureSFXContainer()
@@ -236,21 +215,6 @@ namespace MolimoByLulucaGameDev
             return key.ToLowerInvariant().Replace(" ", "").Replace("_", "").Trim();
         }
 
-        private void BuildVFXLookup()
-        {
-            _vfxLookup.Clear();
-            if (vfxList == null) return;
-
-            for (int i = 0; i < vfxList.Count; i++)
-            {
-                WeaponVFXData data = vfxList[i];
-                if (data == null || string.IsNullOrEmpty(data.vfxName)) continue;
-
-                string key = NormalizeKey(data.vfxName);
-                if (!_vfxLookup.ContainsKey(key)) _vfxLookup.Add(key, data);
-            }
-        }
-
         private void BuildSwordImpactLookup()
         {
             _swordImpactLookup.Clear();
@@ -264,13 +228,6 @@ namespace MolimoByLulucaGameDev
                 string key = NormalizeKey(data.impactName);
                 if (!_swordImpactLookup.ContainsKey(key)) _swordImpactLookup.Add(key, data.sounds);
             }
-        }
-
-        private WeaponVFXData FindVFXData(string searchName)
-        {
-            if (string.IsNullOrEmpty(searchName)) return null;
-            _vfxLookup.TryGetValue(NormalizeKey(searchName), out WeaponVFXData data);
-            return data;
         }
 
         #region Hitbox Events
@@ -313,93 +270,40 @@ namespace MolimoByLulucaGameDev
 
         public void SlashVFX(string vfxName)
         {
-            if (string.IsNullOrEmpty(vfxName))
-            {
-                if (debugLogs) Debug.LogWarning("[WeaponHitBox] the campo String of the evento VFX is empty!", this);
-                return;
-            }
+            if (string.IsNullOrEmpty(vfxName)) return;
 
-            WeaponVFXData data = FindVFXData(vfxName);
-            if (data == null)
-            {
-                if (debugLogs) Debug.LogWarning($"[WeaponHitBox] none VFX with the nome '{vfxName}' in the list!", this);
-                return;
-            }
+            if (debugLogs) Debug.Log($"[WeaponHitBox] SlashVFX '{vfxName}' → trail da espada.", this);
 
-            if (data.particleSystem != null)
-            {
-                data.particleSystem.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-                data.particleSystem.Play(true);
-                if (debugLogs) Debug.Log($"[WeaponHitBox] ParticleSystem '{vfxName}' ATIVADO.", this);
-            }
-
-            if (data.vfxPrefab != null)
-            {
-                SpawnVFX(data.vfxPrefab, transform.position, transform.rotation);
-                if (debugLogs) Debug.Log($"[WeaponHitBox] Prefab '{vfxName}' instanciado.", this);
-            }
+            EnableSwordTrail();
         }
-
-        public void StopVFX(string vfxName)
-        {
-            WeaponVFXData data = FindVFXData(vfxName);
-            if (data == null || data.particleSystem == null) return;
-
-            data.particleSystem.Stop(true, ParticleSystemStopBehavior.StopEmitting);
-            if (debugLogs) Debug.Log($"[WeaponHitBox] ParticleSystem '{vfxName}' stopped.", this);
-        }
-
-        public void PlaySwoosh()
-        {
-            WeaponVFXData target = GetSwooshData();
-            if (target != null) SlashVFX(target.vfxName);
-        }
-
-        public void StopSwoosh()
-        {
-            WeaponVFXData target = GetSwooshData();
-            if (target != null) StopVFX(target.vfxName);
-        }
-
-        private WeaponVFXData GetSwooshData()
-        {
-            if (vfxList == null || vfxList.Count == 0) return null;
-
-            WeaponVFXData target = FindVFXData("Swoosh") ?? vfxList[0];
-            return (target != null && !string.IsNullOrEmpty(target.vfxName)) ? target : null;
-        }
-
-        public void BlockVFX(string vfxName) => SlashVFX(vfxName);
-
-        public void StopBlockVFX(string vfxName) => StopVFX(vfxName);
         #endregion
 
         #region Impact VFX
 
-        public void PlayImpact(Vector3 impactPoint, Quaternion rotation)
-        {
-            if (defaultImpactPrefab == null) return;
-
-            SpawnVFX(defaultImpactPrefab, impactPoint, rotation);
-            if (debugLogs) Debug.Log($"[WeaponHitBox] impact instanciado in {impactPoint}.", this);
-        }
-
         public void PlayImpact(Vector3 impactPoint, Quaternion rotation, int targetLayer)
         {
-            if (defaultImpactPrefab == null) return;
+            if (impactPrefab == null) return;
 
             if (!IsOnLayer(impactLayerMask, targetLayer))
             {
-                if (debugLogs) Debug.Log($"[WeaponHitBox] impact ignored: layer {targetLayer} not is in impactLayerMask.", this);
+                if (debugLogs) Debug.Log($"[WeaponHitBox] impacto ignorado: layer {targetLayer} não está no impactLayerMask.", this);
                 return;
             }
 
-            PlayImpact(impactPoint, rotation);
+            SpawnImpact(impactPoint, rotation);
         }
 
-        private GameObject SpawnVFX(GameObject prefab, Vector3 position, Quaternion rotation)
+        public void PlayImpact()
         {
-            GameObject spawned = Instantiate(prefab, position, rotation);
+            if (impactPrefab == null) return;
+
+            Vector3 position = impactPointTransform != null ? impactPointTransform.position : transform.position;
+            SpawnImpact(position, transform.rotation);
+        }
+
+        private void SpawnImpact(Vector3 position, Quaternion rotation)
+        {
+            GameObject spawned = Instantiate(impactPrefab, position, rotation);
 
             if (vfxContainer != null)
                 spawned.transform.SetParent(vfxContainer, true);
@@ -407,16 +311,12 @@ namespace MolimoByLulucaGameDev
             ParticleSystem ps = spawned.GetComponentInChildren<ParticleSystem>();
             float destroyDelay = (ps != null) ? ps.main.duration + ps.main.startLifetime.constantMax : 2f;
             Destroy(spawned, destroyDelay);
-
-            return spawned;
         }
         #endregion
 
         #region Sound API
 
         public void PlaySwingSound() => PlayRandomSound(swingSounds, transform.position);
-
-        public void PlayClashSound() => PlayRandomSound(clashSounds, transform.position);
 
         public void SwordImpact(string impactName)
         {
@@ -483,17 +383,6 @@ namespace MolimoByLulucaGameDev
             if (swordTrail != null) swordTrail.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
 
-        public void PlayWeaponImpact()
-        {
-            if (weaponImpact == null) return;
-            weaponImpact.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            weaponImpact.Play(true);
-        }
-
-        public void StopWeaponImpact()
-        {
-            if (weaponImpact != null) weaponImpact.Stop(true, ParticleSystemStopBehavior.StopEmitting);
-        }
         #endregion
 
         #region Sword Clash
@@ -519,7 +408,7 @@ namespace MolimoByLulucaGameDev
             _lastClashTime = Time.time;
             Vector3 point = ComputeClashPoint(selfWeapon, other);
             PlayClashSoundAt(point);
-            PlayClashVFX(point);
+            SpawnImpact(point, Quaternion.identity);
             if (impulseSource != null) impulseSource.GenerateImpulseAt(point, Vector3.one);
             if (playerMovement != null) playerMovement.ApplyClashPushback(enemyHit.transform.root.position);
             Animator ownerAnimator = GetComponentInParent<Animator>();
@@ -541,31 +430,11 @@ namespace MolimoByLulucaGameDev
 
         private void PlayClashSoundAt(Vector3 point)
         {
-            if (swordClashSounds == null || swordClashSounds.Length == 0) return;
-            SoundData sound = swordClashSounds[Random.Range(0, swordClashSounds.Length)];
+            if (clashSounds == null || clashSounds.Length == 0) return;
+            SoundData sound = clashSounds[Random.Range(0, clashSounds.Length)];
             if (sound == null || sound.GetClip() == null) return;
             EnsureSFXPool();
             _sfxPool?.Play(sound, point);
-        }
-
-        public void PlayClashVFX(Vector3 point)
-        {
-            if (clashVFX == null) return;
-            for (int i = 0; i < clashVFX.Length; i++)
-            {
-                ParticleSystem ps = clashVFX[i];
-                if (ps == null) continue;
-                if (moveVFXToImpactPoint) ps.transform.position = point;
-                ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-                ps.Play(true);
-            }
-        }
-
-        public void StopClashVFX()
-        {
-            if (clashVFX == null) return;
-            for (int i = 0; i < clashVFX.Length; i++)
-                if (clashVFX[i] != null) clashVFX[i].Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         }
 
         private IEnumerator ClashWatchdog(Animator ownerAnimator)
