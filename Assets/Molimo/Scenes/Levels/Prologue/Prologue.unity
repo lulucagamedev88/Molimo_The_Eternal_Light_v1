@@ -89373,22 +89373,20 @@ MonoBehaviour:
     - {fileID: 11400000, guid: e17811165738ad84188ea12e99cab94d, type: 2}
   sfxContainer: {fileID: 1263371291}
   autoPlaySwingOnHitOpen: 0
-  debugLogs: 0
---- !u!114 &1623992714
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1623992708}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 87f20ec40f716c84e9d28b74c80047fc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.WeaponVFX
   swordTrail: {fileID: 2020306664}
-  impact: {fileID: 711511408}
-  defaultOrientation: 0
+  weaponImpact: {fileID: 711511408}
+  defaultTrailOrientation: 0
+  clashTriggerName: Clash
+  clashStateName: K_Clash_01
+  requireBothAttacking: 1
+  clashCooldown: 0.5
+  swordClashSounds:
+  - {fileID: 11400000, guid: c0f419d7bb07cd7468ecca49ebb04a56, type: 2}
+  clashVFX: []
+  moveVFXToImpactPoint: 1
+  impulseSource: {fileID: 1623992718}
+  playerMovement: {fileID: 0}
+  debugLogs: 0
 --- !u!23 &1623992715 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
@@ -89468,32 +89466,6 @@ MonoBehaviour:
     DissipationDistance: 100
     PropagationSpeed: 343
   DefaultVelocity: {x: 0.08, y: -0.8, z: 0}
---- !u!114 &1623992719
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1623992708}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9f5f6e539569e8b4284389079fea83fa, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.PlayerSwordClashController
-  weaponHitBox: {fileID: 1623992712}
-  animator: {fileID: 976523152}
-  clashTriggerName: Clash
-  clashStateName: K_Clash_01
-  requireBothAttacking: 1
-  clashCooldown: 0.5
-  clashSounds:
-  - {fileID: 11400000, guid: c0f419d7bb07cd7468ecca49ebb04a56, type: 2}
-  sfxContainer: {fileID: 580429935}
-  clashVFX: []
-  moveVFXToImpactPoint: 1
-  impulseSource: {fileID: 1623992718}
-  playerMovement: {fileID: 0}
-  debugLogs: 0
 --- !u!1 &1624633886
 GameObject:
   m_ObjectHideFlags: 0
