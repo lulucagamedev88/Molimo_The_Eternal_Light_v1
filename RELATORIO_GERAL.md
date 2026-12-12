@@ -54,12 +54,13 @@ Assets, prefabs, animações e scripts (`KankroptAI/KankroptController.cs`) apag
 - **204 refs re-wired**: guid `c638d15f...` → `7e6c46c5...` (M_Floor_01.mat) em Level_01 + Prologue (cadeia de renome validada no git).
 - **P1 corrigido**: `ZakarTelegraphDirector.indicatorPrefab` na Level_01 → `Indicator.prefab` (root `1738992347367744274`, guid `f068796c...`).
 - **Limpezas**: apagados `Assets/_Recovery/` (2 cenas de crash-recovery, ~150k linhas), `ZakarClone___.prefab` (+meta) e `.megaignore`.
+- **Instância obsoleta de `Tree_BG_01.prefab` removida das cenas** (Level_01 + Prologue): o prefab-fonte era o FBX reaproveitado como `Kankropt.fbx` e apagado no cleanup — era 1 "Missing Prefab" por cena. Decisão: remover as instâncias (não ressuscitar o modelo). Remoção validada (0 refs penduradas, 0 filhos dangling).
 - **Decisão consciente**: NÃO re-wire das sprites Clouds → `Tex_Floor_01` (foi substituição de conteúdo, não renome; restaurar do git se as nuvens voltarem).
 
 ### ⚠️ Fica pendente (decisão do utilizador)
 - **Política ThirdParty**: versionar ou não os packs usados (LLC_VFX_Rain, NamuFX, SimplifiedDynamicBone) — até lá, **o repo não é auto-suficiente num clone fresco**.
 - **`SilhouetteFeature`/`SilhouetteRendererFeature`**: copiar os .cs (+ metas com os guids atuais!) para `Assets/Molimo/Scripts/Core/Camera/Silhoutte/` e commitar.
-- **`Tree_BG_01.prefab`** (42 refs) e **sprites Clouds** (~44 refs): restaurar do histórico (`git checkout <commit>^ -- <path>`) ou limpar as refs.
+- **Sprites Clouds** (~44 refs, `m_Sprite`): restaurar do histórico (`git checkout f58b084^ -- <path>`) ou limpar as refs — decisão do utilizador (as texturas foram substituídas pela nova BG em `f58b084`).
 - **PR #109**: fechar (redundante).
 
 ---
@@ -145,7 +146,7 @@ ZakarBossController `1444086808` (ghostTrail `1444086811`, telegraphs `144408690
 
 ### Imediatos (da auditoria extrema)
 1. **Versionar scripts em falta**: `SilhouetteFeature`/`SilhouetteRendererFeature` (do Utilizador, na máquina dele) e decidir política para `SimplifiedDynamicBone` + packs ThirdParty — até lá o repo não é auto-suficiente.
-2. **`Tree_BG_01.prefab` (42 refs) e sprites Clouds (~44 refs)**: restaurar do histórico ou limpar refs.
+2. **Sprites Clouds (~44 refs)**: restaurar do histórico ou limpar refs.
 3. **Fechar o PR #109** (redundante — o EditorBuildSettings correto já está no PR #106).
 
 ### Mãos do utilizador (manuais, avisados no GUIA)
