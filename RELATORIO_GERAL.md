@@ -130,6 +130,8 @@ ZakarBossController `1444086808` (ghostTrail `1444086811`, telegraphs `144408690
 - O único gap era wiring na cena: `PlayerSoundController` na Core (GO `976523132`) tinha `voiceSounds: []` e `respawnSounds: []` — os eventos tocavam em silêncio. Corrigido: `voiceSounds` = 5× `old/sd_voice_combate_player_01..05.asset`; `respawnSounds` = `old/sd_respawn_player_01.asset` (todos com clip atribuído, verificado).
 - Restante já ligado de antes: step/stepGrass/jump/roll/block/climb/hurt/death/heal; `WeaponHitBox.swingSounds`/`swordImpactSounds` ligados (swing via evento `PlaySwingSound` nos clips; `clashSounds: []` é escolha atual do utilizador — o clash passa pelo SwordImpact).
 
+- Migração para os sons novos (decisão do utilizador): só o que tem equivalente — `Combat_Attack3.anim` re-wired para `SD_SFX_Weapon/sd_sword_swosh_01/02` (nota: o clip não está em uso por nenhum controller atualmente). `old/` MANTIDA: `sd_voice_combate_player_01..05` (voiceSounds Core + Combat_Attack3), `sd_respawn_player_01`, `sd_charge_energy_01` (readyToHealSounds), `sd_climb_player_01` (climbSounds) e `sd_heal_01` (healSounds) ainda não têm substitutos — apagar a pasta parte estas refs.
+
 ---
 
 ## 6. CONVENÇÕES TÉCNICAS CRÍTICAS (lições já pagas)
