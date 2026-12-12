@@ -47050,10 +47050,16 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 487a38360e609ab4e9f6df0b3d2bb72c, type: 2}
   deathSounds:
   - {fileID: 11400000, guid: 34e7bf6dc5b91a646b7db07eaac66801, type: 2}
-  respawnSounds: []
+  respawnSounds:
+  - {fileID: 11400000, guid: 44bc1b122ee947b4f80ce1a89f10946d, type: 2}
   healSounds:
   - {fileID: 11400000, guid: b2987c66d32accf4eb2548774aa7e0f6, type: 2}
-  voiceSounds: []
+  voiceSounds:
+  - {fileID: 11400000, guid: e33b7f07e66db1841803101d8c38cca7, type: 2}
+  - {fileID: 11400000, guid: 67d6b1e2399aae54c9e1311a8675418b, type: 2}
+  - {fileID: 11400000, guid: e02a6227b13dba14098137b106a75878, type: 2}
+  - {fileID: 11400000, guid: b3fb13975d5cfc6439fe6578e1102677, type: 2}
+  - {fileID: 11400000, guid: 9b2f354b68fa04941a9b3d81be42b506, type: 2}
   use3DOneShotObjects: 1
   preloadClipsOnStart: 1
   logPlayedCategories: 0
