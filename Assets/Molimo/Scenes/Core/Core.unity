@@ -10787,12 +10787,6 @@ PrefabInstance:
       addedObject: {fileID: 1623992712}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1623992714}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1623992719}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 1623992718}
   m_SourcePrefab: {fileID: 100100000, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
 --- !u!1 &503481230
@@ -47014,7 +47008,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.PlayerAnimationRelayer
   weaponHitBox: {fileID: 1623992712}
-  weaponVFX: {fileID: 1623992714}
   onWakeAnimationComplete:
     m_PersistentCalls:
       m_Calls: []
@@ -58644,6 +58637,8 @@ MonoBehaviour:
   enemyLayerMask:
     serializedVersion: 2
     m_Bits: 32768
+  swordTrail: {fileID: 2020306664}
+  defaultTrailOrientation: 0
   impactPrefab: {fileID: 5467861940508034375, guid: f3157a23bb97998479a61aa088e18a8d, type: 3}
   impactLayerMask:
     serializedVersion: 2
@@ -58652,17 +58647,15 @@ MonoBehaviour:
   vfxContainer: {fileID: 1833485871}
   swingSounds:
   - {fileID: 11400000, guid: 3813986af5be3d64aa41bf9161b49ecf, type: 2}
-  clashSounds:
-  - {fileID: 11400000, guid: c0f419d7bb07cd7468ecca49ebb04a56, type: 2}
+  - {fileID: 11400000, guid: e17811165738ad84188ea12e99cab94d, type: 2}
   swordImpactSounds:
   - impactName: Sword_Impact
     sounds:
     - {fileID: 11400000, guid: 624b2b3425ae1224f821417864081942, type: 2}
     - {fileID: 11400000, guid: e17811165738ad84188ea12e99cab94d, type: 2}
+  clashSounds: []
   sfxContainer: {fileID: 1263371291}
   autoPlaySwingOnHitOpen: 0
-  swordTrail: {fileID: 2020306664}
-  defaultTrailOrientation: 0
   clashTriggerName: Clash
   clashStateName: K_Clash_01
   requireBothAttacking: 1
