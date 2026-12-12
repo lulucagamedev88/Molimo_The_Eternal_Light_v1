@@ -1,5 +1,5 @@
 # RELATÓRIO GERAL — Molimo: A Luz Eterna
-**Documento de continuidade** — lê este ficheiro ANTES de qualquer alteração. Última atualização: auditoria completa de 2026-12-12, após commit do utilizador `1718c72` (`molimo_upate_102712122026`).
+**Documento de continuidade** — lê este ficheiro ANTES de qualquer alteração. Última atualização: **auditoria extrema de 2026-12-12 + correções aplicadas**, após commit do utilizador `1718c72` (`molimo_upate_102712122026`).
 
 ---
 
@@ -35,7 +35,36 @@ Assets, prefabs, animações e scripts (`KankroptAI/KankroptController.cs`) apag
 
 ---
 
-## 3. AUDITORIA 2026-12-12 (estado `1718c72`)
+## 3. AUDITORIA EXTREMA 2026-12-12 (estado `1718c72`) + CORREÇÕES APLICADAS
+
+### ✅ Verificações que passaram limpas
+- **`.meta` (1.470 ficheiros)**: 0 guids duplicados, 0 guids inválidos, 0 metas órfãs, 0 ficheiros sem meta, todas as pastas com folder-meta.
+- **18.285 referências guid+fileID** validadas em cenas/prefabs/anims/mats.
+- Scripts: braces/parens equilibrados; namespace 106/106; sem `Camera.main` em `Update`.
+- `manifest.json` ↔ `packages-lock.json` consistentes; PC/Mobile RPAssets existem e ligados; layers ok (`m_Bits: 8` = layer "Player", alvo correto das hitboxes); EditorBuildSettings com as 4 cenas.
+- Falsos positivos descartados: guids built-in, scripts URP/ugui/TMP/Cinemachine nos Volume Profiles e Renderer Assets (`a79441f3`=UniversalAdditionalCameraData, `dc42784c`=GraphicRaycaster, `0cd44c`=CanvasScaler), fileIDs de FBX binários e de prefabs aninhados.
+
+### 🔴 Problemas reais encontrados
+1. **Material renomeado fora da Unity** (`f58b084`): `M_Shadow Variant.mat` (guid `c638d15f...`) → `BG/M_Floor_01.mat` (guid `7e6c46c5...`) e `M_Tree_BG.mat` → `BG/M_Butte_01.mat` — cenas com refs ao guid antigo.
+2. **Assets movidos para `Assets/ThirdParty/` (ignorado) ou apagados, com refs vivas**: LLC_VFX_Rain (~150 refs), `Tree_BG_01.prefab` (42 refs), sprites Clouds (~44 refs), `SlashMesh_00.fbx`/NamuFX (11 refs), meshes de ambiente (~100 refs), textura nunca versionada (`98c3d568` em 3 materiais VFX).
+3. **Script `SimplifiedDynamicBone` (AtivusStudio) nunca versionado** — 15 componentes com dados serializados (Core 6, Level_01 3, `ZakarClone.prefab` 3). Funciona na máquina do utilizador; **falta num clone fresco**. NÃO criar stub (conflito de classe na máquina dele).
+4. **Renderer Features em falta no repo**: `SilhouetteFeature`/`SilhouetteRendererFeature` (`MolimoByRodrigoLuluca`) referenciados por `PC_Renderer`, `PC_Renderer_Silhouette`, `Mobile_Renderer` — só `ClearDepthFeature.cs` está versionado.
+
+### ✅ CORREÇÕES APLICADAS (nesta ronda)
+- **204 refs re-wired**: guid `c638d15f...` → `7e6c46c5...` (M_Floor_01.mat) em Level_01 + Prologue (cadeia de renome validada no git).
+- **P1 corrigido**: `ZakarTelegraphDirector.indicatorPrefab` na Level_01 → `Indicator.prefab` (root `1738992347367744274`, guid `f068796c...`).
+- **Limpezas**: apagados `Assets/_Recovery/` (2 cenas de crash-recovery, ~150k linhas), `ZakarClone___.prefab` (+meta) e `.megaignore`.
+- **Decisão consciente**: NÃO re-wire das sprites Clouds → `Tex_Floor_01` (foi substituição de conteúdo, não renome; restaurar do git se as nuvens voltarem).
+
+### ⚠️ Fica pendente (decisão do utilizador)
+- **Política ThirdParty**: versionar ou não os packs usados (LLC_VFX_Rain, NamuFX, SimplifiedDynamicBone) — até lá, **o repo não é auto-suficiente num clone fresco**.
+- **`SilhouetteFeature`/`SilhouetteRendererFeature`**: copiar os .cs (+ metas com os guids atuais!) para `Assets/Molimo/Scripts/Core/Camera/Silhoutte/` e commitar.
+- **`Tree_BG_01.prefab`** (42 refs) e **sprites Clouds** (~44 refs): restaurar do histórico (`git checkout <commit>^ -- <path>`) ou limpar as refs.
+- **PR #109**: fechar (redundante).
+
+---
+
+## 3.a AUDITORIA COMPLETA 2026-12-12 (primeira ronda)
 
 ### ✅ Conformidade verificada
 - Namespace `MolimoByLulucaGameDev`: 106/106 scripts próprios ✅.
@@ -48,26 +77,8 @@ Assets, prefabs, animações e scripts (`KankroptAI/KankroptController.cs`) apag
 - Kankropt removido sem referências pendentes ✅.
 - EditorBuildSettings: as 4 cenas registadas e enabled ✅ (nesta branch).
 
-### 🔴 Problemas encontrados (por prioridade)
-
-**P1 — `ZakarTelegraphDirector.indicatorPrefab` mal ligado na Level_01 (regressão do update `1718c72`)**
-- Em `Level_01.unity`, o componente `ZakarTelegraphDirector` (`fileID 1506334073`, GO `1444086805`) tem agora `indicatorPrefab: {fileID: 8221010530508933066, guid: 2906299fb5f382e4da6341d860d542e2}` — isso aponta para o **root GameObject "stripped" do modelo Zakar.fbx** dentro do ZakarClone.prefab, NÃO para o `Indicator.prefab` (guid `f068796c49d402b448b557078fbe24f0`).
-- Efeito: cada telegraph (TwinRush/CloneSiege/ataques fortes) instancia o **modelo 3D inteiro do Zakar** no chão em vez do quad indicador.
-- Antes do update o campo estava vazio (fallback criava um quad branco genérico).
-- **Correção (1 drag no Inspector)**: no GO do boss na Level_01, `ZakarTelegraphDirector > Indicator Prefab` → arrastar `Assets/Molimo/Prefabs/Characters/Enemy/Prefab_Zakar/Indicator.prefab`. (Ou correção via edição YAML.)
-
-**P2 — Cenas de crash-recovery commitadas**
-- `Assets/_Recovery/0.unity` (~54k linhas) e `1.unity` (~95k linhas) — snapshots de recuperação de crash da Unity. Não são cenas do jogo, só referem o prefab antigo, e poluem o projeto (a Unity importa-as como cenas).
-- **Ação**: apagar `Assets/_Recovery/` (+ metas) do repo.
-
-**P3 — Backup manual de prefab**
-- `Assets/Molimo/Prefabs/Characters/Enemy/Prefab_Zakar/ZakarClone___.prefab` — cópia do ZakarClone ANTIGO (guid `3308d801ac4d68447ac06dda271fd6ee`), não usada por nenhuma cena do jogo (só pela recovery scene). O git já é o backup.
-- **Ação**: apagar (confirmar antes com o utilizador).
-
-**P4 — Limpeza menor**
-- `Assets/Molimo/.megaignore` (ferramenta MEGA cloud) versionado — remover.
-- 262 chamadas `Debug.Log/Warning/Error` nos scripts — limpar/envolver em `[Conditional]` antes de builds de teste.
-- Próximos commits do utilizador: atenção ao nome `molimo_update_HHMMDDMMYYYY` (o último saiu `molimo_upate_`).
+### 🔴 Problemas da primeira ronda — RESOLVIDOS na auditoria extrema (ver secção 3)
+P1 (indicatorPrefab), P2 (_Recovery), P3 (ZakarClone___) e P4 (.megaignore) foram corrigidos. Restam: 262 chamadas `Debug.Log` a limpar antes de builds de teste; atenção ao nome dos commits `molimo_update_HHMMDDMMYYYY`.
 
 ---
 
@@ -83,7 +94,7 @@ Assets, prefabs, animações e scripts (`KankroptAI/KankroptController.cs`) apag
 - **`ZakarAnimationEventRelay.cs`** — ponte Animation Events → hitboxes + som: `HitEnable/HitDisable`, `KickEnable/KickDisable`, `AttackEnd`, `PlaySwooshSound()` (2 overloads).
 - **`ZakarCloneSiege.cs`** — cerco cíclico: centro fixo, slots círculo, ciclo um-por-um (telegraph 0.5 s → investida A→B 24 m/s ininterrupta com hitbox aberta), freeze do Player durante o lunge (`frozenBrain.SetFrozen`), safety unfreeze em `ReturnAll()`. Campo `clonePrefab` é do tipo **`ZakarClone`** (componente).
 - **`ZakarClone.cs`** — clone do pool: `telegraphTrigger "Kick"`, `strikeTriggers ["Attack_01","DashAtack","Kick"]` (aleatório por golpe), hitbox → `TriggerKnockdown()` no Player. O prefab novo tem **3x `EnemyWeaponHitbox`** (25 dano, layer 8) + GhostTrail + ShadowController + CinemachineImpulseSource.
-- **`ZakarTelegraphDirector.cs`** — pool de indicadores; `ShowDisc/ShowLine/ShowPattern`; campo `indicatorPrefab` (ver **P1** acima — mal ligado).
+- **`ZakarTelegraphDirector.cs`** — pool de indicadores; `ShowDisc/ShowLine/ShowPattern`; campo `indicatorPrefab` → `Indicator.prefab` (corrigido na auditoria extrema).
 - **`ZakarGeometricPattern.cs`** — formas dos slots (Circle/Star/Hexagon/Diamond/Spiral).
 - **`GUIA_SETUP_ZAKAR.txt`** — guia completo em 12 secções (SEMPRE atualizar após mudanças).
 - **`ZakarBossHealthBarUI.cs`** (em `Scripts/UI/HUD`) — barra do boss na Core.
@@ -132,9 +143,9 @@ ZakarBossController `1444086808` (ghostTrail `1444086811`, telegraphs `144408690
 
 ## 7. PENDÊNCIAS / PRÓXIMOS PASSOS
 
-### Imediatos (desta auditoria)
-1. **Corrigir o P1** — `indicatorPrefab` do `ZakarTelegraphDirector` na Level_01 → `Indicator.prefab` (drag manual do utilizador OU correção YAML nossa).
-2. **Limpar P2/P3/P4** — apagar `Assets/_Recovery/`, `ZakarClone___.prefab`, `.megaignore`.
+### Imediatos (da auditoria extrema)
+1. **Versionar scripts em falta**: `SilhouetteFeature`/`SilhouetteRendererFeature` (do Utilizador, na máquina dele) e decidir política para `SimplifiedDynamicBone` + packs ThirdParty — até lá o repo não é auto-suficiente.
+2. **`Tree_BG_01.prefab` (42 refs) e sprites Clouds (~44 refs)**: restaurar do histórico ou limpar refs.
 3. **Fechar o PR #109** (redundante — o EditorBuildSettings correto já está no PR #106).
 
 ### Mãos do utilizador (manuais, avisados no GUIA)
