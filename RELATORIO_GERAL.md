@@ -125,6 +125,11 @@ ZakarBossController `1444086808` (ghostTrail `1444086811`, telegraphs `144408690
 - Facing retro 8/6/2 do Player: tabelas em `ZakarCombatUtility` (movimento é sempre 8 direções).
 - WeaponHitBox consolidado (PRs #107/#108): trail + clash + eventos de animação num único componente do Player.
 
+### Sistema de som da Kim (`d3e1a17` → commit de som) — INSTALADO
+- **Conclusão da investigação**: os AnimationEvents já estavam TODOS nos clips usados pelo `Player_Base_Controller.controller` (Voice nos `K_Attack01/02` + `K_Combo01_1..4`, Step na locomoção, Block/Respawn/Hurt/Death) — **nenhum evento novo foi necessário**.
+- O único gap era wiring na cena: `PlayerSoundController` na Core (GO `976523132`) tinha `voiceSounds: []` e `respawnSounds: []` — os eventos tocavam em silêncio. Corrigido: `voiceSounds` = 5× `old/sd_voice_combate_player_01..05.asset`; `respawnSounds` = `old/sd_respawn_player_01.asset` (todos com clip atribuído, verificado).
+- Restante já ligado de antes: step/stepGrass/jump/roll/block/climb/hurt/death/heal; `WeaponHitBox.swingSounds`/`swordImpactSounds` ligados (swing via evento `PlaySwingSound` nos clips; `clashSounds: []` é escolha atual do utilizador — o clash passa pelo SwordImpact).
+
 ---
 
 ## 6. CONVENÇÕES TÉCNICAS CRÍTICAS (lições já pagas)
@@ -147,7 +152,7 @@ ZakarBossController `1444086808` (ghostTrail `1444086811`, telegraphs `144408690
 ### Imediatos (da auditoria extrema)
 1. **Versionar scripts em falta**: `SilhouetteFeature`/`SilhouetteRendererFeature` (do Utilizador, na máquina dele) e decidir política para `SimplifiedDynamicBone` + packs ThirdParty — até lá o repo não é auto-suficiente.
 2. **Sprites Clouds (~44 refs)**: restaurar do histórico ou limpar refs.
-3. **Fechar o PR #109** (redundante — o EditorBuildSettings correto já está no PR #106).
+3. ~~Fechar o PR #109~~ — **FECHADO** (comentado; o EditorBuildSettings correto já está no PR #106).
 
 ### Mãos do utilizador (manuais, avisados no GUIA)
 4. **BoxCollider trigger na lâmina da espada** do Zakar (a hitbox no osso sem collider não tem volume).
