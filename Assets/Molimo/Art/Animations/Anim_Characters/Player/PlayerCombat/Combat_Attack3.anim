@@ -506871,7 +506871,7 @@ AnimationClip:
   - time: 0.525
     functionName: PlaySoundCategory
     data: Voice
-    objectReferenceParameter: {fileID: 11400000, guid: 67d6b1e2399aae54c9e1311a8675418b, type: 2}
+    objectReferenceParameter: {fileID: 11400000, guid: 1d7b1c3e5f854c1287d5211f901a5b47, type: 2}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0

@@ -10,13 +10,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ffc5232cefc1853499de407589595565, type: 3}
-  m_Name: sd_respawn_player_01
+  m_Name: sd_player_charge_energy_02
   m_EditorClassIdentifier: Molimo::MolimoByLulucaGameDev.SoundData
-  soundName: sd_respawn_player_01
-  clip: {fileID: 8300000, guid: f7ae9df9bcfd5ce4a867dcf8b65d1c5e, type: 3}
-  volume: 0.5
+  soundName: sd_player_charge_energy_02
+  clip: {fileID: 8300000, guid: f60f011522fe6d24097f8e957b5aa9ed, type: 3}
+  volume: 0.1
   pitch: 1
-  pitchRandomness: 0.1
+  pitchRandomness: 0
   loop: 0
   priority: 128
   mixerGroup: {fileID: 8857662384629766181, guid: 1b571bd4103a46d429c5e97d4046b989, type: 2}

@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ffc5232cefc1853499de407589595565, type: 3}
-  m_Name: sd_jump_player_02
+  m_Name: sd_player_charge_energy_03
   m_EditorClassIdentifier: Molimo::MolimoByLulucaGameDev.SoundData
-  soundName: sd_jump_player_02
-  clip: {fileID: 8300000, guid: b3ab10cc7fa307f429811d7bfce39c52, type: 3}
+  soundName: sd_player_charge_energy_03
+  clip: {fileID: 8300000, guid: cfe063da39915ed458b17be9418ca9ff, type: 3}
   volume: 0.1
-  pitch: 1.2
+  pitch: 1
   pitchRandomness: 0
   loop: 0
   priority: 128
