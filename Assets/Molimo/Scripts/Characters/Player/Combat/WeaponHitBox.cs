@@ -295,10 +295,15 @@ namespace MolimoByLulucaGameDev
 
         public void PlayImpact()
         {
-            if (impactPrefab == null) return;
+            if (impactPrefab == null)
+            {
+                if (debugLogs) Debug.LogWarning("[WeaponHitBox] PlayImpact ignorado: impactPrefab não atribuído no Inspector.", this);
+                return;
+            }
 
             Vector3 position = impactPointTransform != null ? impactPointTransform.position : transform.position;
             SpawnImpact(position, transform.rotation);
+            if (debugLogs) Debug.Log($"[WeaponHitBox] faísca de impacto instanciada em {position}.", this);
         }
 
         private void SpawnImpact(Vector3 position, Quaternion rotation)
@@ -408,7 +413,6 @@ namespace MolimoByLulucaGameDev
             _lastClashTime = Time.time;
             Vector3 point = ComputeClashPoint(selfWeapon, other);
             PlayClashSoundAt(point);
-            SpawnImpact(point, Quaternion.identity);
             if (impulseSource != null) impulseSource.GenerateImpulseAt(point, Vector3.one);
             if (playerMovement != null) playerMovement.ApplyClashPushback(enemyHit.transform.root.position);
             Animator ownerAnimator = GetComponentInParent<Animator>();
