@@ -61467,7 +61467,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 34e7bf6dc5b91a646b7db07eaac66801, type: 2}
   respawnSounds: []
   healSounds:
-  - {fileID: 11400000, guid: b2987c66d32accf4eb2548774aa7e0f6, type: 2}
+  - {fileID: 11400000, guid: 71252cfba89f4c97a3ceb1b79f2959a8, type: 2}
+  - {fileID: 11400000, guid: 5d788cd2d53e47cf9b148a5a142377fd, type: 2}
+  - {fileID: 11400000, guid: 9095bcb9d5e54503b425e270452cb355, type: 2}
   use3DOneShotObjects: 1
   preloadClipsOnStart: 1
   logPlayedCategories: 0
@@ -124811,7 +124813,9 @@ MonoBehaviour:
   pulseAmplitude: 0.15
   freezeEnemiesWhileHealing: 1
   readyToHealSounds:
-  - {fileID: 11400000, guid: 937580021e886724ab9f865b4a547f86, type: 2}
+  - {fileID: 11400000, guid: b09cc7efa7854b79952424f4348c7133, type: 2}
+  - {fileID: 11400000, guid: 12c925e4a5ac4070bea11c371a01fec1, type: 2}
+  - {fileID: 11400000, guid: a08175f8ff354567b33e0329567265e1, type: 2}
   logTransfers: 0
   healInputAction: {fileID: -3754228008931621371, guid: 052faaac586de48259a63d0c4782560b, type: 3}
 --- !u!114 &1935214820
