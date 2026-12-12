@@ -506836,7 +506836,7 @@ AnimationClip:
   - time: 0.125
     functionName: ExecuteSoundData
     data: 
-    objectReferenceParameter: {fileID: 11400000, guid: 677413f718f5d4844b97e06bf0e1981f, type: 2}
+    objectReferenceParameter: {fileID: 11400000, guid: 3813986af5be3d64aa41bf9161b49ecf, type: 2}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
@@ -506878,7 +506878,7 @@ AnimationClip:
   - time: 0.55
     functionName: ExecuteSoundData
     data: 
-    objectReferenceParameter: {fileID: 11400000, guid: 6d7e424488a98b54ea37241f8de51b2d, type: 2}
+    objectReferenceParameter: {fileID: 11400000, guid: dc041f2832bdfd14fa4819f6c3fe2230, type: 2}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
