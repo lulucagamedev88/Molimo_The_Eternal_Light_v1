@@ -120,7 +120,8 @@ namespace MolimoByLulucaGameDev
         [Tooltip("ON: o Zakar ataca quando o Player está ao alcance, respeitando os cooldowns. Os danos são configurados nas EnemyWeaponHitbox (espada e pé), não aqui.")]
         [SerializeField] private bool enableAttacks = true;
         [Tooltip("Golpes disponíveis: cada entrada = Trigger do Animator + cooldown + alcance. Combo_All fica OPCIONAL (enabled OFF por defeito); para repor o Kick do boss, acrescenta uma entrada com triggerName Kick.")]
-        [SerializeField] private List<ZakarAttackSetup> attacks = new List<ZakarAttackSetup>
+        [SerializeField]
+        private List<ZakarAttackSetup> attacks = new List<ZakarAttackSetup>
         {
             new ZakarAttackSetup { enabled = true,  triggerName = "Attack_01", cooldown = 2.5f, range = 3.2f },
             new ZakarAttackSetup { enabled = true,  triggerName = "Attack_02", cooldown = 2.5f, range = 3.2f },
@@ -154,8 +155,9 @@ namespace MolimoByLulucaGameDev
         [SerializeField, Min(0.1f)] private float twinRushCooldown = 8f;
         [Tooltip("Alcance mínimo para arrancar a investida.")]
         [SerializeField, Min(0.5f)] private float twinRushMinRange = 3.5f;
-        [Tooltip("Alcance máximo para arrancar a investida (comprimento da linha telegrafada).")]
+        [Tooltip("Alcance máximo para arrancar a investida. A linha telegrafada mostra a distância REAL da investida (velocidade × duração).")]
         [SerializeField, Min(1f)] private float twinRushMaxRange = 9f;
+        // (o comprimento da linha telegrafada = velocidade × duração da investida)
         [Tooltip("Velocidade da investida (m/s).")]
         [SerializeField, Min(1f)] private float twinRushSpeed = 24f;
         [Tooltip("Duração da investida (s).")]
@@ -170,9 +172,7 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private ZakarCloneSiege cloneSiege;
         [Tooltip("Cooldown entre cercos em segundos.")]
         [SerializeField, Min(1f)] private float siegeCooldown = 18f;
-        [Tooltip("Fração de vida abaixo da qual o cerco fica disponível (0.7 = a partir de 70% de vida). 1 = desde o início.")]
-        [Range(0f, 1f)]
-        [SerializeField] private float siegeHealthThreshold = 0.7f;
+        // A disponibilidade do cerco passou a ser decidida pelas FASES (allowCloneSiege).
         [Tooltip("Nome do Trigger no Animator do gesto de cerco (estado Z_CloneSiege; usa o motion do Z_Command até teres clip próprio).")]
         [SerializeField] private string siegeTriggerName = "CloneSiege";
         [Tooltip("Distância final entre o Zakar e o Player antes de invocar os clones.")]
@@ -181,6 +181,52 @@ namespace MolimoByLulucaGameDev
         [SerializeField, Min(0.1f)] private float siegePreparationSpeed = 3.5f;
         [Tooltip("Tolerância para considerar alcançado o ponto de preparação.")]
         [SerializeField, Min(0.01f)] private float siegePreparationTolerance = 0.08f;
+
+        [Header("=== fases do boss (escalada de dificuldade) ===")]
+        [Tooltip("Fases por fração de vida. Fase 1 = início; cada fase seguinte entra quando a vida desce abaixo de 'Enter Below Health'. " +
+                 "Cada fase define cooldowns, velocidade, ritmo entre ataques e que ataques fortes estão disponíveis.")]
+        [SerializeField]
+        private List<ZakarPhaseSetup> phases = new List<ZakarPhaseSetup>
+        {
+            new ZakarPhaseSetup { enterBelowHealth = 1.00f, cooldownMultiplier = 1.00f, speedMultiplier = 1.00f, attackGap = 1.3f, allowTwinRush = false, allowCloneSiege = false },
+            new ZakarPhaseSetup { enterBelowHealth = 0.66f, cooldownMultiplier = 0.85f, speedMultiplier = 1.10f, attackGap = 0.9f, allowTwinRush = true,  allowCloneSiege = false },
+            new ZakarPhaseSetup { enterBelowHealth = 0.33f, cooldownMultiplier = 0.70f, speedMultiplier = 1.20f, attackGap = 0.6f, allowTwinRush = true,  allowCloneSiege = true  },
+        };
+        [Tooltip("Duração da transição de fase (s): o boss pára, ruge (gesto + voz + shake) e fica INVULNERÁVEL. Nunca interrompe um golpe a meio — espera o fim do ataque.")]
+        [SerializeField, Min(0f)] private float phaseTransitionDuration = 1.8f;
+        [Tooltip("Trigger do Animator do rugido de fase. Vazio = usa o Trigger do comando (Command).")]
+        [SerializeField] private string phaseTransitionTriggerName = "";
+        [Tooltip("Impulso de câmara no rugido de fase.")]
+        [SerializeField, Min(0f)] private float phaseTransitionShake = 1.5f;
+
+        [Header("=== ritmo de combate (recuperação / punição) ===")]
+        [Tooltip("Mesmo padrão dos bosses clássicos: o boss recebe dano durante os ataques (com hyper-armor, sem flinch). " +
+                 "ON = comportamento antigo (invulnerável enquanto ataca).")]
+        [SerializeField] private bool invulnerableWhileAttacking = false;
+        [Tooltip("Recuperação (parado, virado para o Player) depois de um golpe normal.")]
+        [SerializeField, Min(0f)] private float normalAttackRecovery = 0.4f;
+        [Tooltip("Recuperação depois do TwinRush — janela de PUNIÇÃO (dano aumentado).")]
+        [SerializeField, Min(0f)] private float twinRushRecovery = 1.3f;
+        [Tooltip("Recuperação depois do CloneSiege — janela de PUNIÇÃO longa (o boss está exausto).")]
+        [SerializeField, Min(0f)] private float siegeRecovery = 2.2f;
+        [Tooltip("Recuperação quando o ataque é quebrado por um Clash de espadas — janela de PUNIÇÃO.")]
+        [SerializeField, Min(0f)] private float clashRecovery = 1.2f;
+        [Tooltip("Multiplicador de dano que o boss sofre durante uma janela de punição.")]
+        [SerializeField, Min(1f)] private float punishDamageMultiplier = 1.5f;
+        [Tooltip("Máximo de vezes seguidas que o MESMO golpe normal pode ser escolhido (anti-repetição).")]
+        [SerializeField, Range(1, 4)] private int maxConsecutiveRepeats = 1;
+
+        [Header("=== poise / stagger (sem stun-lock) ===")]
+        [Tooltip("Poise máximo como fração da vida máxima. Só se perde FORA dos ataques (durante um golpe há hyper-armor).")]
+        [SerializeField, Range(0.01f, 0.5f)] private float poiseFractionOfHealth = 0.1f;
+        [Tooltip("Segundos sem levar dano até o poise começar a recuperar.")]
+        [SerializeField, Min(0f)] private float poiseRegenDelay = 2.5f;
+        [Tooltip("Tempo (s) para recuperar o poise todo depois do delay.")]
+        [SerializeField, Min(0.1f)] private float poiseFullRegenTime = 4f;
+        [Tooltip("Duração do stagger quando o poise parte: o boss pára e fica em janela de punição.")]
+        [SerializeField, Min(0.1f)] private float staggerDuration = 0.9f;
+        [Tooltip("Imunidade a novo stagger depois de um (evita stun-lock).")]
+        [SerializeField, Min(0f)] private float staggerImmunityTime = 5f;
 
         [Header("=== animator ===")]
         [SerializeField] private string walkBool = "Walk";
@@ -241,6 +287,23 @@ namespace MolimoByLulucaGameDev
         private int[] attackHashes = new int[0];
         private int twinRushHash;
         private int siegeHash;
+
+        // Fases / ritmo / poise.
+        private int currentPhase;                 // índice 0-based
+        private int pendingPhase;
+        private float phaseTransitionUntil;
+        private float recoveryUntil;
+        private float punishUntil;
+        private float staggerUntil;
+        private float staggerImmuneUntil;
+        private float nextActionTime;
+        private float poise;
+        private float maxPoise;
+        private float poiseRegenAt;
+        private int lastNormalAttackIndex = -1;
+        private int lastNormalRepeatCount;
+        private int[] readyBuffer = new int[0];
+        private static readonly ZakarPhaseSetup FallbackPhase = new ZakarPhaseSetup();
 
         // Suavização temporal: janela de arranque/paragem + direção contínua.
         private bool motionEngaged;
@@ -310,6 +373,9 @@ namespace MolimoByLulucaGameDev
             if (impulseSource == null) impulseSource = GetComponent<CinemachineImpulseSource>();
 
             currentHealth = maxHealth;
+            maxPoise = Mathf.Max(1f, maxHealth * poiseFractionOfHealth);
+            poise = maxPoise;
+            readyBuffer = new int[attacks != null ? attacks.Count : 0];
             EnsureAudioSource();
             EnsureGhostTrail();
         }
@@ -350,6 +416,8 @@ namespace MolimoByLulucaGameDev
                 UpdateVelocityParameter();
                 return;
             }
+
+            RegeneratePoise(Time.fixedDeltaTime);
 
             ResolvePlayerThrottled();
             if (!HasPlayer())
@@ -414,6 +482,24 @@ namespace MolimoByLulucaGameDev
                 return;
             }
 
+            // Transição de fase: só começa com o boss livre (nunca corta um golpe a meio).
+            if (pendingPhase > currentPhase) BeginPhaseTransition();
+
+            // Transição / stagger / recuperação: parado, virado para o Player, sem novo ataque.
+            float nowHold = Time.time;
+            if (nowHold < phaseTransitionUntil || nowHold < staggerUntil || nowHold < recoveryUntil)
+            {
+                motionEngaged = false;
+                moveStartTimer = 0f;
+                moveStopTimer = 0f;
+                StopMotion();
+                isWalking = false;
+                UpdateWalkAnimation(false);
+                FacePlayer();
+                UpdateVelocityParameter();
+                return;
+            }
+
             float distance = ZakarCombatUtility.FlatDistance(transform.position, playerTarget.position);
             float dt = Time.fixedDeltaTime;
 
@@ -475,7 +561,7 @@ namespace MolimoByLulucaGameDev
                     smoothedDir = Vector3.Slerp(smoothedDir, targetDir, t).normalized;
                 }
 
-                float speed = distance > fasterDistance ? walkFasterSpeed : walkSpeed;
+                float speed = (distance > fasterDistance ? walkFasterSpeed : walkSpeed) * CurrentPhaseSetup.speedMultiplier;
                 ApplyMotion(smoothedDir, speed);
                 isWalking = true;
             }
@@ -642,9 +728,16 @@ namespace MolimoByLulucaGameDev
         /// O knockback é ignorado: é um Boss.</summary>
         public void TakeDamage(float amount, float knockbackDistance = -1f)
         {
-            // Invulnerável durante a sequência ofensiva: o dano só é aceite
-            // depois de EndAttack(), durante a janela de cooldown.
-            if (isDead || amount <= 0f || attacking) return;
+            if (isDead || amount <= 0f) return;
+
+            float now = Time.time;
+
+            // Invulnerável só na transição de fase (e, opcionalmente, a atacar — modo antigo).
+            if (now < phaseTransitionUntil) return;
+            if (invulnerableWhileAttacking && attacking) return;
+
+            // Janela de punição (depois de golpes fortes / stagger / clash): dano aumentado.
+            if (now < punishUntil) amount *= punishDamageMultiplier;
 
             currentHealth = Mathf.Max(0f, currentHealth - amount);
             OnHealthChanged?.Invoke(currentHealth, maxHealth);
@@ -653,13 +746,117 @@ namespace MolimoByLulucaGameDev
 
             GenerateImpulse();
 
-
             if (currentHealth <= 0f)
             {
                 Die();
                 return;
             }
+
+            EvaluatePhase();
+
+            // Hyper-armor: a atacar, o dano entra mas não há flinch nem perda de poise.
+            if (attacking) return;
+            ApplyPoiseDamage(amount, now);
+        }
+
+        // ---------------------------------------------------------------
+        // FASES / POISE / RECUPERAÇÃO (ritmo de boss)
+        // ---------------------------------------------------------------
+
+        public event Action<int> OnPhaseChanged;
+
+        /// <summary>Fase atual (1-based).</summary>
+        public int CurrentPhaseNumber => currentPhase + 1;
+        /// <summary>true durante recuperação/stagger de golpe forte (dano aumentado).</summary>
+        public bool IsInPunishWindow => Time.time < punishUntil;
+
+        private ZakarPhaseSetup CurrentPhaseSetup
+        {
+            get
+            {
+                if (phases == null || phases.Count == 0) return FallbackPhase;
+                ZakarPhaseSetup cfg = phases[Mathf.Clamp(currentPhase, 0, phases.Count - 1)];
+                return cfg ?? FallbackPhase;
+            }
+        }
+
+        /// <summary>Marca a fase mais alta cuja fração de vida já foi atingida.</summary>
+        private void EvaluatePhase()
+        {
+            if (phases == null || phases.Count < 2) return;
+
+            float fraction = maxHealth > 0f ? currentHealth / maxHealth : 0f;
+            int reached = currentPhase;
+            for (int i = currentPhase + 1; i < phases.Count; i++)
+            {
+                if (phases[i] != null && fraction <= phases[i].enterBelowHealth) reached = i;
+            }
+            if (reached > pendingPhase) pendingPhase = reached;
+        }
+
+        private void BeginPhaseTransition()
+        {
+            currentPhase = pendingPhase;
+            float now = Time.time;
+            phaseTransitionUntil = now + phaseTransitionDuration;
+            recoveryUntil = 0f;
+            staggerUntil = 0f;
+            punishUntil = 0f;
+            poise = maxPoise;
+            nextActionTime = phaseTransitionUntil + CurrentPhaseSetup.attackGap;
+
+            StopMotion();
+            isWalking = false;
+            UpdateWalkAnimation(false);
+
+            int hash = string.IsNullOrEmpty(phaseTransitionTriggerName)
+                ? commandTriggerHash
+                : Animator.StringToHash(phaseTransitionTriggerName);
+            SetAnimatorTrigger(hash);
+            PlayRandomSound(commandVoiceSounds);
+            GenerateImpulse(phaseTransitionShake);
+
+            OnPhaseChanged?.Invoke(currentPhase + 1);
+        }
+
+        private void ApplyPoiseDamage(float amount, float now)
+        {
+            if (now < staggerUntil || (now < recoveryUntil && now < punishUntil)) return;
+
+            poise -= amount;
+            poiseRegenAt = now + poiseRegenDelay;
+
+            if (poise > 0f || now < staggerImmuneUntil) return;
+
+            // Poise partido: stagger curto + janela de punição, depois imunidade (anti stun-lock).
+            poise = maxPoise;
+            staggerUntil = now + staggerDuration;
+            staggerImmuneUntil = staggerUntil + staggerImmunityTime;
+            punishUntil = Mathf.Max(punishUntil, staggerUntil);
+            nextActionTime = Mathf.Max(nextActionTime, staggerUntil + CurrentPhaseSetup.attackGap);
+
+            motionEngaged = false;
+            moveStartTimer = 0f;
+            moveStopTimer = 0f;
+            StopMotion();
             SetAnimatorTrigger(hurtTriggerHash);
+        }
+
+        private void RegeneratePoise(float dt)
+        {
+            if (poise >= maxPoise || Time.time < poiseRegenAt) return;
+            poise = Mathf.Min(maxPoise, poise + maxPoise / poiseFullRegenTime * dt);
+        }
+
+        /// <summary>Boss exausto depois de um golpe: fica parado e, se 'punish', leva dano extra.
+        /// O próximo ataque só pode começar depois da recuperação + o intervalo da fase.</summary>
+        private void BeginRecovery(float duration, bool punish)
+        {
+            if (isDead) return;
+            float now = Time.time;
+            recoveryUntil = Mathf.Max(recoveryUntil, now + duration);
+            if (punish) punishUntil = Mathf.Max(punishUntil, now + duration);
+            nextActionTime = Mathf.Max(nextActionTime, recoveryUntil + CurrentPhaseSetup.attackGap);
         }
 
         private void Die()
@@ -802,19 +999,51 @@ namespace MolimoByLulucaGameDev
             if (attacks == null || attacks.Count == 0) return;
 
             float now = Time.time;
-            int[] ready = new int[attacks.Count];
+            if (now < nextActionTime) return;
+
+            ZakarPhaseSetup phase = CurrentPhaseSetup;
+            int phaseNumber = currentPhase + 1;
+            if (readyBuffer.Length < attacks.Count) readyBuffer = new int[attacks.Count];
+
             int n = 0;
             for (int i = 0; i < attacks.Count; i++)
             {
                 ZakarAttackSetup a = attacks[i];
                 if (a == null || !a.enabled) continue;
+                if (a.minPhase > phaseNumber) continue;
                 if (distance < attackMinRange || distance > a.range) continue;
-                if (now < attackLastUseTime[i] + a.cooldown) continue;
-                ready[n++] = i;
+                if (now < attackLastUseTime[i] + a.cooldown * phase.cooldownMultiplier) continue;
+                readyBuffer[n++] = i;
             }
             if (n == 0) return;
 
-            int pick = ready[UnityEngine.Random.Range(0, n)];
+            // Anti-repetição: se o último golpe já foi repetido o máximo, tira-o das opções
+            // (a menos que seja o único disponível).
+            if (n > 1 && lastNormalAttackIndex >= 0 && lastNormalRepeatCount >= maxConsecutiveRepeats)
+            {
+                for (int i = 0; i < n; i++)
+                {
+                    if (readyBuffer[i] != lastNormalAttackIndex) continue;
+                    readyBuffer[i] = readyBuffer[n - 1];
+                    n--;
+                    break;
+                }
+            }
+
+            // Escolha por peso.
+            float total = 0f;
+            for (int i = 0; i < n; i++) total += Mathf.Max(0.01f, attacks[readyBuffer[i]].weight);
+            float roll = UnityEngine.Random.value * total;
+            int pick = readyBuffer[n - 1];
+            for (int i = 0; i < n; i++)
+            {
+                roll -= Mathf.Max(0.01f, attacks[readyBuffer[i]].weight);
+                if (roll <= 0f) { pick = readyBuffer[i]; break; }
+            }
+
+            if (pick == lastNormalAttackIndex) lastNormalRepeatCount++;
+            else { lastNormalAttackIndex = pick; lastNormalRepeatCount = 1; }
+
             attacking = true;
             attackEndTime = now + attackEndFallback;
             currentAttackIndex = pick;
@@ -838,19 +1067,21 @@ namespace MolimoByLulucaGameDev
             if (!enableStrongAttacks || isDead || attacking || telegraphRoutine != null || siegeRoutine != null) return;
 
             float now = Time.time;
+            if (now < nextActionTime) return;
 
-            // CloneSiege: disponível quando a vida desce abaixo do limiar, depois por cooldown.
-            if (enableCloneSiege && cloneSiege != null &&
-                currentHealth <= maxHealth * siegeHealthThreshold &&
-                now >= lastSiegeTime + siegeCooldown)
+            ZakarPhaseSetup phase = CurrentPhaseSetup;
+
+            // CloneSiege: disponível nas fases que o permitem, depois por cooldown.
+            if (enableCloneSiege && phase.allowCloneSiege && cloneSiege != null &&
+                now >= lastSiegeTime + siegeCooldown * phase.cooldownMultiplier)
             {
                 BeginSiege(now);
                 return;
             }
 
-            if (!enableTwinRush) return;
+            if (!enableTwinRush || !phase.allowTwinRush) return;
             bool rushReady = distance >= twinRushMinRange && distance <= twinRushMaxRange &&
-                             now >= twinRushLastUse + twinRushCooldown;
+                             now >= twinRushLastUse + twinRushCooldown * phase.cooldownMultiplier;
             if (!rushReady) return;
 
             twinRushLastUse = now;
@@ -868,9 +1099,12 @@ namespace MolimoByLulucaGameDev
             if (aim.sqrMagnitude < 0.01f) aim = ZakarCombatUtility.Flat(transform.forward);
             dashAim = aim.normalized;
 
+            // O telegraph mostra EXATAMENTE a distância que a investida vai percorrer
+            // (velocidade × duração) — o Player lê a linha e pode confiar nela.
+            float dashDistance = twinRushSpeed * twinRushDuration;
             if (telegraphs != null)
-                telegraphs.ShowLine(origin, origin + dashAim * twinRushMaxRange,
-                                    telegraphWidth, telegraphLeadTime + twinRushDuration * 0.5f);
+                telegraphs.ShowLine(origin, origin + dashAim * dashDistance,
+                                    telegraphWidth, telegraphLeadTime + twinRushDuration);
 
             if (telegraphLeadTime > 0f) yield return new WaitForSeconds(telegraphLeadTime);
             if (isDead) yield break;
@@ -889,6 +1123,7 @@ namespace MolimoByLulucaGameDev
 
             dashActive = false;
             if (attackRelay != null) attackRelay.HitDisable();
+            BeginRecovery(twinRushRecovery, true); // exausto depois da investida: punição
             EndAttack();
         }
 
@@ -983,7 +1218,11 @@ namespace MolimoByLulucaGameDev
             yield return StartCoroutine(cloneSiege.RunSiege(playerTarget, telegraphs, siegeSpawnOrigin));
 
             siegeRoutine = null;
-            if (!isDead) EndAttack();
+            if (!isDead)
+            {
+                BeginRecovery(siegeRecovery, true); // cerco acabou: boss exausto, janela de punição longa
+                EndAttack();
+            }
         }
 
         private void ReleaseSiegePlayer()
@@ -1061,6 +1300,7 @@ namespace MolimoByLulucaGameDev
             EndAttack();
             StopMotion();
             if (attackRelay != null) attackRelay.HitDisable();
+            BeginRecovery(clashRecovery, true); // o Clash abre o boss: janela de punição
         }
 
         /// <summary>Chamado pelo ZakarAnimationEventRelay (Animation Event AttackEnd):
@@ -1070,7 +1310,9 @@ namespace MolimoByLulucaGameDev
             // TwinRush e CloneSiege têm ciclo próprio; um Animation Event genérico
             // não pode terminar a investida nem libertar o cerco antes dos clones.
             if (dashActive || siegePreparing || siegeRoutine != null) return;
+            if (!attacking) return;
             EndAttack();
+            BeginRecovery(normalAttackRecovery, false); // respiro curto entre golpes
         }
 
         // ---------------------------------------------------------------
@@ -1198,6 +1440,10 @@ namespace MolimoByLulucaGameDev
             impulseSource.GenerateImpulse(Mathf.Max(0f, strength));
         }
 
+        /// <summary>Alias para o Animation Event do clip Z_Dash (GenerateImpulseWithForce, Float):
+        /// o método não existia e o evento ficava órfão (warning + sem shake no dash).</summary>
+        public void GenerateImpulseWithForce(float strength) => GenerateImpulse(strength);
+
         // ---------------------------------------------------------------
         // GIZMOS (tuning no editor)
         // ---------------------------------------------------------------
@@ -1233,6 +1479,28 @@ namespace MolimoByLulucaGameDev
         [Min(0.1f)] public float cooldown = 2.5f;
         [Tooltip("Alcance máximo (plano XZ) em metros.")]
         [Min(0.5f)] public float range = 3.2f;
+        [Tooltip("Peso na escolha aleatória (maior = sai mais vezes).")]
+        [Min(0f)] public float weight = 1f;
+        [Tooltip("Fase mínima em que este golpe entra no repertório (1 = desde o início).")]
+        [Range(1, 3)] public int minPhase = 1;
+    }
+
+    /// <summary>Configuração de uma fase do boss (lista 'Phases' no Inspector).</summary>
+    [Serializable]
+    public class ZakarPhaseSetup
+    {
+        [Tooltip("A fase entra quando a fração de vida desce abaixo deste valor (1 = início do combate).")]
+        [Range(0f, 1f)] public float enterBelowHealth = 1f;
+        [Tooltip("Multiplica TODOS os cooldowns (menor = mais agressivo).")]
+        [Min(0.2f)] public float cooldownMultiplier = 1f;
+        [Tooltip("Multiplica a velocidade de locomoção.")]
+        [Min(0.5f)] public float speedMultiplier = 1f;
+        [Tooltip("Intervalo mínimo (s) entre o fim de um ataque e o início do seguinte — o 'respiro' do Player.")]
+        [Min(0f)] public float attackGap = 1f;
+        [Tooltip("TwinRush disponível nesta fase.")]
+        public bool allowTwinRush = true;
+        [Tooltip("CloneSiege disponível nesta fase.")]
+        public bool allowCloneSiege = true;
     }
 
     /// <summary>Utilitários de combate do Zakar — embutidos no controlador (o boss é autossuficiente).</summary>
