@@ -160,11 +160,6 @@ namespace MolimoByLulucaGameDev
             if (!vfxEnabled) return;
             UpdateMovementDust();
         }
-
-        private void OnDisable()
-        {
-            StopAllContinuousVFX();
-        }
         #endregion
 
         #region Initialization
