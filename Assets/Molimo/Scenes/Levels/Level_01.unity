@@ -30189,6 +30189,7 @@ MonoBehaviour:
   summonCircleVfx: {fileID: 6490817573025741593, guid: ef7672a0d16e493418bb1c16ce67bdd7, type: 3}
   summonCirclePrefabDiameter: 1
   summonCircleGrowTime: 1.1
+  summonCircleShrinkTime: 0.4
   summonCircleGroundOffset: 0
   phases:
   - enterBelowHealth: 1
