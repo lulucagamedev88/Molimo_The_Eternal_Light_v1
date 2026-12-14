@@ -1259,7 +1259,7 @@ namespace MolimoByLulucaGameDev
             Vector3 position = transform.position;
             position.y += summonCircleGroundOffset;
 
-            return Instantiate(summonCircleVfx, position, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+            return Instantiate(summonCircleVfx, position, Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f));
         }
 
         /// <summary>Cresce o círculo negro dos pés até ao diâmetro do círculo de clones.</summary>
