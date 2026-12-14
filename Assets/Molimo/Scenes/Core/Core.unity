@@ -46756,8 +46756,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.Health
   brain: {fileID: 976523139}
   combat: {fileID: 976523135}
-  maxHealth: 9000
-  currentHealth: 9000
+  maxHealth: 600
+  currentHealth: 600
   knockdownHealthThreshold: 0.6
   criticalHealthThreshold: 0.25
   healLayerCount: 3
@@ -47058,6 +47058,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9095bcb9d5e54503b425e270452cb355, type: 2}
   voiceSounds:
   - {fileID: 11400000, guid: 1d7b1c3e5f854c1287d5211f901a5b47, type: 2}
+  - {fileID: 0}
   - {fileID: 11400000, guid: eb71a14470da4241b821101434c2578e, type: 2}
   use3DOneShotObjects: 1
   preloadClipsOnStart: 1

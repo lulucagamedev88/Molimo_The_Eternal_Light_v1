@@ -13046,6 +13046,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6350536906506831557, guid: 6a21bcdc97a92c34690ee95129a7cd85, type: 3}
   m_PrefabInstance: {fileID: 1882995770}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &788145579 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4436805663696350335, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
+  m_PrefabInstance: {fileID: 1506334062}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &804007167
 GameObject:
   m_ObjectHideFlags: 0
@@ -16719,8 +16724,8 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2109981529}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &1020425896
-BoxCollider:
+--- !u!135 &1020425896
+SphereCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -16738,8 +16743,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 2.16, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Radius: 1.23
+  m_Center: {x: 0, y: 0.2, z: 0}
 --- !u!1001 &1025162543
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -29890,7 +29895,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 1444086807}
+    m_TransformParent: {fileID: 788145579}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: a258ad2adf5cfbb46b899fa550c3fc55, type: 3}
       propertyPath: m_LocalScale.x
@@ -29898,11 +29903,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a258ad2adf5cfbb46b899fa550c3fc55, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.6
+      value: 0.59999996
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a258ad2adf5cfbb46b899fa550c3fc55, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.6
+      value: 0.59999996
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a258ad2adf5cfbb46b899fa550c3fc55, type: 3}
       propertyPath: m_LocalPosition.x
@@ -29922,15 +29927,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a258ad2adf5cfbb46b899fa550c3fc55, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.7071069
+      value: -0.70710695
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a258ad2adf5cfbb46b899fa550c3fc55, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: 0.000000029802322
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a258ad2adf5cfbb46b899fa550c3fc55, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0.000000029802322
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a258ad2adf5cfbb46b899fa550c3fc55, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -30098,7 +30103,7 @@ MonoBehaviour:
   ghostTrail: {fileID: 1444086811}
   playerTag: Player
   facingMode: 1
-  turnSpeed: 2500
+  turnSpeed: 100
   followPlayerAllSides: 1
   desiredDistance: 7
   walkSpeed: 2
@@ -30107,7 +30112,7 @@ MonoBehaviour:
   moveStartDelay: 0.25
   moveStopDelay: 0.35
   directionSmoothSpeed: 8
-  maxHealth: 500
+  maxHealth: 2500
   hurtTriggerName: Hurt
   deathTriggerName: Death
   bloodHitVfx: {fileID: 8823248894449607716, guid: 5d8a1c92f3e64b7081a9d2c4e6f8b013, type: 3}
@@ -30184,7 +30189,7 @@ MonoBehaviour:
   siegeTriggerName: CloneSiege
   summonAnchor: {fileID: 776738471}
   siegeSinkDuration: 0.8
-  siegeSinkDepth: 1.8
+  siegeSinkDepth: 2.5
   siegeResurfaceDuration: 0.6
   summonCircleVfx: {fileID: 6490817573025741593, guid: ef7672a0d16e493418bb1c16ce67bdd7, type: 3}
   summonCirclePrefabDiameter: 1
@@ -31050,9 +31055,6 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
-      insertIndex: 0
-      addedObject: {fileID: 1439750482}
-    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1319693561}
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
@@ -31061,6 +31063,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 597350559}
+    - targetCorrespondingSourceObject: {fileID: 4436805663696350335, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
+      insertIndex: 0
+      addedObject: {fileID: 1439750482}
     - targetCorrespondingSourceObject: {fileID: -2282863000562964204, guid: 131c2e4b134c2324fbe08cd96a3d245a, type: 3}
       insertIndex: 0
       addedObject: {fileID: 220683641}
@@ -51579,7 +51584,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.EnemyWeaponHitbox
   owner: {fileID: 1444086807}
-  damage: 25
+  damage: 60
   targetLayers:
     serializedVersion: 2
     m_Bits: 8
