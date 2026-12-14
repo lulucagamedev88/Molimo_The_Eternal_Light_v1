@@ -175,12 +175,27 @@ namespace MolimoByLulucaGameDev
         // A disponibilidade do cerco passou a ser decidida pelas FASES (allowCloneSiege).
         [Tooltip("Nome do Trigger no Animator do gesto de cerco (estado Z_CloneSiege; usa o motion do Z_Command até teres clip próprio).")]
         [SerializeField] private string siegeTriggerName = "CloneSiege";
-        [Tooltip("Distância final entre o Zakar e o Player antes de invocar os clones.")]
-        [SerializeField, Min(0.5f)] private float siegePreparationDistance = 5f;
-        [Tooltip("Velocidade a que o Zakar recua até ao ponto de preparação do cerco.")]
-        [SerializeField, Min(0.1f)] private float siegePreparationSpeed = 3.5f;
-        [Tooltip("Tolerância para considerar alcançado o ponto de preparação.")]
-        [SerializeField, Min(0.01f)] private float siegePreparationTolerance = 0.08f;
+
+        [Header("=== CloneSiege — afundamento no chão (invocação nova) ===")]
+        [Tooltip("ZakarSummonAnchor: objeto vazio que segue o Player e GRAVA a posição no momento da invocação. " +
+                 "Os clones emergem do chão nos slots gerados a partir daqui. Vazio = criado automaticamente.")]
+        [SerializeField] private ZakarSummonAnchor summonAnchor;
+        [Tooltip("Duração (s) do lerp de afundamento no chão. O Zakar entra na terra enquanto o círculo cresce.")]
+        [SerializeField, Min(0.1f)] private float siegeSinkDuration = 0.8f;
+        [Tooltip("Profundidade (m) abaixo do chão durante o afundamento.")]
+        [SerializeField, Min(0.1f)] private float siegeSinkDepth = 1.8f;
+        [Tooltip("Duração (s) do regresso à superfície depois de o cerco acabar.")]
+        [SerializeField, Min(0.1f)] private float siegeResurfaceDuration = 0.6f;
+        [Tooltip("Prefab do CÍRCULO NEGRO de invocação: nasce nos pés do Zakar e cresce até ao diâmetro do círculo " +
+                 "de clones (2 × ringRadius). Vazio = sem círculo (o afundamento mantém-se).")]
+        [SerializeField] private GameObject summonCircleVfx;
+        [Tooltip("Diâmetro do prefab do círculo com escala 1 — calibra o crescimento até ao tamanho final.")]
+        [SerializeField, Min(0.01f)] private float summonCirclePrefabDiameter = 1f;
+        [Tooltip("Tempo (s) de crescimento do círculo. O Zakar afunda dentro deste tempo e os clones " +
+                 "emergem do chão quando a escala do círculo termina.")]
+        [SerializeField, Min(0.1f)] private float summonCircleGrowTime = 1.1f;
+        [Tooltip("Elevação (m) do círculo acima dos pés — evita z-fighting com o chão.")]
+        [SerializeField, Min(0f)] private float summonCircleGroundOffset = 0.02f;
 
         [Header("=== fases do boss (escalada de dificuldade) ===")]
         [Tooltip("Fases por fração de vida. Fase 1 = início; cada fase seguinte entra quando a vida desce abaixo de 'Enter Below Health'. " +
@@ -265,11 +280,11 @@ namespace MolimoByLulucaGameDev
         private ZakarAnimationEventRelay attackRelay;
         private bool attacking;
         private int currentAttackIndex = -1;
-        private bool siegePreparing;
-        private Vector3 siegePreparationTarget;
-        // Centro fixo do círculo: capturado na posição B antes de Zakar se deslocar para A.
-        private Vector3 siegeSpawnOrigin;
-        private Vector3 siegeRetreatDirection;
+        // Afundamento (burrow): Zakar entra na terra na invocação dos clones.
+        private bool burrowed;
+        private Vector3 siegeBurrowOrigin;
+        private Collider[] burrowColliders;
+        private GameObject summonCircleInstance;
         private bool siegePlayerFrozen;
         private float attackEndTime;
         private float[] attackLastUseTime = new float[0];
@@ -370,6 +385,8 @@ namespace MolimoByLulucaGameDev
             if (telegraphs == null) telegraphs = GetComponent<ZakarTelegraphDirector>();
             if (cloneSiege == null) cloneSiege = GetComponent<ZakarCloneSiege>();
 
+            EnsureSummonAnchor();
+
             if (impulseSource == null) impulseSource = GetComponent<CinemachineImpulseSource>();
 
             currentHealth = maxHealth;
@@ -437,7 +454,7 @@ namespace MolimoByLulucaGameDev
             // Player (360°) — os ataques ficam direcionados ao alvo.
             if (attacking)
             {
-                isWalking = siegePreparing && !dashActive;
+                isWalking = false;
                 UpdateWalkAnimation(isWalking);
 
                 if (dashActive)
@@ -452,27 +469,11 @@ namespace MolimoByLulucaGameDev
                         ghostTrail.SpawnGhostNow();
                     }
                 }
-                else if (siegePreparing)
-                {
-                    FaceDirection(siegeRetreatDirection);
-                    Vector3 toPreparation = ZakarCombatUtility.Flat(siegePreparationTarget - transform.position);
-                    float remaining = toPreparation.magnitude;
-                    if (remaining <= siegePreparationTolerance)
-                    {
-                        StopMotion();
-                        siegePreparing = false;
-                        isWalking = false;
-                    }
-                    else
-                    {
-                        float preparationSpeed = Mathf.Min(siegePreparationSpeed, remaining / Time.fixedDeltaTime);
-                        ApplyMotion(toPreparation / remaining, preparationSpeed);
-                        isWalking = true;
-                    }
-                    UpdateWalkAnimation(isWalking);
-                }
                 else
                 {
+                    // Durante o cerco a sequência é conduzida pela SiegeRoutine
+                    // (círculo → afundamento → clones → ressurgimento); o corpo
+                    // mantém-se parado e virado para o Player.
                     StopMotion();
                     FacePlayer();
                 }
@@ -1127,8 +1128,13 @@ namespace MolimoByLulucaGameDev
             EndAttack();
         }
 
-        /// <summary>Corpo parado, gesto de cerco, e o ZakarCloneSiege corre o ciclo completo
-        /// (clones entram em formação, telegrafam e golpeiam um por um).</summary>
+        /// <summary>
+        /// Sequência nova do cerco (sem recuo): o Zakar encara o Player, o CÍRCULO NEGRO
+        /// nasce nos pés dele e cresce até ao tamanho do círculo de clones; DURANTE o
+        /// crescimento ele afunda-se no chão em lerp; quando a escala do círculo termina,
+        /// os clones EMERGEM do chão nos slots gravados pela âncora. O Zakar ressurge
+        /// quando o cerco acaba (janela de punição).
+        /// </summary>
         private void BeginSiege(float now)
         {
             lastSiegeTime = now;
@@ -1138,52 +1144,33 @@ namespace MolimoByLulucaGameDev
             isWalking = false;
             UpdateWalkAnimation(false);
 
-            // Mantém o Player no mesmo ponto durante o reposicionamento e o cerco.
+            // Mantém o Player no mesmo ponto durante o afundamento e o cerco.
             if (playerBrain != null)
             {
                 playerBrain.SetMovementFrozen(true);
                 siegePlayerFrozen = true;
             }
 
-            // Guardar B ANTES do recuo. A invocação nunca deve usar a posição final de Zakar (A).
-            siegeSpawnOrigin = transform.position;
+            // A âncora grava a posição do Player NESTE instante: é o centro imutável
+            // dos slots — o círculo nunca mais se desloca nem se distorce.
+            if (summonAnchor != null)
+            {
+                summonAnchor.Freeze();
+            }
 
-            Vector3 away = ZakarCombatUtility.Flat(transform.position - playerTarget.position);
-            if (away.sqrMagnitude < 0.0001f)
-                away = -ZakarCombatUtility.Flat(playerTarget.forward);
-            if (away.sqrMagnitude < 0.0001f)
-                away = -ZakarCombatUtility.Flat(transform.forward);
-            siegeRetreatDirection = away.normalized;
-
-            Vector3 playerPosition = playerTarget.position;
-            siegePreparationTarget = playerPosition + siegeRetreatDirection * siegePreparationDistance;
-            siegePreparationTarget.y = transform.position.y;
-            siegePreparing = true;
+            // Gesto + som de invocação ainda à superfície.
+            SetAnimatorTrigger(siegeHash);
+            PlayRandomSound(summonSounds);
 
             siegeRoutine = StartCoroutine(SiegeRoutine());
         }
 
         private IEnumerator SiegeRoutine()
         {
-            // Primeiro abre espaço: o Zakar vira as costas ao Player e recua
-            // até à distância configurada no Inspector.
-            while (siegePreparing && !isDead && playerTarget != null)
-                yield return new WaitForFixedUpdate();
-
-            if (isDead || playerTarget == null || cloneSiege == null)
-            {
-                siegeRoutine = null;
-                EndAttack();
-                yield break;
-            }
-
-            StopMotion();
-
-            // Só depois de alcançar o ponto de preparação volta a encarar o Player.
-            // Aqui usamos facing DIRECTO, sem o filtro Directions6/2 da locomoção:
-            // esse filtro pode recusar direções verticais e prender a rotina para sempre.
-            float turnDeadline = Time.time + 2f;
-            while (!isDead && playerTarget != null)
+            // Encara o Player com facing DIRECTO (sem o filtro Directions6/2 da
+            // locomoção, que pode recusar direções verticais e prender a rotina).
+            float turnDeadline = Time.time + 1.5f;
+            while (!isDead && playerTarget != null && !burrowed)
             {
                 Vector3 desiredFacing = ZakarCombatUtility.Flat(playerTarget.position - transform.position);
                 if (desiredFacing.sqrMagnitude < 0.0001f) break;
@@ -1203,9 +1190,7 @@ namespace MolimoByLulucaGameDev
                 yield break;
             }
 
-            // O gesto e o som de invocação só acontecem depois do reposicionamento.
-            SetAnimatorTrigger(siegeHash);
-            PlayRandomSound(summonSounds);
+            // Pequena pausa para o gesto de invocação ler no Animator.
             yield return new WaitForSeconds(0.35f);
 
             if (isDead || playerTarget == null || cloneSiege == null)
@@ -1215,14 +1200,195 @@ namespace MolimoByLulucaGameDev
                 yield break;
             }
 
-            yield return StartCoroutine(cloneSiege.RunSiege(playerTarget, telegraphs, siegeSpawnOrigin));
+            // Círculo negro nos pés + afundamento em lerp, EM PARALELO: o Zakar entra
+            // na terra enquanto o círculo se estende até ao tamanho da invocação.
+            summonCircleInstance = SpawnSummonCircle();
+            Coroutine circleRoutine = summonCircleInstance != null
+                ? StartCoroutine(GrowSummonCircle(summonCircleInstance))
+                : null;
+            Coroutine sinkRoutine = StartCoroutine(SinkUnderground());
+
+            yield return sinkRoutine;
+
+            // A escala do círculo dita o momento dos clones: só emergem quando
+            // o círculo terminou de crescer.
+            float circleEndTime = Time.time + Mathf.Max(0f, summonCircleGrowTime - siegeSinkDuration);
+            while (Time.time < circleEndTime && !isDead)
+                yield return null;
+
+            if (circleRoutine != null)
+            {
+                yield return circleRoutine;
+            }
+
+            if (isDead || playerTarget == null || cloneSiege == null)
+            {
+                siegeRoutine = null;
+                EndAttack();
+                yield break;
+            }
+
+            // Clones: emergem do chão nos slots da âncora e correm o ciclo de golpes.
+            Vector3 summonCenter = summonAnchor != null
+                ? summonAnchor.FrozenPosition
+                : playerTarget.position;
+
+            yield return StartCoroutine(cloneSiege.RunSiege(playerTarget, telegraphs, summonCenter));
+
+            // Cerco concluído: o Zakar ressurge exausto (janela de punição).
+            yield return StartCoroutine(Resurface());
+
+            if (summonAnchor != null) summonAnchor.Release();
 
             siegeRoutine = null;
             if (!isDead)
             {
-                BeginRecovery(siegeRecovery, true); // cerco acabou: boss exausto, janela de punição longa
+                BeginRecovery(siegeRecovery, true);
                 EndAttack();
             }
+        }
+
+        // ---------------------------------------------------------------
+        // CERCO — CÍRCULO NEGRO + AFUNDAMENTO (burrow)
+        // ---------------------------------------------------------------
+
+        private GameObject SpawnSummonCircle()
+        {
+            if (summonCircleVfx == null) return null;
+
+            Vector3 position = transform.position;
+            position.y += summonCircleGroundOffset;
+
+            return Instantiate(summonCircleVfx, position, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+        }
+
+        /// <summary>Cresce o círculo negro dos pés até ao diâmetro do círculo de clones.</summary>
+        private IEnumerator GrowSummonCircle(GameObject circle)
+        {
+            if (circle == null) yield break;
+
+            float ringRadius = cloneSiege != null ? cloneSiege.RingRadius : 3.2f;
+            float finalScale = (ringRadius * 2f) / Mathf.Max(0.01f, summonCirclePrefabDiameter);
+            Vector3 finalLocalScale = new Vector3(finalScale, finalScale, finalScale);
+
+            circle.transform.localScale = Vector3.zero;
+
+            float elapsed = 0f;
+            while (elapsed < summonCircleGrowTime)
+            {
+                elapsed += Time.deltaTime;
+                circle.transform.localScale = finalLocalScale * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / summonCircleGrowTime));
+                yield return null;
+            }
+
+            circle.transform.localScale = finalLocalScale;
+        }
+
+        private void DestroySummonCircle()
+        {
+            if (summonCircleInstance == null) return;
+            Destroy(summonCircleInstance);
+            summonCircleInstance = null;
+        }
+
+        /// <summary>Afunda o Zakar em lerp até abaixo do chão: corpo kinemático e colliders
+        /// desligados para a física do solo não o empurrar de volta.</summary>
+        private IEnumerator SinkUnderground()
+        {
+            EnterBurrow();
+
+            Vector3 start = transform.position;
+            Vector3 end = start + Vector3.down * siegeSinkDepth;
+            float elapsed = 0f;
+
+            while (elapsed < siegeSinkDuration)
+            {
+                elapsed += Time.deltaTime;
+                transform.position = Vector3.Lerp(start, end, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / siegeSinkDuration)));
+                yield return new WaitForFixedUpdate();
+            }
+
+            transform.position = end;
+        }
+
+        /// <summary>Sobe de volta ao ponto exato onde afundou e repõe a física.</summary>
+        private IEnumerator Resurface()
+        {
+            if (!burrowed) yield break;
+
+            Vector3 start = transform.position;
+            Vector3 end = siegeBurrowOrigin;
+            float elapsed = 0f;
+
+            while (elapsed < siegeResurfaceDuration)
+            {
+                elapsed += Time.deltaTime;
+                transform.position = Vector3.Lerp(start, end, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / siegeResurfaceDuration)));
+                yield return new WaitForFixedUpdate();
+            }
+
+            transform.position = end;
+            ExitBurrow();
+            DestroySummonCircle();
+        }
+
+        private void EnterBurrow()
+        {
+            if (burrowed) return;
+            burrowed = true;
+            siegeBurrowOrigin = transform.position;
+
+            if (burrowColliders == null)
+                burrowColliders = GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < burrowColliders.Length; i++)
+                if (burrowColliders[i] != null) burrowColliders[i].enabled = false;
+
+            if (body != null)
+            {
+                body.isKinematic = true;
+                body.linearVelocity = Vector3.zero;
+            }
+        }
+
+        private void ExitBurrow()
+        {
+            if (!burrowed) return;
+            burrowed = false;
+
+            if (body != null)
+            {
+                body.isKinematic = false;
+                body.linearVelocity = Vector3.zero;
+            }
+
+            if (burrowColliders != null)
+            {
+                for (int i = 0; i < burrowColliders.Length; i++)
+                    if (burrowColliders[i] != null) burrowColliders[i].enabled = true;
+            }
+        }
+
+        /// <summary>Segurança: morte, Clash ou timeout a meio do afundamento/cerco repõem
+        /// o Zakar à superfície de imediato — nunca fica enterrado nem sem colliders.</summary>
+        private void AbortBurrow()
+        {
+            if (!burrowed) return;
+            transform.position = siegeBurrowOrigin;
+            ExitBurrow();
+            DestroySummonCircle();
+            if (summonAnchor != null) summonAnchor.Release();
+        }
+
+        /// <summary>Cria a âncora de invocação se não existir na cena (objeto vazio na raiz).</summary>
+        private void EnsureSummonAnchor()
+        {
+            if (summonAnchor != null) return;
+
+            summonAnchor = FindAnyObjectByType<ZakarSummonAnchor>();
+            if (summonAnchor != null) return;
+
+            GameObject anchorObject = new GameObject("ZakarSummonAnchor");
+            summonAnchor = anchorObject.AddComponent<ZakarSummonAnchor>();
         }
 
         private void ReleaseSiegePlayer()
@@ -1268,7 +1434,7 @@ namespace MolimoByLulucaGameDev
             if (currentAttackIndex >= 0 && currentAttackIndex < attackLastUseTime.Length)
                 attackLastUseTime[currentAttackIndex] = Time.time;
             currentAttackIndex = -1;
-            siegePreparing = false;
+            AbortBurrow(); // morte/Clash/timeout a meio do cerco: repõe o Zakar à superfície
             if (heavyAttack != null) heavyAttack.ClearAttackName();
             ReleaseSiegePlayer();
 
@@ -1309,7 +1475,7 @@ namespace MolimoByLulucaGameDev
         {
             // TwinRush e CloneSiege têm ciclo próprio; um Animation Event genérico
             // não pode terminar a investida nem libertar o cerco antes dos clones.
-            if (dashActive || siegePreparing || siegeRoutine != null) return;
+            if (dashActive || siegeRoutine != null) return;
             if (!attacking) return;
             EndAttack();
             BeginRecovery(normalAttackRecovery, false); // respiro curto entre golpes

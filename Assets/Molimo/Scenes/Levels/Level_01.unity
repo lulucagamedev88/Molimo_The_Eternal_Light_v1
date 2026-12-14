@@ -30121,9 +30121,14 @@ MonoBehaviour:
   siegeCooldown: 20
   siegeHealthThreshold: 0.1
   siegeTriggerName: CloneSiege
-  siegePreparationDistance: 8
-  siegePreparationSpeed: 3.5
-  siegePreparationTolerance: 0.08
+  summonAnchor: {fileID: 0}
+  siegeSinkDuration: 0.8
+  siegeSinkDepth: 1.8
+  siegeResurfaceDuration: 0.6
+  summonCircleVfx: {fileID: 0}
+  summonCirclePrefabDiameter: 1
+  summonCircleGrowTime: 1.1
+  summonCircleGroundOffset: 0.02
   walkBool: Walk
   velocityParameterName: Velocity
   velocityWriteEpsilon: 0.01

@@ -22,6 +22,12 @@ namespace MolimoByLulucaGameDev
         [SerializeField, Range(2, 6)] private int cloneCount = 6;
         [SerializeField, Min(0.5f)] private float ringRadius = 3.2f;
 
+        [Header("Emergência do chão")]
+        [Tooltip("Profundidade (m) abaixo do chão onde cada clone nasce antes de emergir. 0 = aparecimento instantâneo (comportamento antigo).")]
+        [SerializeField, Min(0f)] private float cloneEmergeDepth = 2f;
+        [Tooltip("Tempo (s) que cada clone leva a subir do chão até ao slot. Os clones emergem JUNTOS, quando o Zakar termina de afundar.")]
+        [SerializeField, Min(0f)] private float cloneEmergeDuration = 0.45f;
+
         [Header("Ciclo")]
         [SerializeField, Min(0f)] private float beatBetweenClones = 0.35f;
         [SerializeField, Min(0f)] private float telegraphTime = 0.5f;
@@ -56,7 +62,12 @@ namespace MolimoByLulucaGameDev
             ReturnAll();
         }
 
-        public IEnumerator RunSiege(Transform player, ZakarTelegraphDirector telegraphs, Vector3 spawnOrigin)
+        /// <summary>
+        /// Cerco completo. 'summonCenter' é a posição GRAVADA pela âncora (ZakarSummonAnchor)
+        /// no instante da invocação — os clones emergem do chão aí, nunca na posição móvel
+        /// do Player nem na posição do Zakar.
+        /// </summary>
+        public IEnumerator RunSiege(Transform player, ZakarTelegraphDirector telegraphs, Vector3 summonCenter)
         {
             if (player == null || isRunning) yield break;
 
@@ -67,18 +78,55 @@ namespace MolimoByLulucaGameDev
 
             Vector3 center = player.position;
             int count = Mathf.Clamp(cloneCount, 2, 6);
-            // O círculo fica ancorado no ponto B recebido do Boss, nunca no Player
-            // nem na posição atual de Zakar (que já recuou para A).
+            // O círculo nasce na posição gravada pela âncora: é o ponto que o jogador
+            // viu quando o Zakar afundou — os slots nunca se deslocam nem se distorcem.
             Vector3[] slots = ZakarGeometricPattern.Build(
-                slotPattern, spawnOrigin, ringRadius, count, Random.Range(0f, 360f));
+                slotPattern, summonCenter, ringRadius, count, Random.Range(0f, 360f));
 
-            // Os clones surgem diretamente nos pontos fixos do círculo em B.
-            // Depois atacam o Player a partir desses pontos, sem deslocar a formação.
+            // Os clones nascem ABAIXO do chão (cloneEmergeDepth) e sobem em lerp até
+            // ao slot exato — emergem da terra junto com o fim do círculo do Zakar.
+            bool emerge = cloneEmergeDepth > 0f && cloneEmergeDuration > 0f;
+            Vector3[] emergeStarts = new Vector3[count];
+            ZakarClone[] rented = new ZakarClone[count];
+
             for (int i = 0; i < count; i++)
             {
-                ZakarClone clone = Rent(slots[i]);
+                Vector3 slot = slots[i];
+                Vector3 spawnPosition = emerge ? slot + Vector3.down * cloneEmergeDepth : slot;
+
+                ZakarClone clone = Rent(spawnPosition);
                 if (clone == null) continue;
 
+                rented[i] = clone;
+                emergeStarts[i] = spawnPosition;
+            }
+
+            if (emerge)
+            {
+                float elapsed = 0f;
+                while (elapsed < cloneEmergeDuration)
+                {
+                    elapsed += Time.deltaTime;
+                    float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / cloneEmergeDuration));
+
+                    for (int i = 0; i < count; i++)
+                    {
+                        ZakarClone clone = rented[i];
+                        if (clone == null) continue;
+                        clone.transform.position = Vector3.Lerp(emergeStarts[i], slots[i], t);
+                    }
+
+                    yield return null;
+                }
+            }
+
+            // Em posição: encaram o Player a partir do slot definitivo.
+            for (int i = 0; i < count; i++)
+            {
+                ZakarClone clone = rented[i];
+                if (clone == null) continue;
+
+                clone.transform.position = slots[i];
                 clone.FaceTowards(center - clone.transform.position);
                 clone.MarkInPosition();
             }
@@ -172,6 +220,9 @@ namespace MolimoByLulucaGameDev
             if (!pool.Contains(clone))
                 pool.Enqueue(clone);
         }
+
+        /// <summary>Diâmetro do círculo de invocação (para o VFX do Zakar calibrar o crescimento).</summary>
+        public float RingRadius => ringRadius;
 
         private IEnumerator StrikeRoutine(ZakarClone clone, Vector3 center, ZakarTelegraphDirector telegraphs)
         {

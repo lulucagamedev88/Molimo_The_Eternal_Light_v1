@@ -325,13 +325,27 @@ APAGADO (não voltam — serão recriados de zero nos próximos passos):
       Trigger TwinRush (estado Z_Dash) → investida a 24 m/s durante 0.4 s
       com a espada ABERTA (dano = dano da EnemyWeaponHitbox da espada).
 
-  CLONESIEGE (cerco de clones):
+  CLONESIEGE (cerco de clones — invocação com afundamento):
     - Fica disponível quando a vida desce abaixo de 70%
       (siegeHealthThreshold 0.7) e depois repete por cooldown 18 s.
-    - O Zakar lança o Trigger CloneSiege (estado Z_CloneSiege; motion do
-      Z_Command até teres clip próprio) e fica PARADO; o ZakarCloneSiege
-      spawna 5 clones em círculo (raio 3.2) à volta do PONTO onde o Player
-      estava — centro do cerco FIXO.
+    - ÂNCORA DE INVOCAÇÃO: um objeto vazio (ZakarSummonAnchor) segue o
+      Player em XZ; no momento da invocação ele GRAVA a posição do Player
+      (Y assente no chão por raycast) e deixa de seguir. Os slots dos clones
+      nascem SEMPRE desta posição gravada — o círculo nunca se desloca nem
+      se distorce. Se não existir na cena, o Zakar cria-o automaticamente.
+    - CÍRCULO NEGRO (VFX): no momento da invocação nasce um círculo nos pés
+      do Zakar (summonCircleVfx) e cresce até ao diâmetro do círculo de
+      clones (2 × ringRadius) durante summonCircleGrowTime (1.1 s).
+    - AFUNDAMENTO: durante o crescimento do círculo o Zakar afunda-se no
+      chão em lerp (siegeSinkDuration 0.8 s, siegeSinkDepth 1.8 m) — sem
+      recuo. Colliders off + Rigidbody kinemático enquanto está enterrado.
+    - Quando a escala do círculo termina, o ZakarCloneSiege faz os clones
+      EMERGIREM DO CHÃO (nascem 2 m abaixo e sobem em lerp de 0.45 s)
+      nos slots da âncora, e corre o ciclo de golpes normal.
+    - No fim do cerco o Zakar RESSURGE no ponto exato onde afundou
+      (siegeResurfaceDuration 0.6 s), entra na janela de punição e a âncora
+      volta a seguir o Player. Segurança: morte, Clash ou timeout repõem o
+      Zakar à superfície de imediato (nunca fica enterrado).
     - Os clones NUNCA seguem o Player: ancoram-se aos seus slots e olham
       APENAS para o centro do seu círculo (sem snap retro).
     - Ataque de cada clone: telegraph da linha A→B (0.5 s — janela de
