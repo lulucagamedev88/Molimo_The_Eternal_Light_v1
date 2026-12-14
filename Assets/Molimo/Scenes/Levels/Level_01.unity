@@ -30103,7 +30103,7 @@ MonoBehaviour:
   ghostTrail: {fileID: 1444086811}
   playerTag: Player
   facingMode: 1
-  turnSpeed: 100
+  turnSpeed: 1500
   followPlayerAllSides: 1
   desiredDistance: 7
   walkSpeed: 2
@@ -51584,7 +51584,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.EnemyWeaponHitbox
   owner: {fileID: 1444086807}
-  damage: 60
+  damage: 45
   targetLayers:
     serializedVersion: 2
     m_Bits: 8

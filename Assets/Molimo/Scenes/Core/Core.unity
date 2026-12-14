@@ -46986,6 +46986,8 @@ MonoBehaviour:
   levelUpPS: {fileID: 0}
   blockImpactPS: {fileID: 0}
   blockAuraPS: {fileID: 0}
+  bloodHitVfx: {fileID: 8823248894449607716, guid: c7c6515ba4116ee418a23735bc3f5d99, type: 3}
+  bloodHitOffset: {x: 0, y: 1.2, z: 0}
   climbPS: {fileID: 1681860110}
   enableClimbVFX: 1
   debugClimbVFX: 0
@@ -46995,8 +46997,6 @@ MonoBehaviour:
   chargeRampInPower: 2
   chargeRampOutDuration: 0.5
   chargeRampOutPower: 0.5
-  bloodHitVfx: {fileID: 8823248894449607716, guid: 15705a0d4c45a454c87719ced63944b7, type: 3}
-  bloodHitOffset: {x: 0, y: 1.2, z: 0}
 --- !u!114 &976523149
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -47044,6 +47044,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 487a38360e609ab4e9f6df0b3d2bb72c, type: 2}
   climbSounds:
   - {fileID: 11400000, guid: 9cedd98408df315488e128408426d580, type: 2}
+  impactSounds:
+  - {fileID: 11400000, guid: 6d5f9d435f307b548a02fb530e03f44d, type: 2}
   hurtSounds:
   - {fileID: 11400000, guid: f7113743a4833ee489aa6b25c669dae8, type: 2}
   - {fileID: 11400000, guid: 403f12e3d28ef5c4ca3cd13e871b840d, type: 2}
@@ -47062,7 +47064,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1d7b1c3e5f854c1287d5211f901a5b47, type: 2}
   - {fileID: 0}
   - {fileID: 11400000, guid: eb71a14470da4241b821101434c2578e, type: 2}
-  impactSounds: []
   use3DOneShotObjects: 1
   preloadClipsOnStart: 1
   logPlayedCategories: 0
