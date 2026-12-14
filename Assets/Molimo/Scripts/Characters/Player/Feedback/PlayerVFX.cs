@@ -50,6 +50,16 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private ParticleSystem blockAuraPS;
         #endregion
 
+        #region Blood VFX Settings
+        [Header("Blood VFX (sangue ao levar batida)")]
+        [Tooltip("Prefab de sangue (ex.: VFX_Blood_Drops) instanciado SEM parent no corpo a cada dano " +
+                 "recebido — limpa-se sozinho (VFXAutoDestroy/IVfxPlayback). Vazio = sem sangue.")]
+        [SerializeField] private GameObject bloodHitVfx;
+
+        [Tooltip("Offset do spawn do sangue relativo à Kim (ex.: altura do peito {0, 1.2, 0}).")]
+        [SerializeField] private Vector3 bloodHitOffset = new Vector3(0f, 1.2f, 0f);
+        #endregion
+
         #region PlayerClimb VFX Settings
         [Header("Climb VFX Settings")]
         [Tooltip("ParticleSystem tocado while the Player is escalando.")]
@@ -91,6 +101,8 @@ namespace MolimoByLulucaGameDev
         private bool isCurrentlyCharging;
         private bool isCurrentlyClimbing;
 
+        private PlayerHealth playerHealth;
+
         private Coroutine _chargeRoutine;
         private float _chargeMaxRate = 1f;
         private bool _chargeMaxRateCaptured;
@@ -119,6 +131,28 @@ namespace MolimoByLulucaGameDev
         private void Awake()
         {
             InitializeReferences();
+        }
+
+        private void OnEnable()
+        {
+            if (playerHealth == null)
+            {
+                playerHealth = GetComponentInParent<PlayerHealth>();
+                if (playerHealth == null) playerHealth = GetComponentInChildren<PlayerHealth>();
+            }
+
+            if (playerHealth != null)
+            {
+                playerHealth.OnDamaged -= HandleDamagedBlood;
+                playerHealth.OnDamaged += HandleDamagedBlood;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (playerHealth != null) playerHealth.OnDamaged -= HandleDamagedBlood;
+
+            StopAllContinuousVFX();
         }
 
         private void Update()
@@ -392,6 +426,29 @@ namespace MolimoByLulucaGameDev
         public void PlayDashVFX() { if (vfxEnabled) PlayParticleSystem(dashTrailPS); }
 
         public void PlayHurtVFX() { if (vfxEnabled) PlayParticleSystem(hurtImpactPS); }
+
+        /// <summary>Sangue no corpo ao levar batida: instanciado SEM parent (sobrevive a
+        /// teleportes/knockdown da Kim) e limpa-se sozinho. Padrão do Satano.</summary>
+        public void PlayBloodVFX()
+        {
+            if (!vfxEnabled || bloodHitVfx == null) return;
+
+            Vector3 spawnPosition = transform.position + bloodHitOffset;
+            GameObject instance = Instantiate(bloodHitVfx, spawnPosition, bloodHitVfx.transform.rotation);
+
+            IVfxPlayback playback = instance.GetComponent<IVfxPlayback>();
+            if (playback != null)
+            {
+                playback.Play();
+                return;
+            }
+
+            VFXAutoDestroy autoDestroy = instance.GetComponent<VFXAutoDestroy>();
+            if (autoDestroy == null) autoDestroy = instance.AddComponent<VFXAutoDestroy>();
+            autoDestroy.Play();
+        }
+
+        private void HandleDamagedBlood(float amount) => PlayBloodVFX();
 
         public void PlayHealVFX() { if (vfxEnabled) PlayParticleSystem(healBurstPS); }
 
