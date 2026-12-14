@@ -194,6 +194,9 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Tempo (s) de crescimento do círculo. O Zakar afunda dentro deste tempo e os clones " +
                  "emergem do chão quando a escala do círculo termina.")]
         [SerializeField, Min(0.1f)] private float summonCircleGrowTime = 1.1f;
+        [Tooltip("Tempo (s) que o círculo leva a ENCOLHER até desaparecer no fim do cerco " +
+                 "(de escala máxima para zero — nunca some instantaneamente).")]
+        [SerializeField, Min(0.01f)] private float summonCircleShrinkTime = 0.4f;
         [Tooltip("Elevação (m) do círculo acima dos pés — evita z-fighting com o chão.")]
         [SerializeField, Min(0f)] private float summonCircleGroundOffset = 0.02f;
 
@@ -1256,11 +1259,15 @@ namespace MolimoByLulucaGameDev
         {
             if (summonCircleVfx == null) return null;
 
-            Vector3 position = transform.position;
+            // Nasce nos PÉS DO PLAYER: usa a posição gravada pela âncora (o mesmo centro
+            // dos slots dos clones) — o círculo e os clones partilham sempre o mesmo ponto.
+            Vector3 position = summonAnchor != null
+                ? summonAnchor.FrozenPosition
+                : (playerTarget != null ? playerTarget.position : transform.position);
             position.y += summonCircleGroundOffset;
 
             // Respeita o Transform ORIGINAL do prefab (rotação/escala, ex.: quad deitado X = -90).
-            // Só a Position é controlada aqui: ancorada nos pés do Zakar (+ offset do chão).
+            // Só a Position é controlada aqui: ancorada no centro da invocação (+ offset do chão).
             return Instantiate(summonCircleVfx, position, summonCircleVfx.transform.rotation);
         }
 
@@ -1291,6 +1298,27 @@ namespace MolimoByLulucaGameDev
             if (summonCircleInstance == null) return;
             Destroy(summonCircleInstance);
             summonCircleInstance = null;
+        }
+
+        /// <summary>Fim NORMAL do cerco: o círculo ENCOLHE de escala máxima até zero
+        /// (summonCircleShrinkTime) e só depois é destruído — nunca some instantaneamente.</summary>
+        private IEnumerator ShrinkSummonCircle()
+        {
+            if (summonCircleInstance == null) yield break;
+
+            GameObject circle = summonCircleInstance;
+            summonCircleInstance = null;
+
+            Vector3 startScale = circle.transform.localScale;
+            float elapsed = 0f;
+            while (circle != null && elapsed < summonCircleShrinkTime)
+            {
+                elapsed += Time.deltaTime;
+                circle.transform.localScale = startScale * (1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / summonCircleShrinkTime)));
+                yield return null;
+            }
+
+            if (circle != null) Destroy(circle);
         }
 
         /// <summary>Afunda o Zakar em lerp até abaixo do chão: corpo kinemático e colliders
@@ -1331,7 +1359,9 @@ namespace MolimoByLulucaGameDev
 
             transform.position = end;
             ExitBurrow();
-            DestroySummonCircle();
+
+            // Fim normal do cerco: o círculo encolhe suavemente (VFX de fecho).
+            StartCoroutine(ShrinkSummonCircle());
         }
 
         private void EnterBurrow()
