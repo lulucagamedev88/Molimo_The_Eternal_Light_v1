@@ -1259,7 +1259,9 @@ namespace MolimoByLulucaGameDev
             Vector3 position = transform.position;
             position.y += summonCircleGroundOffset;
 
-            return Instantiate(summonCircleVfx, position, Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f));
+            // Respeita o Transform ORIGINAL do prefab (rotação/escala, ex.: quad deitado X = -90).
+            // Só a Position é controlada aqui: ancorada nos pés do Zakar (+ offset do chão).
+            return Instantiate(summonCircleVfx, position, summonCircleVfx.transform.rotation);
         }
 
         /// <summary>Cresce o círculo negro dos pés até ao diâmetro do círculo de clones.</summary>
