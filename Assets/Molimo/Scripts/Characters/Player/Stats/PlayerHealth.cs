@@ -205,6 +205,7 @@ namespace MolimoByLulucaGameDev
 
         /// <summary>Indica se o Player está em block neste momento (usado pela EnemyWeaponHitbox para o som do escudo).</summary>
         public bool IsBlocking => combat != null && combat.IsBlocking;
+        public bool WasLastHitBlocked { get; private set; }
 
         /// <summary>
         /// Dano completo. Quando isHeavyAttack é true (ataque pesado da EnemyHeavyAttack):
@@ -213,12 +214,17 @@ namespace MolimoByLulucaGameDev
         /// </summary>
         public void TakeDamage(float amount, GameObject damageSource, bool isHeavyAttack)
         {
+            WasLastHitBlocked = false;
             if (brain == null || !brain.IsAlive) return;
 
             bool isMotherSpiderDamage = IsBossSource(damageSource);
+            bool blockAccepted = combat != null && combat.IsBlocking;
+            if (blockAccepted && damageSource != null)
+                blockAccepted = combat.CanBlockAttackFrom(damageSource.transform);
 
-            if (combat != null && combat.IsBlocking)
+            if (blockAccepted)
             {
+                WasLastHitBlocked = true;
                 if (isHeavyAttack)
                 {
                     // Ataque pesado: o block não anula — reduz e causa knockdown.
