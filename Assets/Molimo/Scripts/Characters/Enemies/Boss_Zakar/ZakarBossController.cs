@@ -382,6 +382,7 @@ namespace MolimoByLulucaGameDev
         // Engajamento / reposicionamento / enrage / kick.
         private bool combatActivated;
         private bool repositioning;
+        private bool cloneSiegePerformed;
         private float lastRepositionTime = -999f;
         private bool isEnraged;
         private int playerHitsOnZakar;
