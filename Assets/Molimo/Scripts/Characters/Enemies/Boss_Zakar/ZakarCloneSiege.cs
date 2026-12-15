@@ -42,7 +42,6 @@ namespace MolimoByLulucaGameDev
         private readonly Queue<ZakarClone> pool = new Queue<ZakarClone>();
         private readonly List<ZakarClone> active = new List<ZakarClone>();
         private Transform container;
-        private PlayerBrain frozenBrain;
         private bool isRunning;
 
         private void Awake()
@@ -72,11 +71,10 @@ namespace MolimoByLulucaGameDev
             if (player == null || isRunning) yield break;
 
             isRunning = true;
-            frozenBrain = player.GetComponentInParent<PlayerBrain>();
-            if (frozenBrain == null) frozenBrain = PlayerBrain.Instance;
-            if (frozenBrain != null) frozenBrain.SetMovementFrozen(true);
-
-            Vector3 center = player.position;
+            // O controller do boss é o único dono do ciclo de vida do ataque.
+            // O Player permanece livre para se mover, defender e esquivar.
+            // A posição de invocação é imutável durante toda a sequência.
+            Vector3 center = summonCenter;
             int count = Mathf.Clamp(cloneCount, 2, 6);
             // O círculo nasce na posição gravada pela âncora: é o ponto que o jogador
             // viu quando o Zakar afundou — os slots nunca se deslocam nem se distorcem.
@@ -145,7 +143,6 @@ namespace MolimoByLulucaGameDev
                 if (beatBetweenClones > 0f) yield return new WaitForSeconds(beatBetweenClones);
             }
 
-            ReleasePlayer();
             isRunning = false;
         }
 
@@ -159,17 +156,7 @@ namespace MolimoByLulucaGameDev
                 Return(clone);
             }
 
-            ReleasePlayer();
             isRunning = false;
-        }
-
-        private void ReleasePlayer()
-        {
-            if (frozenBrain != null)
-            {
-                frozenBrain.SetMovementFrozen(false);
-                frozenBrain = null;
-            }
         }
 
         private ZakarClone CreateClone()
