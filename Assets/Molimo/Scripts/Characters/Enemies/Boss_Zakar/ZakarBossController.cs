@@ -1740,7 +1740,8 @@ namespace MolimoByLulucaGameDev
             FacePlayer();
 
             if (attackRelay != null) attackRelay.SetKickDamageMultiplier(kickDamageMultiplier);
-            if (heavyAttack != null) heavyAttack.SetAttackName(kickTriggerName); // pesado: knockdown + knockback do Player
+            if (heavyAttack != null)
+                heavyAttack.SetAttackName(kickTriggerName, allowClash: false); // Kick pesado, mas não é confronto de espadas
             SetAnimatorTrigger(kickTriggerHash);
             PlayRandomSound(attackSwooshSounds);
             return true;
