@@ -30156,7 +30156,7 @@ MonoBehaviour:
     weight: 1
     minPhase: 1
   - enabled: 0
-    triggerName: Combo_01
+    triggerName: Attack_03
     cooldown: 1.5
     range: 2.6
     weight: 1
