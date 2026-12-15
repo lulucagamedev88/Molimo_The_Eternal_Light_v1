@@ -181,6 +181,11 @@ namespace MolimoByLulucaGameDev
         private void OnCloneHit(PlayerHealth health, Vector3 hitPoint)
         {
             if (health == null) return;
+
+            // PlayerHealth já trata ataques pesados bloqueados (redução + knockdown).
+            // Um golpe normal bloqueado não deve provocar knockdown adicional.
+            if (health.IsBlocking) return;
+
             PlayerBrain brain = health.GetComponentInParent<PlayerBrain>();
             if (brain == null) brain = PlayerBrain.Instance;
             if (brain != null) brain.TriggerKnockdown();
