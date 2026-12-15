@@ -133,7 +133,7 @@ namespace MolimoByLulucaGameDev
         {
             new ZakarAttackSetup { enabled = true,  triggerName = "Attack_01", cooldown = 2.5f, range = 3.2f },
             new ZakarAttackSetup { enabled = true,  triggerName = "Attack_02", cooldown = 2.5f, range = 3.2f },
-            new ZakarAttackSetup { enabled = true,  triggerName = "Combo_01",  cooldown = 4f,   range = 3.6f },
+            new ZakarAttackSetup { enabled = true,  triggerName = "Attack_03",  cooldown = 4f,   range = 3.6f },
             new ZakarAttackSetup { enabled = true,  triggerName = "Combo_02",  cooldown = 4f,   range = 3.6f },
             new ZakarAttackSetup { enabled = false, triggerName = "Combo_All", cooldown = 6f,   range = 3.6f },
         };
