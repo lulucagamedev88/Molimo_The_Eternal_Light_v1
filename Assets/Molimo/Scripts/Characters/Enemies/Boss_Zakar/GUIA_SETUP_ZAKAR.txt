@@ -1,25 +1,33 @@
 ================================================================================
-BOSS ZAKAR (LOCOMOÇÃO — base da campanha de refinamento)
+BOSS ZAKAR — GUIA DE SETUP E COMPORTAMENTO
 ================================================================================
-Estado atual: RESET COMPLETO. O Zakar tem APENAS locomoção:
-Idle -> Walk -> Idle. Um único script autossuficiente. Sem vida, sem dano,
-sem ataques, sem barra de UI — tudo isso será montado por partes nos
-próximos passos da campanha.
+Estado do documento: atualizado para a implementação existente na branch
+refactor/zakar-combat-rework. Este guia substitui as notas históricas de RESET
+COMPLETO que já não descreviam o código real.
+
+ARQUITETURA ATUAL
+  - ZakarBossController.cs: coordenação do boss, locomoção, vida, fases,
+    seleção/execução de ataques, enrage, reposicionamento, burrow e cleanup.
+  - ZakarCloneSiege.cs: pool de clones e sequência de investidas do cerco.
+  - ZakarClone.cs: comportamento, animação e janela de ataque de cada clone.
+  - ZakarCloneAnimationEventReceiver.cs: eventos de animação dos clones.
+  - ZakarTelegraphDirector.cs: indicadores visuais de ataques.
+  - ZakarGeometricPattern.cs: cálculo dos slots geométricos da formação.
+  - ZakarSummonAnchor.cs: captura e libertação do centro de invocação.
+  - ZakarAnimationEventRelay.cs: Animation Events do boss e hitboxes.
+  - ZakarBossHealthBarUI.cs: apresentação da vida do boss na Core.
+  - EnemyWeaponHitbox.cs: janela de dano, filtro de layers e deteção física.
+
+INTEGRIDADE DO PROJETO
+  - Namespace: MolimoByLulucaGameDev.
+  - Não renomear/remover componentes, campos serializados ou métodos usados por
+    Animation Events sem validar cenas, prefabs e clips.
+  - Preservar ficheiros .meta e GUIDs existentes.
+  - O dano ao Player continua centralizado em PlayerHealth através de
+    EnemyWeaponHitbox; não criar uma segunda via de dano.
+  - A revisão GitHub não substitui a compilação e os testes no Unity Editor.
 
 --------------------------------------------------------------------------------
-1. O QUE FICOU (e o que foi apagado)
---------------------------------------------------------------------------------
-FICOU:
-  - ZakarBossController.cs  (único script; ZakarFacingMode + ZakarCombatUtility
-    embutidos no mesmo ficheiro)
-  - Zakar_Anim_Controller.controller (reconstruído de zero)
-  - GUIA_SETUP_ZAKAR.txt (este ficheiro)
-
-APAGADO (não voltam — serão recriados de zero nos próximos passos):
-  - ZakarBossHealthBarUI.cs (+ componente na Core.unity)
-  - ZakarClone.prefab (clone/siege/telegraphs)
-  - Todos os scripts de ataques, fases, fadiga, telegraph e pattern do FSM antigo
-
 --------------------------------------------------------------------------------
 2. COMPORTAMENTO DE LOCOMOÇÃO
 --------------------------------------------------------------------------------
