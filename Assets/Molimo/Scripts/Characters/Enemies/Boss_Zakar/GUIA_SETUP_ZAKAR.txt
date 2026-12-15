@@ -162,14 +162,14 @@ INTEGRIDADE DO PROJETO
 --------------------------------------------------------------------------------
 9. ATAQUES (PASSO 4 — FEITO)
 --------------------------------------------------------------------------------
-  Triggers no Animator: Attack_01, Attack_02, Combo_01, Combo_02 (espada),
+  Triggers no Animator: Attack_01, Attack_02, Attack_03, Combo_02 (espada),
   Combo_All (opcional) e DashAtack (usado pelos CLONES). Kick (pé) saiu do
   pool do boss — os clones usam-no; para repor no boss, acrescenta uma
   entrada com triggerName "Kick" na lista Attacks.
 
   LISTA "ATTACKS" (Inspector — cada entrada = Trigger + cooldown + alcance):
     Attack_01: 2.5 s, 3.2 m (ON)   Attack_02: 2.5 s, 3.2 m (ON)
-    Combo_01: 4 s, 3.6 m (ON)      Combo_02: 4 s, 3.6 m (ON)
+    Attack_03: 4 s, 3.6 m (ON)      Combo_02: 4 s, 3.6 m (ON)
     Combo_All: 6 s, 3.6 m (OFF — opcional, liga quando quiseres)
     mínimo 0.9 m | fallback de fim: 3 s | escolha ALEATÓRIA entre os
     prontos; durante o ataque o corpo fica parado (o clip manda).
@@ -178,7 +178,7 @@ INTEGRIDADE DO PROJETO
     Z_Attack_02 usa o motion do Z_Attack_01 e Z_Combo_01/Z_Combo_02 usam o
     do Z_Combo_All — quando criares os clips novos (Z_Attack_02.anim,
     Z_Combo_01.anim, Z_Combo_02.anim), basta arrastar cada um para o campo
-    Motion do seu estado. Os Triggers já existem: Attack_02, Combo_01,
+    Motion do seu estado. Os Triggers já existem: Attack_02, Attack_03,
     Combo_02 (+ DashAtack para os clones, aponta para o estado Z_Dash).
 
   ESPADA (Attack_01 / Combo_All):
@@ -407,7 +407,7 @@ INTEGRIDADE DO PROJETO
       classificado como GOLPE PESADO: o Player sofre KNOCKDOWN + knockback.
       Cooldown kickCooldown (6 s); consome a pressão acumulada.
     - PRIORIDADES DE ATAQUE: reposicionar > Kick (pressão) > golpes normais
-      (Attack_01/Attack_02/Combo_01/Combo_02 — Combo_All só enfurecido) >
+      (Attack_01/Attack_02/Attack_03/Combo_02 — Combo_All só enfurecido) >
       TwinRush / CloneSiege (fase final).
     - Tudo configurável no Inspector: raio de deteção, distância de
       reposicionamento, cooldowns, thresholds de hits, multiplicadores de
