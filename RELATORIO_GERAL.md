@@ -193,9 +193,9 @@ alteradas por esta intervenção.
   Interrompe coroutines, devolve clones ao pool, aborta burrow, restaura
   colliders/Rigidbody, liberta a âncora, destrói o círculo de invocação,
   fecha hitboxes e limpa estados de ataque/reposicionamento.
-- `ZakarCloneSiege`: removido o freeze redundante do Player. A formação continua
-  ancorada na posição capturada no início do cerco, mas o jogador mantém
-  movimento, defesa e esquiva durante as investidas.
+- `ZakarCloneSiege`: o Player mantém movimento durante a invocação,
+  emergência, telegraph e intervalos; o freeze horizontal só é aplicado durante
+  a investida real de cada clone e é libertado no fim/interrupção do golpe.
 - `ZakarClone.OnCloneHit()`: evita knockdown adicional quando o Player está a
   bloquear. Ataques pesados continuam a usar a regra central de
   `PlayerHealth.TakeDamage`.
@@ -211,3 +211,19 @@ A revisão foi estática através do conteúdo do repositório. Não foi possív
 executar Unity 6.5, compilar o projeto, testar Play Mode, validar Animation
 Events ou observar colisões reais. Estes testes continuam obrigatórios antes
 de integrar a branch na linha principal.
+
+
+### Refinamento adicional — controlo, defesa direcional e Clash
+- O freeze horizontal foi recolocado exclusivamente em `ZakarCloneSiege.StrikeRoutine`,
+  depois do telegraph e imediatamente antes da investida. `ReturnAll()` e
+  `OnDestroy()` também libertam o Player, evitando locks presos em interrupções.
+- O primeiro atacante que atinge o Player durante uma janela de block determina
+  a direção do escudo. Ataques seguintes só são bloqueados dentro do arco frontal
+  configurado em `PlayerShieldController`; ataques vindos de trás deixam de ser
+  tratados como bloqueados.
+- `PlayerHealth.WasLastHitBlocked` comunica o resultado efetivo do último impacto.
+  Feedback do escudo e supressão de knockdown adicional dos clones usam esse
+  resultado, em vez de consultar apenas se o botão de block estava ativo.
+- `EnemyHeavyAttack` passou a permitir definir se o ataque atual pode iniciar
+  Clash. O Kick do Zakar usa `allowClash: false`, e os dois lados do sistema
+  (Player e Enemy) rejeitam o contacto dessa hitbox para Clash.
