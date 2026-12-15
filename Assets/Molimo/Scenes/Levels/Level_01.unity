@@ -30109,6 +30109,8 @@ MonoBehaviour:
   walkSpeed: 2
   walkFasterSpeed: 3
   fasterDistance: 8.28
+  useDisengageGate: 1
+  disengageDistance: 15
   moveStartDelay: 0.25
   moveStopDelay: 0.35
   directionSmoothSpeed: 8
@@ -30134,6 +30136,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6bfbc347628a42b0865088460c09bd61, type: 2}
   summonSounds:
   - {fileID: 11400000, guid: c6db18e8e84040c4a5873a774d20b6ca, type: 2}
+  enrageSounds: []
   enableCommandPhase: 0
   minionObjects: []
   activateMinionsOnCommand: 0
@@ -30188,8 +30191,6 @@ MonoBehaviour:
   siegeCooldown: 20
   cloneSiegeOncePerEncounter: 1
   siegeTriggerName: CloneSiege
-  useDisengageGate: 1
-  disengageDistance: 15
   summonAnchor: {fileID: 776738471}
   siegeSinkDuration: 0.8
   siegeSinkDepth: 2.5
@@ -30213,7 +30214,7 @@ MonoBehaviour:
   cameraFrameMargin: 0.1
   repositionGroundMask:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 256
   repositionObstacleMask:
     serializedVersion: 2
     m_Bits: 4294967295
