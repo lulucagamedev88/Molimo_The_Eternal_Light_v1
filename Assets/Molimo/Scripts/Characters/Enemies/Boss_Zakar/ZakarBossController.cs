@@ -922,7 +922,11 @@ namespace MolimoByLulucaGameDev
             PlayHitSounds();
             PlayBloodHitVFX();
 
-            GenerateImpulse();
+            // Não aplicar impulso de câmara em cada hit enquanto o Zakar executa
+            // um ataque. O hit continua a causar dano, mas não interrompe visualmente
+            // a leitura/execução do Kick ou de outro golpe.
+            if (!attacking && !kickAttackActive)
+                GenerateImpulse();
 
             // Golpe válido do Player recebido: alimenta o Enrage e a pressão do Kick
             // (com anti-duplicação: múltiplos callbacks da mesma hitbox = UM golpe).
