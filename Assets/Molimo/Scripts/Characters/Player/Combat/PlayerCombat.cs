@@ -187,6 +187,23 @@ namespace MolimoByLulucaGameDev
 
         public Vector3 BlockFacingDirection => shield != null ? shield.BlockFacingDirection : transform.forward;
 
+        /// <summary>Orienta o Player para uma direção horizontal específica.</summary>
+        public void FaceDirection(Vector3 direction)
+        {
+            direction.y = 0f;
+            if (direction.sqrMagnitude <= 0.001f) return;
+            SetRotation(Quaternion.LookRotation(direction.normalized));
+        }
+
+        /// <summary>
+        /// O primeiro impacto recebido durante um block fixa a direção da defesa.
+        /// Impactos posteriores só são bloqueados dentro do arco frontal do escudo.
+        /// </summary>
+        public bool CanBlockAttackFrom(Transform attacker)
+        {
+            return shield != null && shield.CanBlockAttackFrom(attacker);
+        }
+
         /// <summary>
         /// Gates de entrada do block, consultados pelo PlayerShieldController (dono do block).
         /// </summary>
