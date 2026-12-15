@@ -42,6 +42,7 @@ namespace MolimoByLulucaGameDev
         private readonly Queue<ZakarClone> pool = new Queue<ZakarClone>();
         private readonly List<ZakarClone> active = new List<ZakarClone>();
         private Transform container;
+        private PlayerBrain frozenBrain;
         private bool isRunning;
 
         private void Awake()
@@ -63,6 +64,7 @@ namespace MolimoByLulucaGameDev
 
         private void OnDestroy()
         {
+            ReleasePlayerMovement();
             // O contentor é criado como objeto de raiz independente para os clones
             // não herdarem o movimento do boss. Destruí-lo evita órfãos ao remover
             // o componente ou descarregar a cena.
@@ -147,7 +149,7 @@ namespace MolimoByLulucaGameDev
                     continue;
                 }
 
-                yield return StrikeRoutine(clone, center, telegraphs);
+                yield return StrikeRoutine(clone, center, telegraphs, player);
                 if (active.Contains(clone)) Return(clone);
                 if (beatBetweenClones > 0f) yield return new WaitForSeconds(beatBetweenClones);
             }
@@ -158,6 +160,7 @@ namespace MolimoByLulucaGameDev
         public void ReturnAll()
         {
             StopAllCoroutines();
+            ReleasePlayerMovement();
 
             while (active.Count > 0)
             {
@@ -220,7 +223,7 @@ namespace MolimoByLulucaGameDev
         /// <summary>Diâmetro do círculo de invocação (para o VFX do Zakar calibrar o crescimento).</summary>
         public float RingRadius => ringRadius;
 
-        private IEnumerator StrikeRoutine(ZakarClone clone, Vector3 center, ZakarTelegraphDirector telegraphs)
+        private IEnumerator StrikeRoutine(ZakarClone clone, Vector3 center, ZakarTelegraphDirector telegraphs, Transform player)
         {
             Transform t = clone.transform;
             Vector3 origin = t.position;
@@ -237,6 +240,11 @@ namespace MolimoByLulucaGameDev
 
             if (telegraphTime > 0f)
                 yield return new WaitForSeconds(telegraphTime);
+
+            // A imobilização pertence exclusivamente à investida dos clones.
+            // Telegraph, ataques normais/fortes do Zakar e recuperação não bloqueiam
+            // o movimento do Player.
+            FreezePlayerMovement(player);
 
             // Cada clone abre uma janela nova. BeginSwing limpa a lista de alvos
             // atingidos anteriormente, permitindo dano em todas as sequências.
@@ -255,6 +263,25 @@ namespace MolimoByLulucaGameDev
 
             t.position = strikeEnd;
             clone.EndStrikeWindow();
+            ReleasePlayerMovement();
+        }
+
+        private void FreezePlayerMovement(Transform player)
+        {
+            if (frozenBrain == null && player != null)
+                frozenBrain = player.GetComponentInParent<PlayerBrain>();
+            if (frozenBrain == null)
+                frozenBrain = PlayerBrain.Instance;
+
+            if (frozenBrain != null)
+                frozenBrain.SetMovementFrozen(true);
+        }
+
+        private void ReleasePlayerMovement()
+        {
+            if (frozenBrain == null) return;
+            frozenBrain.SetMovementFrozen(false);
+            frozenBrain = null;
         }
 
 
