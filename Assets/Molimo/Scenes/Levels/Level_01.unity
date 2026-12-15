@@ -30186,7 +30186,10 @@ MonoBehaviour:
   enableCloneSiege: 1
   cloneSiege: {fileID: 1444086905}
   siegeCooldown: 20
+  cloneSiegeOncePerEncounter: 1
   siegeTriggerName: CloneSiege
+  useDisengageGate: 1
+  disengageDistance: 15
   summonAnchor: {fileID: 776738471}
   siegeSinkDuration: 0.8
   siegeSinkDepth: 2.5
@@ -30196,6 +30199,39 @@ MonoBehaviour:
   summonCircleGrowTime: 1.1
   summonCircleShrinkTime: 0.4
   summonCircleGroundOffset: 0
+  enableRepositioning: 1
+  repositionDistance: 18
+  repositionCooldown: 12
+  repositionSinkDepth: 2
+  repositionTravelSpeed: 10
+  repositionEmergeDistance: 4.5
+  repositionMinPlayerClearance: 2
+  repositionCircleDiameter: 2.5
+  repositionCircleGrowTime: 0.5
+  repositionEmergeChargeTime: 0.45
+  enableCameraFramingCheck: 1
+  cameraFrameMargin: 0.1
+  repositionGroundMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  repositionObstacleMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  enableEnrage: 1
+  hitsToEnrage: 5
+  enrageHitDebounce: 0.3
+  countCompletedComboAsHits: 1
+  comboCompletionHits: 2
+  comboAllDamageMultiplier: 2.5
+  enrageCooldownMultiplier: 0.85
+  enrageTriggerName: 
+  enableKickCounter: 1
+  kickTriggerName: Kick
+  kickRange: 2.4
+  kickCooldown: 6
+  kickPressureHits: 3
+  kickPressureWindow: 5
+  kickDamageMultiplier: 1.5
   phases:
   - enterBelowHealth: 1
     cooldownMultiplier: 1

@@ -93,5 +93,17 @@ namespace MolimoByLulucaGameDev
             if (swordHitbox != null) swordHitbox.EndSwing();
             if (kickHitbox != null) kickHitbox.EndSwing();
         }
+
+        /// <summary>Multiplicador de dano da espada para o golpe atual (Combo_All > 1).</summary>
+        public void SetSwordDamageMultiplier(float value)
+        {
+            if (swordHitbox != null) swordHitbox.SetDamageMultiplier(value);
+        }
+
+        /// <summary>Multiplicador de dano do pé para o golpe atual (Kick de punição).</summary>
+        public void SetKickDamageMultiplier(float value)
+        {
+            if (kickHitbox != null) kickHitbox.SetDamageMultiplier(value);
+        }
     }
 }

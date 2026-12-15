@@ -18,6 +18,10 @@ namespace MolimoByLulucaGameDev
         [Min(0f)][SerializeField] private float damage = 10f;
         [SerializeField] private LayerMask targetLayers;
 
+        // Multiplicador do golpe atual (ex.: Combo_All enfurecido, Kick de punição).
+        // O dano base fica aqui; o controller do boss só ajusta o multiplicador por golpe.
+        private float _damageMultiplier = 1f;
+
         [Header("Debug")]
         [SerializeField] private bool debugLogs = false;
 
@@ -153,7 +157,7 @@ namespace MolimoByLulucaGameDev
             Vector3 hitPoint = col.bounds.ClosestPoint(transform.position);
             bool isHeavy = _heavyAttack != null && _heavyAttack.IsHeavyAttackActive;
 
-            health.TakeDamage(damage, _ownerObject, isHeavy);
+            health.TakeDamage(damage * _damageMultiplier, _ownerObject, isHeavy);
 
             if (health.IsBlocking)
             {
@@ -189,6 +193,9 @@ namespace MolimoByLulucaGameDev
         }
 
         public void SetDamage(float value) => damage = Mathf.Max(0f, value);
+
+        /// <summary>Multiplicador do golpe atual (Combo_All/Kick). Repor em 1 no fim do golpe.</summary>
+        public void SetDamageMultiplier(float value) => _damageMultiplier = Mathf.Max(0f, value);
 
         private bool HasTriggerCollider()
         {

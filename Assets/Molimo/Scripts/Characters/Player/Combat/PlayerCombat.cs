@@ -904,8 +904,14 @@ namespace MolimoByLulucaGameDev
             }
         }
 
+        /// <summary>Disparado quando uma CADEIA DE COMBOS conclui (terminou em Combo2 ou
+        /// superior). Usado pelo Zakar: combo completa do Player conta para o Enrage dele.</summary>
+        public event System.Action ComboChainFinished;
+
         private void ResetAttackState()
         {
+            bool finishedChain = currentStage >= AttackStage.Combo2;
+
             isAttacking = false;
             currentStage = AttackStage.None;
             stageStartTime = 0f;
@@ -918,6 +924,8 @@ namespace MolimoByLulucaGameDev
 
             movementLockTimer = 0f;
             if (!IsBlocking) brain?.SetMovementInputLocked(false);
+
+            if (finishedChain) ComboChainFinished?.Invoke();
         }
 
         private void FinishAttack()

@@ -62,6 +62,12 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Acima desta distância o Zakar corre em vez de andar.")]
         [SerializeField] private float fasterDistance = 7f;
 
+        [Header("=== engajamento (raio de deteção — Disengage Distance) ===")]
+        [Tooltip("ON: o Zakar só entra em combate quando o Player entra neste raio. Uma vez ativado NUNCA desativa — fugir não resetta o combate (o raio inicial não é condição de fuga).")]
+        [SerializeField] private bool useDisengageGate = true;
+        [Tooltip("Raio (m) de deteção: o Player a entrar aqui ativa a perseguição permanente.")]
+        [SerializeField, Min(1f)] private float disengageDistance = 15f;
+
         [Header("=== suavização temporal (janela de tempo, não é aceleração) ===")]
         [Tooltip("Segundos que o Player tem de permanecer FORA do círculo antes de o Zakar começar a mover-se. Evita que a animação pisque a cada passo do Player.")]
         [SerializeField, Min(0f)] private float moveStartDelay = 0.25f;
@@ -105,6 +111,8 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private SoundData[] twinRushSounds = new SoundData[0];
         [Tooltip("INVOCAR CLONES (CloneSiege) — tocado no gesto de cerco, antes dos clones surgirem.")]
         [SerializeField] private SoundData[] summonSounds = new SoundData[0];
+        [Tooltip("RUGIDO do Enrage — tocado quando o Zakar enfurece (5 hits).")]
+        [SerializeField] private SoundData[] enrageSounds = new SoundData[0];
 
         [Header("=== comando dos capangas (voz Command) ===")]
         [Tooltip("ON: ao engajar, o Zakar ordena os capangas (voz Command) e AGUARDA parado enquanto eles atacam; entra em ação só quando todos caírem. Sem capangas atribuídos, a fase é ignorada.")]
@@ -172,6 +180,8 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private ZakarCloneSiege cloneSiege;
         [Tooltip("Cooldown entre cercos em segundos.")]
         [SerializeField, Min(1f)] private float siegeCooldown = 18f;
+        [Tooltip("ON: o cerco de clones acontece UMA VEZA por encontro (fase final). OFF: repete por cooldown dentro da fase final.")] 
+        [SerializeField] private bool cloneSiegeOncePerEncounter = true;
         // A disponibilidade do cerco passou a ser decidida pelas FASES (allowCloneSiege).
         [Tooltip("Nome do Trigger no Animator do gesto de cerco (estado Z_CloneSiege; usa o motion do Z_Command até teres clip próprio).")]
         [SerializeField] private string siegeTriggerName = "CloneSiege";
@@ -199,6 +209,68 @@ namespace MolimoByLulucaGameDev
         [SerializeField, Min(0.01f)] private float summonCircleShrinkTime = 0.4f;
         [Tooltip("Elevação (m) do círculo acima dos pés — evita z-fighting com o chão.")]
         [SerializeField, Min(0f)] private float summonCircleGroundOffset = 0.02f;
+
+        [Header("=== reposicionamento subterrâneo (longe de mais / fora de câmara) ===")]
+        [Tooltip("ON: quando está longe de mais do Player ou fora do enquadramento da câmara, o Zakar afunda-se com círculo mágico, viaja por baixo da terra e EMERGE à frente do Player (na direção do movimento ou do facing dele) — nunca um teleport pop.")]
+        [SerializeField] private bool enableRepositioning = true;
+        [Tooltip("Distância (m) do Player acima da qual o Zakar se re posiciona por baixo da terra.")]
+        [SerializeField, Min(4f)] private float repositionDistance = 18f;
+        [Tooltip("Cooldown (s) entre reposicionamentos — evita repetição.")]
+        [SerializeField, Min(1f)] private float repositionCooldown = 12f;
+        [Tooltip("Profundidade (m) de viagem por baixo do chão.")]
+        [SerializeField, Min(0.5f)] private float repositionSinkDepth = 2f;
+        [Tooltip("Velocidade (m/s) da viagem por baixo da terra.")]
+        [SerializeField, Min(1f)] private float repositionTravelSpeed = 10f;
+        [Tooltip("Distância (m) à frente do Player onde o Zakar emerge.")]
+        [SerializeField, Min(1f)] private float repositionEmergeDistance = 4.5f;
+        [Tooltip("Distância mínima (m) do Player — o Zakar nunca emerge em cima dele.")]
+        [SerializeField, Min(0.5f)] private float repositionMinPlayerClearance = 2f;
+        [Tooltip("Diâmetro (m) do círculo mágico de afundamento/emergência (usa o Summon Circle Vfx).")]
+        [SerializeField, Min(0.5f)] private float repositionCircleDiameter = 2.5f;
+        [Tooltip("Tempo (s) de crescimento do círculo na emergência.")]
+        [SerializeField, Min(0.1f)] private float repositionCircleGrowTime = 0.5f;
+        [Tooltip("Segundos (s) de build-up mágico sobre o ponto de emergência antes do Zakar subir.")]
+        [SerializeField, Min(0f)] private float repositionEmergeChargeTime = 0.45f;
+        [Tooltip("ON: também se reposiciona quando está fora do enquadramento da câmara.")]
+        [SerializeField] private bool enableCameraFramingCheck = true;
+        [Tooltip("Margem (0..1) fora dos bordos do ecrã que conta como fora de câmara.")]
+        [SerializeField, Range(0f, 0.5f)] private float cameraFrameMargin = 0.1f;
+        [Tooltip("Camadas consideradas chão para assentar o Y da emergência.")]
+        [SerializeField] private LayerMask repositionGroundMask = ~0;
+        [Tooltip("Camadas que bloqueiam o ponto de emergência (obstáculos).")]
+        [SerializeField] private LayerMask repositionObstacleMask = ~0;
+
+        [Header("=== enrage (Combo_All) + Kick de punição ===")]
+        [Tooltip("ON: o Zakar ENFURECE depois de receber 'Hits To Enrage' golpes válidos do Player (com anti-duplicação de hitbox). Enquanto não estiver enfurecido, o Combo_All fica BLOQUEADO.")]
+        [SerializeField] private bool enableEnrage = true;
+        [Tooltip("Golpes válidos do Player necessários para ativar o Enrage.")]
+        [SerializeField, Min(1f)] private int hitsToEnrage = 5;
+        [Tooltip("Janela (s) em que múltiplos callbacks da mesma hitbox contam como UM golpe (anti-duplicação).")]
+        [SerializeField, Min(0f)] private float enrageHitDebounce = 0.3f;
+        [Tooltip("ON: uma COMBO concluída do Player (cadeia de combos completa) também conta para o Enrage.")]
+        [SerializeField] private bool countCompletedComboAsHits = true;
+        [Tooltip("Quantos golpes uma combo concluída do Player vale para o Enrage.")]
+        [SerializeField, Min(0f)] private int comboCompletionHits = 2;
+        [Tooltip("Multiplicador de dano da hitbox da espada durante o Combo_All (o dano base fica na EnemyWeaponHitbox).")]
+        [SerializeField, Min(0.1f)] private float comboAllDamageMultiplier = 2.5f;
+        [Tooltip("Multiplicador de cooldowns quando enfurecido (menor = mais agressivo).")]
+        [SerializeField, Min(0.2f)] private float enrageCooldownMultiplier = 0.85f;
+        [Tooltip("Trigger do Animator do gesto de Enrage (opcional; vazio = sem gesto).")] 
+        [SerializeField] private string enrageTriggerName = "";
+        [Tooltip("ON: Kick de punição quando o Player pressiona a curta distância depois de vários golpes.")]
+        [SerializeField] private bool enableKickCounter = true;
+        [Tooltip("Nome do Trigger no Animator do Kick (estado + eventos KickEnable/KickDisable já existem).")] 
+        [SerializeField] private string kickTriggerName = "Kick";
+        [Tooltip("Alcance (m) do Kick — só dispara com o Player MUITO perto.")]
+        [SerializeField, Min(0.5f)] private float kickRange = 2.4f;
+        [Tooltip("Cooldown (s) do Kick.")]
+        [SerializeField, Min(0.5f)] private float kickCooldown = 6f;
+        [Tooltip("Golpes do Player dentro da janela que ativam o Kick (pressão acumulada).")]
+        [SerializeField, Min(1f)] private int kickPressureHits = 3;
+        [Tooltip("Janela (s) em que os golpes do Player contam como pressão.")]
+        [SerializeField, Min(0.5f)] private float kickPressureWindow = 5f;
+        [Tooltip("Multiplicador de dano da hitbox do pé durante o Kick.")]
+        [SerializeField, Min(0.1f)] private float kickDamageMultiplier = 1.5f;
 
         [Header("=== fases do boss (escalada de dificuldade) ===")]
         [Tooltip("Fases por fração de vida. Fase 1 = início; cada fase seguinte entra quando a vida desce abaixo de 'Enter Below Health'. " +
@@ -295,6 +367,7 @@ namespace MolimoByLulucaGameDev
         // Ataques fortes (passo 6): telegraph + TwinRush + CloneSiege.
         private Coroutine telegraphRoutine;
         private Coroutine siegeRoutine;
+        private Coroutine repositionRoutine;
         private bool dashActive;
         private Vector3 dashAim;
         private float dashEndTime;
@@ -305,6 +378,20 @@ namespace MolimoByLulucaGameDev
         private int[] attackHashes = new int[0];
         private int twinRushHash;
         private int siegeHash;
+
+        // Engajamento / reposicionamento / enrage / kick.
+        private bool combatActivated;
+        private bool repositioning;
+        private float lastRepositionTime = -999f;
+        private bool isEnraged;
+        private int playerHitsOnZakar;
+        private float lastCountedHitTime;
+        private readonly List<float> recentHitTimes = new List<float>();
+        private float kickLastUseTime = -999f;
+        private int kickTriggerHash;
+        private int enrageTriggerHash;
+        private int comboAllIndex = -1;
+        private PlayerCombat playerCombat;
 
         // Fases / ritmo / poise.
         private int currentPhase;                 // índice 0-based
@@ -377,13 +464,31 @@ namespace MolimoByLulucaGameDev
                 }
                 twinRushHash = Animator.StringToHash(twinRushTriggerName);
                 siegeHash = Animator.StringToHash(siegeTriggerName);
+                kickTriggerHash = Animator.StringToHash(kickTriggerName);
+                enrageTriggerHash = string.IsNullOrEmpty(enrageTriggerName)
+                    ? -1
+                    : Animator.StringToHash(enrageTriggerName);
+
+                // Índice do Combo_All na lista (para o gate de Enrage e o multiplicador de dano).
+                for (int i = 0; i < attacks.Count; i++)
+                {
+                    if (attacks[i] != null && attacks[i].triggerName == "Combo_All")
+                    {
+                        comboAllIndex = i;
+                        break;
+                    }
+                }
             }
 
             attackRelay = GetComponent<ZakarAnimationEventRelay>();
             if (attackRelay == null) attackRelay = GetComponentInChildren<ZakarAnimationEventRelay>();
 
             if (heavyAttack == null) heavyAttack = GetComponent<EnemyHeavyAttack>();
-            if (heavyAttack != null) heavyAttack.AddHeavyAttackName("DashAttack");
+            if (heavyAttack != null)
+            {
+                heavyAttack.AddHeavyAttackName("DashAttack");
+                heavyAttack.AddHeavyAttackName(kickTriggerName); // Kick = golpe pesado: knockdown + knockback do Player
+            }
 
             if (telegraphs == null) telegraphs = GetComponent<ZakarTelegraphDirector>();
             if (cloneSiege == null) cloneSiege = GetComponent<ZakarCloneSiege>();
@@ -486,6 +591,23 @@ namespace MolimoByLulucaGameDev
                 return;
             }
 
+            // GATE DE ENGAJAMENTO: só persegue/ataca depois de o Player entrar no raio
+            // de deteção. Uma vez ativado NUNCA desativa — o raio inicial não é condição de fuga.
+            if (useDisengageGate && !combatActivated)
+            {
+                if (ZakarCombatUtility.FlatDistance(transform.position, playerTarget.position) <= disengageDistance)
+                    combatActivated = true;
+                else
+                {
+                    StopMotion();
+                    isWalking = false;
+                    UpdateWalkAnimation(false);
+                    FacePlayer();
+                    UpdateVelocityParameter();
+                    return;
+                }
+            }
+
             // Transição de fase: só começa com o boss livre (nunca corta um golpe a meio).
             if (pendingPhase > currentPhase) BeginPhaseTransition();
 
@@ -576,6 +698,14 @@ namespace MolimoByLulucaGameDev
             }
 
             FacePlayer();
+
+            // Prioridade 1: REPOSICIONAMENTO — longe de mais ou fora de câmara.
+            if (!attacking && TryStartRepositioning(distance)) return;
+
+            // Prioridade 2: KICK de punição — pressão de curta distância.
+            if (TryStartKick(distance)) return;
+
+            // Prioridade 3/4: golpes normais (Attack_01...; Combo_All só enfurecido) e fortes.
             TryStartAttack(distance);
             if (!attacking) TryStartStrongAttack(distance);
             UpdateWalkAnimation(isWalking);
@@ -673,6 +803,18 @@ namespace MolimoByLulucaGameDev
                 GameObject candidate = GameObject.FindGameObjectWithTag(playerTag);
                 if (candidate != null) playerTarget = candidate.transform;
             }
+
+            // Combo do Player: uma cadeia concluída também conta para o Enrage.
+            if (playerCombat == null && playerBrain != null)
+            {
+                playerCombat = playerBrain.GetCombatState();
+                if (playerCombat != null) playerCombat.ComboChainFinished += HandleComboChainFinished;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (playerCombat != null) playerCombat.ComboChainFinished -= HandleComboChainFinished;
         }
 
         private bool HasPlayer()
@@ -749,6 +891,10 @@ namespace MolimoByLulucaGameDev
             PlayBloodHitVFX();
 
             GenerateImpulse();
+
+            // Golpe válido do Player recebido: alimenta o Enrage e a pressão do Kick
+            // (com anti-duplicação: múltiplos callbacks da mesma hitbox = UM golpe).
+            RegisterPlayerHit(now);
 
             if (currentHealth <= 0f)
             {
@@ -1007,6 +1153,7 @@ namespace MolimoByLulucaGameDev
 
             ZakarPhaseSetup phase = CurrentPhaseSetup;
             int phaseNumber = currentPhase + 1;
+            float cooldownScale = phase.cooldownMultiplier * (isEnraged ? enrageCooldownMultiplier : 1f);
             if (readyBuffer.Length < attacks.Count) readyBuffer = new int[attacks.Count];
 
             int n = 0;
@@ -1015,8 +1162,10 @@ namespace MolimoByLulucaGameDev
                 ZakarAttackSetup a = attacks[i];
                 if (a == null || !a.enabled) continue;
                 if (a.minPhase > phaseNumber) continue;
+                // Combo_All: SÓ disponível no estado Enraged (ver §3B do design).
+                if (i == comboAllIndex && enableEnrage && !isEnraged) continue;
                 if (distance < attackMinRange || distance > a.range) continue;
-                if (now < attackLastUseTime[i] + a.cooldown * phase.cooldownMultiplier) continue;
+                if (now < attackLastUseTime[i] + a.cooldown * cooldownScale) continue;
                 readyBuffer[n++] = i;
             }
             if (n == 0) return;
@@ -1055,6 +1204,10 @@ namespace MolimoByLulucaGameDev
             StopMotion();
             isWalking = false;
             FacePlayer(); // golpe nasce já virado para o Player (facing retro, turnSpeed)
+            // Dano por golpe: o Combo_All (enfurecido) bate muito mais forte — o dano base
+            // fica na EnemyWeaponHitbox da espada; aqui aplica-se só o multiplicador.
+            if (attackRelay != null)
+                attackRelay.SetSwordDamageMultiplier(pick == comboAllIndex ? comboAllDamageMultiplier : 1f);
             SetAnimatorTrigger(attackHashes[pick]);
             // O som da espada (swoosh) é disparado por Animation Event nos clips
             // (PlaySwooshSound — no ZakarAnimationEventRelay), no momento do swing.
@@ -1074,18 +1227,21 @@ namespace MolimoByLulucaGameDev
             if (now < nextActionTime) return;
 
             ZakarPhaseSetup phase = CurrentPhaseSetup;
+            float cooldownScale = phase.cooldownMultiplier * (isEnraged ? enrageCooldownMultiplier : 1f);
 
-            // CloneSiege: disponível nas fases que o permitem, depois por cooldown.
+            // CloneSiege: disponível na fase final; por omissão UMA VEZA por encontro.
             if (enableCloneSiege && phase.allowCloneSiege && cloneSiege != null &&
-                now >= lastSiegeTime + siegeCooldown * phase.cooldownMultiplier)
+                !(cloneSiegeOncePerEncounter && cloneSiegePerformed) &&
+                now >= lastSiegeTime + siegeCooldown * cooldownScale)
             {
+                cloneSiegePerformed = true;
                 BeginSiege(now);
                 return;
             }
 
             if (!enableTwinRush || !phase.allowTwinRush) return;
             bool rushReady = distance >= twinRushMinRange && distance <= twinRushMaxRange &&
-                             now >= twinRushLastUse + twinRushCooldown * phase.cooldownMultiplier;
+                             now >= twinRushLastUse + twinRushCooldown * cooldownScale;
             if (!rushReady) return;
 
             twinRushLastUse = now;
@@ -1274,23 +1430,8 @@ namespace MolimoByLulucaGameDev
         /// <summary>Cresce o círculo negro dos pés até ao diâmetro do círculo de clones.</summary>
         private IEnumerator GrowSummonCircle(GameObject circle)
         {
-            if (circle == null) yield break;
-
             float ringRadius = cloneSiege != null ? cloneSiege.RingRadius : 3.2f;
-            float finalScale = (ringRadius * 2f) / Mathf.Max(0.01f, summonCirclePrefabDiameter);
-            Vector3 finalLocalScale = new Vector3(finalScale, finalScale, finalScale);
-
-            circle.transform.localScale = Vector3.zero;
-
-            float elapsed = 0f;
-            while (elapsed < summonCircleGrowTime)
-            {
-                elapsed += Time.deltaTime;
-                circle.transform.localScale = finalLocalScale * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / summonCircleGrowTime));
-                yield return null;
-            }
-
-            circle.transform.localScale = finalLocalScale;
+            yield return GrowCircleTo(circle, ringRadius * 2f, summonCircleGrowTime);
         }
 
         private void DestroySummonCircle()
@@ -1302,23 +1443,11 @@ namespace MolimoByLulucaGameDev
 
         /// <summary>Fim NORMAL do cerco: o círculo ENCOLHE de escala máxima até zero
         /// (summonCircleShrinkTime) e só depois é destruído — nunca some instantaneamente.</summary>
-        private IEnumerator ShrinkSummonCircle()
+        private void ShrinkSummonCircle()
         {
-            if (summonCircleInstance == null) yield break;
-
             GameObject circle = summonCircleInstance;
             summonCircleInstance = null;
-
-            Vector3 startScale = circle.transform.localScale;
-            float elapsed = 0f;
-            while (circle != null && elapsed < summonCircleShrinkTime)
-            {
-                elapsed += Time.deltaTime;
-                circle.transform.localScale = startScale * (1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / summonCircleShrinkTime)));
-                yield return null;
-            }
-
-            if (circle != null) Destroy(circle);
+            StartCoroutine(ShrinkCircle(circle, summonCircleShrinkTime));
         }
 
         /// <summary>Afunda o Zakar em lerp até abaixo do chão: corpo kinemático e colliders
@@ -1361,7 +1490,7 @@ namespace MolimoByLulucaGameDev
             ExitBurrow();
 
             // Fim normal do cerco: o círculo encolhe suavemente (VFX de fecho).
-            StartCoroutine(ShrinkSummonCircle());
+            ShrinkSummonCircle();
         }
 
         private void EnterBurrow()
@@ -1471,6 +1600,21 @@ namespace MolimoByLulucaGameDev
             if (heavyAttack != null) heavyAttack.ClearAttackName();
             ReleaseSiegePlayer();
 
+            // Multiplicadores de dano regressam sempre a 1 (Combo_All/Kick só valem durante o golpe).
+            if (attackRelay != null)
+            {
+                attackRelay.SetSwordDamageMultiplier(1f);
+                attackRelay.SetKickDamageMultiplier(1f);
+            }
+
+            // Reposicionamento interrompido (morte/Clash/timeout): nunca fica a meio.
+            if (repositionRoutine != null)
+            {
+                StopCoroutine(repositionRoutine);
+                repositionRoutine = null;
+            }
+            repositioning = false;
+
             if (telegraphRoutine != null)
             {
                 StopCoroutine(telegraphRoutine);
@@ -1506,12 +1650,337 @@ namespace MolimoByLulucaGameDev
         /// devolve a locomoção ao Zakar no fim exato do clip.</summary>
         public void NotifyAttackAnimationEnded()
         {
-            // TwinRush e CloneSiege têm ciclo próprio; um Animation Event genérico
-            // não pode terminar a investida nem libertar o cerco antes dos clones.
-            if (dashActive || siegeRoutine != null) return;
+            // TwinRush, CloneSiege e Reposicionamento têm ciclo próprio; um Animation
+            // Event genérico não pode terminar a investida nem libertar o cerco antes dos clones.
+            if (dashActive || siegeRoutine != null || repositioning) return;
             if (!attacking) return;
             EndAttack();
             BeginRecovery(normalAttackRecovery, false); // respiro curto entre golpes
+        }
+
+        // ---------------------------------------------------------------
+        // ENRAGE (Combo_All) + KICK DE PUNIÇÃO
+        // ---------------------------------------------------------------
+
+        /// <summary>Regista um golpe válido recebido do Player (anti-duplicação por debounce):
+        /// alimenta a contagem do Enrage e a pressão de curta distância do Kick.</summary>
+        private void RegisterPlayerHit(float now)
+        {
+            if (now - lastCountedHitTime < enrageHitDebounce) return;
+            lastCountedHitTime = now;
+
+            recentHitTimes.Add(now);
+            if (recentHitTimes.Count > 32) recentHitTimes.RemoveAt(0);
+
+            if (!enableEnrage || isEnraged) return;
+            playerHitsOnZakar++;
+            if (playerHitsOnZakar >= hitsToEnrage) BeginEnrage(now);
+        }
+
+        /// <summary>Combo concluída do Player (cadeia terminou em Combo2+): também conta
+        /// para o Enrage — o sistema de combos do Player é que faz o tracking.</summary>
+        private void HandleComboChainFinished()
+        {
+            if (!enableEnrage || isEnraged || !countCompletedComboAsHits) return;
+            playerHitsOnZakar += Mathf.Max(0, comboCompletionHits);
+            if (playerHitsOnZakar >= hitsToEnrage) BeginEnrage(Time.time);
+        }
+
+        private void BeginEnrage(float now)
+        {
+            isEnraged = true;
+            playerHitsOnZakar = 0;
+
+            SetAnimatorTrigger(enrageTriggerHash);
+            PlayRandomSound(enrageSounds);
+            GenerateImpulse(phaseTransitionShake);
+
+            // Enrage liberta o Combo_All de imediato (se o boss estiver livre).
+            if (!attacking) nextActionTime = Mathf.Min(nextActionTime, now + 0.2f);
+        }
+
+        /// <summary>Kick de punição: resposta DEFENSIVA quando o Player pressiona a
+        /// curta distância depois de vários golpes. Prioridade sobre os golpes normais;
+        /// nunca corre em simultâneo com o Combo_All (o flag 'attacking' tranca).</summary>
+        private bool TryStartKick(float distance)
+        {
+            if (!enableKickCounter || !enableAttacks || isDead || attacking || burrowed || repositioning) return false;
+            if (Time.time < nextActionTime) return false;
+            if (distance > kickRange) return false;
+
+            float now = Time.time;
+            float cooldownScale = CurrentPhaseSetup.cooldownMultiplier * (isEnraged ? enrageCooldownMultiplier : 1f);
+            if (now < kickLastUseTime + kickCooldown * cooldownScale) return false;
+            if (!IsKickPressureReady()) return false;
+
+            kickLastUseTime = now;
+            recentHitTimes.Clear(); // a punição consome a pressão acumulada
+
+            attacking = true;
+            attackEndTime = now + attackEndFallback;
+
+            StopMotion();
+            isWalking = false;
+            UpdateWalkAnimation(false);
+            FacePlayer();
+
+            if (attackRelay != null) attackRelay.SetKickDamageMultiplier(kickDamageMultiplier);
+            if (heavyAttack != null) heavyAttack.SetAttackName(kickTriggerName); // pesado: knockdown + knockback do Player
+            SetAnimatorTrigger(kickTriggerHash);
+            PlayRandomSound(attackSwooshSounds);
+            return true;
+        }
+
+        private bool IsKickPressureReady()
+        {
+            float cutoff = Time.time - kickPressureWindow;
+            recentHitTimes.RemoveAll(t => t < cutoff);
+            return recentHitTimes.Count >= kickPressureHits;
+        }
+
+        // ---------------------------------------------------------------
+        // REPOSICIONAMENTO SUBTERRÂNEO (longe de mais / fora de câmara)
+        // ---------------------------------------------------------------
+
+        /// <summary>Dispara o desaparecimento mágico: afunda-se com círculo, viaja por
+        /// baixo da terra e EMERGE à frente do Player. Nunca em cima do Player, nunca
+        /// dentro de obstáculos, nunca em repetição (cooldown).</summary>
+        private bool TryStartRepositioning(float distance)
+        {
+            if (!enableRepositioning || isDead || attacking || burrowed || repositioning) return false;
+            if (Time.time < lastRepositionTime + repositionCooldown) return false;
+            if (Time.time < staggerUntil || Time.time < phaseTransitionUntil) return false;
+
+            bool tooFar = distance > repositionDistance;
+            bool offFrame = enableCameraFramingCheck && IsOutsideCameraFrame();
+            if (!tooFar && !offFrame) return false;
+
+            Vector3 emergePoint;
+            if (!TryFindEmergePoint(out emergePoint)) return false;
+
+            lastRepositionTime = Time.time;
+            repositioning = true;
+            attacking = true;
+            attackEndTime = Time.time + 15f; // segurança; o fim real é o fim da rotina
+            repositionRoutine = StartCoroutine(RepositionRoutine(emergePoint));
+            return true;
+        }
+
+        private IEnumerator RepositionRoutine(Vector3 emergePoint)
+        {
+            // 1) Afundamento mágico: círculo no ponto atual (nasce cheio e ENCOLHE)
+            //    enquanto o corpo entra na terra — igual ao cerco, sem VFX não fica pop.
+            EnterBurrow();
+            GameObject sinkCircle = SpawnCircleAt(transform.position + Vector3.up * summonCircleGroundOffset,
+                                                  repositionCircleDiameter, animateGrow: false);
+
+            Vector3 undergroundFrom = siegeBurrowOrigin + Vector3.down * repositionSinkDepth;
+            yield return LerpBodyTo(undergroundFrom, siegeSinkDuration);
+            if (sinkCircle != null) Destroy(sinkCircle);
+
+            if (isDead || playerTarget == null)
+            {
+                repositioning = false;
+                EndAttack();
+                yield break;
+            }
+
+            // 2) Viagem por baixo da terra até à frente do Player.
+            float groundY = emergePoint.y;
+            Vector3 undergroundTo = new Vector3(emergePoint.x, groundY - repositionSinkDepth, emergePoint.z);
+            float travelDuration = Mathf.Max(0.3f,
+                Vector3.Distance(undergroundFrom, undergroundTo) / repositionTravelSpeed);
+            yield return LerpBodyTo(undergroundTo, travelDuration);
+
+            if (isDead)
+            {
+                repositioning = false;
+                EndAttack();
+                yield break;
+            }
+
+            // 3) Build-up mágico no ponto de emergência: círculo CRESCE do zero;
+            //    o Zakar só sobe quando a escala termina (nada de pop).
+            GameObject emergeCircle = SpawnCircleAt(new Vector3(emergePoint.x, groundY + summonCircleGroundOffset, emergePoint.z),
+                                                    repositionCircleDiameter, animateGrow: true);
+            if (repositionEmergeChargeTime > 0f)
+                yield return new WaitForSeconds(repositionEmergeChargeTime);
+
+            // 4) Emergência: sobe em lerp até ao chão e repõe a física.
+            yield return LerpBodyTo(new Vector3(emergePoint.x, groundY, emergePoint.z), siegeResurfaceDuration);
+            ExitBurrow();
+            if (emergeCircle != null) StartCoroutine(ShrinkCircle(emergeCircle, summonCircleShrinkTime));
+
+            // 5) Virado para o Player e persegue de imediato (sem espera longa).
+            if (playerTarget != null)
+            {
+                Vector3 face = ZakarCombatUtility.Flat(playerTarget.position - transform.position);
+                if (face.sqrMagnitude > 0.001f)
+                    FaceDirection(face.normalized);
+            }
+
+            repositioning = false;
+            if (!isDead) BeginRecovery(0.35f, false);
+            EndAttack();
+        }
+
+        /// <summary>Direção "à frente do Player": primeiro o MOVIMENTO real dele; parado,
+        /// usa o FACING. Candidatos em leque até um ponto válido (livre, navegável,
+        /// com clearance do Player); fallback = ponto médio Zakar-Player.</summary>
+        private bool TryFindEmergePoint(out Vector3 point)
+        {
+            point = transform.position;
+            if (playerTarget == null) return false;
+
+            Vector3 dir = Vector3.zero;
+            if (playerBrain != null && playerBrain.PlayerRigidbody != null)
+            {
+                Vector3 velocity = playerBrain.PlayerRigidbody.linearVelocity;
+                velocity.y = 0f;
+                if (velocity.sqrMagnitude > 0.25f) dir = velocity.normalized;
+            }
+            if (dir.sqrMagnitude < 0.01f)
+                dir = ZakarCombatUtility.Flat(playerTarget.forward);
+            if (dir.sqrMagnitude < 0.01f)
+                dir = ZakarCombatUtility.Flat(transform.position - playerTarget.position);
+
+            for (int i = 0; i < EmergeCandidateAngles.Length; i++)
+            {
+                Vector3 candidateDir = Quaternion.Euler(0f, EmergeCandidateAngles[i], 0f) * dir;
+                Vector3 candidate = playerTarget.position + candidateDir * repositionEmergeDistance;
+                if (!IsValidEmergePoint(candidate)) continue;
+                point = candidate;
+                return true;
+            }
+
+            Vector3 mid = (transform.position + playerTarget.position) * 0.5f;
+            if (IsValidEmergePoint(mid))
+            {
+                point = mid;
+                return true;
+            }
+            return false;
+        }
+
+        private static readonly float[] EmergeCandidateAngles = { 0f, 30f, -30f, 60f, -60f, 90f, -90f };
+
+        private bool IsValidEmergePoint(Vector3 candidate)
+        {
+            float groundY = ProbeGroundYAt(candidate);
+            if (float.IsNegativeInfinity(groundY)) return false;
+            candidate.y = groundY;
+
+            // Nunca em cima do Player.
+            if (playerTarget != null &&
+                ZakarCombatUtility.FlatDistance(candidate, playerTarget.position) < repositionMinPlayerClearance)
+                return false;
+
+            // Sem obstáculos no tronco (câmara/colisão segura).
+            if (Physics.CheckSphere(candidate + Vector3.up * 1f, 0.9f,
+                    repositionObstacleMask, QueryTriggerInteraction.Ignore))
+                return false;
+
+            return true;
+        }
+
+        /// <summary>Y do chão por raycast (mesma técnica da âncora de invocação):
+        /// ignora o Zakar e o Player e fica com a superfície mais alta abaixo.</summary>
+        private float ProbeGroundYAt(Vector3 at)
+        {
+            RaycastHit[] hits = Physics.RaycastAll(at + Vector3.up * 3f, Vector3.down, 15f,
+                                                   repositionGroundMask, QueryTriggerInteraction.Ignore);
+
+            float best = float.NegativeInfinity;
+            for (int i = 0; i < hits.Length; i++)
+            {
+                Collider hitCollider = hits[i].collider;
+                if (hitCollider == null) continue;
+                if (hitCollider.transform.IsChildOf(transform)) continue;
+                if (playerTarget != null && hitCollider.transform.IsChildOf(playerTarget)) continue;
+                if (hits[i].point.y > best) best = hits[i].point.y;
+            }
+            return best;
+        }
+
+        private bool IsOutsideCameraFrame()
+        {
+            Camera cam = Camera.main;
+            if (cam == null) return false;
+
+            Vector3 viewport = cam.WorldToViewportPoint(transform.position + Vector3.up * 1f);
+            return viewport.z < 0f ||
+                   viewport.x < -cameraFrameMargin || viewport.x > 1f + cameraFrameMargin ||
+                   viewport.y < -cameraFrameMargin || viewport.y > 1f + cameraFrameMargin;
+        }
+
+        // ---------------------------------------------------------------
+        // HELPERS DE VFX/LOCOMOÇÃO PARTILHADOS (cerco + reposicionamento)
+        // ---------------------------------------------------------------
+
+        /// <summary>Círculo mágico (Summon Circle Vfx) num ponto: animateGrow=true cresce
+        /// do zero (emergência); false nasce cheio e encolhe (afundamento).</summary>
+        private GameObject SpawnCircleAt(Vector3 position, float targetDiameter, bool animateGrow)
+        {
+            if (summonCircleVfx == null) return null;
+
+            GameObject circle = Instantiate(summonCircleVfx, position, summonCircleVfx.transform.rotation);
+            if (animateGrow)
+                StartCoroutine(GrowCircleTo(circle, targetDiameter, repositionCircleGrowTime));
+            else
+                StartCoroutine(ShrinkCircle(circle, summonCircleShrinkTime));
+            return circle;
+        }
+
+        private IEnumerator GrowCircleTo(GameObject circle, float targetDiameter, float duration)
+        {
+            if (circle == null) yield break;
+
+            float finalScale = targetDiameter / Mathf.Max(0.01f, summonCirclePrefabDiameter);
+            Vector3 finalLocalScale = new Vector3(finalScale, finalScale, finalScale);
+
+            circle.transform.localScale = Vector3.zero;
+
+            float elapsed = 0f;
+            while (circle != null && elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                circle.transform.localScale = finalLocalScale * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
+                yield return null;
+            }
+
+            if (circle != null) circle.transform.localScale = finalLocalScale;
+        }
+
+        private IEnumerator ShrinkCircle(GameObject circle, float duration)
+        {
+            if (circle == null) yield break;
+
+            Vector3 startScale = circle.transform.localScale;
+            float elapsed = 0f;
+            while (circle != null && elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                circle.transform.localScale = startScale * (1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration)));
+                yield return null;
+            }
+
+            if (circle != null) Destroy(circle);
+        }
+
+        /// <summary>Lerp suave do corpo até um alvo (afundamento, viagem subterrânea e emergência).</summary>
+        private IEnumerator LerpBodyTo(Vector3 target, float duration)
+        {
+            Vector3 start = transform.position;
+            float elapsed = 0f;
+
+            while (elapsed < duration && !isDead)
+            {
+                elapsed += Time.deltaTime;
+                transform.position = Vector3.Lerp(start, target, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration)));
+                yield return new WaitForFixedUpdate();
+            }
+
+            if (!isDead) transform.position = target;
         }
 
         // ---------------------------------------------------------------
@@ -1662,6 +2131,15 @@ namespace MolimoByLulucaGameDev
             Gizmos.DrawWireSphere(transform.position, maxAttackRange);
             Gizmos.color = new Color(1f, 0.4f, 0.2f, 0.6f);
             Gizmos.DrawWireSphere(transform.position, attackMinRange);
+
+            Gizmos.color = new Color(0.2f, 1f, 0.4f, 0.5f);
+            Gizmos.DrawWireSphere(transform.position, disengageDistance);
+
+            Gizmos.color = new Color(1f, 0.2f, 1f, 0.35f);
+            Gizmos.DrawWireSphere(transform.position, repositionDistance);
+
+            Gizmos.color = new Color(1f, 0.6f, 0.1f, 0.5f);
+            Gizmos.DrawWireSphere(transform.position, kickRange);
         }
     }
 

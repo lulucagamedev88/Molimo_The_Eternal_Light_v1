@@ -363,6 +363,42 @@ APAGADO (não voltam — serão recriados de zero nos próximos passos):
       golpe ligou (block ou não), segue-se o knockdown normal (animação
       de knockdown com recuperação pela própria animação).
     - Na morte/interrupção do boss todos os clones regressam ao pool.
+    - Por omissão o cerco acontece UMA VEZ por encontro (cloneSiegeOncePerEncounter).
+
+  ENGAJAMENTO + IA DE COMBATE (novo comportamento do Zakar):
+    - DISENGAGE DISTANCE: o Zakar só entra em combate quando o Player entra no
+      raio disengageDistance (15 m). Uma vez ativado, NUNCA desativa — fugir
+      fora do raio não reseta o combate (não há condição de fuga).
+    - REPOSICIONAMENTO SUBTERRÂNEO: se o Player fugir para além de
+      repositionDistance (18 m) ou o Zakar sair do enquadramento da câmara,
+      ele afunda-se com o CÍRCULO MÁGICO (nasce cheio e encolhe), VIAJA por
+      baixo da terra (repositionTravelSpeed) e EMERGE à frente do Player — na
+      direção do MOVIMENTO dele (parado = facing), com círculo a crescer antes
+      de subir (repositionEmergeChargeTime). Validação do ponto: raycast de
+      chão + clearance do Player (repositionMinPlayerClearance) + sphere de
+      obstáculos. Cooldown repositionCooldown evita repetição; após emergir
+      persegue de imediato. Usa o mesmo Summon Circle Vfx do cerco
+      (repositionCircleDiameter calibra o diâmetro).
+    - ENRAGE (Combo_All): após receber 'hitsToEnrage' (5) golpes válidos do
+      Player (com anti-duplicação de hitbox: enrageHitDebounce 0.3 s = um swing
+      = um golpe) OU uma COMBO concluída do Player (vale
+      comboCompletionHits = 2 hits), o Zakar ENFURECE: Combo_All desbloqueia
+      (só existe enfurecido!), cooldowns passam a × enrageCooldownMultiplier
+      (0.85) e o golpe bate × comboAllDamageMultiplier (2.5×) no dano da
+      hitbox da espada. Enrage trigger opcional (enrageTriggerName vazio).
+    - KICK DE PUNIÇÃO: resposta DEFENSIVA — dispara quando o Player está muito
+      perto (kickRange 2.4 m) com pressão acumulada (kickPressureHits = 3
+      golpes dentro de kickPressureWindow = 5 s). Prioridade sobre os golpes
+      normais; nunca corre com o Combo_All (o flag attacking tranca). O Kick é
+      classificado como GOLPE PESADO: o Player sofre KNOCKDOWN + knockback.
+      Cooldown kickCooldown (6 s); consome a pressão acumulada.
+    - PRIORIDADES DE ATAQUE: reposicionar > Kick (pressão) > golpes normais
+      (Attack_01/Attack_02/Combo_01/Combo_02 — Combo_All só enfurecido) >
+      TwinRush / CloneSiege (fase final).
+    - Tudo configurável no Inspector: raio de deteção, distância de
+      reposicionamento, cooldowns, thresholds de hits, multiplicadores de
+      dano, alcance do Kick e threshold de vida do cerco (na lista Phases,
+      enterBelowHealth da fase 3).
 
   ANIMATOR — ADICIONADO POR NÓS (não precisas de criar nada):
     - Triggers novos: TwinRush, CloneSiege.
