@@ -133,7 +133,7 @@ namespace MolimoByLulucaGameDev
         {
             new ZakarAttackSetup { enabled = true,  triggerName = "Attack_01", cooldown = 2.5f, range = 3.2f },
             new ZakarAttackSetup { enabled = true,  triggerName = "Attack_02", cooldown = 2.5f, range = 3.2f },
-            new ZakarAttackSetup { enabled = true,  triggerName = "Combo_01",  cooldown = 4f,   range = 3.6f },
+            new ZakarAttackSetup { enabled = true,  triggerName = "Attack_03",  cooldown = 4f,   range = 3.6f },
             new ZakarAttackSetup { enabled = true,  triggerName = "Combo_02",  cooldown = 4f,   range = 3.6f },
             new ZakarAttackSetup { enabled = false, triggerName = "Combo_All", cooldown = 6f,   range = 3.6f },
         };
@@ -163,13 +163,15 @@ namespace MolimoByLulucaGameDev
         [SerializeField, Min(0.1f)] private float twinRushCooldown = 8f;
         [Tooltip("Alcance mínimo para arrancar a investida.")]
         [SerializeField, Min(0.5f)] private float twinRushMinRange = 3.5f;
-        [Tooltip("Alcance máximo para arrancar a investida. A linha telegrafada mostra a distância REAL da investida (velocidade × duração).")]
-        [SerializeField, Min(1f)] private float twinRushMaxRange = 9f;
+        [Tooltip("Alcance máximo para arrancar a investida. O Dash ajusta a duração para cobrir a distância, até ao limite definido abaixo.")]
+        [SerializeField, Min(1f)] private float twinRushMaxRange = 18f;
         // (o comprimento da linha telegrafada = velocidade × duração da investida)
         [Tooltip("Velocidade da investida (m/s).")]
         [SerializeField, Min(1f)] private float twinRushSpeed = 24f;
-        [Tooltip("Duração da investida (s).")]
+        [Tooltip("Duração base da investida (s), usada para alvos próximos.")]
         [SerializeField, Min(0.1f)] private float twinRushDuration = 0.4f;
+        [Tooltip("Duração máxima do Dash quando o Player está longe. A linha de telegraph e a velocidade são ajustadas para cobrir a distância.")]
+        [SerializeField, Min(0.1f)] private float twinRushMaxDuration = 0.75f;
         [Tooltip("Nome do Trigger no Animator da investida (estado Z_Dash).")]
         [SerializeField] private string twinRushTriggerName = "TwinRush";
 
@@ -354,6 +356,7 @@ namespace MolimoByLulucaGameDev
         // Ataques (lista configurável): hashes/cooldowns por entrada, construídos no Awake.
         private ZakarAnimationEventRelay attackRelay;
         private bool attacking;
+        // Hyper-armor explícita do Kick: protege a animação mesmo se outro callback alterar attacking.
         private int currentAttackIndex = -1;
         // Afundamento (burrow): Zakar entra na terra na invocação dos clones.
         private bool burrowed;
@@ -388,6 +391,7 @@ namespace MolimoByLulucaGameDev
         private float lastCountedHitTime;
         private readonly List<float> recentHitTimes = new List<float>();
         private float kickLastUseTime = -999f;
+        private bool kickAttackActive;
         private int kickTriggerHash;
         private int enrageTriggerHash;
         private int comboAllIndex = -1;
@@ -918,7 +922,11 @@ namespace MolimoByLulucaGameDev
             PlayHitSounds();
             PlayBloodHitVFX();
 
-            GenerateImpulse();
+            // Não aplicar impulso de câmara em cada hit enquanto o Zakar executa
+            // um ataque. O hit continua a causar dano, mas não interrompe visualmente
+            // a leitura/execução do Kick ou de outro golpe.
+            if (!attacking && !kickAttackActive)
+                GenerateImpulse();
 
             // Golpe válido do Player recebido: alimenta o Enrage e a pressão do Kick
             // (com anti-duplicação: múltiplos callbacks da mesma hitbox = UM golpe).
@@ -932,8 +940,9 @@ namespace MolimoByLulucaGameDev
 
             EvaluatePhase();
 
-            // Hyper-armor: a atacar, o dano entra mas não há flinch nem perda de poise.
-            if (attacking) return;
+            // Hyper-armor: durante qualquer ataque, e explicitamente durante o Kick,
+            // o dano entra mas não há flinch nem perda de poise.
+            if (attacking || kickAttackActive) return;
             ApplyPoiseDamage(amount, now);
         }
 
@@ -1274,13 +1283,21 @@ namespace MolimoByLulucaGameDev
 
             twinRushLastUse = now;
             attacking = true;
-            attackEndTime = now + telegraphLeadTime + twinRushDuration + 1.5f;
-            telegraphRoutine = StartCoroutine(TwinRushRoutine());
+            float dashDuration = CalculateTwinRushDuration(distance);
+            attackEndTime = now + telegraphLeadTime + dashDuration + 1.5f;
+            telegraphRoutine = StartCoroutine(TwinRushRoutine(dashDuration));
+        }
+
+        private float CalculateTwinRushDuration(float distance)
+        {
+            float speed = Mathf.Max(1f, twinRushSpeed);
+            float requiredDuration = Mathf.Max(0f, distance) / speed;
+            return Mathf.Clamp(requiredDuration, twinRushDuration, Mathf.Max(twinRushDuration, twinRushMaxDuration));
         }
 
         /// <summary>Telegraph em linha (direção trancada) → Trigger TwinRush → investida com a
         /// espada aberta. A esquiva do Player é ler a linha e sair do caminho.</summary>
-        private IEnumerator TwinRushRoutine()
+        private IEnumerator TwinRushRoutine(float dashDuration)
         {
             Vector3 origin = transform.position;
             Vector3 aim = ZakarCombatUtility.Flat(playerTarget.position - origin);
@@ -1289,10 +1306,10 @@ namespace MolimoByLulucaGameDev
 
             // O telegraph mostra EXATAMENTE a distância que a investida vai percorrer
             // (velocidade × duração) — o Player lê a linha e pode confiar nela.
-            float dashDistance = twinRushSpeed * twinRushDuration;
+            float dashDistance = twinRushSpeed * dashDuration;
             if (telegraphs != null)
                 telegraphs.ShowLine(origin, origin + dashAim * dashDistance,
-                                    telegraphWidth, telegraphLeadTime + twinRushDuration);
+                                    telegraphWidth, telegraphLeadTime + dashDuration);
 
             if (telegraphLeadTime > 0f) yield return new WaitForSeconds(telegraphLeadTime);
             if (isDead) yield break;
@@ -1301,7 +1318,7 @@ namespace MolimoByLulucaGameDev
 
             dashActive = true;
             if (heavyAttack != null) heavyAttack.SetAttackName("DashAttack");
-            dashEndTime = Time.time + twinRushDuration;
+            dashEndTime = Time.time + dashDuration;
             nextDashGhostTime = 0f; // o primeiro ghost spawna já no próximo passo de física
             PlayRandomSound(twinRushSounds); // som do dash attack
             if (attackRelay != null) attackRelay.HitEnable(); // espada aberta durante a investida
@@ -1609,6 +1626,7 @@ namespace MolimoByLulucaGameDev
 
         private void EndAttack()
         {
+            kickAttackActive = false;
             if (currentAttackIndex >= 0 && currentAttackIndex < attackLastUseTime.Length)
                 attackLastUseTime[currentAttackIndex] = Time.time;
             currentAttackIndex = -1;
@@ -1732,6 +1750,7 @@ namespace MolimoByLulucaGameDev
             recentHitTimes.Clear(); // a punição consome a pressão acumulada
 
             attacking = true;
+            kickAttackActive = true;
             attackEndTime = now + attackEndFallback;
 
             StopMotion();
