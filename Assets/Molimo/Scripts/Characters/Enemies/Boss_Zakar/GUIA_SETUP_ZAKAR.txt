@@ -365,12 +365,17 @@ INTEGRIDADE DO PROJETO
       ao ponto B (atravessa o centro + 1.5 m além; lungeSpeed 24 m/s),
       com a janela de dano aberta durante TODO o trajeto (dano 22). Um
       clone de cada vez, batida de 0.35 s entre clones.
-    - O Player mantém controlo durante TODO o cerco: pode mover-se,
-      defender e esquivar-se durante o telegraph e a investida. O centro e
-      os slots da formação ficam fixos na posição capturada na invocação;
-      os clones atacam essa zona previsível, não perseguem o Player em tempo
-      real. Um golpe bloqueado não acrescenta knockdown por cima da regra
-      central de PlayerHealth; ataques pesados continuam a respeitar essa regra.
+    - O Player mantém controlo durante a invocação, emergência dos clones,
+      telegraphs e intervalos entre investidas. A deslocação horizontal fica
+      temporariamente bloqueada APENAS durante a investida real de cada clone
+      (lunge), sendo libertada no fim do golpe. Interrupção, morte ou desativação
+      também libertam o movimento através de ReturnAll().
+    - O centro e os slots da formação ficam fixos na posição capturada na
+      invocação; os clones não perseguem o Player em tempo real.
+    - O primeiro impacto recebido durante um block fixa a direção do escudo.
+      Impactos posteriores só são bloqueados dentro do arco frontal configurado.
+      Um golpe pesado bloqueado continua a aplicar redução e knockdown conforme
+      a regra central de PlayerHealth.
     - Na morte/interrupção do boss todos os clones regressam ao pool.
     - Por omissão o cerco acontece UMA VEZ por encontro (cloneSiegeOncePerEncounter).
 
