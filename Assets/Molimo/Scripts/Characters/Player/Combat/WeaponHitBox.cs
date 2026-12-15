@@ -413,7 +413,7 @@ namespace MolimoByLulucaGameDev
         {
             if (other == null || Time.time - _lastClashTime < clashCooldown) return;
             EnemyWeaponHitbox enemyHit = other.GetComponentInParent<EnemyWeaponHitbox>();
-            if (enemyHit == null) return;
+            if (enemyHit == null || !enemyHit.CanClash) return;
             if (requireBothAttacking && !(_isHitWindowActive && enemyHit.IsActive)) return;
             _lastClashTime = Time.time;
             Vector3 point = ComputeClashPoint(selfWeapon, other);
