@@ -87,7 +87,7 @@ P1 (indicatorPrefab), P2 (_Recovery), P3 (ZakarClone___) e P4 (.megaignore) fora
 
 ### Scripts (`Assets/Molimo/Scripts/Characters/Enemies/Boss_Zakar/`)
 - **`ZakarBossController.cs`** — único script do boss (+ `ZakarFacingMode` enum, `ZakarCombatUtility` internal, **`ZakarAttackSetup`** [Serializable]). Implementa `IDamageable, IEnemyHealthUI`. Tudo no FixedUpdate.
-  - **Ataques em LISTA configurável** (`attacks: List<ZakarAttackSetup>`): `enabled` + `triggerName` + `cooldown` + `range`. Padrão: Attack_01/Attack_02 (2.5 s, 3.2 m), Combo_01/Combo_02 (4 s, 3.6 m), Combo_All OFF (opcional).
+  - **Ataques em LISTA configurável** (`attacks: List<ZakarAttackSetup>`): `enabled` + `triggerName` + `cooldown` + `range`. Padrão: Attack_01/Attack_02 (2.5 s, 3.2 m), Attack_03/Combo_02 (4 s, 3.6 m), Combo_All OFF (opcional).
   - Ataques fortes: Telegraphs + TwinRush (24 m/s, 0.4 s, cooldown 8 s, range 3.5–9 m) + CloneSiege (cooldown 18 s, threshold 70% de vida).
   - Ghost Trail determinístico no dash: `ghostTrail.SpawnGhostNow()` a cada 0.03 s dentro do passo de física.
   - Sons: `hitImpactSounds`/`hurtVoiceSounds`/`commandVoiceSounds`/`attackSwooshSounds`/`twinRushSounds`/`summonSounds`.
@@ -101,7 +101,7 @@ P1 (indicatorPrefab), P2 (_Recovery), P3 (ZakarClone___) e P4 (.megaignore) fora
 - **`ZakarBossHealthBarUI.cs`** (em `Scripts/UI/HUD`) — barra do boss na Core.
 
 ### Animator (`ZakarAnimController.controller`)
-- Parâmetros: Velocity(float), Walk(bool), **Triggers**: Hurt, Death, Command, Attack_01, Attack_02, Combo_01, Combo_02, Combo_All, Kick, TwinRush, CloneSiege, DashAtack.
+- Parâmetros: Velocity(float), Walk(bool), **Triggers**: Hurt, Death, Command, Attack_01, Attack_02, Attack_03, Combo_02, Combo_All, Kick, TwinRush, CloneSiege, DashAtack.
 - Estados: Z_Idle (default), Z_Walk, Z_Hurt, Z_Death, Z_Command, Z_Attack_01, Z_Attack_02 (placeholder = Z_Attack_01), Z_Combo_01/Z_Combo_02 (placeholder = Z_Combo_All), Z_Kick, Z_Dash, Z_CloneSiege (placeholder = Z_Command).
 - Transições AnyState por trigger (sem exit time); saídas para Z_Idle por exit time 0.875.
 
