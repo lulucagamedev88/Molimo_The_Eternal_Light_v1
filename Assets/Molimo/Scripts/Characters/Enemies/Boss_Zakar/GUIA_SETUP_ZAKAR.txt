@@ -365,11 +365,12 @@ INTEGRIDADE DO PROJETO
       ao ponto B (atravessa o centro + 1.5 m além; lungeSpeed 24 m/s),
       com a janela de dano aberta durante TODO o trajeto (dano 22). Um
       clone de cada vez, batida de 0.35 s entre clones.
-    - DURANTE cada investida o Player fica CONGELADO por completo:
-      movimento travado + Rigidbody parado + Animator a speed 0 (nova API
-      PlayerBrain.SetFrozen). No fim da investida descongela — e se o
-      golpe ligou (block ou não), segue-se o knockdown normal (animação
-      de knockdown com recuperação pela própria animação).
+    - O Player mantém controlo durante TODO o cerco: pode mover-se,
+      defender e esquivar-se durante o telegraph e a investida. O centro e
+      os slots da formação ficam fixos na posição capturada na invocação;
+      os clones atacam essa zona previsível, não perseguem o Player em tempo
+      real. Um golpe bloqueado não acrescenta knockdown por cima da regra
+      central de PlayerHealth; ataques pesados continuam a respeitar essa regra.
     - Na morte/interrupção do boss todos os clones regressam ao pool.
     - Por omissão o cerco acontece UMA VEZ por encontro (cloneSiegeOncePerEncounter).
 
