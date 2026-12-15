@@ -1377,8 +1377,9 @@ namespace MolimoByLulucaGameDev
 
             if (body != null)
             {
+                // Zera o momentum ANTES de ficar kinemático: um corpo kinemático não aceita linearVelocity.
+                if (!body.isKinematic) body.linearVelocity = Vector3.zero;
                 body.isKinematic = true;
-                body.linearVelocity = Vector3.zero;
             }
         }
 
