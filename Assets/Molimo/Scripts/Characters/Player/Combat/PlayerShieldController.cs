@@ -141,10 +141,6 @@ namespace MolimoByLulucaGameDev
                 return;
             }
 
-            // Facing contínuo para o inimigo mais próximo (decisão de block = daqui).
-            if (keepFacingEnemyDuringBlock && combat != null)
-                combat.FaceClosestEnemy(smooth: true, slerpSpeed: blockFacingSlerpSpeed);
-
             // Duração: o block termina sozinho.
             blockTimer -= Time.deltaTime;
             if (blockTimer <= 0f)
@@ -213,15 +209,10 @@ namespace MolimoByLulucaGameDev
         {
             ValidateAnimatorParameters();
 
-            // Facing no arranque (primitiva de rotação vive no PlayerCombat — partilha
-            // os alvos/buffers de deteção com o ataque; a DECISÃO de virar é daqui).
-            if (combat != null)
-            {
-                if (faceClosestEnemyOnBlockStart)
-                    combat.FaceClosestEnemy(smooth: false, slerpSpeed: blockFacingSlerpSpeed);
-                else
-                    combat.FaceTarget();
-            }
+            // A direção não é escolhida pelo inimigo mais próximo. O primeiro ataque
+            // recebido durante esta janela determina para onde o escudo se orienta.
+            hasLockedBlockDirection = false;
+            lockedBlockDirection = Vector3.zero;
 
             isBlocking = true;
             blockTimer = blockDuration;
@@ -243,10 +234,39 @@ namespace MolimoByLulucaGameDev
                 Debug.Log("[Shield] Block INICIADO — bloqueio lógico ativo (Collider continua em Trigger).", this);
         }
 
+        /// <summary>
+        /// Fixa a defesa na direção do primeiro atacante e valida o arco frontal
+        /// para os impactos seguintes durante a mesma janela de bloqueio.
+        /// </summary>
+        public bool CanBlockAttackFrom(Transform attacker)
+        {
+            if (!isBlocking) return false;
+            if (attacker == null) return true;
+
+            Vector3 playerPosition = combat != null ? combat.transform.position : transform.root.position;
+            Vector3 toAttacker = attacker.position - playerPosition;
+            toAttacker.y = 0f;
+            if (toAttacker.sqrMagnitude <= 0.001f) return true;
+            toAttacker.Normalize();
+
+            if (!hasLockedBlockDirection)
+            {
+                lockedBlockDirection = toAttacker;
+                hasLockedBlockDirection = true;
+                if (combat != null) combat.FaceDirection(lockedBlockDirection);
+                return true;
+            }
+
+            float minimumDot = Mathf.Cos(blockArcDegrees * 0.5f * Mathf.Deg2Rad);
+            return Vector3.Dot(lockedBlockDirection, toAttacker) >= minimumDot;
+        }
+
         private void EndBlock()
         {
             isBlocking = false;
             blockTimer = 0f;
+            hasLockedBlockDirection = false;
+            lockedBlockDirection = Vector3.zero;
 
             if (brain != null)
                 brain.SetMovementInputLocked(false);
