@@ -178,3 +178,36 @@ ZakarBossController `1444086808` (ghostTrail `1444086811`, telegraphs `144408690
 3. Investigar ANTES de editar (padrão: causa raiz primeiro — todos os grandes fixes foram de causa raiz).
 4. Editar; validar (braces/parens, YAML, fileIDs); atualizar o GUIA; **commit PT-PT descritivo**; push para `molimo_edition_2026` (PR #106 in-place).
 5. Reportar: o que mudou, o que é manual para o utilizador, e propor o próximo passo.
+
+
+---
+
+## 4.a REFACTOR DO ZAKAR — branch `refactor/zakar-combat-rework`
+
+Estado da intervenção: alterações aplicadas diretamente nesta branch, criada a
+partir de `molimo_edition_2026`. As branches de origem e `main` não foram
+alteradas por esta intervenção.
+
+### Correções aplicadas
+- `ZakarBossController.OnDisable()`: cleanup centralizado e idempotente.
+  Interrompe coroutines, devolve clones ao pool, aborta burrow, restaura
+  colliders/Rigidbody, liberta a âncora, destrói o círculo de invocação,
+  fecha hitboxes e limpa estados de ataque/reposicionamento.
+- `ZakarCloneSiege`: removido o freeze redundante do Player. A formação continua
+  ancorada na posição capturada no início do cerco, mas o jogador mantém
+  movimento, defesa e esquiva durante as investidas.
+- `ZakarClone.OnCloneHit()`: evita knockdown adicional quando o Player está a
+  bloquear. Ataques pesados continuam a usar a regra central de
+  `PlayerHealth.TakeDamage`.
+- `EnemyWeaponHitbox`: colliders próprios cacheados no Awake e deteção auxiliar
+  convertida para `Physics.OverlapBoxNonAlloc` com buffer reutilizável.
+- `ZakarBossHealthBarUI`: resolução periódica do boss e subscrição única dos
+  eventos, suportando carregamento posterior/substituição do boss entre cenas.
+- `ZakarCloneSiege.OnDestroy()`: destrói o contentor de pool independente para
+  impedir objetos órfãos ao descarregar a cena.
+
+### Limites da validação
+A revisão foi estática através do conteúdo do repositório. Não foi possível
+executar Unity 6.5, compilar o projeto, testar Play Mode, validar Animation
+Events ou observar colisões reais. Estes testes continuam obrigatórios antes
+de integrar a branch na linha principal.
