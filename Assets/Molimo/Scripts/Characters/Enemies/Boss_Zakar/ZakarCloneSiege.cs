@@ -61,6 +61,15 @@ namespace MolimoByLulucaGameDev
             ReturnAll();
         }
 
+        private void OnDestroy()
+        {
+            // O contentor é criado como objeto de raiz independente para os clones
+            // não herdarem o movimento do boss. Destruí-lo evita órfãos ao remover
+            // o componente ou descarregar a cena.
+            if (container != null)
+                Destroy(container.gameObject);
+        }
+
         /// <summary>
         /// Cerco completo. 'summonCenter' é a posição GRAVADA pela âncora (ZakarSummonAnchor)
         /// no instante da invocação — os clones emergem do chão aí, nunca na posição móvel
