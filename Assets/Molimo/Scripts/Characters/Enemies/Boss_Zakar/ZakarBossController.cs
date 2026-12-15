@@ -360,7 +360,6 @@ namespace MolimoByLulucaGameDev
         private Vector3 siegeBurrowOrigin;
         private Collider[] burrowColliders;
         private GameObject summonCircleInstance;
-        private bool siegePlayerFrozen;
         private float attackEndTime;
         private float[] attackLastUseTime = new float[0];
 
@@ -815,7 +814,35 @@ namespace MolimoByLulucaGameDev
 
         private void OnDisable()
         {
-            if (playerCombat != null) playerCombat.ComboChainFinished -= HandleComboChainFinished;
+            // Limpeza idempotente: desativar o boss durante um ataque, burrow ou
+            // CloneSiege nunca pode deixar hitboxes abertas, clones ativos ou o corpo enterrado.
+            if (playerCombat != null)
+            {
+                playerCombat.ComboChainFinished -= HandleComboChainFinished;
+                playerCombat = null;
+            }
+
+            StopAllCoroutines();
+            telegraphRoutine = null;
+            siegeRoutine = null;
+            repositionRoutine = null;
+
+            if (cloneSiege != null) cloneSiege.ReturnAll();
+            AbortBurrow();
+            if (summonAnchor != null) summonAnchor.Release();
+            DestroySummonCircle();
+
+            if (attackRelay != null) attackRelay.ForceCloseAll();
+            if (heavyAttack != null) heavyAttack.ClearAttackName();
+
+            if (body != null && !body.isKinematic)
+                body.linearVelocity = Vector3.zero;
+
+            attacking = false;
+            dashActive = false;
+            repositioning = false;
+            isWalking = false;
+            UpdateWalkAnimation(false);
         }
 
         private bool HasPlayer()
@@ -1304,13 +1331,8 @@ namespace MolimoByLulucaGameDev
             isWalking = false;
             UpdateWalkAnimation(false);
 
-            // Mantém o Player no mesmo ponto durante o afundamento e o cerco.
-            if (playerBrain != null)
-            {
-                playerBrain.SetMovementFrozen(true);
-                siegePlayerFrozen = true;
-            }
-
+            // O jogador mantém o controlo durante o cerco: a formação é ancorada
+            // no ponto da invocação, mas as investidas podem ser evitadas por movimento.
             // A âncora grava a posição do Player NESTE instante: é o centro imutável
             // dos slots — o círculo nunca mais se desloca nem se distorce.
             if (summonAnchor != null)
@@ -1554,13 +1576,6 @@ namespace MolimoByLulucaGameDev
             summonAnchor = anchorObject.AddComponent<ZakarSummonAnchor>();
         }
 
-        private void ReleaseSiegePlayer()
-        {
-            if (!siegePlayerFrozen) return;
-            siegePlayerFrozen = false;
-            if (playerBrain != null) playerBrain.SetMovementFrozen(false);
-        }
-
         /// <summary>Física da investida: velocity trancada na direção do telegraph (Y sempre cai).</summary>
         private void ApplyDashMotion()
         {
@@ -1599,7 +1614,6 @@ namespace MolimoByLulucaGameDev
             currentAttackIndex = -1;
             AbortBurrow(); // morte/Clash/timeout a meio do cerco: repõe o Zakar à superfície
             if (heavyAttack != null) heavyAttack.ClearAttackName();
-            ReleaseSiegePlayer();
 
             // Multiplicadores de dano regressam sempre a 1 (Combo_All/Kick só valem durante o golpe).
             if (attackRelay != null)
