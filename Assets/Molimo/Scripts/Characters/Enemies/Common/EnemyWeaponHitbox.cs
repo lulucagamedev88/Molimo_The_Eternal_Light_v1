@@ -27,6 +27,7 @@ namespace MolimoByLulucaGameDev
 
         public event Action<PlayerHealth, Vector3> Hit;
         public bool IsActive => _active;
+        public bool CanClash => _heavyAttack == null || _heavyAttack.IsClashAllowed;
         public float Damage => damage;
 
         private readonly HashSet<PlayerHealth> _alreadyHit = new HashSet<PlayerHealth>();
@@ -163,7 +164,7 @@ namespace MolimoByLulucaGameDev
 
             health.TakeDamage(damage * _damageMultiplier, _ownerObject, isHeavy);
 
-            if (health.IsBlocking)
+            if (health.WasLastHitBlocked)
             {
                 ShieldFeedbackController shieldFeedback = health.GetComponentInChildren<ShieldFeedbackController>();
                 shieldFeedback?.PlayBlockedImpact(hitPoint);
