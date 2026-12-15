@@ -184,7 +184,7 @@ namespace MolimoByLulucaGameDev
 
             // PlayerHealth já trata ataques pesados bloqueados (redução + knockdown).
             // Um golpe normal bloqueado não deve provocar knockdown adicional.
-            if (health.IsBlocking) return;
+            if (health.WasLastHitBlocked) return;
 
             PlayerBrain brain = health.GetComponentInParent<PlayerBrain>();
             if (brain == null) brain = PlayerBrain.Instance;
