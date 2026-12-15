@@ -309,8 +309,10 @@ namespace MolimoByLulucaGameDev
         [SerializeField, Range(1, 4)] private int maxConsecutiveRepeats = 1;
 
         [Header("=== poise / stagger (sem stun-lock) ===")]
-        [Tooltip("Poise máximo como fração da vida máxima. Só se perde FORA dos ataques (durante um golpe há hyper-armor).")]
+        [Tooltip("Poise máximo como fração da vida máxima. Um valor maior torna o boss mais resistente a stagger.")]
         [SerializeField, Range(0.01f, 0.5f)] private float poiseFractionOfHealth = 0.1f;
+        [Tooltip("Multiplicador do dano recebido aplicado ao poise. Mantém os golpes e combos do Player a causar dano de vida, mas reduz o recuo/stagger de um boss pesado.")]
+        [SerializeField, Range(0.05f, 1f)] private float playerHitPoiseMultiplier = 0.25f;
         [Tooltip("Segundos sem levar dano até o poise começar a recuperar.")]
         [SerializeField, Min(0f)] private float poiseRegenDelay = 2.5f;
         [Tooltip("Tempo (s) para recuperar o poise todo depois do delay.")]
@@ -943,7 +945,7 @@ namespace MolimoByLulucaGameDev
             // Hyper-armor: durante qualquer ataque, e explicitamente durante o Kick,
             // o dano entra mas não há flinch nem perda de poise.
             if (attacking || kickAttackActive) return;
-            ApplyPoiseDamage(amount, now);
+            ApplyPoiseDamage(amount * playerHitPoiseMultiplier, now);
         }
 
         // ---------------------------------------------------------------
