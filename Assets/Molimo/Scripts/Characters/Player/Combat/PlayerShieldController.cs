@@ -57,6 +57,14 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Parâmetro Trigger do Animator disparado no início do block.")]
         [SerializeField] private string blockTriggerName = "IsBlock";
 
+        [Header("Directional Block")]
+        [Tooltip("Amplitude do arco frontal que o bloqueio consegue cobrir, centrado na direção do primeiro impacto.")]
+        [SerializeField, Range(1f, 180f)] private float blockArcDegrees = 120f;
+
+        // A direção é fixada pelo primeiro ataque recebido durante a janela de block.
+        private bool hasLockedBlockDirection;
+        private Vector3 lockedBlockDirection;
+
         [Header("Debug")]
         [SerializeField] private bool debugLogs = false;
 
