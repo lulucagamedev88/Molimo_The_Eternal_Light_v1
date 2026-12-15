@@ -19,6 +19,9 @@ namespace MolimoByLulucaGameDev
         [Tooltip("resistance. 1 = normal | 2 = recua metade | 0 = imune (boss).")]
         [SerializeField] private float weight = 1f;
 
+        [Tooltip("Se ativo, a resistência efetiva também considera a massa do Rigidbody (usa o maior valor entre Weight e Rigidbody.mass).")]
+        [SerializeField] private bool useRigidbodyMassAsWeight = false;
+
         [Tooltip("time extra stopped after the knockback acabar (hit stun) (s).")]
         [SerializeField] private float extraStun = 0.05f;
 
@@ -59,7 +62,11 @@ namespace MolimoByLulucaGameDev
             direction.y = 0f;
             if (direction.sqrMagnitude < 0.0001f) return;
 
-            float d = Mathf.Min(distance / weight, maxDistance);
+            float effectiveWeight = weight;
+            if (useRigidbodyMassAsWeight && rb != null)
+                effectiveWeight = Mathf.Max(effectiveWeight, rb.mass);
+
+            float d = Mathf.Min(distance / effectiveWeight, maxDistance);
             if (d <= 0f) return;
 
             dir = direction.normalized;
