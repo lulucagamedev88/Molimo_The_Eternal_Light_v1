@@ -93,7 +93,7 @@ P1 (indicatorPrefab), P2 (_Recovery), P3 (ZakarClone___) e P4 (.megaignore) fora
   - Sons: `hitImpactSounds`/`hurtVoiceSounds`/`commandVoiceSounds`/`attackSwooshSounds`/`twinRushSounds`/`summonSounds`.
   - VFX/loot: `bloodHitVfx`, `vfxDied`, `lootDropper`.
 - **`ZakarAnimationEventRelay.cs`** — ponte Animation Events → hitboxes + som: `HitEnable/HitDisable`, `KickEnable/KickDisable`, `AttackEnd`, `PlaySwooshSound()` (2 overloads).
-- **`ZakarCloneSiege.cs`** — cerco cíclico: centro fixo, slots círculo, ciclo um-por-um (telegraph 0.5 s → investida A→B 24 m/s ininterrupta com hitbox aberta), freeze do Player durante o lunge (`frozenBrain.SetFrozen`), safety unfreeze em `ReturnAll()`. Campo `clonePrefab` é do tipo **`ZakarClone`** (componente).
+- **`ZakarCloneSiege.cs`** — cerco cíclico: centro fixo, slots círculo, ciclo um-por-um (telegraph 0.5 s → investida A→B 24 m/s ininterrupta com hitbox aberta). Na branch de refactor, o Player mantém controlo e pode esquivar-se; o centro de ataque permanece ancorado à posição capturada na invocação. Campo `clonePrefab` é do tipo **`ZakarClone`** (componente).
 - **`ZakarClone.cs`** — clone do pool: `telegraphTrigger "Kick"`, `strikeTriggers ["Attack_01","DashAtack","Kick"]` (aleatório por golpe), hitbox → `TriggerKnockdown()` no Player. O prefab novo tem **3x `EnemyWeaponHitbox`** (25 dano, layer 8) + GhostTrail + ShadowController + CinemachineImpulseSource.
 - **`ZakarTelegraphDirector.cs`** — pool de indicadores; `ShowDisc/ShowLine/ShowPattern`; campo `indicatorPrefab` → `Indicator.prefab` (corrigido na auditoria extrema).
 - **`ZakarGeometricPattern.cs`** — formas dos slots (Circle/Star/Hexagon/Diamond/Spiral).
