@@ -57,15 +57,6 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Parâmetro Trigger do Animator disparado no início do block.")]
         [SerializeField] private string blockTriggerName = "IsBlock";
 
-        [Tooltip("Ao iniciar o block, virar-se para o inimigo vivo mais próximo.")]
-        [SerializeField] private bool faceClosestEnemyOnBlockStart = true;
-
-        [Tooltip("Enquanto estiver em block, continuar a virar-se para o inimigo mais próximo.")]
-        [SerializeField] private bool keepFacingEnemyDuringBlock = true;
-
-        [Tooltip("Smoothing da rotação durante o block. 0 = instantâneo.")]
-        [SerializeField] private float blockFacingSlerpSpeed = 20f;
-
         [Header("Debug")]
         [SerializeField] private bool debugLogs = false;
 
@@ -89,6 +80,9 @@ namespace MolimoByLulucaGameDev
         {
             get
             {
+                if (isBlocking && hasLockedBlockDirection)
+                    return lockedBlockDirection;
+
                 Vector3 fwd = transform.forward;
                 fwd.y = 0f;
                 return fwd.sqrMagnitude > 0.0001f ? fwd.normalized : Vector3.forward;
