@@ -158,9 +158,9 @@ namespace MolimoByLulucaGameDev
         }
 
         /// <summary>Animation Event no contacto do pé durante Z_Walk.</summary>
-        public void PlayFootstep()
+        public void PlayFootstepSound(SoundData sound)
         {
-            if (boss != null) boss.PlayFootstepSound();
+            if (boss != null) boss.PlayFootstepSound(sound);
         }
 
         /// <summary>Animation Event: som da espada (swoosh) com SoundData no
