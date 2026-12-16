@@ -314,6 +314,14 @@ namespace MolimoByLulucaGameDev
             EnsureGhostTrail();
         }
 
+        private void OnDisable()
+        {
+            // O cerco pode ser interrompido por desativação/destruição do boss.
+            // EndAttack devolve clones e liberta apenas o freeze pertencente ao Zakar.
+            EndAttack();
+            ReleaseSiegePlayer();
+        }
+
         private void EnsureGhostTrail()
         {
             if (ghostTrail != null) return;
