@@ -10766,7 +10766,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
       propertyPath: m_TagString
@@ -10785,12 +10785,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1623992712}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1623992714}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1623992719}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 07a78238cc6718445944e60dc5ba0dc8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1623992718}
@@ -46762,8 +46756,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.Health
   brain: {fileID: 976523139}
   combat: {fileID: 976523135}
-  maxHealth: 9000
-  currentHealth: 9000
+  maxHealth: 600
+  currentHealth: 600
   knockdownHealthThreshold: 0.6
   criticalHealthThreshold: 0.25
   healLayerCount: 3
@@ -46992,6 +46986,8 @@ MonoBehaviour:
   levelUpPS: {fileID: 0}
   blockImpactPS: {fileID: 0}
   blockAuraPS: {fileID: 0}
+  bloodHitVfx: {fileID: 8823248894449607716, guid: c7c6515ba4116ee418a23735bc3f5d99, type: 3}
+  bloodHitOffset: {x: 0, y: 1.2, z: 0}
   climbPS: {fileID: 1681860110}
   enableClimbVFX: 1
   debugClimbVFX: 0
@@ -47014,7 +47010,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.PlayerAnimationRelayer
   weaponHitBox: {fileID: 1623992712}
-  weaponVFX: {fileID: 1623992714}
   onWakeAnimationComplete:
     m_PersistentCalls:
       m_Calls: []
@@ -47049,6 +47044,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 487a38360e609ab4e9f6df0b3d2bb72c, type: 2}
   climbSounds:
   - {fileID: 11400000, guid: 9cedd98408df315488e128408426d580, type: 2}
+  impactSounds:
+  - {fileID: 11400000, guid: 6d5f9d435f307b548a02fb530e03f44d, type: 2}
   hurtSounds:
   - {fileID: 11400000, guid: f7113743a4833ee489aa6b25c669dae8, type: 2}
   - {fileID: 11400000, guid: 403f12e3d28ef5c4ca3cd13e871b840d, type: 2}
@@ -47057,10 +47054,16 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 487a38360e609ab4e9f6df0b3d2bb72c, type: 2}
   deathSounds:
   - {fileID: 11400000, guid: 34e7bf6dc5b91a646b7db07eaac66801, type: 2}
-  respawnSounds: []
+  respawnSounds:
+  - {fileID: 11400000, guid: 44bc1b122ee947b4f80ce1a89f10946d, type: 2}
   healSounds:
-  - {fileID: 11400000, guid: b2987c66d32accf4eb2548774aa7e0f6, type: 2}
-  voiceSounds: []
+  - {fileID: 11400000, guid: 71252cfba89f4c97a3ceb1b79f2959a8, type: 2}
+  - {fileID: 11400000, guid: 5d788cd2d53e47cf9b148a5a142377fd, type: 2}
+  - {fileID: 11400000, guid: 9095bcb9d5e54503b425e270452cb355, type: 2}
+  voiceSounds:
+  - {fileID: 11400000, guid: 1d7b1c3e5f854c1287d5211f901a5b47, type: 2}
+  - {fileID: 0}
+  - {fileID: 11400000, guid: eb71a14470da4241b821101434c2578e, type: 2}
   use3DOneShotObjects: 1
   preloadClipsOnStart: 1
   logPlayedCategories: 0
@@ -58644,6 +58647,8 @@ MonoBehaviour:
   enemyLayerMask:
     serializedVersion: 2
     m_Bits: 32768
+  swordTrail: {fileID: 2020306664}
+  defaultTrailOrientation: 0
   impactPrefab: {fileID: 5467861940508034375, guid: f3157a23bb97998479a61aa088e18a8d, type: 3}
   impactLayerMask:
     serializedVersion: 2
@@ -58652,17 +58657,15 @@ MonoBehaviour:
   vfxContainer: {fileID: 1833485871}
   swingSounds:
   - {fileID: 11400000, guid: 3813986af5be3d64aa41bf9161b49ecf, type: 2}
-  clashSounds:
-  - {fileID: 11400000, guid: c0f419d7bb07cd7468ecca49ebb04a56, type: 2}
+  - {fileID: 11400000, guid: e17811165738ad84188ea12e99cab94d, type: 2}
   swordImpactSounds:
   - impactName: Sword_Impact
     sounds:
     - {fileID: 11400000, guid: 624b2b3425ae1224f821417864081942, type: 2}
     - {fileID: 11400000, guid: e17811165738ad84188ea12e99cab94d, type: 2}
+  clashSounds: []
   sfxContainer: {fileID: 1263371291}
   autoPlaySwingOnHitOpen: 0
-  swordTrail: {fileID: 2020306664}
-  defaultTrailOrientation: 0
   clashTriggerName: Clash
   clashStateName: K_Clash_01
   requireBothAttacking: 1
@@ -93990,7 +93993,9 @@ MonoBehaviour:
   pulseAmplitude: 0.15
   freezeEnemiesWhileHealing: 1
   readyToHealSounds:
-  - {fileID: 11400000, guid: 937580021e886724ab9f865b4a547f86, type: 2}
+  - {fileID: 11400000, guid: b09cc7efa7854b79952424f4348c7133, type: 2}
+  - {fileID: 11400000, guid: 12c925e4a5ac4070bea11c371a01fec1, type: 2}
+  - {fileID: 11400000, guid: a08175f8ff354567b33e0329567265e1, type: 2}
   logTransfers: 0
   healInputAction: {fileID: -3754228008931621371, guid: 052faaac586de48259a63d0c4782560b, type: 3}
 --- !u!114 &1935214820

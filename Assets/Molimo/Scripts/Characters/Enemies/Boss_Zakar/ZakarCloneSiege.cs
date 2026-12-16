@@ -22,6 +22,12 @@ namespace MolimoByLulucaGameDev
         [SerializeField, Range(2, 6)] private int cloneCount = 6;
         [SerializeField, Min(0.5f)] private float ringRadius = 3.2f;
 
+        [Header("Emergência do chão")]
+        [Tooltip("Profundidade (m) abaixo do chão onde cada clone nasce antes de emergir. 0 = aparecimento instantâneo (comportamento antigo).")]
+        [SerializeField, Min(0f)] private float cloneEmergeDepth = 2f;
+        [Tooltip("Tempo (s) que cada clone leva a subir do chão até ao slot. Os clones emergem JUNTOS, quando o Zakar termina de afundar.")]
+        [SerializeField, Min(0f)] private float cloneEmergeDuration = 0.45f;
+
         [Header("Ciclo")]
         [SerializeField, Min(0f)] private float beatBetweenClones = 0.35f;
         [SerializeField, Min(0f)] private float telegraphTime = 0.5f;
@@ -56,29 +62,80 @@ namespace MolimoByLulucaGameDev
             ReturnAll();
         }
 
-        public IEnumerator RunSiege(Transform player, ZakarTelegraphDirector telegraphs, Vector3 spawnOrigin)
+        private void OnDestroy()
+        {
+            ReleasePlayerMovement();
+            // O contentor é criado como objeto de raiz independente para os clones
+            // não herdarem o movimento do boss. Destruí-lo evita órfãos ao remover
+            // o componente ou descarregar a cena.
+            if (container != null)
+                Destroy(container.gameObject);
+        }
+
+        /// <summary>
+        /// Cerco completo. 'summonCenter' é a posição GRAVADA pela âncora (ZakarSummonAnchor)
+        /// no instante da invocação — os clones emergem do chão aí, nunca na posição móvel
+        /// do Player nem na posição do Zakar.
+        /// </summary>
+        public IEnumerator RunSiege(Transform player, ZakarTelegraphDirector telegraphs, Vector3 summonCenter)
         {
             if (player == null || isRunning) yield break;
 
             isRunning = true;
-            frozenBrain = player.GetComponentInParent<PlayerBrain>();
-            if (frozenBrain == null) frozenBrain = PlayerBrain.Instance;
-            if (frozenBrain != null) frozenBrain.SetMovementFrozen(true);
-
-            Vector3 center = player.position;
+            // O controller do boss é o único dono do ciclo de vida do ataque.
+            // O Player permanece livre para se mover, defender e esquivar.
+            // A posição de invocação é imutável durante toda a sequência.
+            Vector3 center = summonCenter;
             int count = Mathf.Clamp(cloneCount, 2, 6);
-            // O círculo fica ancorado no ponto B recebido do Boss, nunca no Player
-            // nem na posição atual de Zakar (que já recuou para A).
+            // O círculo nasce na posição gravada pela âncora: é o ponto que o jogador
+            // viu quando o Zakar afundou — os slots nunca se deslocam nem se distorcem.
             Vector3[] slots = ZakarGeometricPattern.Build(
-                slotPattern, spawnOrigin, ringRadius, count, Random.Range(0f, 360f));
+                slotPattern, summonCenter, ringRadius, count, Random.Range(0f, 360f));
 
-            // Os clones surgem diretamente nos pontos fixos do círculo em B.
-            // Depois atacam o Player a partir desses pontos, sem deslocar a formação.
+            // Os clones nascem ABAIXO do chão (cloneEmergeDepth) e sobem em lerp até
+            // ao slot exato — emergem da terra junto com o fim do círculo do Zakar.
+            bool emerge = cloneEmergeDepth > 0f && cloneEmergeDuration > 0f;
+            Vector3[] emergeStarts = new Vector3[count];
+            ZakarClone[] rented = new ZakarClone[count];
+
             for (int i = 0; i < count; i++)
             {
-                ZakarClone clone = Rent(slots[i]);
+                Vector3 slot = slots[i];
+                Vector3 spawnPosition = emerge ? slot + Vector3.down * cloneEmergeDepth : slot;
+
+                ZakarClone clone = Rent(spawnPosition);
                 if (clone == null) continue;
 
+                rented[i] = clone;
+                emergeStarts[i] = spawnPosition;
+            }
+
+            if (emerge)
+            {
+                float elapsed = 0f;
+                while (elapsed < cloneEmergeDuration)
+                {
+                    elapsed += Time.deltaTime;
+                    float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / cloneEmergeDuration));
+
+                    for (int i = 0; i < count; i++)
+                    {
+                        ZakarClone clone = rented[i];
+                        if (clone == null) continue;
+                        clone.transform.position = Vector3.Lerp(emergeStarts[i], slots[i], t);
+                    }
+
+                    yield return null;
+                }
+            }
+
+            // Em posição: encaram o Player a partir do slot definitivo.
+            for (int i = 0; i < count; i++)
+            {
+                ZakarClone clone = rented[i];
+                if (clone == null) continue;
+
+                clone.transform.position = slots[i];
                 clone.FaceTowards(center - clone.transform.position);
                 clone.MarkInPosition();
             }
@@ -92,18 +149,18 @@ namespace MolimoByLulucaGameDev
                     continue;
                 }
 
-                yield return StrikeRoutine(clone, center, telegraphs);
+                yield return StrikeRoutine(clone, center, telegraphs, player);
                 if (active.Contains(clone)) Return(clone);
                 if (beatBetweenClones > 0f) yield return new WaitForSeconds(beatBetweenClones);
             }
 
-            ReleasePlayer();
             isRunning = false;
         }
 
         public void ReturnAll()
         {
             StopAllCoroutines();
+            ReleasePlayerMovement();
 
             while (active.Count > 0)
             {
@@ -111,17 +168,7 @@ namespace MolimoByLulucaGameDev
                 Return(clone);
             }
 
-            ReleasePlayer();
             isRunning = false;
-        }
-
-        private void ReleasePlayer()
-        {
-            if (frozenBrain != null)
-            {
-                frozenBrain.SetMovementFrozen(false);
-                frozenBrain = null;
-            }
         }
 
         private ZakarClone CreateClone()
@@ -173,7 +220,10 @@ namespace MolimoByLulucaGameDev
                 pool.Enqueue(clone);
         }
 
-        private IEnumerator StrikeRoutine(ZakarClone clone, Vector3 center, ZakarTelegraphDirector telegraphs)
+        /// <summary>Diâmetro do círculo de invocação (para o VFX do Zakar calibrar o crescimento).</summary>
+        public float RingRadius => ringRadius;
+
+        private IEnumerator StrikeRoutine(ZakarClone clone, Vector3 center, ZakarTelegraphDirector telegraphs, Transform player)
         {
             Transform t = clone.transform;
             Vector3 origin = t.position;
@@ -190,6 +240,11 @@ namespace MolimoByLulucaGameDev
 
             if (telegraphTime > 0f)
                 yield return new WaitForSeconds(telegraphTime);
+
+            // A imobilização pertence exclusivamente à investida dos clones.
+            // Telegraph, ataques normais/fortes do Zakar e recuperação não bloqueiam
+            // o movimento do Player.
+            FreezePlayerMovement(player);
 
             // Cada clone abre uma janela nova. BeginSwing limpa a lista de alvos
             // atingidos anteriormente, permitindo dano em todas as sequências.
@@ -208,6 +263,25 @@ namespace MolimoByLulucaGameDev
 
             t.position = strikeEnd;
             clone.EndStrikeWindow();
+            ReleasePlayerMovement();
+        }
+
+        private void FreezePlayerMovement(Transform player)
+        {
+            if (frozenBrain == null && player != null)
+                frozenBrain = player.GetComponentInParent<PlayerBrain>();
+            if (frozenBrain == null)
+                frozenBrain = PlayerBrain.Instance;
+
+            if (frozenBrain != null)
+                frozenBrain.SetMovementFrozen(true);
+        }
+
+        private void ReleasePlayerMovement()
+        {
+            if (frozenBrain == null) return;
+            frozenBrain.SetMovementFrozen(false);
+            frozenBrain = null;
         }
 
 

@@ -132,6 +132,9 @@ namespace MolimoByLulucaGameDev
             WeaponHitBox playerHit = other.GetComponentInParent<WeaponHitBox>();
             if (playerHit == null || contactingWeapon == null) return;
 
+            // Alguns golpes (ex.: Kick do Zakar) não são confrontos de espada.
+            if (!contactingWeapon.CanClash) return;
+
             if (requireBothAttacking && !(contactingWeapon.IsActive && playerHit.IsHitWindowActive))
             {
                 if (debugLogs)

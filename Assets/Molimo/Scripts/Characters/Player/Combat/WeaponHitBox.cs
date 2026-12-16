@@ -295,10 +295,15 @@ namespace MolimoByLulucaGameDev
 
         public void PlayImpact()
         {
-            if (impactPrefab == null) return;
+            if (impactPrefab == null)
+            {
+                if (debugLogs) Debug.LogWarning("[WeaponHitBox] PlayImpact ignorado: impactPrefab não atribuído no Inspector.", this);
+                return;
+            }
 
             Vector3 position = impactPointTransform != null ? impactPointTransform.position : transform.position;
             SpawnImpact(position, transform.rotation);
+            if (debugLogs) Debug.Log($"[WeaponHitBox] faísca de impacto instanciada em {position}.", this);
         }
 
         private void SpawnImpact(Vector3 position, Quaternion rotation)
@@ -388,11 +393,16 @@ namespace MolimoByLulucaGameDev
         #region Sword Clash
         private void BindClashRelays()
         {
+            // IMPORTANTE: incluir o collider do PRÓPRIO GameObject. No rig da Kim o único
+            // trigger da espada vive no mesmo objeto deste WeaponHitBox — saltá-lo deixava a
+            // espada SEM SwordClashRelay e o lado do Player do Clash nunca disparava
+            // (sem anim K_Clash_01, sem som/shake/pushback). O lado do enemy não salta
+            // o dele, por isso este desvio assimétrico era exatamente o bug.
             Collider[] colliders = GetComponentsInChildren<Collider>(true);
             for (int i = 0; i < colliders.Length; i++)
             {
                 Collider c = colliders[i];
-                if (c == null || !c.isTrigger || c.gameObject == gameObject) continue;
+                if (c == null || !c.isTrigger) continue;
                 SwordClashRelay relay = c.GetComponent<SwordClashRelay>();
                 if (relay == null) relay = c.gameObject.AddComponent<SwordClashRelay>();
                 relay.Bind(this);
@@ -403,12 +413,11 @@ namespace MolimoByLulucaGameDev
         {
             if (other == null || Time.time - _lastClashTime < clashCooldown) return;
             EnemyWeaponHitbox enemyHit = other.GetComponentInParent<EnemyWeaponHitbox>();
-            if (enemyHit == null) return;
+            if (enemyHit == null || !enemyHit.CanClash) return;
             if (requireBothAttacking && !(_isHitWindowActive && enemyHit.IsActive)) return;
             _lastClashTime = Time.time;
             Vector3 point = ComputeClashPoint(selfWeapon, other);
             PlayClashSoundAt(point);
-            SpawnImpact(point, Quaternion.identity);
             if (impulseSource != null) impulseSource.GenerateImpulseAt(point, Vector3.one);
             if (playerMovement != null) playerMovement.ApplyClashPushback(enemyHit.transform.root.position);
             Animator ownerAnimator = GetComponentInParent<Animator>();

@@ -32,6 +32,7 @@ namespace MolimoByLulucaGameDev
         private float nextPlayerResolveTime;
         private bool bossDead;
         private bool shownOnce;
+        private float nextBossResolveTime;
 
         private void Awake()
         {
@@ -41,27 +42,46 @@ namespace MolimoByLulucaGameDev
 
         private void Start()
         {
-            if (boss == null) boss = FindAnyObjectByType<ZakarBossController>();
-            if (boss != null)
-            {
-                boss.OnHealthChanged += HandleHealthChanged;
-                boss.OnDeath += HandleDeath;
-                HandleHealthChanged(boss.CurrentHealth, boss.MaxHealth);
-            }
-
             if (group != null) group.alpha = 0f;
+            TryBindBoss();
         }
 
         private void OnDestroy()
         {
+            UnbindBoss();
+        }
+
+        private void TryBindBoss()
+        {
+            if (boss != null && boss.gameObject.activeInHierarchy) return;
+            if (Time.unscaledTime < nextBossResolveTime) return;
+
+            nextBossResolveTime = Time.unscaledTime + 0.5f;
+            UnbindBoss();
+
+            boss = FindAnyObjectByType<ZakarBossController>();
             if (boss == null) return;
-            boss.OnHealthChanged -= HandleHealthChanged;
-            boss.OnDeath -= HandleDeath;
+
+            bossDead = !boss.IsAlive;
+            boss.OnHealthChanged += HandleHealthChanged;
+            boss.OnDeath += HandleDeath;
+            HandleHealthChanged(boss.CurrentHealth, boss.MaxHealth);
+        }
+
+        private void UnbindBoss()
+        {
+            if (boss != null)
+            {
+                boss.OnHealthChanged -= HandleHealthChanged;
+                boss.OnDeath -= HandleDeath;
+            }
+            boss = null;
         }
 
         private void Update()
         {
             ResolvePlayerThrottled();
+            TryBindBoss();
 
             bool inRange = false;
             if (!bossDead && player != null && boss != null && boss.IsAlive &&

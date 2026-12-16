@@ -1,25 +1,33 @@
 ================================================================================
-BOSS ZAKAR (LOCOMOÇÃO — base da campanha de refinamento)
+BOSS ZAKAR — GUIA DE SETUP E COMPORTAMENTO
 ================================================================================
-Estado atual: RESET COMPLETO. O Zakar tem APENAS locomoção:
-Idle -> Walk -> Idle. Um único script autossuficiente. Sem vida, sem dano,
-sem ataques, sem barra de UI — tudo isso será montado por partes nos
-próximos passos da campanha.
+Estado do documento: atualizado para a implementação existente na branch
+refactor/zakar-combat-rework. Este guia substitui as notas históricas de RESET
+COMPLETO que já não descreviam o código real.
+
+ARQUITETURA ATUAL
+  - ZakarBossController.cs: coordenação do boss, locomoção, vida, fases,
+    seleção/execução de ataques, enrage, reposicionamento, burrow e cleanup.
+  - ZakarCloneSiege.cs: pool de clones e sequência de investidas do cerco.
+  - ZakarClone.cs: comportamento, animação e janela de ataque de cada clone.
+  - ZakarCloneAnimationEventReceiver.cs: eventos de animação dos clones.
+  - ZakarTelegraphDirector.cs: indicadores visuais de ataques.
+  - ZakarGeometricPattern.cs: cálculo dos slots geométricos da formação.
+  - ZakarSummonAnchor.cs: captura e libertação do centro de invocação.
+  - ZakarAnimationEventRelay.cs: Animation Events do boss e hitboxes.
+  - ZakarBossHealthBarUI.cs: apresentação da vida do boss na Core.
+  - EnemyWeaponHitbox.cs: janela de dano, filtro de layers e deteção física.
+
+INTEGRIDADE DO PROJETO
+  - Namespace: MolimoByLulucaGameDev.
+  - Não renomear/remover componentes, campos serializados ou métodos usados por
+    Animation Events sem validar cenas, prefabs e clips.
+  - Preservar ficheiros .meta e GUIDs existentes.
+  - O dano ao Player continua centralizado em PlayerHealth através de
+    EnemyWeaponHitbox; não criar uma segunda via de dano.
+  - A revisão GitHub não substitui a compilação e os testes no Unity Editor.
 
 --------------------------------------------------------------------------------
-1. O QUE FICOU (e o que foi apagado)
---------------------------------------------------------------------------------
-FICOU:
-  - ZakarBossController.cs  (único script; ZakarFacingMode + ZakarCombatUtility
-    embutidos no mesmo ficheiro)
-  - Zakar_Anim_Controller.controller (reconstruído de zero)
-  - GUIA_SETUP_ZAKAR.txt (este ficheiro)
-
-APAGADO (não voltam — serão recriados de zero nos próximos passos):
-  - ZakarBossHealthBarUI.cs (+ componente na Core.unity)
-  - ZakarClone.prefab (clone/siege/telegraphs)
-  - Todos os scripts de ataques, fases, fadiga, telegraph e pattern do FSM antigo
-
 --------------------------------------------------------------------------------
 2. COMPORTAMENTO DE LOCOMOÇÃO
 --------------------------------------------------------------------------------
@@ -154,14 +162,14 @@ APAGADO (não voltam — serão recriados de zero nos próximos passos):
 --------------------------------------------------------------------------------
 9. ATAQUES (PASSO 4 — FEITO)
 --------------------------------------------------------------------------------
-  Triggers no Animator: Attack_01, Attack_02, Combo_01, Combo_02 (espada),
+  Triggers no Animator: Attack_01, Attack_02, Attack_03, Combo_02 (espada),
   Combo_All (opcional) e DashAtack (usado pelos CLONES). Kick (pé) saiu do
   pool do boss — os clones usam-no; para repor no boss, acrescenta uma
   entrada com triggerName "Kick" na lista Attacks.
 
   LISTA "ATTACKS" (Inspector — cada entrada = Trigger + cooldown + alcance):
     Attack_01: 2.5 s, 3.2 m (ON)   Attack_02: 2.5 s, 3.2 m (ON)
-    Combo_01: 4 s, 3.6 m (ON)      Combo_02: 4 s, 3.6 m (ON)
+    Attack_03: 4 s, 3.6 m (ON)      Combo_02: 4 s, 3.6 m (ON)
     Combo_All: 6 s, 3.6 m (OFF — opcional, liga quando quiseres)
     mínimo 0.9 m | fallback de fim: 3 s | escolha ALEATÓRIA entre os
     prontos; durante o ataque o corpo fica parado (o clip manda).
@@ -170,7 +178,7 @@ APAGADO (não voltam — serão recriados de zero nos próximos passos):
     Z_Attack_02 usa o motion do Z_Attack_01 e Z_Combo_01/Z_Combo_02 usam o
     do Z_Combo_All — quando criares os clips novos (Z_Attack_02.anim,
     Z_Combo_01.anim, Z_Combo_02.anim), basta arrastar cada um para o campo
-    Motion do seu estado. Os Triggers já existem: Attack_02, Combo_01,
+    Motion do seu estado. Os Triggers já existem: Attack_02, Attack_03,
     Combo_02 (+ DashAtack para os clones, aponta para o estado Z_Dash).
 
   ESPADA (Attack_01 / Combo_All):
@@ -325,13 +333,31 @@ APAGADO (não voltam — serão recriados de zero nos próximos passos):
       Trigger TwinRush (estado Z_Dash) → investida a 24 m/s durante 0.4 s
       com a espada ABERTA (dano = dano da EnemyWeaponHitbox da espada).
 
-  CLONESIEGE (cerco de clones):
+  CLONESIEGE (cerco de clones — invocação com afundamento):
     - Fica disponível quando a vida desce abaixo de 70%
       (siegeHealthThreshold 0.7) e depois repete por cooldown 18 s.
-    - O Zakar lança o Trigger CloneSiege (estado Z_CloneSiege; motion do
-      Z_Command até teres clip próprio) e fica PARADO; o ZakarCloneSiege
-      spawna 5 clones em círculo (raio 3.2) à volta do PONTO onde o Player
-      estava — centro do cerco FIXO.
+    - ÂNCORA DE INVOCAÇÃO: um objeto vazio (ZakarSummonAnchor) segue o
+      Player em XZ; no momento da invocação ele GRAVA a posição do Player
+      (Y assente no chão por raycast) e deixa de seguir. Os slots dos clones
+      nascem SEMPRE desta posição gravada — o círculo nunca se desloca nem
+      se distorce. Se não existir na cena, o Zakar cria-o automaticamente.
+    - CÍRCULO NEGRO (VFX): no momento da invocação nasce um círculo nos PÉS DO
+      PLAYER — na posição gravada pela âncora (o mesmo centro dos slots dos
+      clones) — e cresce de escala ZERO até ao diâmetro do círculo de clones
+      (2 × ringRadius) durante summonCircleGrowTime (1.1 s). A rotação/escala
+      do prefab original são respeitadas; só a Position é controlada pelo script.
+    - AFUNDAMENTO: durante o crescimento do círculo o Zakar afunda-se no
+      chão em lerp (siegeSinkDuration 0.8 s, siegeSinkDepth 1.8 m) — sem
+      recuo. Colliders off + Rigidbody kinemático enquanto está enterrado.
+    - Quando a escala do círculo termina, o ZakarCloneSiege faz os clones
+      EMERGIREM DO CHÃO (nascem 2 m abaixo e sobem em lerp de 0.45 s)
+      nos slots da âncora, e corre o ciclo de golpes normal.
+    - No fim do cerco o Zakar RESSURGE no ponto exato onde afundou
+      (siegeResurfaceDuration 0.6 s) e o círculo ENCOLHE suavemente de escala
+      máxima até zero (summonCircleShrinkTime 0.4 s) antes de desaparecer —
+      nunca some instantaneamente. A âncora volta a seguir o Player.
+      Segurança: morte, Clash ou timeout repõem o Zakar à superfície de
+      imediato (nunca fica enterrado).
     - Os clones NUNCA seguem o Player: ancoram-se aos seus slots e olham
       APENAS para o centro do seu círculo (sem snap retro).
     - Ataque de cada clone: telegraph da linha A→B (0.5 s — janela de
@@ -339,12 +365,54 @@ APAGADO (não voltam — serão recriados de zero nos próximos passos):
       ao ponto B (atravessa o centro + 1.5 m além; lungeSpeed 24 m/s),
       com a janela de dano aberta durante TODO o trajeto (dano 22). Um
       clone de cada vez, batida de 0.35 s entre clones.
-    - DURANTE cada investida o Player fica CONGELADO por completo:
-      movimento travado + Rigidbody parado + Animator a speed 0 (nova API
-      PlayerBrain.SetFrozen). No fim da investida descongela — e se o
-      golpe ligou (block ou não), segue-se o knockdown normal (animação
-      de knockdown com recuperação pela própria animação).
+    - O Player mantém controlo durante a invocação, emergência dos clones,
+      telegraphs e intervalos entre investidas. A deslocação horizontal fica
+      temporariamente bloqueada APENAS durante a investida real de cada clone
+      (lunge), sendo libertada no fim do golpe. Interrupção, morte ou desativação
+      também libertam o movimento através de ReturnAll().
+    - O centro e os slots da formação ficam fixos na posição capturada na
+      invocação; os clones não perseguem o Player em tempo real.
+    - O primeiro impacto recebido durante um block fixa a direção do escudo.
+      Impactos posteriores só são bloqueados dentro do arco frontal configurado.
+      Um golpe pesado bloqueado continua a aplicar redução e knockdown conforme
+      a regra central de PlayerHealth.
     - Na morte/interrupção do boss todos os clones regressam ao pool.
+    - Por omissão o cerco acontece UMA VEZ por encontro (cloneSiegeOncePerEncounter).
+
+  ENGAJAMENTO + IA DE COMBATE (novo comportamento do Zakar):
+    - DISENGAGE DISTANCE: o Zakar só entra em combate quando o Player entra no
+      raio disengageDistance (15 m). Uma vez ativado, NUNCA desativa — fugir
+      fora do raio não reseta o combate (não há condição de fuga).
+    - REPOSICIONAMENTO SUBTERRÂNEO: se o Player fugir para além de
+      repositionDistance (18 m) ou o Zakar sair do enquadramento da câmara,
+      ele afunda-se com o CÍRCULO MÁGICO (nasce cheio e encolhe), VIAJA por
+      baixo da terra (repositionTravelSpeed) e EMERGE à frente do Player — na
+      direção do MOVIMENTO dele (parado = facing), com círculo a crescer antes
+      de subir (repositionEmergeChargeTime). Validação do ponto: raycast de
+      chão + clearance do Player (repositionMinPlayerClearance) + sphere de
+      obstáculos. Cooldown repositionCooldown evita repetição; após emergir
+      persegue de imediato. Usa o mesmo Summon Circle Vfx do cerco
+      (repositionCircleDiameter calibra o diâmetro).
+    - ENRAGE (Combo_All): após receber 'hitsToEnrage' (5) golpes válidos do
+      Player (com anti-duplicação de hitbox: enrageHitDebounce 0.3 s = um swing
+      = um golpe) OU uma COMBO concluída do Player (vale
+      comboCompletionHits = 2 hits), o Zakar ENFURECE: Combo_All desbloqueia
+      (só existe enfurecido!), cooldowns passam a × enrageCooldownMultiplier
+      (0.85) e o golpe bate × comboAllDamageMultiplier (2.5×) no dano da
+      hitbox da espada. Enrage trigger opcional (enrageTriggerName vazio).
+    - KICK DE PUNIÇÃO: resposta DEFENSIVA — dispara quando o Player está muito
+      perto (kickRange 2.4 m) com pressão acumulada (kickPressureHits = 3
+      golpes dentro de kickPressureWindow = 5 s). Prioridade sobre os golpes
+      normais; nunca corre com o Combo_All (o flag attacking tranca). O Kick é
+      classificado como GOLPE PESADO: o Player sofre KNOCKDOWN + knockback.
+      Cooldown kickCooldown (6 s); consome a pressão acumulada.
+    - PRIORIDADES DE ATAQUE: reposicionar > Kick (pressão) > golpes normais
+      (Attack_01/Attack_02/Attack_03/Combo_02 — Combo_All só enfurecido) >
+      TwinRush / CloneSiege (fase final).
+    - Tudo configurável no Inspector: raio de deteção, distância de
+      reposicionamento, cooldowns, thresholds de hits, multiplicadores de
+      dano, alcance do Kick e threshold de vida do cerco (na lista Phases,
+      enterBelowHealth da fase 3).
 
   ANIMATOR — ADICIONADO POR NÓS (não precisas de criar nada):
     - Triggers novos: TwinRush, CloneSiege.

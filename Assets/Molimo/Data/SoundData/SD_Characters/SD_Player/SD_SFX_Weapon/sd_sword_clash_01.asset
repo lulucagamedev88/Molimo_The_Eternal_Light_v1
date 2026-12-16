@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Molimo::MolimoByLulucaGameDev.SoundData
   soundName: sd_sword_clash_01
   clip: {fileID: 8300000, guid: ca850835ae6383b41867d6fd42e59f1a, type: 3}
-  volume: 0.02
-  pitch: 1
-  pitchRandomness: 0.105
+  volume: 0.1
+  pitch: 0.9
+  pitchRandomness: 0.25
   loop: 0
   priority: 128
   mixerGroup: {fileID: -4944266032186585556, guid: 1b571bd4103a46d429c5e97d4046b989, type: 2}
