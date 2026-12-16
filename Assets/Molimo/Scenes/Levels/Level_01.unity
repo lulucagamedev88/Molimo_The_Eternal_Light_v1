@@ -30126,8 +30126,9 @@ MonoBehaviour:
   hitImpactSounds:
   - {fileID: 11400000, guid: 46ac71a02a7cde348ae4ac9c57e033e4, type: 2}
   hurtVoiceSounds:
-  - {fileID: 11400000, guid: a579aaf80e1a9cf408ba4c817dceeba2, type: 2}
   - {fileID: 11400000, guid: 60558ebc8748a814f8686870bc9b9a5f, type: 2}
+  - {fileID: 0}
+  - {fileID: 0}
   commandVoiceSounds:
   - {fileID: 11400000, guid: 10f6b09a4249c34498fc82f55065eab9, type: 2}
   attackSwooshSounds:
