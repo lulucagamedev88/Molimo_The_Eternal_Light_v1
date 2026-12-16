@@ -119,7 +119,7 @@ namespace MolimoByLulucaGameDev
         {
             if (frozenBrain != null)
             {
-                frozenBrain.SetMovementFrozen(false);
+                frozenBrain.SetMovementFrozen(false, this);
                 frozenBrain = null;
             }
         }
