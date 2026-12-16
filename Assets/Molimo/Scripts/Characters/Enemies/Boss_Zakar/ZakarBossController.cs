@@ -109,6 +109,12 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private SoundData[] commandVoiceSounds = new SoundData[0];
         [Tooltip("SWOOSH da espada — tocado no arranque de cada golpe normal (Attack_01/Combo_All/Kick).")]
         [SerializeField] private SoundData[] attackSwooshSounds = new SoundData[0];
+        [Tooltip("Volume do impacto grave dos passos do Zakar.")]
+        [SerializeField, Range(0f, 1f)] private float footstepVolume = 0.78f;
+        [Tooltip("Intervalo entre passos quando caminha.")]
+        [SerializeField, Min(0.1f)] private float footstepWalkInterval = 0.56f;
+        [Tooltip("Intervalo entre passos quando corre.")]
+        [SerializeField, Min(0.1f)] private float footstepRunInterval = 0.39f;
         [Tooltip("DASH ATTACK (TwinRush) — tocado no momento em que a investida arranca.")]
         [SerializeField] private SoundData[] twinRushSounds = new SoundData[0];
         [Tooltip("INVOCAR CLONES (CloneSiege) — tocado no gesto de cerco, antes dos clones surgirem.")]
@@ -447,6 +453,8 @@ namespace MolimoByLulucaGameDev
         private int hurtTriggerHash;
         private int deathTriggerHash;
         private float lastSentVelocity;
+        private AudioClip generatedFootstepClip;
+        private float nextFootstepTime;
         private bool walkAnimOn;
 
         // ---------------------------------------------------------------
@@ -525,6 +533,7 @@ namespace MolimoByLulucaGameDev
             poise = maxPoise;
             readyBuffer = new int[attacks != null ? attacks.Count : 0];
             EnsureAudioSource();
+            generatedFootstepClip = CreateHeavyFootstepClip();
             EnsureGhostTrail();
         }
 
@@ -750,6 +759,7 @@ namespace MolimoByLulucaGameDev
             if (!attacking) TryStartStrongAttack(distance);
             UpdateWalkAnimation(isWalking);
             UpdateVelocityParameter();
+            TickFootsteps();
         }
 
         /// <summary>Direção de perseguição deste passo (zero se dentro do círculo).</summary>
@@ -2273,6 +2283,50 @@ namespace MolimoByLulucaGameDev
         /// <summary>Alias para o Animation Event do clip Z_Dash (GenerateImpulseWithForce, Float):
         /// o método não existia e o evento ficava órfão (warning + sem shake no dash).</summary>
         public void GenerateImpulseWithForce(float strength) => GenerateImpulse(strength);
+
+        // Passos pesados: cadência baseada na velocidade real de locomoção.
+        // Não toca durante ataques, dash, stagger, knockback ou quando está parado.
+        private void TickFootsteps()
+        {
+            if (!isWalking || !motionEngaged || attacking || dashActive ||
+                generatedFootstepClip == null || audioSource == null || body == null)
+                return;
+
+            Vector3 horizontalVelocity = new Vector3(body.linearVelocity.x, 0f, body.linearVelocity.z);
+            if (horizontalVelocity.sqrMagnitude < 0.16f || Time.time < nextFootstepTime)
+                return;
+
+            bool running = horizontalVelocity.magnitude >= walkFasterSpeed * 0.75f;
+            float interval = running ? footstepRunInterval : footstepWalkInterval;
+            nextFootstepTime = Time.time + interval * UnityEngine.Random.Range(0.94f, 1.06f);
+            audioSource.pitch = UnityEngine.Random.Range(0.94f, 1.03f);
+            audioSource.PlayOneShot(generatedFootstepClip, footstepVolume);
+        }
+
+        // Thud grave e curto para comunicar a massa do boss. Criado uma única vez em Awake.
+        private static AudioClip CreateHeavyFootstepClip()
+        {
+            const int sampleRate = 22050;
+            const float duration = 0.22f;
+            int count = Mathf.CeilToInt(sampleRate * duration);
+            float[] samples = new float[count];
+            float phase = 0f;
+            for (int i = 0; i < count; i++)
+            {
+                float t = i / (float)sampleRate;
+                float normalized = t / duration;
+                float envelope = Mathf.Exp(-normalized * 10f) * Mathf.Clamp01((1f - normalized) * 2.5f);
+                float frequency = Mathf.Lerp(78f, 38f, normalized);
+                phase += 2f * Mathf.PI * frequency / sampleRate;
+                float lowThud = Mathf.Sin(phase) * 0.72f;
+                float grit = (UnityEngine.Random.value * 2f - 1f) * Mathf.Exp(-normalized * 34f) * 0.28f;
+                samples[i] = (lowThud + grit) * envelope;
+            }
+
+            AudioClip clip = AudioClip.Create("Zakar_HeavyFootstep_Runtime", count, 1, sampleRate, false);
+            clip.SetData(samples, 0);
+            return clip;
+        }
 
         // ---------------------------------------------------------------
         // GIZMOS (tuning no editor)
