@@ -154,6 +154,8 @@ namespace MolimoByLulucaGameDev
 
         private bool isMovementInputLocked = false;
         private bool isSuspended = false;
+        private bool legacySuspended;
+        private readonly HashSet<int> suspensionOwners = new HashSet<int>();
 
         private bool sprintInputPressed = false;
         private bool isSprinting = false;
@@ -516,7 +518,25 @@ namespace MolimoByLulucaGameDev
 
         public void SetSuspended(bool suspended)
         {
-            isSuspended = suspended;
+            legacySuspended = suspended;
+            RefreshSuspendedState();
+        }
+
+        /// <summary>Suspensão pertencente a um sistema específico; não interfere com outros.</summary>
+        public void SetSuspended(bool suspended, Object owner)
+        {
+            if (owner == null) return;
+            int ownerId = owner.GetInstanceID();
+            if (suspended) suspensionOwners.Add(ownerId);
+            else suspensionOwners.Remove(ownerId);
+            RefreshSuspendedState();
+        }
+
+        private void RefreshSuspendedState()
+        {
+            bool shouldSuspend = legacySuspended || suspensionOwners.Count > 0;
+            if (isSuspended == shouldSuspend) return;
+            isSuspended = shouldSuspend;
 
             if (isSuspended)
             {
