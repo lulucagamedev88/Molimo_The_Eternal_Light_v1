@@ -963,7 +963,7 @@ namespace MolimoByLulucaGameDev
             BeginPullEffects();
 
             PlayerMovement movement = playerBrain.GetMovementState();
-            if (movement != null) movement.SetSuspended(true);
+            if (movement != null) movement.SetSuspended(true, this);
             playerBrain.AcquireMovementInputLock(this);
 
             float timer = 0f;
@@ -1085,7 +1085,7 @@ namespace MolimoByLulucaGameDev
 
             // Libertar sempre o lock deste inimigo, mesmo se o Player morreu durante o pull.
             PlayerMovement movement = playerBrain.GetMovementState();
-            if (movement != null) movement.SetSuspended(false);
+            if (movement != null) movement.SetSuspended(false, this);
             playerBrain.ReleaseMovementInputLock(this);
         }
 
