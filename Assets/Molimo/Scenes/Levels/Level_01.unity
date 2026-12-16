@@ -30106,15 +30106,15 @@ MonoBehaviour:
   turnSpeed: 1500
   followPlayerAllSides: 1
   desiredDistance: 7
-  walkSpeed: 2
-  walkFasterSpeed: 3
+  walkSpeed: 3
+  walkFasterSpeed: 4
   fasterDistance: 8.28
   useDisengageGate: 1
   disengageDistance: 15
   moveStartDelay: 0.25
   moveStopDelay: 0.35
   directionSmoothSpeed: 8
-  maxHealth: 2500
+  maxHealth: 1500
   hurtTriggerName: Hurt
   deathTriggerName: Death
   bloodHitVfx: {fileID: 8823248894449607716, guid: 5d8a1c92f3e64b7081a9d2c4e6f8b013, type: 3}
@@ -30149,25 +30149,25 @@ MonoBehaviour:
     range: 4
     weight: 1
     minPhase: 1
-  - enabled: 0
+  - enabled: 1
     triggerName: Attack_02
     cooldown: 1
     range: 2.5
     weight: 1
     minPhase: 1
-  - enabled: 0
+  - enabled: 1
     triggerName: Attack_03
     cooldown: 1.5
     range: 2.6
     weight: 1
     minPhase: 1
-  - enabled: 0
+  - enabled: 1
     triggerName: Combo_02
     cooldown: 1
     range: 2.8
     weight: 1
     minPhase: 1
-  - enabled: 0
+  - enabled: 1
     triggerName: Combo_All
     cooldown: 6
     range: 3.6
@@ -30175,16 +30175,17 @@ MonoBehaviour:
     minPhase: 1
   attackMinRange: 0.9
   attackEndFallback: 3
+  swordStepDistance: 2
+  swordStepDuration: 0.1
   enableStrongAttacks: 1
   telegraphs: {fileID: 1506334073}
-  telegraphLeadTime: 0.45
-  telegraphWidth: 1.5
   enableTwinRush: 1
   twinRushCooldown: 8
   twinRushMinRange: 3.5
   twinRushMaxRange: 9
   twinRushSpeed: 35
   twinRushDuration: 0.4
+  twinRushMaxDuration: 0.75
   twinRushTriggerName: TwinRush
   enableCloneSiege: 1
   cloneSiege: {fileID: 1444086905}
@@ -30210,6 +30211,8 @@ MonoBehaviour:
   repositionCircleDiameter: 2.5
   repositionCircleGrowTime: 0.5
   repositionEmergeChargeTime: 0.45
+  repositionSinkDuration: 0.22
+  repositionResurfaceDuration: 0.28
   enableCameraFramingCheck: 1
   cameraFrameMargin: 0.1
   repositionGroundMask:
@@ -30263,6 +30266,7 @@ MonoBehaviour:
   punishDamageMultiplier: 1.5
   maxConsecutiveRepeats: 1
   poiseFractionOfHealth: 0.1
+  playerHitPoiseMultiplier: 0.25
   poiseRegenDelay: 2.5
   poiseFullRegenTime: 4
   staggerDuration: 0.9
@@ -51622,7 +51626,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.EnemyWeaponHitbox
   owner: {fileID: 1444086807}
-  damage: 45
+  damage: 30
   targetLayers:
     serializedVersion: 2
     m_Bits: 8

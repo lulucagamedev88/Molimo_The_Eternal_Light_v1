@@ -46756,8 +46756,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.Health
   brain: {fileID: 976523139}
   combat: {fileID: 976523135}
-  maxHealth: 600
-  currentHealth: 600
+  maxHealth: 700
+  currentHealth: 700
   knockdownHealthThreshold: 0.6
   criticalHealthThreshold: 0.25
   healLayerCount: 3
@@ -52582,9 +52582,7 @@ MonoBehaviour:
   blockDuration: 0.6
   blockDamageReduction: 0.7
   blockTriggerName: IsBlock
-  faceClosestEnemyOnBlockStart: 1
-  keepFacingEnemyDuringBlock: 1
-  blockFacingSlerpSpeed: 20
+  blockArcDegrees: 120
   debugLogs: 0
 --- !u!114 &1219763534
 MonoBehaviour:
