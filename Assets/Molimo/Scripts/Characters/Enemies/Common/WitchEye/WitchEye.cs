@@ -964,7 +964,7 @@ namespace MolimoByLulucaGameDev
 
             PlayerMovement movement = playerBrain.GetMovementState();
             if (movement != null) movement.SetSuspended(true);
-            playerBrain.SetMovementInputLocked(true);
+            playerBrain.AcquireMovementInputLock(this);
 
             float timer = 0f;
             Vector3 pullTarget = basePosition;
@@ -1086,7 +1086,7 @@ namespace MolimoByLulucaGameDev
 
             PlayerMovement movement = playerBrain.GetMovementState();
             if (movement != null) movement.SetSuspended(false);
-            playerBrain.SetMovementInputLocked(false);
+            playerBrain.ReleaseMovementInputLock(this);
         }
 
         private void CachePlayer()
