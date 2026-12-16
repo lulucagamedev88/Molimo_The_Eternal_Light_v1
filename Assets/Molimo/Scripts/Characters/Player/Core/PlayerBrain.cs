@@ -80,11 +80,11 @@ namespace MolimoByLulucaGameDev
         // Freeze apenas horizontal: mantém o Player no lugar, mas permite animações de combate/escudo.
         private bool isMovementFrozen = false;
         private bool legacyMovementFrozen;
-        private readonly HashSet<int> movementFreezeOwners = new HashSet<int>();
+        private readonly HashSet<EntityId> movementFreezeOwners = new HashSet<EntityId>();
         private RigidbodyConstraints movementFreezeOriginalConstraints;
         private bool legacyMovementInputLocked;
         private bool wakeUpHoldLock;
-        private readonly HashSet<int> movementLockOwners = new HashSet<int>();
+        private readonly HashSet<EntityId> movementLockOwners = new HashSet<EntityId>();
 
         private Rigidbody playerRigidbody;
 
@@ -337,7 +337,7 @@ namespace MolimoByLulucaGameDev
         public void SetMovementFrozen(bool frozen, Object owner)
         {
             if (owner == null) return;
-            int ownerId = owner.GetEntityId();
+            EntityId ownerId = owner.GetEntityId();
             if (frozen) movementFreezeOwners.Add(ownerId);
             else movementFreezeOwners.Remove(ownerId);
             RefreshMovementFreezeState();
