@@ -110,6 +110,11 @@ namespace MolimoByLulucaGameDev
 
                 swordTrailReplica = Instantiate(playerTrail.gameObject, swordHitbox.transform, false);
                 swordTrailReplica.name = "Zakar_PlayerSwordTrail_Replica";
+                swordTrailReplica.transform.localRotation = playerWeapon.SwordTrailBaseRotation;
+                ParticleSystemRenderer sourceRenderer = playerTrail.GetComponent<ParticleSystemRenderer>();
+                ParticleSystemRenderer replicaRenderer = swordTrailReplica.GetComponent<ParticleSystemRenderer>();
+                if (sourceRenderer != null && replicaRenderer != null)
+                    replicaRenderer.flip = playerWeapon.SwordTrailBaseFlip;
 
                 // Normalmente o trail é um filho dedicado. Se estiver no próprio objeto da
                 // WeaponHitBox da Kim, remove da cópia os componentes de combate/colisão:
