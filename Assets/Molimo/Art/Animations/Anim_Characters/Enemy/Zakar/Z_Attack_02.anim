@@ -41701,84 +41701,72 @@ AnimationClip:
   m_Events:
   - time: 0.041666668
     functionName: SwordStepForward
-    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 0.083333336
     functionName: HitEnable
-    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 0.083333336
     functionName: PlaySwooshSound
-  - time: 0.083333336
-    functionName: PlaySwordSlashVFX
-    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 0.083333336
+    functionName: PlaySwordSlashVFX
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 0.41666666
     functionName: HitDisable
-  - time: 0.41666666
-    functionName: StopSwordSlashVFX
-    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
-    data: 
+  - time: 0.41666666
+    functionName: StopSwordSlashVFX
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 0.8333333
     functionName: HitEnable
-    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 0.8333333
     functionName: PlaySwooshSound
-  - time: 0.8333333
-    functionName: PlaySwordSlashVFX
-    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 0.8333333
+    functionName: PlaySwordSlashVFX
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 1.1666666
     functionName: HitDisable
-  - time: 1.1666666
-    functionName: StopSwordSlashVFX
-    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
-    data: 
+  - time: 1.1666666
+    functionName: StopSwordSlashVFX
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 1.5
     functionName: AttackEnd
-    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0

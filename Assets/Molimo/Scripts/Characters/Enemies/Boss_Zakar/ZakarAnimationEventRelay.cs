@@ -157,6 +157,12 @@ namespace MolimoByLulucaGameDev
                     swordTrailReplicaSystems[i].Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
 
+        /// <summary>Animation Event no contacto do pé durante Z_Walk.</summary>
+        public void PlayFootstepSound(SoundData sound)
+        {
+            if (boss != null) boss.PlayFootstepSound(sound);
+        }
+
         /// <summary>Animation Event: som da espada (swoosh) com SoundData no
         /// objectReferenceParameter do evento (podes escolher o som por swing).</summary>
         public void PlaySwooshSound(SoundData sound)
