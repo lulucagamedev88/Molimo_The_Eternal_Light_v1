@@ -23,6 +23,8 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private ZakarBossController boss;
 
         private EnemyWeaponHitbox[] allHitboxes;
+        private GameObject swordTrailReplica;
+        private ParticleSystem[] swordTrailReplicaSystems;
 
         private void Awake()
         {
@@ -47,6 +49,7 @@ namespace MolimoByLulucaGameDev
         private void OnDisable()
         {
             ForceCloseAll();
+            StopSwordSlashVFX();
         }
 
         /// <summary>Animation Event: abre a janela de dano da espada.</summary>
@@ -85,20 +88,55 @@ namespace MolimoByLulucaGameDev
             if (boss != null) boss.NotifyAttackAnimationEnded();
         }
 
-        /// <summary>Animation Event: reproduz o slash visual partilhado com a Kim.
-        /// O prefab é recebido pelo objectReferenceParameter do evento e fica preso à hitbox da espada.</summary>
-        public void PlaySwordSlashVFX(GameObject slashPrefab)
+        /// <summary>
+        /// Clona o ParticleSystem real da espada da Kim, em vez de criar um efeito diferente.
+        /// A réplica fica parentada à hitbox da espada do Zakar e mantém os materiais/configuração originais.
+        /// </summary>
+        private bool ResolveSwordTrailReplica()
         {
-            if (slashPrefab == null || swordHitbox == null) return;
+            if (swordTrailReplicaSystems != null && swordTrailReplicaSystems.Length > 0)
+                return true;
+            if (swordHitbox == null) return false;
 
-            GameObject instance = Instantiate(slashPrefab, swordHitbox.transform, false);
-            ParticleSystem[] systems = instance.GetComponentsInChildren<ParticleSystem>(true);
-            for (int i = 0; i < systems.Length; i++)
+            WeaponHitBox[] playerWeapons = FindObjectsByType<WeaponHitBox>(FindObjectsSortMode.None);
+            for (int i = 0; i < playerWeapons.Length; i++)
             {
-                systems[i].Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-                systems[i].Play(true);
+                WeaponHitBox playerWeapon = playerWeapons[i];
+                if (playerWeapon == null || playerWeapon.GetComponentInParent<PlayerBrain>() == null)
+                    continue;
+
+                ParticleSystem playerTrail = playerWeapon.SwordTrail;
+                if (playerTrail == null) continue;
+
+                swordTrailReplica = Instantiate(playerTrail.gameObject, swordHitbox.transform, false);
+                swordTrailReplica.name = "Zakar_PlayerSwordTrail_Replica";
+                swordTrailReplicaSystems = swordTrailReplica.GetComponentsInChildren<ParticleSystem>(true);
+                for (int j = 0; j < swordTrailReplicaSystems.Length; j++)
+                    swordTrailReplicaSystems[j].Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                return swordTrailReplicaSystems.Length > 0;
             }
-            Destroy(instance, 2.5f);
+
+            return false;
+        }
+
+        /// <summary>Animation Event no início de cada corte: ativa a réplica exata do trail da Kim.</summary>
+        public void PlaySwordSlashVFX()
+        {
+            if (!ResolveSwordTrailReplica()) return;
+            for (int i = 0; i < swordTrailReplicaSystems.Length; i++)
+            {
+                swordTrailReplicaSystems[i].Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                swordTrailReplicaSystems[i].Play(true);
+            }
+        }
+
+        /// <summary>Animation Event no fim da janela visual do corte.</summary>
+        public void StopSwordSlashVFX()
+        {
+            if (swordTrailReplicaSystems == null) return;
+            for (int i = 0; i < swordTrailReplicaSystems.Length; i++)
+                if (swordTrailReplicaSystems[i] != null)
+                    swordTrailReplicaSystems[i].Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
 
         /// <summary>Animation Event: som da espada (swoosh) com SoundData no
