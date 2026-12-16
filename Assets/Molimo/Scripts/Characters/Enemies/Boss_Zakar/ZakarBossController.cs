@@ -142,6 +142,12 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Segurança: encerra o ataque se o Animation Event AttackEnd não chegar.")]
         [SerializeField, Min(0.5f)] private float attackEndFallback = 3f;
 
+        [Header("=== step forward — ataques normais de espada ===")]
+        [Tooltip("Distância curta que o Zakar avança durante o primeiro swing de cada ataque normal de espada.")]
+        [SerializeField, Min(0f)] private float swordStepDistance = 0.55f;
+        [Tooltip("Duração do avanço frontal. O movimento é executado pela física e respeita colisões.")]
+        [SerializeField, Min(0.01f)] private float swordStepDuration = 0.22f;
+
         // Direção dos ataques: antes e durante os ataques o corpo encara o Player com
         // o MESMO facing retro da locomoção (8/6/2 direções), ao turnSpeed do modo —
         // sem campo de velocidade extra (attackFaceSpeed removido).
@@ -360,6 +366,12 @@ namespace MolimoByLulucaGameDev
         private bool attacking;
         // Hyper-armor explícita do Kick: protege a animação mesmo se outro callback alterar attacking.
         private int currentAttackIndex = -1;
+        // Step Forward é iniciado por Animation Event apenas nos golpes normais de espada.
+        // Nunca partilha o canal de movimento do TwinRush/DashAttack.
+        private bool swordStepActive;
+        private bool swordStepUsedThisAttack;
+        private Vector3 swordStepDirection;
+        private float swordStepEndTime;
         // Afundamento (burrow): Zakar entra na terra na invocação dos clones.
         private bool burrowed;
         private Vector3 siegeBurrowOrigin;
@@ -573,6 +585,8 @@ namespace MolimoByLulucaGameDev
 
                 if (dashActive)
                 {
+                    // DashAttack tem prioridade absoluta: cancela qualquer avanço normal.
+                    CancelSwordStepForward();
                     FaceDirection(dashAim); // investida trancada na direção telegrafada
                     ApplyDashMotion();
                     // Ghost trail determinístico: spawna em lockstep com a física
@@ -583,11 +597,14 @@ namespace MolimoByLulucaGameDev
                         ghostTrail.SpawnGhostNow();
                     }
                 }
+                else if (swordStepActive)
+                {
+                    ApplySwordStepForwardMotion();
+                    FacePlayer();
+                }
                 else
                 {
-                    // Durante o cerco a sequência é conduzida pela SiegeRoutine
-                    // (círculo → afundamento → clones → ressurgimento); o corpo
-                    // mantém-se parado e virado para o Player.
+                    // Ataque normal sem Step Forward / cerco: corpo parado e virado ao Player.
                     StopMotion();
                     FacePlayer();
                 }
@@ -1239,6 +1256,8 @@ namespace MolimoByLulucaGameDev
             attacking = true;
             attackEndTime = now + attackEndFallback;
             currentAttackIndex = pick;
+            CancelSwordStepForward();
+            swordStepUsedThisAttack = false;
 
             StopMotion();
             isWalking = false;
@@ -1318,6 +1337,7 @@ namespace MolimoByLulucaGameDev
 
             SetAnimatorTrigger(twinRushHash);
 
+            CancelSwordStepForward(); // o TwinRush nunca herda nem acumula o Step Forward
             dashActive = true;
             if (heavyAttack != null) heavyAttack.SetAttackName("DashAttack");
             dashEndTime = Time.time + dashDuration;
@@ -1628,6 +1648,8 @@ namespace MolimoByLulucaGameDev
 
         private void EndAttack()
         {
+            CancelSwordStepForward();
+            swordStepUsedThisAttack = false;
             kickAttackActive = false;
             if (currentAttackIndex >= 0 && currentAttackIndex < attackLastUseTime.Length)
                 attackLastUseTime[currentAttackIndex] = Time.time;
@@ -1679,6 +1701,62 @@ namespace MolimoByLulucaGameDev
             StopMotion();
             if (attackRelay != null) attackRelay.HitDisable();
             BeginRecovery(clashRecovery, true); // o Clash abre o boss: janela de punição
+        }
+
+        /// <summary>
+        /// Animation Event dos clips de espada: avança uma única vez por ataque normal.
+        /// O evento não existe no clip Z_Dash; mesmo que seja chamado por engano,
+        /// o DashAttack e os ataques sem índice normal bloqueiam o movimento.
+        /// </summary>
+        public void NotifySwordStepForward()
+        {
+            if (isDead || !attacking || dashActive || kickAttackActive ||
+                currentAttackIndex < 0 || swordStepUsedThisAttack || swordStepDistance <= 0f)
+                return;
+
+            Vector3 direction = playerTarget != null
+                ? ZakarCombatUtility.Flat(playerTarget.position - transform.position)
+                : ZakarCombatUtility.Flat(transform.forward);
+
+            if (direction.sqrMagnitude < 0.0001f)
+                direction = ZakarCombatUtility.Flat(transform.forward);
+            if (direction.sqrMagnitude < 0.0001f) return;
+
+            swordStepDirection = direction.normalized;
+            swordStepEndTime = Time.time + Mathf.Max(0.01f, swordStepDuration);
+            swordStepActive = true;
+            swordStepUsedThisAttack = true;
+        }
+
+        private void ApplySwordStepForwardMotion()
+        {
+            if (!swordStepActive || dashActive || !attacking || Time.time >= swordStepEndTime)
+            {
+                CancelSwordStepForward();
+                StopMotion();
+                return;
+            }
+
+            float speed = swordStepDistance / Mathf.Max(0.01f, swordStepDuration);
+            if (body != null && !body.isKinematic)
+            {
+                body.linearVelocity = new Vector3(
+                    swordStepDirection.x * speed,
+                    Mathf.Min(body.linearVelocity.y, 0f),
+                    swordStepDirection.z * speed);
+            }
+            else
+            {
+                Vector3 step = swordStepDirection * (speed * Time.fixedDeltaTime);
+                if (body != null) body.MovePosition(body.position + step);
+                else transform.position += step;
+            }
+        }
+
+        private void CancelSwordStepForward()
+        {
+            swordStepActive = false;
+            swordStepEndTime = 0f;
         }
 
         /// <summary>Chamado pelo ZakarAnimationEventRelay (Animation Event AttackEnd):
