@@ -164,6 +164,11 @@ namespace MolimoByLulucaGameDev
 
             health.TakeDamage(damage * _damageMultiplier, _ownerObject, isHeavy);
 
+            // Recuo específico do Zakar: apenas combos e Kick. Ataques simples
+            // continuam sem empurrar o Player.
+            if (_heavyAttack != null)
+                health.ApplyZakarAttackRecoil(_ownerObject, _heavyAttack.CurrentAttackName);
+
             if (health.WasLastHitBlocked)
             {
                 ShieldFeedbackController shieldFeedback = health.GetComponentInChildren<ShieldFeedbackController>();
