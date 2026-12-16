@@ -908,7 +908,7 @@ namespace MolimoByLulucaGameDev
             if (movementLockTimer <= 0f)
             {
                 movementLockTimer = 0f;
-                if (!IsBlocking) brain?.ReleaseMovementInputLock(this);
+                brain?.ReleaseMovementInputLock(this);
             }
         }
 
@@ -925,7 +925,7 @@ namespace MolimoByLulucaGameDev
             StopStepForward();
 
             movementLockTimer = 0f;
-            if (!IsBlocking) brain?.ReleaseMovementInputLock(this);
+            brain?.ReleaseMovementInputLock(this);
         }
 
         private void FinishAttack()
