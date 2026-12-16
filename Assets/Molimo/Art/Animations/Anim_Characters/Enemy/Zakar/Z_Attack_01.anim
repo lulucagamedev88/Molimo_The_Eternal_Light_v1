@@ -52810,6 +52810,13 @@ AnimationClip:
     messageOptions: 0
   - time: 0.33333334
     functionName: PlaySwooshSound
+  - time: 0.33333334
+    functionName: PlaySwordSlashVFX
+    data: 
+    objectReferenceParameter: {fileID: 100100000, guid: c58deb2bcebac664a9843fbacb7b3491, type: 3}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
     data: 
     objectReferenceParameter: {fileID: 11400000, guid: 0062643af6874e669d3054071b658c45, type: 2}
     floatParameter: 0
@@ -52817,6 +52824,13 @@ AnimationClip:
     messageOptions: 0
   - time: 0.5
     functionName: PlaySwooshSound
+  - time: 0.5
+    functionName: PlaySwordSlashVFX
+    data: 
+    objectReferenceParameter: {fileID: 100100000, guid: c58deb2bcebac664a9843fbacb7b3491, type: 3}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
@@ -52838,6 +52852,13 @@ AnimationClip:
     messageOptions: 0
   - time: 1.25
     functionName: PlaySwooshSound
+  - time: 1.25
+    functionName: PlaySwordSlashVFX
+    data: 
+    objectReferenceParameter: {fileID: 100100000, guid: c58deb2bcebac664a9843fbacb7b3491, type: 3}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
     data: 
     objectReferenceParameter: {fileID: 11400000, guid: 0062643af6874e669d3054071b658c45, type: 2}
     floatParameter: 0
