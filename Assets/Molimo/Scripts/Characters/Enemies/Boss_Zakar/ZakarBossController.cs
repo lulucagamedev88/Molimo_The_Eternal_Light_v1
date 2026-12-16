@@ -370,7 +370,6 @@ namespace MolimoByLulucaGameDev
         // Step Forward é iniciado por Animation Event apenas nos golpes normais de espada.
         // Nunca partilha o canal de movimento do TwinRush/DashAttack.
         private bool swordStepActive;
-        private bool swordStepUsedThisAttack;
         private Vector3 swordStepDirection;
         private float swordStepEndTime;
         // Afundamento (burrow): Zakar entra na terra na invocação dos clones.
@@ -1277,7 +1276,6 @@ namespace MolimoByLulucaGameDev
             attackEndTime = now + attackEndFallback;
             currentAttackIndex = pick;
             CancelSwordStepForward();
-            swordStepUsedThisAttack = false;
 
             StopMotion();
             isWalking = false;
@@ -1693,7 +1691,6 @@ namespace MolimoByLulucaGameDev
         private void EndAttack()
         {
             CancelSwordStepForward();
-            swordStepUsedThisAttack = false;
             kickAttackActive = false;
             if (currentAttackIndex >= 0 && currentAttackIndex < attackLastUseTime.Length)
                 attackLastUseTime[currentAttackIndex] = Time.time;
@@ -1751,8 +1748,8 @@ namespace MolimoByLulucaGameDev
         }
 
         /// <summary>
-        /// Animation Event dos clips de ataque: avança uma vez por execução de ataque,
-        /// incluindo os golpes individuais, os combos e o Kick de punição.
+        /// Animation Event dos clips de ataque: executa um avanço por cada golpe marcado,
+        /// usando Sword Step Distance e Sword Step Duration configurados no Inspector.
         /// Dash, CloneSiege e outros ataques sem evento próprio não usam este movimento.
         /// </summary>
         public void NotifySwordStepForward()
@@ -1760,7 +1757,7 @@ namespace MolimoByLulucaGameDev
             bool isNormalAttack = currentAttackIndex >= 0;
             if (isDead || !attacking || dashActive ||
                 (!isNormalAttack && !kickAttackActive) ||
-                swordStepUsedThisAttack || swordStepDistance <= 0f)
+                swordStepDistance <= 0f)
                 return;
 
             Vector3 direction = playerTarget != null
@@ -1774,7 +1771,6 @@ namespace MolimoByLulucaGameDev
             swordStepDirection = direction.normalized;
             swordStepEndTime = Time.time + Mathf.Max(0.01f, swordStepDuration);
             swordStepActive = true;
-            swordStepUsedThisAttack = true;
         }
 
         private void ApplySwordStepForwardMotion()
