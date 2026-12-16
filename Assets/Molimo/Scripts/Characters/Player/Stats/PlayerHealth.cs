@@ -296,11 +296,6 @@ namespace MolimoByLulucaGameDev
         }
 
         /// <summary>
-        /// Recuo do Player ao bloquear um golpe (ATAQUES NORMAIS — os pesados fazem knockdown).
-        /// Chama o ApplyBlockRecoil do PlayerMovement: empurrão curto na direção do atacante
-        /// (Block Recoil Speed / Block Recoil Duration, ajustáveis no Inspector do PlayerMovement).
-        /// </summary>
-        /// <summary>
         /// Recuo exclusivo dos ataques do Zakar. O perfil é escolhido pelo nome
         /// do ataque ativo, publicado em EnemyHeavyAttack antes de abrir a hitbox.
         /// </summary>
@@ -321,6 +316,10 @@ namespace MolimoByLulucaGameDev
                 movement.ApplyZakarAttackRecoil(attackerPosition, false);
         }
 
+        /// <summary>
+        /// Recuo do Player ao bloquear um golpe. Usa Block Recoil Speed/Duration
+        /// configurados no Inspector do PlayerMovement.
+        /// </summary>
         private void TriggerBlockRecoil(GameObject source)
         {
             if (brain == null) return;
