@@ -1691,7 +1691,6 @@ namespace MolimoByLulucaGameDev
         private void EndAttack()
         {
             CancelSwordStepForward();
-            swordStepUsedThisAttack = false;
             kickAttackActive = false;
             if (currentAttackIndex >= 0 && currentAttackIndex < attackLastUseTime.Length)
                 attackLastUseTime[currentAttackIndex] = Time.time;
