@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66a4522c22135416950bbfff9a8b56d3, type: 3}
+  m_Name: Item_coroa-filigrana
+  m_EditorClassIdentifier:
+  itemId: coroa-filigrana
+  displayName: Diadema de Filigrana
+  category: 3
+  rarity: 1
+  icon: {fileID: 21300000, guid: 38daec7ead655d989f584ce74a6a77a4, type: 3}
+  price: 490
+  maxStack: 1
+  sellMultiplier: 0.6
+  equipSlot: 1
+  isConsumable: 0
+  description: Tiara de ouro antigo com micro-resonadores ancestrais que estabilizam a percepção em combate.
+  stats:
+  - label: Defesa
+    value: 16
+    numericAttackBonus: 0
+    numericDefenseBonus: 16
+    numericResonanceBonus: 0
+    numericSpeedMultiplier: 0
+  - label: Energia Máx.
+    value: +25
+    numericAttackBonus: 0
+    numericDefenseBonus: 0
+    numericResonanceBonus: 0
+    numericSpeedMultiplier: 0
+  - label: Foco
+    value: +12%
+    numericAttackBonus: 0
+    numericDefenseBonus: 0
+    numericResonanceBonus: 0
+    numericSpeedMultiplier: 0

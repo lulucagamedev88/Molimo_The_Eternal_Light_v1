@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23e0a9fe7d5e3df346e2bede282c814d, type: 3}
+  m_Name: MolimoDemoDatabase
+  m_EditorClassIdentifier:
+  startingAurum: 1450
+  initialInventory:
+  - item: {fileID: 11400000, guid: 42bf4a11c23a5fa3a00face23dd754ed, type: 3}
+    quantity: 1
+  - item: {fileID: 11400000, guid: dee246d8ee4452d79baea08da4200dd8, type: 3}
+    quantity: 6
+  - item: {fileID: 11400000, guid: d9f1a6fab8f05ccd96705e1c40da4550, type: 3}
+    quantity: 1
+  - item: {fileID: 11400000, guid: bb9f6648031953a2860ce33252f56ac4, type: 3}
+    quantity: 1
+  - item: {fileID: 11400000, guid: 392dc73f57ee566dbfd877e514db60ce, type: 3}
+    quantity: 1
+  - item: {fileID: 11400000, guid: 67f88846106c51398eb5142bd4392756, type: 3}
+    quantity: 1
+  - item: {fileID: 11400000, guid: 1c95b12f518f548c8525650bc236a9c9, type: 3}
+    quantity: 1
+  - item: {fileID: 11400000, guid: b6dad606d22758dcbfc5cd4ffbb07319, type: 3}
+    quantity: 1
+  - item: {fileID: 11400000, guid: 74175e19b3b85248bfc855ff16a524da, type: 3}
+    quantity: 3
+  initialEquipment:
+  - slotType: 7
+    item: {fileID: 11400000, guid: d9f1a6fab8f05ccd96705e1c40da4550, type: 3}
+  - slotType: 8
+    item: {fileID: 11400000, guid: bb9f6648031953a2860ce33252f56ac4, type: 3}
+  - slotType: 1
+    item: {fileID: 11400000, guid: 392dc73f57ee566dbfd877e514db60ce, type: 3}
+  - slotType: 6
+    item: {fileID: 11400000, guid: 67f88846106c51398eb5142bd4392756, type: 3}
+  - slotType: 5
+    item: {fileID: 11400000, guid: b6dad606d22758dcbfc5cd4ffbb07319, type: 3}
+  initialShopStock:
+  - item: {fileID: 11400000, guid: 42bf4a11c23a5fa3a00face23dd754ed, type: 3}
+    stock: 2
+  - item: {fileID: 11400000, guid: dee246d8ee4452d79baea08da4200dd8, type: 3}
+    stock: 2
+  - item: {fileID: 11400000, guid: d9f1a6fab8f05ccd96705e1c40da4550, type: 3}
+    stock: 2
+  - item: {fileID: 11400000, guid: bb9f6648031953a2860ce33252f56ac4, type: 3}
+    stock: 2
+  - item: {fileID: 11400000, guid: 392dc73f57ee566dbfd877e514db60ce, type: 3}
+    stock: 2
+  - item: {fileID: 11400000, guid: 67f88846106c51398eb5142bd4392756, type: 3}
+    stock: 2
+  - item: {fileID: 11400000, guid: 1c95b12f518f548c8525650bc236a9c9, type: 3}
+    stock: 2
+  - item: {fileID: 11400000, guid: b6dad606d22758dcbfc5cd4ffbb07319, type: 3}
+    stock: 2
+  - item: {fileID: 11400000, guid: 74175e19b3b85248bfc855ff16a524da, type: 3}
+    stock: 2
