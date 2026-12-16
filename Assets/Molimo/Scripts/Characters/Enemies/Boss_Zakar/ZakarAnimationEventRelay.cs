@@ -110,6 +110,19 @@ namespace MolimoByLulucaGameDev
 
                 swordTrailReplica = Instantiate(playerTrail.gameObject, swordHitbox.transform, false);
                 swordTrailReplica.name = "Zakar_PlayerSwordTrail_Replica";
+
+                // Normalmente o trail é um filho dedicado. Se estiver no próprio objeto da
+                // WeaponHitBox da Kim, remove da cópia os componentes de combate/colisão:
+                // queremos apenas o ParticleSystem visual, nunca uma segunda hitbox no boss.
+                WeaponHitBox copiedWeapon = swordTrailReplica.GetComponent<WeaponHitBox>();
+                if (copiedWeapon != null) Destroy(copiedWeapon);
+                Collider[] copiedColliders = swordTrailReplica.GetComponents<Collider>();
+                for (int j = 0; j < copiedColliders.Length; j++)
+                {
+                    copiedColliders[j].enabled = false;
+                    Destroy(copiedColliders[j]);
+                }
+
                 swordTrailReplicaSystems = swordTrailReplica.GetComponentsInChildren<ParticleSystem>(true);
                 for (int j = 0; j < swordTrailReplicaSystems.Length; j++)
                     swordTrailReplicaSystems[j].Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
