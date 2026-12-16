@@ -63,7 +63,7 @@ namespace MolimoByLulucaGameDev
             isRunning = true;
             frozenBrain = player.GetComponentInParent<PlayerBrain>();
             if (frozenBrain == null) frozenBrain = PlayerBrain.Instance;
-            if (frozenBrain != null) frozenBrain.SetMovementFrozen(true);
+            if (frozenBrain != null) frozenBrain.SetMovementFrozen(true, this);
 
             Vector3 center = player.position;
             int count = Mathf.Clamp(cloneCount, 2, 6);
