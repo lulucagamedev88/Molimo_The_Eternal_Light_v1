@@ -126,8 +126,9 @@ namespace MolimoByLulucaGameDev
 
         private void OnDisable()
         {
-            // Segurança: nunca ficar em block com o componente desligado.
+            // Segurança: nunca deixar o lock deste escudo preso ao desativar o componente.
             CancelBlock();
+            if (brain != null) brain.ReleaseMovementInputLock(this);
         }
 
         private void Update()
