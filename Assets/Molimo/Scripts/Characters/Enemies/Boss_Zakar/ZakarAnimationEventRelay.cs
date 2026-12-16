@@ -22,8 +22,14 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Controller do Zakar (mesmo objeto; avisado do fim do ataque).")]
         [SerializeField] private ZakarBossController boss;
 
+        private EnemyWeaponHitbox[] allHitboxes;
+
         private void Awake()
         {
+            // Cache every hitbox under the boss, including Dash and future attack hitboxes.
+            // The named sword/kick references remain dedicated to their Animation Events.
+            allHitboxes = GetComponentsInChildren<EnemyWeaponHitbox>(true);
+
             if (boss == null) boss = GetComponent<ZakarBossController>();
 
             if (swordHitbox == null || kickHitbox == null)
@@ -96,8 +102,16 @@ namespace MolimoByLulucaGameDev
         /// <summary>Fecha todas as janelas de dano (morte, disable, segurança).</summary>
         public void ForceCloseAll()
         {
-            if (swordHitbox != null) swordHitbox.EndSwing();
-            if (kickHitbox != null) kickHitbox.EndSwing();
+            // Never assume the sword and kick are the only damaging hitboxes.
+            // This also closes inactive/hidden Dash hitboxes if they were opened earlier.
+            if (allHitboxes == null || allHitboxes.Length == 0)
+                allHitboxes = GetComponentsInChildren<EnemyWeaponHitbox>(true);
+
+            for (int i = 0; i < allHitboxes.Length; i++)
+            {
+                if (allHitboxes[i] != null)
+                    allHitboxes[i].EndSwing();
+            }
         }
 
         /// <summary>Multiplicador de dano da espada para o golpe atual (Combo_All > 1).</summary>
