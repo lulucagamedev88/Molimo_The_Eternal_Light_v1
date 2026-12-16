@@ -80,11 +80,11 @@ namespace MolimoByLulucaGameDev
         // Freeze apenas horizontal: mantém o Player no lugar, mas permite animações de combate/escudo.
         private bool isMovementFrozen = false;
         private bool legacyMovementFrozen;
-        private readonly HashSet<EntityId> movementFreezeOwners = new HashSet<EntityId>();
+        private readonly Dictionary<EntityId, Object> movementFreezeOwners = new Dictionary<EntityId, Object>();
         private RigidbodyConstraints movementFreezeOriginalConstraints;
         private bool legacyMovementInputLocked;
         private bool wakeUpHoldLock;
-        private readonly HashSet<EntityId> movementLockOwners = new HashSet<EntityId>();
+        private readonly Dictionary<EntityId, Object> movementLockOwners = new Dictionary<EntityId, Object>();
 
         private Rigidbody playerRigidbody;
 
@@ -219,6 +219,11 @@ namespace MolimoByLulucaGameDev
 
         private void Update()
         {
+            bool freezeOwnersChanged = PruneInactiveMovementOwners(movementFreezeOwners, "freeze");
+            bool lockOwnersChanged = PruneInactiveMovementOwners(movementLockOwners, "input lock");
+            if (freezeOwnersChanged) RefreshMovementFreezeState();
+            else if (lockOwnersChanged) RefreshMovementInputLock();
+
             if (healthState != null) healthState.TickHealth();
 
             if (isKnockedDown)
@@ -338,7 +343,7 @@ namespace MolimoByLulucaGameDev
         {
             if (owner == null) return;
             EntityId ownerId = owner.GetEntityId();
-            if (frozen) movementFreezeOwners.Add(ownerId);
+            if (frozen) movementFreezeOwners[ownerId] = owner;
             else movementFreezeOwners.Remove(ownerId);
             RefreshMovementFreezeState();
         }
@@ -388,7 +393,7 @@ namespace MolimoByLulucaGameDev
         public void AcquireMovementInputLock(Object owner)
         {
             if (owner == null) return;
-            movementLockOwners.Add(owner.GetEntityId());
+            movementLockOwners[owner.GetEntityId()] = owner;
             RefreshMovementInputLock();
         }
 
@@ -397,6 +402,25 @@ namespace MolimoByLulucaGameDev
             if (owner == null) return;
             movementLockOwners.Remove(owner.GetEntityId());
             RefreshMovementInputLock();
+        }
+
+        private bool PruneInactiveMovementOwners(Dictionary<EntityId, Object> owners, string lockType)
+        {
+            List<EntityId> staleOwners = null;
+            foreach (KeyValuePair<EntityId, Object> pair in owners)
+            {
+                Object owner = pair.Value;
+                bool inactive = owner == null || (owner is Behaviour behaviour && !behaviour.isActiveAndEnabled);
+                if (!inactive) continue;
+                if (staleOwners == null) staleOwners = new List<EntityId>();
+                staleOwners.Add(pair.Key);
+                string ownerDescription = owner != null ? owner.GetType().Name + " (" + owner.name + ")" : "destroyed owner";
+                Debug.LogWarning("[PlayerBrain] Stale movement " + lockType + " released automatically: " + ownerDescription + ".", this);
+            }
+
+            if (staleOwners == null) return false;
+            for (int i = 0; i < staleOwners.Count; i++) owners.Remove(staleOwners[i]);
+            return staleOwners.Count > 0;
         }
 
         private void RefreshMovementInputLock()
