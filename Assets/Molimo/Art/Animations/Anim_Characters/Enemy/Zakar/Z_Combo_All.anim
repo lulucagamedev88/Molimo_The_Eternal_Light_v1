@@ -107431,6 +107431,12 @@ AnimationClip:
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
+  - time: 1.0416667
+    functionName: SwordStepForward
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
   - time: 1.0833334
     functionName: HitEnable
     objectReferenceParameter: {fileID: 0}
@@ -107461,6 +107467,12 @@ AnimationClip:
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
+  - time: 1.7916667
+    functionName: SwordStepForward
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
   - time: 1.8333334
     functionName: HitEnable
     objectReferenceParameter: {fileID: 0}
@@ -107487,6 +107499,12 @@ AnimationClip:
     messageOptions: 0
   - time: 2.0833333
     functionName: StopSwordSlashVFX
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
+  - time: 2.4583333
+    functionName: SwordStepForward
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
