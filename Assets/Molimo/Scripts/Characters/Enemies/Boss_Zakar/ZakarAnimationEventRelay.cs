@@ -98,7 +98,7 @@ namespace MolimoByLulucaGameDev
                 return true;
             if (swordHitbox == null) return false;
 
-            WeaponHitBox[] playerWeapons = FindObjectsByType<WeaponHitBox>(FindObjectsSortMode.None);
+            WeaponHitBox[] playerWeapons = FindObjectsByType<WeaponHitBox>();
             for (int i = 0; i < playerWeapons.Length; i++)
             {
                 WeaponHitBox playerWeapon = playerWeapons[i];
