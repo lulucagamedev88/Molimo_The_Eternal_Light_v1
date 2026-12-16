@@ -85,6 +85,22 @@ namespace MolimoByLulucaGameDev
             if (boss != null) boss.NotifyAttackAnimationEnded();
         }
 
+        /// <summary>Animation Event: reproduz o slash visual partilhado com a Kim.
+        /// O prefab é recebido pelo objectReferenceParameter do evento e fica preso à hitbox da espada.</summary>
+        public void PlaySwordSlashVFX(GameObject slashPrefab)
+        {
+            if (slashPrefab == null || swordHitbox == null) return;
+
+            GameObject instance = Instantiate(slashPrefab, swordHitbox.transform, false);
+            ParticleSystem[] systems = instance.GetComponentsInChildren<ParticleSystem>(true);
+            for (int i = 0; i < systems.Length; i++)
+            {
+                systems[i].Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                systems[i].Play(true);
+            }
+            Destroy(instance, 2.5f);
+        }
+
         /// <summary>Animation Event: som da espada (swoosh) com SoundData no
         /// objectReferenceParameter do evento (podes escolher o som por swing).</summary>
         public void PlaySwooshSound(SoundData sound)
