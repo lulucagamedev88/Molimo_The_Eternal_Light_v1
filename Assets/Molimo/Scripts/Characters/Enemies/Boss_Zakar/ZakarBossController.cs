@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 using Unity.Cinemachine;
 
 namespace MolimoByLulucaGameDev
@@ -234,7 +235,11 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Tempo (s) de crescimento do círculo na emergência.")]
         [SerializeField, Min(0.1f)] private float repositionCircleGrowTime = 0.5f;
         [Tooltip("Segundos (s) de build-up mágico sobre o ponto de emergência antes do Zakar subir.")]
-        [SerializeField, Min(0f)] private float repositionEmergeChargeTime = 0.45f;
+        [SerializeField, Min(0f)] private float repositionEmergeChargeTime = 0.08f;
+        [Tooltip("Duração rápida da descida subterrânea (s), exclusiva do reposicionamento.")]
+        [SerializeField, Min(0.05f)] private float repositionSinkDuration = 0.22f;
+        [Tooltip("Duração rápida da subida à superfície (s), exclusiva do reposicionamento.")]
+        [SerializeField, Min(0.05f)] private float repositionResurfaceDuration = 0.28f;
         [Tooltip("ON: também se reposiciona quando está fora do enquadramento da câmara.")]
         [SerializeField] private bool enableCameraFramingCheck = true;
         [Tooltip("Margem (0..1) fora dos bordos do ecrã que conta como fora de câmara.")]
@@ -372,6 +377,9 @@ namespace MolimoByLulucaGameDev
         private bool burrowed;
         private Vector3 siegeBurrowOrigin;
         private Collider[] burrowColliders;
+        private Renderer[] burrowRenderers;
+        private bool[] burrowRendererEnabled;
+        private ShadowCastingMode[] burrowShadowModes;
         private GameObject summonCircleInstance;
         private float attackEndTime;
         private float[] attackLastUseTime = new float[0];
@@ -1571,6 +1579,22 @@ namespace MolimoByLulucaGameDev
             for (int i = 0; i < burrowColliders.Length; i++)
                 if (burrowColliders[i] != null) burrowColliders[i].enabled = false;
 
+            // Esconde todo o modelo de forma imediata. Desativar os Renderers também
+            // elimina a sombra projetada, que continuava visível mesmo com o corpo enterrado.
+            if (burrowRenderers == null)
+                burrowRenderers = GetComponentsInChildren<Renderer>(true);
+            burrowRendererEnabled = new bool[burrowRenderers.Length];
+            burrowShadowModes = new ShadowCastingMode[burrowRenderers.Length];
+            for (int i = 0; i < burrowRenderers.Length; i++)
+            {
+                Renderer visual = burrowRenderers[i];
+                if (visual == null) continue;
+                burrowRendererEnabled[i] = visual.enabled;
+                burrowShadowModes[i] = visual.shadowCastingMode;
+                visual.shadowCastingMode = ShadowCastingMode.Off;
+                visual.enabled = false;
+            }
+
             if (body != null)
             {
                 // Zera o momentum ANTES de ficar kinemático: um corpo kinemático não aceita linearVelocity.
@@ -1594,6 +1618,21 @@ namespace MolimoByLulucaGameDev
             {
                 for (int i = 0; i < burrowColliders.Length; i++)
                     if (burrowColliders[i] != null) burrowColliders[i].enabled = true;
+            }
+
+            // Restaura exatamente o estado visual anterior, incluindo renderers que já
+            // estavam desligados e as configurações originais de sombras.
+            if (burrowRenderers != null)
+            {
+                for (int i = 0; i < burrowRenderers.Length; i++)
+                {
+                    Renderer visual = burrowRenderers[i];
+                    if (visual == null) continue;
+                    visual.shadowCastingMode = burrowShadowModes != null && i < burrowShadowModes.Length
+                        ? burrowShadowModes[i] : ShadowCastingMode.On;
+                    visual.enabled = burrowRendererEnabled != null && i < burrowRendererEnabled.Length
+                        ? burrowRendererEnabled[i] : true;
+                }
             }
         }
 
@@ -1898,7 +1937,7 @@ namespace MolimoByLulucaGameDev
                                                   repositionCircleDiameter, animateGrow: false);
 
             Vector3 undergroundFrom = siegeBurrowOrigin + Vector3.down * repositionSinkDepth;
-            yield return LerpBodyTo(undergroundFrom, siegeSinkDuration);
+            yield return LerpBodyTo(undergroundFrom, repositionSinkDuration);
             if (sinkCircle != null) Destroy(sinkCircle);
 
             if (isDead || playerTarget == null)
@@ -1930,7 +1969,7 @@ namespace MolimoByLulucaGameDev
                 yield return new WaitForSeconds(repositionEmergeChargeTime);
 
             // 4) Emergência: sobe em lerp até ao chão e repõe a física.
-            yield return LerpBodyTo(new Vector3(emergePoint.x, groundY, emergePoint.z), siegeResurfaceDuration);
+            yield return LerpBodyTo(new Vector3(emergePoint.x, groundY, emergePoint.z), repositionResurfaceDuration);
             ExitBurrow();
             if (emergeCircle != null) StartCoroutine(ShrinkCircle(emergeCircle, summonCircleShrinkTime));
 
