@@ -155,7 +155,7 @@ namespace MolimoByLulucaGameDev
         private bool isMovementInputLocked = false;
         private bool isSuspended = false;
         private bool legacySuspended;
-        private readonly HashSet<EntityId> suspensionOwners = new HashSet<int>();
+        private readonly HashSet<EntityId> suspensionOwners = new HashSet<EntityId>();
 
         private bool sprintInputPressed = false;
         private bool isSprinting = false;
