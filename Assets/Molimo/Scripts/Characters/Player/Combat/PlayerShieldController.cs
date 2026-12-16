@@ -228,7 +228,7 @@ namespace MolimoByLulucaGameDev
 
             // Movimento do player travado durante o block (comportamento original).
             if (brain != null)
-                brain.SetMovementInputLocked(true);
+                brain.AcquireMovementInputLock(this);
 
             if (playerHaptics != null)
                 playerHaptics.PlayBlockStart();
@@ -249,7 +249,7 @@ namespace MolimoByLulucaGameDev
             blockTimer = 0f;
 
             if (brain != null)
-                brain.SetMovementInputLocked(false);
+                brain.ReleaseMovementInputLock(this);
 
             if (debugLogs)
                 Debug.Log("[Shield] Block TERMINADO.", this);
