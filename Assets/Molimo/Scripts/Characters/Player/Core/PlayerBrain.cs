@@ -337,7 +337,7 @@ namespace MolimoByLulucaGameDev
         public void SetMovementFrozen(bool frozen, Object owner)
         {
             if (owner == null) return;
-            int ownerId = owner.GetInstanceID();
+            int ownerId = owner.GetEntityId();
             if (frozen) movementFreezeOwners.Add(ownerId);
             else movementFreezeOwners.Remove(ownerId);
             RefreshMovementFreezeState();
@@ -388,14 +388,14 @@ namespace MolimoByLulucaGameDev
         public void AcquireMovementInputLock(Object owner)
         {
             if (owner == null) return;
-            movementLockOwners.Add(owner.GetInstanceID());
+            movementLockOwners.Add(owner.GetEntityId());
             RefreshMovementInputLock();
         }
 
         public void ReleaseMovementInputLock(Object owner)
         {
             if (owner == null) return;
-            movementLockOwners.Remove(owner.GetInstanceID());
+            movementLockOwners.Remove(owner.GetEntityId());
             RefreshMovementInputLock();
         }
 
