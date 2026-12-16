@@ -155,7 +155,7 @@ namespace MolimoByLulucaGameDev
         private bool isMovementInputLocked = false;
         private bool isSuspended = false;
         private bool legacySuspended;
-        private readonly HashSet<EntityId> suspensionOwners = new HashSet<EntityId>();
+        private readonly Dictionary<EntityId, Object> suspensionOwners = new Dictionary<EntityId, Object>();
 
         private bool sprintInputPressed = false;
         private bool isSprinting = false;
@@ -526,9 +526,28 @@ namespace MolimoByLulucaGameDev
         {
             if (owner == null) return;
             EntityId ownerId = owner.GetEntityId();
-            if (suspended) suspensionOwners.Add(ownerId);
+            if (suspended) suspensionOwners[ownerId] = owner;
             else suspensionOwners.Remove(ownerId);
             RefreshSuspendedState();
+        }
+
+        private bool PruneInactiveSuspensionOwners()
+        {
+            List<EntityId> staleOwners = null;
+            foreach (KeyValuePair<EntityId, Object> pair in suspensionOwners)
+            {
+                Object owner = pair.Value;
+                bool inactive = owner == null || (owner is Behaviour behaviour && !behaviour.isActiveAndEnabled);
+                if (!inactive) continue;
+                if (staleOwners == null) staleOwners = new List<EntityId>();
+                staleOwners.Add(pair.Key);
+                string ownerDescription = owner != null ? owner.GetType().Name + " (" + owner.name + ")" : "destroyed owner";
+                Debug.LogWarning("[PlayerMovement] Stale suspension released automatically: " + ownerDescription + ".", this);
+            }
+
+            if (staleOwners == null) return false;
+            for (int i = 0; i < staleOwners.Count; i++) suspensionOwners.Remove(staleOwners[i]);
+            return staleOwners.Count > 0;
         }
 
         private void RefreshSuspendedState()
@@ -599,6 +618,7 @@ namespace MolimoByLulucaGameDev
 
         public void TickMovement()
         {
+            if (PruneInactiveSuspensionOwners()) RefreshSuspendedState();
             if (!isInitialized || !isActive || isSuspended) return;
             if (brain == null || !brain.IsAlive) return;
 
