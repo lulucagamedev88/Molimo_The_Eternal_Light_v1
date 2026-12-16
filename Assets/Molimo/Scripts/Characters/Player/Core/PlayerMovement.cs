@@ -525,7 +525,7 @@ namespace MolimoByLulucaGameDev
         public void SetSuspended(bool suspended, Object owner)
         {
             if (owner == null) return;
-            int ownerId = owner.GetInstanceID();
+            int ownerId = owner.GetEntityId();
             if (suspended) suspensionOwners.Add(ownerId);
             else suspensionOwners.Remove(ownerId);
             RefreshSuspendedState();
