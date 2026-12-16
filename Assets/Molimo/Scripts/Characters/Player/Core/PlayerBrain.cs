@@ -81,6 +81,7 @@ namespace MolimoByLulucaGameDev
         private readonly HashSet<int> movementFreezeOwners = new HashSet<int>();
         private RigidbodyConstraints movementFreezeOriginalConstraints;
         private bool legacyMovementInputLocked;
+        private bool wakeUpHoldLock;
         private readonly HashSet<int> movementLockOwners = new HashSet<int>();
 
         private Rigidbody playerRigidbody;
@@ -314,8 +315,6 @@ namespace MolimoByLulucaGameDev
 
             if (frozen)
             {
-                isMovementLocked = true;
-                movementLockTimer = 0f;
                 RefreshMovementInputLock();
 
                 if (playerRigidbody != null && !playerRigidbody.isKinematic)
@@ -328,8 +327,6 @@ namespace MolimoByLulucaGameDev
             else
             {
                 if (animator != null) animator.speed = 1f;
-                isMovementLocked = false;
-                movementLockTimer = 0f;
                 RefreshMovementInputLock();
             }
         }
@@ -416,7 +413,7 @@ namespace MolimoByLulucaGameDev
         private void RefreshMovementInputLock()
         {
             bool shouldLock = !isAlive || isKnockedDown || isMovementLocked ||
-                             isMovementFrozen || isFrozen || isWakingUp || !_isAwakened ||
+                             isMovementFrozen || isFrozen || isWakingUp || !_isAwakened || wakeUpHoldLock ||
                              legacyMovementInputLocked || movementLockOwners.Count > 0;
 
             if (movementState != null)
@@ -426,6 +423,7 @@ namespace MolimoByLulucaGameDev
         public void PrepareWakeUpHandoff()
         {
             _isAwakened = false;
+            RefreshMovementInputLock();
 
             if (movementState != null)
                 movementState.SetActive(false);
@@ -443,6 +441,7 @@ namespace MolimoByLulucaGameDev
             if (!isAlive) return;
 
             isWakingUp = true;
+            wakeUpHoldLock = true;
 
             _isAwakened = false;
             if (movementState != null) movementState.SetActive(false);
@@ -478,6 +477,7 @@ namespace MolimoByLulucaGameDev
             if (movementState != null && movementState.IsInitialized)
                 movementState.SetActive(true);
 
+            wakeUpHoldLock = !unlockMovementAfterWake;
             RefreshMovementInputLock();
         }
 
@@ -676,6 +676,7 @@ namespace MolimoByLulucaGameDev
         public void SetMovementInputLocked(bool locked)
         {
             legacyMovementInputLocked = locked;
+            if (!locked) wakeUpHoldLock = false;
             RefreshMovementInputLock();
         }
 
