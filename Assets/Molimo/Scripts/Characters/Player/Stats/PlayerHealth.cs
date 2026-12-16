@@ -1,5 +1,4 @@
 using System;
-using System;
 using UnityEngine;
 
 namespace MolimoByLulucaGameDev
@@ -309,6 +308,10 @@ namespace MolimoByLulucaGameDev
             Vector3 attackerPosition = source != null
                 ? source.transform.position
                 : transform.position + transform.forward;
+
+            // Attack_01 é um golpe simples e não deve empurrar o Player.
+            if (string.Equals(attackName, "Attack_01", StringComparison.OrdinalIgnoreCase))
+                return;
 
             if (attackName.IndexOf("Combo", StringComparison.OrdinalIgnoreCase) >= 0)
                 movement.ApplyZakarAttackRecoil(attackerPosition, true);
