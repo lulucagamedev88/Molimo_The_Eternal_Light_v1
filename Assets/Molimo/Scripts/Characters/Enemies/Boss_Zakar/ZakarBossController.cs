@@ -158,13 +158,8 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private bool enableStrongAttacks = true;
         [Tooltip("ZakarTelegraphDirector (pool de indicadores). Se vazio, é procurado no mesmo GameObject.")]
         [SerializeField] private ZakarTelegraphDirector telegraphs;
-        [Tooltip("Segundos de aviso antes do ataque forte arrancar (janela de esquiva).")]
-        [SerializeField, Min(0f)] private float telegraphLeadTime = 0.45f;
-        [Tooltip("Largura da linha telegrafada (m).")]
-        [SerializeField, Min(0.1f)] private float telegraphWidth = 1.5f;
-
         [Header("=== ataque forte: TwinRush (investida com espada) ===")]
-        [Tooltip("ON: investida em linha reta com a espada aberta, com telegraph prévio.")]
+        [Tooltip("ON: investida em linha reta com a espada aberta, sem indicador visual prévio.")]
         [SerializeField] private bool enableTwinRush = true;
         [Tooltip("Cooldown do TwinRush em segundos.")]
         [SerializeField, Min(0.1f)] private float twinRushCooldown = 8f;
@@ -1333,8 +1328,7 @@ namespace MolimoByLulucaGameDev
             return Mathf.Clamp(requiredDuration, twinRushDuration, Mathf.Max(twinRushDuration, twinRushMaxDuration));
         }
 
-        /// <summary>Telegraph em linha (direção trancada) → Trigger TwinRush → investida com a
-        /// espada aberta. A esquiva do Player é ler a linha e sair do caminho.</summary>
+        /// <summary>Trigger TwinRush → investida direta com a espada aberta, sem indicador prévio.</summary>
         private IEnumerator TwinRushRoutine(float dashDuration)
         {
             Vector3 origin = transform.position;
