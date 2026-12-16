@@ -906,7 +906,7 @@ namespace MolimoByLulucaGameDev
             // Mantém o Player no mesmo ponto durante o reposicionamento e o cerco.
             if (playerBrain != null)
             {
-                playerBrain.SetMovementFrozen(true);
+                playerBrain.SetMovementFrozen(true, this);
                 siegePlayerFrozen = true;
             }
 
@@ -990,7 +990,7 @@ namespace MolimoByLulucaGameDev
         {
             if (!siegePlayerFrozen) return;
             siegePlayerFrozen = false;
-            if (playerBrain != null) playerBrain.SetMovementFrozen(false);
+            if (playerBrain != null) playerBrain.SetMovementFrozen(false, this);
         }
 
         /// <summary>Física da investida: velocity trancada na direção do telegraph (Y sempre cai).</summary>
