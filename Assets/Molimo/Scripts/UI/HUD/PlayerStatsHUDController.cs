@@ -1,72 +1,172 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace MolimoByLulucaGameDev
 {
-
+    /// <summary>
+    /// Ponte de produção entre os sistemas reais de Kim e o novo HUD do UI Kit.
+    /// Mantém o componente antigo como ponto de entrada da cena Core, mas substitui
+    /// a apresentação antiga pelo prefab oficial Molimo_HUD.
+    /// </summary>
     public class PlayerStatsHUDController : MonoBehaviour
     {
-
-        [Header("reference of the player")]
-        [Tooltip("leave empty is localizar the Health of the object with the tag Player.")]
+        // Referências antigas mantidas para preservar os dados serializados da cena Core.
+        [Header("Legacy references (kept for scene migration)")]
         [SerializeField] private PlayerHealth health;
-
-        [Header("reference of Molimo")]
-        [Tooltip("leave empty is localizar the MolimoHealthContainer in the scene.")]
         [SerializeField] private MolimoHealthContainer healthContainer;
-
-        [Header("Barras")]
         [SerializeField] private Image healthFillImage;
         [SerializeField] private Image staminaFillImage;
-
-        [Header("Barras of energy")]
-        [Tooltip("the Image (Filled) by layer of the Heal, by order of the layers (1.ª, 2.ª, 3.ª).")]
         [SerializeField] private Image[] healLayerFillImages;
-
-        [Tooltip("bar of the Container of Molimo (Filled).")]
         [SerializeField] private Image containerFillImage;
-
-        [Header("animation of the Barras")]
-        [Tooltip("speed of fill/esvaziamento (0–1 per second). Ex: 2 = 50% per second.")]
-        [SerializeField, Min(0f)] private float barChangeSpeed = 2f;
-
-        [Tooltip("if checked, the drain (loss) is instant — only the regeneration is suave.")]
+        [SerializeField] private float barChangeSpeed = 2f;
         [SerializeField] private bool instantDrain = true;
-
-        [Header("alerts of health")]
-        [Tooltip("Activa the logs of alerta in the console when the health baixa.")]
         [SerializeField] private bool enableHealthAlerts = true;
-
         [SerializeField] private float alertThreshold = 30f;
         [SerializeField] private float criticalThreshold = 25f;
         [SerializeField] private float severThreshold = 10f;
         [SerializeField] private float terminalThreshold = 5f;
 
-        private enum HealthAlertLevel { None, Alert, Critical, Severe, Terminal, Dead }
-        private HealthAlertLevel currentAlertLevel = HealthAlertLevel.None;
+        [Header("New HUD")]
+        [SerializeField] private string hudResourceName = "Molimo_HUD";
+        [SerializeField] private bool hideLegacyCanvasAfterSuccessfulSpawn = true;
 
-        private float targetHealth = 1f;
-        private float targetStamina = 1f;
-        private float[] targetHealLayers;
-        private float targetContainer;
+        private MolimoHudController hud;
+        private GameObject hudInstance;
+        private Canvas legacyCanvas;
+        private GraphicRaycaster legacyRaycaster;
+        private readonly HashSet<IEnemyHealthUI> trackedEnemies = new HashSet<IEnemyHealthUI>();
+        private Coroutine enemyScanRoutine;
 
         private void Awake()
         {
-            if (health == null) health = FindPlayerHealth();
-            if (health == null)
+            legacyCanvas = GetComponent<Canvas>();
+            legacyRaycaster = GetComponent<GraphicRaycaster>();
+
+            GameObject prefab = Resources.Load<GameObject>(hudResourceName);
+            if (prefab == null)
             {
-                enabled = false;
+                Debug.LogError("[Molimo HUD] Não foi possível carregar Resources/" + hudResourceName +
+                               ". O HUD antigo foi mantido ativo.", this);
                 return;
             }
 
-            if (healthContainer == null)
-                healthContainer = FindAnyObjectByType<MolimoHealthContainer>();
+            Transform parent = transform.parent;
+            hudInstance = Instantiate(prefab, parent, false);
+            hud = hudInstance.GetComponentInChildren<MolimoHudController>(true);
 
-            targetHealLayers = new float[healLayerFillImages != null ? healLayerFillImages.Length : 0];
+            if (hud == null)
+            {
+                Debug.LogError("[Molimo HUD] O prefab carregado não contém MolimoHudController. " +
+                               "O HUD antigo foi mantido ativo.", hudInstance);
+                Destroy(hudInstance);
+                hudInstance = null;
+                return;
+            }
 
-            health.OnHealthChanged += HandleHealthChanged;
-            health.OnStaminaChanged += HandleStaminaChanged;
-            health.OnHealReserveChanged += HandleHealReserveChanged;
+            Canvas newCanvas = hudInstance.GetComponent<Canvas>();
+            if (newCanvas == null)
+                newCanvas = hudInstance.GetComponentInChildren<Canvas>(true);
+
+            if (newCanvas != null)
+                newCanvas.sortingOrder = Mathf.Max(newCanvas.sortingOrder, legacyCanvas != null ? legacyCanvas.sortingOrder + 1 : 1);
+
+            if (hideLegacyCanvasAfterSuccessfulSpawn)
+            {
+                if (legacyCanvas != null) legacyCanvas.enabled = false;
+                if (legacyRaycaster != null) legacyRaycaster.enabled = false;
+            }
+        }
+
+        private void Start()
+        {
+            if (health == null)
+                health = FindFirstObjectByType<PlayerHealth>();
+
+            if (health != null)
+            {
+                health.OnHealthChanged += HandleHealthChanged;
+                health.OnStaminaChanged += HandleStaminaChanged;
+                health.OnDeath += HandlePlayerDeath;
+                PushCurrentPlayerStats();
+            }
+            else
+            {
+                Debug.LogWarning("[Molimo HUD] PlayerHealth não foi encontrado. " +
+                                 "O novo HUD será mantido, mas aguarda a referência de Kim.", this);
+            }
+
+            if (hud != null)
+            {
+                MolimoSpecialChargeBar charge = hud.SpecialChargeBar;
+                if (charge != null)
+                    charge.SetChargeImmediate(0, charge.RequiredDefeats);
+
+                hud.SetCondition("GUARDIÃ", MolimoPalette.ChampagneGold);
+                hud.SetInteractionPrompt(string.Empty);
+                hud.SetRegion(string.Empty, string.Empty);
+                hud.SetStance("Equilibrada");
+                hud.RefreshSpecialStatusWidget();
+            }
+
+            enemyScanRoutine = StartCoroutine(TrackEnemyDefeats());
+        }
+
+        private void PushCurrentPlayerStats()
+        {
+            if (hud == null || health == null) return;
+
+            hud.SetVitality(Mathf.RoundToInt(health.CurrentHealth), Mathf.RoundToInt(health.MaxHealth));
+            hud.SetStamina(Mathf.RoundToInt(health.CurrentStamina), Mathf.RoundToInt(health.MaxStamina));
+        }
+
+        private void HandleHealthChanged(float current, float maximum)
+        {
+            if (hud != null)
+                hud.SetVitality(Mathf.RoundToInt(current), Mathf.RoundToInt(maximum));
+        }
+
+        private void HandleStaminaChanged(float current, float maximum)
+        {
+            if (hud != null)
+                hud.SetStamina(Mathf.RoundToInt(current), Mathf.RoundToInt(maximum));
+        }
+
+        private void HandlePlayerDeath()
+        {
+            if (hud != null)
+                hud.SetVitality(0, Mathf.Max(1, Mathf.RoundToInt(health != null ? health.MaxHealth : 100f)));
+        }
+
+        private IEnumerator TrackEnemyDefeats()
+        {
+            WaitForSeconds wait = new WaitForSeconds(0.35f);
+            while (true)
+            {
+                DiscoverEnemyHealthComponents();
+                yield return wait;
+            }
+        }
+
+        private void DiscoverEnemyHealthComponents()
+        {
+            MonoBehaviour[] behaviours = FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
+            for (int i = 0; i < behaviours.Length; i++)
+            {
+                if (!(behaviours[i] is IEnemyHealthUI enemy) || trackedEnemies.Contains(enemy))
+                    continue;
+
+                trackedEnemies.Add(enemy);
+                if (enemy.CurrentHealth > 0f)
+                    enemy.OnDeath += HandleEnemyDefeated;
+            }
+        }
+
+        private void HandleEnemyDefeated()
+        {
+            if (hud != null)
+                hud.RegisterEnemyDefeated();
         }
 
         private void OnDestroy()
@@ -75,162 +175,19 @@ namespace MolimoByLulucaGameDev
             {
                 health.OnHealthChanged -= HandleHealthChanged;
                 health.OnStaminaChanged -= HandleStaminaChanged;
-                health.OnHealReserveChanged -= HandleHealReserveChanged;
+                health.OnDeath -= HandlePlayerDeath;
             }
-        }
 
-        private void Start() => SnapBars();
-
-        private void Update()
-        {
-            if (healthFillImage != null)
-                healthFillImage.fillAmount = Smooth(healthFillImage.fillAmount, targetHealth);
-
-            if (staminaFillImage != null)
-                staminaFillImage.fillAmount = Smooth(staminaFillImage.fillAmount, targetStamina);
-
-            if (healLayerFillImages != null)
+            foreach (IEnemyHealthUI enemy in trackedEnemies)
             {
-                for (int i = 0; i < healLayerFillImages.Length; i++)
-                {
-                    Image img = healLayerFillImages[i];
-                    if (img == null) continue;
-                    img.fillAmount = targetHealLayers[i];
-                }
+                if (enemy != null)
+                    enemy.OnDeath -= HandleEnemyDefeated;
             }
 
-            if (containerFillImage != null && healthContainer != null)
-            {
-                targetContainer = ContainerNormalized();
-                containerFillImage.fillAmount = Smooth(containerFillImage.fillAmount, targetContainer);
-            }
-        }
+            trackedEnemies.Clear();
 
-        private void HandleHealthChanged(float current, float max)
-        {
-            targetHealth = max > 0f ? Mathf.Clamp01(current / max) : 0f;
-
-            if (enableHealthAlerts)
-                EvaluateHealthAlert(current);
-        }
-
-        private void HandleStaminaChanged(float current, float max)
-            => targetStamina = max > 0f ? Mathf.Clamp01(current / max) : 0f;
-
-        private void HandleHealReserveChanged(float current, float max)
-            => RefreshHealLayerTargets();
-
-        private void RefreshHealLayerTargets()
-        {
-            if (health == null || targetHealLayers == null) return;
-
-            int fullLayerCount = Mathf.Min(health.FullHealLayers, targetHealLayers.Length);
-            for (int i = 0; i < targetHealLayers.Length; i++)
-            {
-
-                targetHealLayers[i] = i < fullLayerCount ? 1f : 0f;
-            }
-        }
-
-        private float ContainerNormalized()
-        {
-            if (healthContainer == null || healthContainer.MaxHP <= 0) return 0f;
-            return Mathf.Clamp01(healthContainer.ExactEnergy / healthContainer.MaxHP);
-        }
-
-        private void EvaluateHealthAlert(float current)
-        {
-            HealthAlertLevel newLevel;
-
-            if (current <= 0f)
-                newLevel = HealthAlertLevel.Dead;
-            else if (current <= terminalThreshold)
-                newLevel = HealthAlertLevel.Terminal;
-            else if (current <= severThreshold)
-                newLevel = HealthAlertLevel.Severe;
-            else if (current <= criticalThreshold)
-                newLevel = HealthAlertLevel.Critical;
-            else if (current <= alertThreshold)
-                newLevel = HealthAlertLevel.Alert;
-            else
-                newLevel = HealthAlertLevel.None;
-
-            if (newLevel == HealthAlertLevel.None)
-            {
-                currentAlertLevel = HealthAlertLevel.None;
-                return;
-            }
-
-            if (newLevel <= currentAlertLevel) return;
-
-            for (HealthAlertLevel level = currentAlertLevel + 1; level <= newLevel; level++)
-                FireAlert(level, current);
-
-            currentAlertLevel = newLevel;
-        }
-
-        private void FireAlert(HealthAlertLevel level, float current)
-        {
-            switch (level)
-            {
-                case HealthAlertLevel.Alert:
-                    break;
-
-                case HealthAlertLevel.Critical:
-                    break;
-
-                case HealthAlertLevel.Severe:
-                    break;
-
-                case HealthAlertLevel.Terminal:
-                    break;
-
-                case HealthAlertLevel.Dead:
-                    break;
-            }
-        }
-
-        private float Smooth(float current, float target)
-        {
-            if (instantDrain && target < current) return target;
-            return Mathf.MoveTowards(current, target, barChangeSpeed * Time.deltaTime);
-        }
-
-        private static PlayerHealth FindPlayerHealth()
-        {
-            GameObject player = GameObject.FindGameObjectWithTag("Player");
-            if (player != null)
-            {
-                PlayerHealth h = player.GetComponentInParent<PlayerHealth>();
-                if (h == null) h = player.GetComponentInChildren<PlayerHealth>();
-                if (h != null) return h;
-            }
-
-            return FindAnyObjectByType<PlayerHealth>();
-        }
-
-        public void SnapBars()
-        {
-            if (health == null) return;
-
-            targetHealth = health.MaxHealth > 0f ? Mathf.Clamp01(health.CurrentHealth / health.MaxHealth) : 0f;
-            targetStamina = health.MaxStamina > 0f ? Mathf.Clamp01(health.CurrentStamina / health.MaxStamina) : 0f;
-            RefreshHealLayerTargets();
-            targetContainer = ContainerNormalized();
-
-            if (healthFillImage != null) healthFillImage.fillAmount = targetHealth;
-            if (staminaFillImage != null) staminaFillImage.fillAmount = targetStamina;
-
-            if (healLayerFillImages != null && targetHealLayers != null)
-            {
-                for (int i = 0; i < healLayerFillImages.Length; i++)
-                {
-                    if (healLayerFillImages[i] != null)
-                        healLayerFillImages[i].fillAmount = targetHealLayers[i];
-                }
-            }
-
-            if (containerFillImage != null) containerFillImage.fillAmount = targetContainer;
+            if (enemyScanRoutine != null)
+                StopCoroutine(enemyScanRoutine);
         }
     }
 }
