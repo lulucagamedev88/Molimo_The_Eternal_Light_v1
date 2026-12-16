@@ -110,6 +110,7 @@ namespace MolimoByLulucaGameDev
                 hud.RefreshSpecialStatusWidget();
             }
 
+            MolimoEnemyDefeatEvents.EnemyDefeated += HandleEnemyDefeated;
             enemyScanRoutine = StartCoroutine(TrackEnemyDefeats());
         }
 
@@ -159,11 +160,17 @@ namespace MolimoByLulucaGameDev
 
                 trackedEnemies.Add(enemy);
                 if (enemy.CurrentHealth > 0f)
-                    enemy.OnDeath += HandleEnemyDefeated;
+                    enemy.OnDeath += HandleTrackedEnemyDeath;
             }
         }
 
-        private void HandleEnemyDefeated()
+        private void HandleTrackedEnemyDeath()
+        {
+            if (hud != null)
+                hud.RegisterEnemyDefeated();
+        }
+
+        private void HandleEnemyDefeated(GameObject defeatedEnemy)
         {
             if (hud != null)
                 hud.RegisterEnemyDefeated();
@@ -181,13 +188,28 @@ namespace MolimoByLulucaGameDev
             foreach (IEnemyHealthUI enemy in trackedEnemies)
             {
                 if (enemy != null)
-                    enemy.OnDeath -= HandleEnemyDefeated;
+                    enemy.OnDeath -= HandleTrackedEnemyDeath;
             }
 
+            MolimoEnemyDefeatEvents.EnemyDefeated -= HandleEnemyDefeated;
             trackedEnemies.Clear();
 
             if (enemyScanRoutine != null)
                 StopCoroutine(enemyScanRoutine);
+        }
+    }
+}
+
+namespace MolimoByLulucaGameDev
+{
+    /// <summary>Evento comum para inimigos que ainda não implementam IEnemyHealthUI.</summary>
+    public static class MolimoEnemyDefeatEvents
+    {
+        public static event System.Action<GameObject> EnemyDefeated;
+
+        public static void ReportDefeat(GameObject defeatedEnemy)
+        {
+            EnemyDefeated?.Invoke(defeatedEnemy);
         }
     }
 }

@@ -797,6 +797,7 @@ namespace MolimoByLulucaGameDev
         {
             if (_isDead) return;
             _isDead = true;
+            MolimoEnemyDefeatEvents.ReportDefeat(gameObject);
             _state = State.Dead;
 
             if (damageCollider != null) damageCollider.enabled = false;

@@ -128,6 +128,7 @@ namespace MolimoByLulucaGameDev
             if (spawnDebrisOnDeath) SpawnDebris();
             if (hideVisualsOnDeath) HideAllRenderers();
 
+            MolimoEnemyDefeatEvents.ReportDefeat(gameObject);
             OnDeath?.Invoke();
             ScheduleDestroy();
         }

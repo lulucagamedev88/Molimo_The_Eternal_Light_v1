@@ -875,6 +875,7 @@ namespace MolimoByLulucaGameDev
         {
             if (isDead) return;
             isDead = true;
+            MolimoEnemyDefeatEvents.ReportDefeat(gameObject);
 
             SetAnimatorBool(hashIsPulling, false);
             SetAnimatorBool(hashIsFlying, false);
