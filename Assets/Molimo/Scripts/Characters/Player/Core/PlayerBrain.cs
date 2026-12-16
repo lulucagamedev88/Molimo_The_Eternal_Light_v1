@@ -434,7 +434,7 @@ namespace MolimoByLulucaGameDev
             _isAwakened = false;
             if (movementState != null) movementState.SetActive(false);
 
-            SetMovementInputLocked(true);
+            RefreshMovementInputLock();
 
             if (animator != null)
             {
