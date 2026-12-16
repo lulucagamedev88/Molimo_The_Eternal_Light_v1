@@ -157,6 +157,12 @@ namespace MolimoByLulucaGameDev
                 moveAction.action.Enable();
         }
 
+        private void OnDisable()
+        {
+            if (isClimbing) StopClimbing();
+            else brain?.ReleaseMovementInputLock(this);
+        }
+
         private void Update()
         {
             if (isTransitioningToRoof) return;
@@ -268,12 +274,12 @@ namespace MolimoByLulucaGameDev
 
             if (movement != null)
             {
-                movement.SetSuspended(true);
+                movement.SetSuspended(true, this);
             }
 
             if (brain != null)
             {
-                brain.SetMovementInputLocked(true);
+                brain.AcquireMovementInputLock(this);
             }
 
             if (weaponEquip != null)
@@ -306,12 +312,12 @@ namespace MolimoByLulucaGameDev
 
             if (movement != null)
             {
-                movement.SetSuspended(false);
+                movement.SetSuspended(false, this);
             }
 
             if (brain != null)
             {
-                brain.SetMovementInputLocked(false);
+                brain.ReleaseMovementInputLock(this);
             }
 
             if (weaponEquip != null)
