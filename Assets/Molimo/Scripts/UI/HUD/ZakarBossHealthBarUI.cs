@@ -37,7 +37,43 @@ namespace MolimoByLulucaGameDev
         private void Awake()
         {
             if (group == null) group = GetComponent<CanvasGroup>();
-            if (fill == null) fill = GetComponentInChildren<Image>(true);
+            ResolveFillImage();
+        }
+
+        /// <summary>
+        /// Resolve the actual fill image instead of accidentally selecting the
+        /// background/border image based on hierarchy order.
+        /// </summary>
+        private void ResolveFillImage()
+        {
+            if (fill != null) return;
+
+            Image[] images = GetComponentsInChildren<Image>(true);
+            // Prefer a Filled Image named Fill (or HealthFill), regardless of hierarchy order.
+            for (int i = 0; i < images.Length; i++)
+            {
+                if (images[i] == null) continue;
+                string imageName = images[i].name;
+                if (images[i].type == Image.Type.Filled &&
+                    (imageName.Equals("Fill", System.StringComparison.OrdinalIgnoreCase) ||
+                     imageName.Equals("HealthFill", System.StringComparison.OrdinalIgnoreCase)))
+                {
+                    fill = images[i];
+                    return;
+                }
+            }
+
+            // Otherwise prefer any Filled Image before falling back to the first Image.
+            for (int i = 0; i < images.Length; i++)
+            {
+                if (images[i] != null && images[i].type == Image.Type.Filled)
+                {
+                    fill = images[i];
+                    return;
+                }
+            }
+
+            if (images.Length > 0) fill = images[0];
         }
 
         private void Start()
@@ -82,6 +118,11 @@ namespace MolimoByLulucaGameDev
         {
             ResolvePlayerThrottled();
             TryBindBoss();
+
+            // Keep the visual value synchronized with the authoritative boss health.
+            // This also recovers automatically if an event was missed or binding happened late.
+            if (!bossDead && boss != null && boss.IsAlive)
+                HandleHealthChanged(boss.CurrentHealth, boss.MaxHealth);
 
             bool inRange = false;
             if (!bossDead && player != null && boss != null && boss.IsAlive &&
