@@ -1674,9 +1674,12 @@ namespace MolimoByLulucaGameDev
             AbortBurrow(); // morte/Clash/timeout a meio do cerco: repõe o Zakar à superfície
             if (heavyAttack != null) heavyAttack.ClearAttackName();
 
-            // Multiplicadores de dano regressam sempre a 1 (Combo_All/Kick só valem durante o golpe).
+            // Fail-safe: qualquer fim de ataque (normal, interrompido ou por timeout)
+            // fecha TODAS as hitboxes antes de o boss regressar a Idle/Recovery.
+            // Impede dano residual quando um Animation Event HitDisable/KickDisable falha.
             if (attackRelay != null)
             {
+                attackRelay.ForceCloseAll();
                 attackRelay.SetSwordDamageMultiplier(1f);
                 attackRelay.SetKickDamageMultiplier(1f);
             }
