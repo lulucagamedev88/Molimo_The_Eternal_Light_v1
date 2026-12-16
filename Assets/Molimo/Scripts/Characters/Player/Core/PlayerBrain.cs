@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MolimoByLulucaGameDev
@@ -76,7 +77,11 @@ namespace MolimoByLulucaGameDev
 
         // Freeze apenas horizontal: mantém o Player no lugar, mas permite animações de combate/escudo.
         private bool isMovementFrozen = false;
+        private bool legacyMovementFrozen;
+        private readonly HashSet<int> movementFreezeOwners = new HashSet<int>();
         private RigidbodyConstraints movementFreezeOriginalConstraints;
+        private bool legacyMovementInputLocked;
+        private readonly HashSet<int> movementLockOwners = new HashSet<int>();
 
         private Rigidbody playerRigidbody;
 
@@ -200,6 +205,13 @@ namespace MolimoByLulucaGameDev
         private void OnDisable()
         {
             if (Instance == this) Instance = null;
+
+            movementLockOwners.Clear();
+            movementFreezeOwners.Clear();
+            legacyMovementInputLocked = false;
+            legacyMovementFrozen = false;
+            if (isMovementFrozen) RefreshMovementFreezeState();
+            RefreshMovementInputLock();
             DeactivateAllSystems();
         }
 
@@ -282,24 +294,19 @@ namespace MolimoByLulucaGameDev
         private void StartMovementLock(float duration)
         {
             isMovementLocked = true;
-            movementLockTimer = duration;
-            SetMovementInputLocked(true);
+            movementLockTimer = Mathf.Max(0f, duration);
+            RefreshMovementInputLock();
         }
 
         private void EndMovementLock()
         {
-            if (isFrozen || isMovementFrozen) return; // qualquer freeze mantém o lock até ser levantado
-
+            // O lock temporizado termina independentemente dos freezes de outros sistemas.
             isMovementLocked = false;
             movementLockTimer = 0f;
-
-            if (isAlive && !isKnockedDown && !isWakingUp && _isAwakened)
-                SetMovementInputLocked(false);
+            RefreshMovementInputLock();
         }
 
-        /// <summary>Congela o Player por completo (input travado + Rigidbody parado + Animator
-        /// a speed 0). Usado pelo cerco de clones do Zakar durante cada investida.
-        /// O descongelar respeita knockdown/wake-up: nunca destrava um knockdown ativo.</summary>
+        /// <summary>Freeze total, incluindo Animator, usado apenas por sequências que o exigem.</summary>
         public void SetFrozen(bool frozen)
         {
             if (isFrozen == frozen) return;
@@ -309,7 +316,7 @@ namespace MolimoByLulucaGameDev
             {
                 isMovementLocked = true;
                 movementLockTimer = 0f;
-                SetMovementInputLocked(true);
+                RefreshMovementInputLock();
 
                 if (playerRigidbody != null && !playerRigidbody.isKinematic)
                 {
@@ -321,75 +328,99 @@ namespace MolimoByLulucaGameDev
             else
             {
                 if (animator != null) animator.speed = 1f;
-
-                // Um freeze horizontal ativo continua a impedir a locomoção.
-                if (isMovementFrozen)
-                {
-                    isMovementLocked = true;
-                    movementLockTimer = 0f;
-                    return;
-                }
-
                 isMovementLocked = false;
                 movementLockTimer = 0f;
-
-                if (isAlive && !isKnockedDown && !isWakingUp && _isAwakened)
-                    SetMovementInputLocked(false);
+                RefreshMovementInputLock();
             }
         }
 
         /// <summary>
-        /// Congela apenas a deslocação horizontal do Player. Ao contrário de SetFrozen,
-        /// mantém o Animator ativo para que o jogador possa executar a defesa com o escudo.
-        /// As constraints originais do Rigidbody são restauradas ao terminar a sequência.
+        /// Freeze horizontal legado. A sobrecarga com owner é preferível para sequências
+        /// independentes, impedindo que uma termine o freeze iniciado por outra.
         /// </summary>
         public void SetMovementFrozen(bool frozen)
         {
-            if (isMovementFrozen == frozen) return;
-            isMovementFrozen = frozen;
+            legacyMovementFrozen = frozen;
+            RefreshMovementFreezeState();
+        }
 
-            if (frozen)
+        public void SetMovementFrozen(bool frozen, Object owner)
+        {
+            if (owner == null) return;
+            int ownerId = owner.GetInstanceID();
+            if (frozen) movementFreezeOwners.Add(ownerId);
+            else movementFreezeOwners.Remove(ownerId);
+            RefreshMovementFreezeState();
+        }
+
+        private void RefreshMovementFreezeState()
+        {
+            bool shouldFreeze = legacyMovementFrozen || movementFreezeOwners.Count > 0;
+            if (isMovementFrozen == shouldFreeze)
             {
-                isMovementLocked = true;
-                movementLockTimer = 0f;
-                SetMovementInputLocked(true);
+                RefreshMovementInputLock();
+                return;
+            }
 
-                if (playerRigidbody != null && !playerRigidbody.isKinematic)
+            isMovementFrozen = shouldFreeze;
+            if (playerRigidbody != null)
+            {
+                if (shouldFreeze)
                 {
                     movementFreezeOriginalConstraints = playerRigidbody.constraints;
                     playerRigidbody.constraints = movementFreezeOriginalConstraints |
                         RigidbodyConstraints.FreezePositionX |
                         RigidbodyConstraints.FreezePositionZ;
 
-                    Vector3 velocity = playerRigidbody.linearVelocity;
-                    velocity.x = 0f;
-                    velocity.z = 0f;
-                    playerRigidbody.linearVelocity = velocity;
-                    playerRigidbody.angularVelocity = Vector3.zero;
+                    if (!playerRigidbody.isKinematic)
+                    {
+                        Vector3 velocity = playerRigidbody.linearVelocity;
+                        velocity.x = 0f;
+                        velocity.z = 0f;
+                        playerRigidbody.linearVelocity = velocity;
+                        playerRigidbody.angularVelocity = Vector3.zero;
+                    }
                 }
-            }
-            else
-            {
-                if (playerRigidbody != null && !playerRigidbody.isKinematic)
+                else
                 {
+                    // Restaurar as constraints mesmo se o Rigidbody estiver kinematic.
                     playerRigidbody.constraints = movementFreezeOriginalConstraints;
-                    Vector3 velocity = playerRigidbody.linearVelocity;
-                    velocity.x = 0f;
-                    velocity.z = 0f;
-                    playerRigidbody.linearVelocity = velocity;
-                    playerRigidbody.angularVelocity = Vector3.zero;
+                    if (!playerRigidbody.isKinematic)
+                    {
+                        Vector3 velocity = playerRigidbody.linearVelocity;
+                        velocity.x = 0f;
+                        velocity.z = 0f;
+                        playerRigidbody.linearVelocity = velocity;
+                        playerRigidbody.angularVelocity = Vector3.zero;
+                    }
                 }
-
-                // Não levantar um freeze total que possa estar ativo em paralelo.
-                if (isFrozen) return;
-
-                isMovementLocked = false;
-                movementLockTimer = 0f;
-
-                if (isAlive && !isKnockedDown && !isWakingUp && _isAwakened &&
-                    (combatState == null || !combatState.IsBlocking))
-                    SetMovementInputLocked(false);
             }
+
+            RefreshMovementInputLock();
+        }
+
+        public void AcquireMovementInputLock(Object owner)
+        {
+            if (owner == null) return;
+            movementLockOwners.Add(owner.GetInstanceID());
+            RefreshMovementInputLock();
+        }
+
+        public void ReleaseMovementInputLock(Object owner)
+        {
+            if (owner == null) return;
+            movementLockOwners.Remove(owner.GetInstanceID());
+            RefreshMovementInputLock();
+        }
+
+        private void RefreshMovementInputLock()
+        {
+            bool shouldLock = !isAlive || isKnockedDown || isMovementLocked ||
+                             isMovementFrozen || isFrozen || isWakingUp || !_isAwakened ||
+                             legacyMovementInputLocked || movementLockOwners.Count > 0;
+
+            if (movementState != null)
+                movementState.SetMovementInputLocked(shouldLock);
         }
 
         public void PrepareWakeUpHandoff()
@@ -416,7 +447,7 @@ namespace MolimoByLulucaGameDev
             _isAwakened = false;
             if (movementState != null) movementState.SetActive(false);
 
-            SetMovementInputLocked(true);
+            RefreshMovementInputLock();
 
             if (animator != null)
             {
@@ -447,10 +478,7 @@ namespace MolimoByLulucaGameDev
             if (movementState != null && movementState.IsInitialized)
                 movementState.SetActive(true);
 
-            if (unlockMovementAfterWake)
-            {
-                SetMovementInputLocked(false);
-            }
+            RefreshMovementInputLock();
         }
 
         private IEnumerator WaitForIdleState()
@@ -501,7 +529,7 @@ namespace MolimoByLulucaGameDev
             knockdownSafetyTimer = knockdownSafetyDuration;
 
             if (movementState != null) movementState.ApplyKnockback();
-            SetMovementInputLocked(true);
+            RefreshMovementInputLock();
 
             if (weaponEquip != null) weaponEquip.DropWeapon();
 
@@ -528,7 +556,7 @@ namespace MolimoByLulucaGameDev
                 if (movementState.IsSuspended) movementState.SetSuspended(false);
             }
 
-            SetMovementInputLocked(false);
+            RefreshMovementInputLock();
         }
 
         public void Die()
@@ -559,6 +587,7 @@ namespace MolimoByLulucaGameDev
 
             if (weaponEquip != null) weaponEquip.DropWeapon();
 
+            RefreshMovementInputLock();
             if (animator != null) animator.SetTrigger(deathTriggerHash);
         }
 
@@ -643,13 +672,11 @@ namespace MolimoByLulucaGameDev
             if (movementState != null) movementState.SetExhausted(exhausted);
         }
 
+        /// <summary>Compatibilidade com sistemas antigos; novos sistemas devem usar Acquire/Release.</summary>
         public void SetMovementInputLocked(bool locked)
         {
-
-            if (!locked && (!isAlive || isKnockedDown || isMovementLocked || isMovementFrozen || isFrozen || isWakingUp || !_isAwakened))
-                return;
-
-            if (movementState != null) movementState.SetMovementInputLocked(locked);
+            legacyMovementInputLocked = locked;
+            RefreshMovementInputLock();
         }
 
         public void ConsumeJumpStamina()
