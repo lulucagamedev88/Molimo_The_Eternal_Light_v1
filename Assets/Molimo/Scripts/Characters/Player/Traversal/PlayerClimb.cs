@@ -274,7 +274,7 @@ namespace MolimoByLulucaGameDev
 
             if (movement != null)
             {
-                movement.SetSuspended(true);
+                movement.SetSuspended(true, this);
             }
 
             if (brain != null)
@@ -312,7 +312,7 @@ namespace MolimoByLulucaGameDev
 
             if (movement != null)
             {
-                movement.SetSuspended(false);
+                movement.SetSuspended(false, this);
             }
 
             if (brain != null)
