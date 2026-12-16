@@ -491,6 +491,10 @@ namespace MolimoByLulucaGameDev
         {
             if (_currentKnockbackDistance <= 0f) return;
 
+            // O DashAttack do Zakar é uma investida comprometida: não recebe recuo do Player.
+            ZakarBossController zakar = other.GetComponentInParent<ZakarBossController>();
+            if (zakar != null && !zakar.CanReceivePlayerKnockback) return;
+
             IKnockbackReceiver receiver = other.GetComponentInParent<IKnockbackReceiver>();
             if (receiver == null) return;
 

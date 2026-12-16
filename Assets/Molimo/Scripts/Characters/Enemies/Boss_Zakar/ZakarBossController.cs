@@ -34,6 +34,7 @@ namespace MolimoByLulucaGameDev
         [Header("=== referências ===")]
         [Tooltip("Rigidbody do Zakar (auto-resolvido se vazio). O movimento é 100% por aqui.")]
         [SerializeField] private Rigidbody body;
+        private KnockbackReceiver knockbackReceiver;
         [SerializeField] private Animator animator;
         [Tooltip("EnemyHeavyAttack na raiz do Zakar. É usado para classificar o TwinRush/DashAttack como golpe pesado.")]
         [SerializeField] private EnemyHeavyAttack heavyAttack;
@@ -452,6 +453,7 @@ namespace MolimoByLulucaGameDev
         private void Awake()
         {
             if (body == null) body = GetComponent<Rigidbody>();
+            if (knockbackReceiver == null) knockbackReceiver = GetComponent<KnockbackReceiver>();
             if (animator == null) animator = GetComponentInChildren<Animator>();
 
             // Rodopio: sem isto, colisões giram o corpo do boss.
@@ -570,6 +572,18 @@ namespace MolimoByLulucaGameDev
                 moveStopTimer = 0f;
                 EndAttack();
                 StopMotion();
+                UpdateWalkAnimation(false);
+                UpdateVelocityParameter();
+                return;
+            }
+
+            // O KnockbackReceiver controla a velocidade durante o recuo. Sem esta guarda,
+            // o controlador sobrescreve o impulso com StopMotion/ApplyMotion no mesmo FixedUpdate.
+            // A investida mantém prioridade absoluta e não pode ser interrompida por hits do Player.
+            if (!dashActive && knockbackReceiver != null && knockbackReceiver.IsStunned)
+            {
+                CancelSwordStepForward();
+                isWalking = false;
                 UpdateWalkAnimation(false);
                 UpdateVelocityParameter();
                 return;
@@ -919,6 +933,9 @@ namespace MolimoByLulucaGameDev
         public float CurrentHealth => currentHealth;
         public float MaxHealth => maxHealth;
         public bool IsAlive => !isDead;
+
+        /// <summary>O Player pode empurrar o Zakar apenas fora da investida e de estados subterrâneos.</summary>
+        public bool CanReceivePlayerKnockback => !isDead && !dashActive && !burrowed;
 
         /// <summary>Recebe dano do EnemyWeaponHitbox (e de futuras fontes).
         /// Atingido → Trigger Hurt; vida a zero → Trigger Death + fade da barra.
