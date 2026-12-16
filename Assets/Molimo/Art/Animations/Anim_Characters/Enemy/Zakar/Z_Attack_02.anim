@@ -41718,7 +41718,14 @@ AnimationClip:
   - time: 0.083333336
     functionName: PlaySwordSlashVFX
     data: 
-    objectReferenceParameter: {fileID: 100100000, guid: c58deb2bcebac664a9843fbacb7b3491, type: 3}
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
+  - time: 0.083333336
+    functionName: PlaySwordSlashVFX
+    data: 
+    objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
@@ -41729,6 +41736,13 @@ AnimationClip:
     messageOptions: 0
   - time: 0.41666666
     functionName: HitDisable
+  - time: 0.41666666
+    functionName: StopSwordSlashVFX
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
@@ -41746,7 +41760,14 @@ AnimationClip:
   - time: 0.8333333
     functionName: PlaySwordSlashVFX
     data: 
-    objectReferenceParameter: {fileID: 100100000, guid: c58deb2bcebac664a9843fbacb7b3491, type: 3}
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
+  - time: 0.8333333
+    functionName: PlaySwordSlashVFX
+    data: 
+    objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
@@ -41757,6 +41778,13 @@ AnimationClip:
     messageOptions: 0
   - time: 1.1666666
     functionName: HitDisable
+  - time: 1.1666666
+    functionName: StopSwordSlashVFX
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
