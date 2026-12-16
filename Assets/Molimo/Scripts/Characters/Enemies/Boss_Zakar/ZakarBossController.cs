@@ -1322,7 +1322,7 @@ namespace MolimoByLulucaGameDev
             twinRushLastUse = now;
             attacking = true;
             float dashDuration = CalculateTwinRushDuration(distance);
-            attackEndTime = now + telegraphLeadTime + dashDuration + 1.5f;
+            attackEndTime = now + dashDuration + 1.5f;
             telegraphRoutine = StartCoroutine(TwinRushRoutine(dashDuration));
         }
 
@@ -1342,14 +1342,8 @@ namespace MolimoByLulucaGameDev
             if (aim.sqrMagnitude < 0.01f) aim = ZakarCombatUtility.Flat(transform.forward);
             dashAim = aim.normalized;
 
-            // O telegraph mostra EXATAMENTE a distância que a investida vai percorrer
-            // (velocidade × duração) — o Player lê a linha e pode confiar nela.
-            float dashDistance = twinRushSpeed * dashDuration;
-            if (telegraphs != null)
-                telegraphs.ShowLine(origin, origin + dashAim * dashDistance,
-                                    telegraphWidth, telegraphLeadTime + dashDuration);
-
-            if (telegraphLeadTime > 0f) yield return new WaitForSeconds(telegraphLeadTime);
+            // TwinRush sem indicador visual nem pausa de telegraph:
+            // o Zakar arranca diretamente para o Dash.
             if (isDead) yield break;
 
             SetAnimatorTrigger(twinRushHash);
