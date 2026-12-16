@@ -81,6 +81,9 @@ namespace MolimoByLulucaGameDev
 
         public enum VFXOrientation { Horizontal, Vertical }
 
+        // Exposto apenas para permitir que bosses reutilizem exatamente o mesmo trail da Kim.
+        public ParticleSystem SwordTrail => swordTrail;
+
         private Collider _col;
         private SFXPool _sfxPool;
         private PlayerHaptics _haptics;
