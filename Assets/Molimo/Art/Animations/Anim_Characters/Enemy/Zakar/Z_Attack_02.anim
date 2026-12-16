@@ -41735,6 +41735,12 @@ AnimationClip:
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
+  - time: 0.7916666
+    functionName: SwordStepForward
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
   - time: 0.8333333
     functionName: HitEnable
     objectReferenceParameter: {fileID: 0}
