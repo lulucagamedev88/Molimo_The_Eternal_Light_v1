@@ -1082,8 +1082,8 @@ namespace MolimoByLulucaGameDev
         private void ReleasePlayer()
         {
             if (playerBrain == null) return;
-            if (!playerBrain.IsAlive) return;
 
+            // Libertar sempre o lock deste inimigo, mesmo se o Player morreu durante o pull.
             PlayerMovement movement = playerBrain.GetMovementState();
             if (movement != null) movement.SetSuspended(false);
             playerBrain.ReleaseMovementInputLock(this);
