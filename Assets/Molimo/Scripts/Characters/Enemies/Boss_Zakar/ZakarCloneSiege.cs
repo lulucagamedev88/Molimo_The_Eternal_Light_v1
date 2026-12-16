@@ -274,13 +274,13 @@ namespace MolimoByLulucaGameDev
                 frozenBrain = PlayerBrain.Instance;
 
             if (frozenBrain != null)
-                frozenBrain.SetMovementFrozen(true);
+                frozenBrain.SetMovementFrozen(true, this);
         }
 
         private void ReleasePlayerMovement()
         {
             if (frozenBrain == null) return;
-            frozenBrain.SetMovementFrozen(false);
+            frozenBrain.SetMovementFrozen(false, this);
             frozenBrain = null;
         }
 
