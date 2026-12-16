@@ -273,7 +273,7 @@ namespace MolimoByLulucaGameDev
 
             if (brain != null)
             {
-                brain.SetMovementInputLocked(true);
+                brain.AcquireMovementInputLock(this);
             }
 
             if (weaponEquip != null)
@@ -311,7 +311,7 @@ namespace MolimoByLulucaGameDev
 
             if (brain != null)
             {
-                brain.SetMovementInputLocked(false);
+                brain.ReleaseMovementInputLock(this);
             }
 
             if (weaponEquip != null)
