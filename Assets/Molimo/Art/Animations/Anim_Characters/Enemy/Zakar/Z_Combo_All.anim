@@ -107412,13 +107412,6 @@ AnimationClip:
     intParameter: 0
     messageOptions: 0
   - time: 0.41666666
-    functionName: PlaySwordSlashVFX
-    data: 
-    objectReferenceParameter: {fileID: 0}
-    floatParameter: 0
-    intParameter: 0
-    messageOptions: 0
-    data: 
     objectReferenceParameter: {fileID: 11400000, guid: 0062643af6874e669d3054071b658c45, type: 2}
     floatParameter: 0
     intParameter: 0
@@ -107440,13 +107433,6 @@ AnimationClip:
     intParameter: 0
     messageOptions: 0
   - time: 0.41666666
-    functionName: PlaySwordSlashVFX
-    data: 
-    objectReferenceParameter: {fileID: 0}
-    floatParameter: 0
-    intParameter: 0
-    messageOptions: 0
-    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
@@ -107482,13 +107468,6 @@ AnimationClip:
     intParameter: 0
     messageOptions: 0
   - time: 1.0833334
-    functionName: PlaySwordSlashVFX
-    data: 
-    objectReferenceParameter: {fileID: 0}
-    floatParameter: 0
-    intParameter: 0
-    messageOptions: 0
-    data: 
     objectReferenceParameter: {fileID: 11400000, guid: 0062643af6874e669d3054071b658c45, type: 2}
     floatParameter: 0
     intParameter: 0
@@ -107524,13 +107503,6 @@ AnimationClip:
     intParameter: 0
     messageOptions: 0
   - time: 1.8333334
-    functionName: PlaySwordSlashVFX
-    data: 
-    objectReferenceParameter: {fileID: 0}
-    floatParameter: 0
-    intParameter: 0
-    messageOptions: 0
-    data: 
     objectReferenceParameter: {fileID: 11400000, guid: 0062643af6874e669d3054071b658c45, type: 2}
     floatParameter: 0
     intParameter: 0
@@ -107566,13 +107538,6 @@ AnimationClip:
     intParameter: 0
     messageOptions: 0
   - time: 2.5
-    functionName: PlaySwordSlashVFX
-    data: 
-    objectReferenceParameter: {fileID: 0}
-    floatParameter: 0
-    intParameter: 0
-    messageOptions: 0
-    data: 
     objectReferenceParameter: {fileID: 11400000, guid: 0062643af6874e669d3054071b658c45, type: 2}
     floatParameter: 0
     intParameter: 0
