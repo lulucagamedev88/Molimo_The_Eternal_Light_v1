@@ -113,6 +113,16 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private float blockRecoilSpeed = 3.5f;
         [SerializeField] private float blockRecoilDuration = 0.12f;
 
+        [Header("Zakar Attack Recoil Settings")]
+        [Tooltip("Velocidade do empurrão recebido quando o Zakar acerta um combo.")]
+        [SerializeField, Min(0f)] private float zakarComboRecoilSpeed = 11f;
+        [Tooltip("Duração do empurrão recebido quando o Zakar acerta um combo.")]
+        [SerializeField, Min(0.01f)] private float zakarComboRecoilDuration = 0.32f;
+        [Tooltip("Velocidade do empurrão recebido quando o Zakar acerta com o Kick.")]
+        [SerializeField, Min(0f)] private float zakarKickRecoilSpeed = 3.5f;
+        [Tooltip("Duração do empurrão recebido quando o Zakar acerta com o Kick.")]
+        [SerializeField, Min(0.01f)] private float zakarKickRecoilDuration = 0.12f;
+
         [Header("Clash Pushback Settings")]
         [Tooltip("Empurrão leve no Player ao fazer Clash com a espada de um enemy — separa os " +
                  "dois lutadores para não ficarem colados. Reusa o estado de knockback.")]
@@ -1373,6 +1383,34 @@ namespace MolimoByLulucaGameDev
 
             isKnockedBack = true;
             knockbackTimer = knockbackDuration;
+
+            isRolling = false;
+            isJumping = false;
+            isFalling = false;
+            isLanding = false;
+            landingTimer = 0f;
+        }
+
+        /// <summary>
+        /// Empurra o Player para longe do Zakar. Combos usam um perfil forte;
+        /// Kick usa um perfil ligeiro. Ataques simples não chamam este método.
+        /// </summary>
+        public void ApplyZakarAttackRecoil(Vector3 attackerPosition, bool isCombo)
+        {
+            if (rb == null || rb.isKinematic) return;
+
+            Vector3 dir = transform.position - attackerPosition;
+            dir.y = 0f;
+            if (dir.sqrMagnitude < 0.001f) dir = -transform.forward;
+            else dir.Normalize();
+
+            knockbackDirection = GetEightDirection(dir);
+            if (knockbackDirection == Vector3.zero) knockbackDirection = dir;
+
+            currentKnockbackMaxSpeed = isCombo ? zakarComboRecoilSpeed : zakarKickRecoilSpeed;
+            currentKnockbackMaxDuration = isCombo ? zakarComboRecoilDuration : zakarKickRecoilDuration;
+            knockbackTimer = currentKnockbackMaxDuration;
+            isKnockedBack = true;
 
             isRolling = false;
             isJumping = false;
