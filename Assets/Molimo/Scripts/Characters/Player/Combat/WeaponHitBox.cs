@@ -83,6 +83,8 @@ namespace MolimoByLulucaGameDev
 
         // Exposto apenas para permitir que bosses reutilizem exatamente o mesmo trail da Kim.
         public ParticleSystem SwordTrail => swordTrail;
+        public Quaternion SwordTrailBaseRotation => _swordTrailBaseRotation;
+        public Vector3 SwordTrailBaseFlip => _swordTrailBaseFlip;
 
         private Collider _col;
         private SFXPool _sfxPool;
