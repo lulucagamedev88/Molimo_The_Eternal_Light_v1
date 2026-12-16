@@ -454,6 +454,7 @@ namespace MolimoByLulucaGameDev
         private int deathTriggerHash;
         private float lastSentVelocity;
         private AudioClip generatedFootstepClip;
+        private AudioSource footstepAudioSource;
         private float nextFootstepTime;
         private bool walkAnimOn;
 
@@ -533,6 +534,7 @@ namespace MolimoByLulucaGameDev
             poise = maxPoise;
             readyBuffer = new int[attacks != null ? attacks.Count : 0];
             EnsureAudioSource();
+            EnsureFootstepAudioSource();
             generatedFootstepClip = CreateHeavyFootstepClip();
             EnsureGhostTrail();
         }
@@ -2284,12 +2286,31 @@ namespace MolimoByLulucaGameDev
         /// o método não existia e o evento ficava órfão (warning + sem shake no dash).</summary>
         public void GenerateImpulseWithForce(float strength) => GenerateImpulse(strength);
 
+        private void EnsureFootstepAudioSource()
+        {
+            if (footstepAudioSource != null) return;
+
+            Transform existing = transform.Find("Zakar_FootstepAudio");
+            GameObject audioObject = existing != null ? existing.gameObject : new GameObject("Zakar_FootstepAudio");
+            if (existing == null) audioObject.transform.SetParent(transform, false);
+
+            footstepAudioSource = audioObject.GetComponent<AudioSource>();
+            if (footstepAudioSource == null) footstepAudioSource = audioObject.AddComponent<AudioSource>();
+            footstepAudioSource.playOnAwake = false;
+            footstepAudioSource.loop = false;
+            footstepAudioSource.spatialBlend = 1f;
+            footstepAudioSource.dopplerLevel = 0f;
+            footstepAudioSource.minDistance = 2f;
+            footstepAudioSource.maxDistance = 35f;
+            footstepAudioSource.rolloffMode = AudioRolloffMode.Logarithmic;
+        }
+
         // Passos pesados: cadência baseada na velocidade real de locomoção.
         // Não toca durante ataques, dash, stagger, knockback ou quando está parado.
         private void TickFootsteps()
         {
             if (!isWalking || !motionEngaged || attacking || dashActive ||
-                generatedFootstepClip == null || audioSource == null || body == null)
+                generatedFootstepClip == null || footstepAudioSource == null || body == null)
                 return;
 
             Vector3 horizontalVelocity = new Vector3(body.linearVelocity.x, 0f, body.linearVelocity.z);
@@ -2299,8 +2320,8 @@ namespace MolimoByLulucaGameDev
             bool running = horizontalVelocity.magnitude >= walkFasterSpeed * 0.75f;
             float interval = running ? footstepRunInterval : footstepWalkInterval;
             nextFootstepTime = Time.time + interval * UnityEngine.Random.Range(0.94f, 1.06f);
-            audioSource.pitch = UnityEngine.Random.Range(0.94f, 1.03f);
-            audioSource.PlayOneShot(generatedFootstepClip, footstepVolume);
+            footstepAudioSource.pitch = UnityEngine.Random.Range(0.94f, 1.03f);
+            footstepAudioSource.PlayOneShot(generatedFootstepClip, footstepVolume);
         }
 
         // Thud grave e curto para comunicar a massa do boss. Criado uma única vez em Awake.
