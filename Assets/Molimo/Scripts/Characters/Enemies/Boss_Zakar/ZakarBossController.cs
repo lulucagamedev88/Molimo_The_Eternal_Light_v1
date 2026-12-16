@@ -2237,6 +2237,8 @@ namespace MolimoByLulucaGameDev
         /// <summary>Animation Event: toca um SoundData específico (definir no
         /// objectReferenceParameter do evento, ex.: sd_sfx_zak_swoosh_01).</summary>
         public void PlaySoundOneShot(SoundData sound) => PlayOne(sound);
+        /// <summary>Animation Event: passo sincronizado com o contacto do pé em Z_Walk.</summary>
+        public void PlayFootstepSound(SoundData sound) => PlayOne(sound);
 
         /// <summary>Animation Event sem parâmetros: toca um swoosh aleatório do
         /// attackSwooshSounds (o som da espada).</summary>
