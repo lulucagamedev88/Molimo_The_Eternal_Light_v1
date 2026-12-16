@@ -144,8 +144,8 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Segurança: encerra o ataque se o Animation Event AttackEnd não chegar.")]
         [SerializeField, Min(0.5f)] private float attackEndFallback = 3f;
 
-        [Header("=== step forward — ataques normais de espada ===")]
-        [Tooltip("Distância curta que o Zakar avança durante o primeiro swing de cada ataque normal de espada.")]
+        [Header("=== step forward — ataques e combos ===")]
+        [Tooltip("Distância curta que o Zakar avança quando o Animation Event StepForward é disparado nos ataques normais, combos e Kick.")]
         [SerializeField, Min(0f)] private float swordStepDistance = 0.55f;
         [Tooltip("Duração do avanço frontal. O movimento é executado pela física e respeita colisões.")]
         [SerializeField, Min(0.01f)] private float swordStepDuration = 0.22f;
@@ -1751,14 +1751,16 @@ namespace MolimoByLulucaGameDev
         }
 
         /// <summary>
-        /// Animation Event dos clips de espada: avança uma única vez por ataque normal.
-        /// O evento não existe no clip Z_Dash; mesmo que seja chamado por engano,
-        /// o DashAttack e os ataques sem índice normal bloqueiam o movimento.
+        /// Animation Event dos clips de ataque: avança uma vez por execução de ataque,
+        /// incluindo os golpes individuais, os combos e o Kick de punição.
+        /// Dash, CloneSiege e outros ataques sem evento próprio não usam este movimento.
         /// </summary>
         public void NotifySwordStepForward()
         {
-            if (isDead || !attacking || dashActive || kickAttackActive ||
-                currentAttackIndex < 0 || swordStepUsedThisAttack || swordStepDistance <= 0f)
+            bool isNormalAttack = currentAttackIndex >= 0;
+            if (isDead || !attacking || dashActive ||
+                (!isNormalAttack && !kickAttackActive) ||
+                swordStepUsedThisAttack || swordStepDistance <= 0f)
                 return;
 
             Vector3 direction = playerTarget != null
