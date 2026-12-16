@@ -1282,6 +1282,9 @@ namespace MolimoByLulucaGameDev
             FacePlayer(); // golpe nasce já virado para o Player (facing retro, turnSpeed)
             // Dano por golpe: o Combo_All (enfurecido) bate muito mais forte — o dano base
             // fica na EnemyWeaponHitbox da espada; aqui aplica-se só o multiplicador.
+            // Publica o nome do golpe antes de abrir a hitbox: permite distinguir
+            // ataques simples (sem recuo) de combos (recuo forte).
+            if (heavyAttack != null) heavyAttack.SetAttackName(attacks[pick].triggerName);
             if (attackRelay != null)
                 attackRelay.SetSwordDamageMultiplier(pick == comboAllIndex ? comboAllDamageMultiplier : 1f);
             SetAnimatorTrigger(attackHashes[pick]);
