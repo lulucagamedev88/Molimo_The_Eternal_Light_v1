@@ -351,6 +351,14 @@ namespace MolimoByLulucaGameDev
 
         private void OnDisable()
         {
+            // Nunca deixar um lock de ataque preso se o componente for desativado
+            // antes do Animation Event de fim do ataque.
+            StopStepForward();
+            isAttacking = false;
+            currentStage = AttackStage.None;
+            movementLockTimer = 0f;
+            brain?.ReleaseMovementInputLock(this);
+
             if (inputActions == null) return;
             inputActions.Player.Attack.Disable();
             inputActions.Player.Block.Disable();
@@ -824,7 +832,7 @@ namespace MolimoByLulucaGameDev
             if (lockMovementForWholeAttack)
             {
                 movementLockTimer = 0f;
-                brain?.SetMovementInputLocked(true);
+                brain?.AcquireMovementInputLock(this);
             }
             else
             {
@@ -889,7 +897,7 @@ namespace MolimoByLulucaGameDev
 
         private void LockMovement(float duration)
         {
-            brain?.SetMovementInputLocked(true);
+            brain?.AcquireMovementInputLock(this);
             movementLockTimer = duration;
         }
 
@@ -900,7 +908,7 @@ namespace MolimoByLulucaGameDev
             if (movementLockTimer <= 0f)
             {
                 movementLockTimer = 0f;
-                if (!IsBlocking) brain?.SetMovementInputLocked(false);
+                if (!IsBlocking) brain?.ReleaseMovementInputLock(this);
             }
         }
 
@@ -917,7 +925,7 @@ namespace MolimoByLulucaGameDev
             StopStepForward();
 
             movementLockTimer = 0f;
-            if (!IsBlocking) brain?.SetMovementInputLocked(false);
+            if (!IsBlocking) brain?.ReleaseMovementInputLock(this);
         }
 
         private void FinishAttack()
