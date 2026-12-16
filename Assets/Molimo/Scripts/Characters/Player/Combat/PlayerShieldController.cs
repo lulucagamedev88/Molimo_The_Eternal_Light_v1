@@ -130,6 +130,7 @@ namespace MolimoByLulucaGameDev
         {
             // Segurança: nunca ficar em block com o componente desligado.
             CancelBlock();
+            if (brain != null) brain.ReleaseMovementInputLock(this);
         }
 
         private void Update()
@@ -201,6 +202,7 @@ namespace MolimoByLulucaGameDev
             hasShield = equipped;
             if (!hasShield)
                 CancelBlock();
+            if (brain != null) brain.ReleaseMovementInputLock(this);
         }
 
         // ---------------------------------------------------------------
@@ -221,7 +223,7 @@ namespace MolimoByLulucaGameDev
 
             // Movimento do player travado durante o block (comportamento original).
             if (brain != null)
-                brain.SetMovementInputLocked(true);
+                brain.AcquireMovementInputLock(this);
 
             if (playerHaptics != null)
                 playerHaptics.PlayBlockStart();
@@ -271,7 +273,7 @@ namespace MolimoByLulucaGameDev
             lockedBlockDirection = Vector3.zero;
 
             if (brain != null)
-                brain.SetMovementInputLocked(false);
+                brain.ReleaseMovementInputLock(this);
 
             if (debugLogs)
                 Debug.Log("[Shield] Block TERMINADO.", this);
