@@ -76,7 +76,7 @@ namespace MolimoByLulucaGameDev
             if (kickHitbox != null) kickHitbox.EndSwing();
         }
 
-        /// <summary>Animation Event no primeiro swing: inicia o avanço curto do ataque normal.</summary>
+        /// <summary>Animation Event dos ataques e combos: inicia o avanço curto sincronizado com o movimento; também usado pelo Kick.</summary>
         public void SwordStepForward()
         {
             if (boss != null) boss.NotifySwordStepForward();
