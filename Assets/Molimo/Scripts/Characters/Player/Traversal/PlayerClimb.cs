@@ -157,6 +157,12 @@ namespace MolimoByLulucaGameDev
                 moveAction.action.Enable();
         }
 
+        private void OnDisable()
+        {
+            if (isClimbing) StopClimbing();
+            else brain?.ReleaseMovementInputLock(this);
+        }
+
         private void Update()
         {
             if (isTransitioningToRoof) return;
