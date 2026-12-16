@@ -53612,6 +53612,13 @@ AnimationClip:
   m_HasMotionFloatCurves: 0
   m_Events:
   - time: 0
+    functionName: SetKnockbackDistance
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 1.5
+    intParameter: 0
+    messageOptions: 0
+  - time: 0
     functionName: AE_OpenComboWindow
     data: 
     objectReferenceParameter: {fileID: 0}
