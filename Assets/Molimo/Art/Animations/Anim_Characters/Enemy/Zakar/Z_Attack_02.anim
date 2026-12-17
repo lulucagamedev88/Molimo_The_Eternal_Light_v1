@@ -41718,6 +41718,13 @@ AnimationClip:
     intParameter: 0
     messageOptions: 0
   - time: 0.083333336
+    functionName: SpawnSlashFlipped
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
+  - time: 0.083333336
     functionName: PlaySwordSlashVFX
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
@@ -41749,6 +41756,13 @@ AnimationClip:
     messageOptions: 0
   - time: 0.8333333
     functionName: PlaySwooshSound
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
+  - time: 0.8333333
+    functionName: SpawnSlash
+    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0

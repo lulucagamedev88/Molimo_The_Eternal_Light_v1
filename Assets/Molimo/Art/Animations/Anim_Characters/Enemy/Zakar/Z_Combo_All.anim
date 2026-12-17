@@ -107402,6 +107402,13 @@ AnimationClip:
     intParameter: 0
     messageOptions: 0
   - time: 0.41666666
+    functionName: SpawnSlashFlipped
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
+  - time: 0.41666666
     functionName: PlaySwordSlashVFX
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
@@ -107444,6 +107451,13 @@ AnimationClip:
     intParameter: 0
     messageOptions: 0
   - time: 1.0833334
+    functionName: SpawnSlash
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
+  - time: 1.0833334
     functionName: PlaySwordSlashVFX
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
@@ -107480,6 +107494,13 @@ AnimationClip:
     intParameter: 0
     messageOptions: 0
   - time: 1.8333334
+    functionName: SpawnSlashFlipped
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
+  - time: 1.8333334
     functionName: PlaySwordSlashVFX
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
@@ -107511,6 +107532,13 @@ AnimationClip:
     messageOptions: 0
   - time: 2.5
     functionName: HitEnable
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
+  - time: 2.5
+    functionName: SpawnSlash
+    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
