@@ -381,6 +381,23 @@ namespace MolimoByLulucaGameDev
         public void TickCombat()
         {
             if (!isInitialized) return;
+
+            // Knockdown interrompe o ataque em curso: o clip de ataque e cortado pelo
+            // Knockdown, o Animation Event AE_EndAttack nunca dispara e o ResetAttackState()
+            // (unica libertacao do lock sem timer) nunca corre — o Player ficava imovel
+            // no Idle apos o KipUp. Pior: no 1.o knockdown o DropSwordOnly() poe
+            // hasWeapon=false, o early-return abaixo matava o UpdateAttackSafetyTimeout()
+            // e o lock ficava preso para sempre. Por isso este check vive ANTES desse
+            // early-return, ao lado do check de morte.
+            if (brain != null && brain.IsKnockedDown && isAttacking)
+            {
+                // forceReturnToLocomotion=false: nao fazer CrossFade para o Locomotion —
+                // durante o knockdown isso cortaria a animacao a meio. A propria FSM
+                // (Knockdown -> KipUp -> Idle) trata da volta visual ao estado normal;
+                // aqui basta libertar o lock, fechar a hitbox e resetar o estado.
+                CancelAttack(false);
+            }
+
             if (!hasWeapon && !hasShield) return;
 
             if (shield == null) shield = GetComponentInChildren<PlayerShieldController>(true);
@@ -392,6 +409,14 @@ namespace MolimoByLulucaGameDev
                 CancelAttack();
                 if (shield != null) shield.CancelBlock();
                 return;
+            }
+
+            // Defesa extra: se o ataque foi cancelado acima no knockdown, garantir que a
+            // janela de hit nao sobrevive ate ao fim do knockdown (CancelAttack ja fecha,
+            // isto cobre reentradas raras em que isAttacking foi limpo por outro caminho).
+            if (brain != null && brain.IsKnockedDown && weaponHitBox != null && weaponHitBox.IsHitWindowActive)
+            {
+                weaponHitBox.DisableHit();
             }
 
             if (attackStartupGraceTimer > 0f)
