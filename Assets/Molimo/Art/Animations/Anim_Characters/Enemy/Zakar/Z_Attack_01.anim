@@ -52803,12 +52803,14 @@ AnimationClip:
   m_Events:
   - time: 0.33333334
     functionName: PlaySwordSlashVFX
+    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 0.33333334
     functionName: PlaySwooshSound
+    data: 
     objectReferenceParameter: {fileID: 11400000, guid: 0062643af6874e669d3054071b658c45, type: 2}
     floatParameter: 0
     intParameter: 0
@@ -52822,81 +52824,84 @@ AnimationClip:
     messageOptions: 0
   - time: 0.5
     functionName: PlaySwooshSound
+    data: 
+    objectReferenceParameter: {fileID: 11400000, guid: 0062643af6874e669d3054071b658c45, type: 2}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
   - time: 0.5
-    functionName: PlaySwordSlashVFX
+    functionName: SpawnSlash
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 0.5
-    functionName: PlaySwooshSound
-    objectReferenceParameter: {fileID: 0}
-    floatParameter: 0
-    intParameter: 0
-    messageOptions: 0
-  - time: 0.5
-    functionName: PlaySwordSlashVFX
-    objectReferenceParameter: {fileID: 0}
-    floatParameter: 0
-    intParameter: 0
-    messageOptions: 0
-  - time: 0.5
     functionName: HitEnable
+    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 0.75
     functionName: HitDisable
+    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 0.75
     functionName: StopSwordSlashVFX
+    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 1.25
-    functionName: PlaySwordSlashVFX
+    functionName: SpawnSlash
+    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 1.25
     functionName: PlaySwooshSound
+    data: 
     objectReferenceParameter: {fileID: 11400000, guid: 0062643af6874e669d3054071b658c45, type: 2}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 1.375
     functionName: SwordStepForward
+    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 1.4166666
     functionName: HitEnable
+    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 1.6666666
     functionName: HitDisable
+    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 1.6666666
     functionName: StopSwordSlashVFX
+    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 2
     functionName: AttackEnd
+    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0

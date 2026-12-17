@@ -46735,6 +46735,10 @@ MonoBehaviour:
   knockbackDuration: 0.18
   blockRecoilSpeed: 3.5
   blockRecoilDuration: 0.12
+  zakarComboRecoilSpeed: 11
+  zakarComboRecoilDuration: 0.32
+  zakarKickRecoilSpeed: 3.5
+  zakarKickRecoilDuration: 0.12
   clashPushbackSpeed: 5
   clashPushbackDuration: 0.2
   rollIgnoreLayers:
@@ -46756,8 +46760,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.Health
   brain: {fileID: 976523139}
   combat: {fileID: 976523135}
-  maxHealth: 700
-  currentHealth: 700
+  maxHealth: 50000
+  currentHealth: 50000
   knockdownHealthThreshold: 0.6
   criticalHealthThreshold: 0.25
   healLayerCount: 3
