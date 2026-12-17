@@ -393,6 +393,7 @@ namespace MolimoByLulucaGameDev
         private float nextDashGhostTime;
         private float twinRushLastUse = -999f;
         private float lastSiegeTime = -999f;
+        private bool siegePlayerFrozen; // guard: o Zakar é o dono do bloqueio do Player durante a invocação do cerco
         private bool deathVfxPlayed;
         private int[] attackHashes = new int[0];
         private int twinRushHash;
@@ -867,6 +868,7 @@ namespace MolimoByLulucaGameDev
             repositionRoutine = null;
 
             if (cloneSiege != null) cloneSiege.ReturnAll();
+            SetSiegePlayerFrozen(false); // rede extra: desativar o boss liberta o Player
             AbortBurrow();
             if (summonAnchor != null) summonAnchor.Release();
             DestroySummonCircle();
@@ -1369,6 +1371,36 @@ namespace MolimoByLulucaGameDev
         }
 
         /// <summary>
+        /// Bloqueia/liberta o movimento do Player durante a INVOCAÇÃO do cerco.
+        /// Usa a trava owner-scoped do PlayerBrain: o Zakar é o dono do bloqueio e o
+        /// PlayerBrain liberta-o sozinho se o boss for desativado/destruído a meio.
+        /// </summary>
+        private void SetSiegePlayerFrozen(bool frozen)
+        {
+            if (frozen == siegePlayerFrozen) return;
+
+            PlayerBrain brain = playerBrain;
+            if (brain == null && playerTarget != null)
+                brain = playerTarget.GetComponentInParent<PlayerBrain>();
+            if (brain == null)
+                brain = FindAnyObjectByType<PlayerBrain>();
+
+            // Sem PlayerBrain não há a quem bloquear: mantém o guard em false para o
+            // fail-safe do EndAttack nunca tentar libertar um bloqueio inexistente.
+            if (brain == null) return;
+
+            if (playerBrain == null) playerBrain = brain;
+            siegePlayerFrozen = frozen;
+            brain.SetMovementFrozen(frozen, this);
+        }
+
+        /// <summary>Callback do ZakarCloneSiege: os clones estão em posição — fim da invocação.</summary>
+        private void ReleaseSiegePlayerFreeze()
+        {
+            SetSiegePlayerFrozen(false);
+        }
+
+        /// <summary>
         /// Sequência nova do cerco (sem recuo): o Zakar encara o Player, o CÍRCULO NEGRO
         /// nasce nos pés dele e cresce até ao tamanho do círculo de clones; DURANTE o
         /// crescimento ele afunda-se no chão em lerp; quando a escala do círculo termina,
@@ -1384,14 +1416,17 @@ namespace MolimoByLulucaGameDev
             isWalking = false;
             UpdateWalkAnimation(false);
 
-            // O jogador mantém o controlo durante o cerco: a formação é ancorada
-            // no ponto da invocação, mas as investidas podem ser evitadas por movimento.
+            // BLOQUEIO DO PLAYER NA INVOCAÇÃO: do gesto de invocação até os clones
+            // estarem em posição, o Player não pode mover-se. Assim que os clones
+            // começam as investidas, ele volta a ter controlo (cada investida volta a
+            // bloqueá-lo por sua conta, owner-scoped, dentro do ZakarCloneSiege).
             // A âncora grava a posição do Player NESTE instante: é o centro imutável
             // dos slots — o círculo nunca mais se desloca nem se distorce.
             if (summonAnchor != null)
             {
                 summonAnchor.Freeze();
             }
+            SetSiegePlayerFrozen(true);
 
             // Gesto + som de invocação ainda à superfície.
             SetAnimatorTrigger(siegeHash);
@@ -1468,7 +1503,8 @@ namespace MolimoByLulucaGameDev
                 ? summonAnchor.FrozenPosition
                 : playerTarget.position;
 
-            yield return StartCoroutine(cloneSiege.RunSiege(playerTarget, telegraphs, summonCenter));
+            // O callback liberta o bloqueio da invocação assim que os clones estão em posição.
+            yield return StartCoroutine(cloneSiege.RunSiege(playerTarget, telegraphs, summonCenter, ReleaseSiegePlayerFreeze));
 
             // Cerco concluído: o Zakar ressurge exausto (janela de punição).
             yield return StartCoroutine(Resurface());
@@ -1730,6 +1766,9 @@ namespace MolimoByLulucaGameDev
                 siegeRoutine = null;
                 if (cloneSiege != null) cloneSiege.ReturnAll(); // morte/interrupção = clones regressam ao pool
             }
+            // Fail-safe do cerco: morte, Clash ou timeout a meio da invocação nunca
+            // deixam o Player bloqueado — liberta sempre (no-op se já estiver livre).
+            SetSiegePlayerFrozen(false);
             if (dashActive)
             {
                 dashActive = false;

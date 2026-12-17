@@ -77,7 +77,11 @@ namespace MolimoByLulucaGameDev
         /// no instante da invocação — os clones emergem do chão aí, nunca na posição móvel
         /// do Player nem na posição do Zakar.
         /// </summary>
-        public IEnumerator RunSiege(Transform player, ZakarTelegraphDirector telegraphs, Vector3 summonCenter)
+        /// <param name="onClonesInPosition">Opcional: chamado quando os clones terminam a emergência
+        /// e estão nos slots — o ZakarBossController usa-o para libertar o bloqueio do Player
+        /// (fim da invocação). Se a rotina abortar cedo, o callback não corre: quem aborta
+        /// (morte/Clash/timeout) é responsável por libertar o Player no seu próprio caminho.</param>
+        public IEnumerator RunSiege(Transform player, ZakarTelegraphDirector telegraphs, Vector3 summonCenter, System.Action onClonesInPosition = null)
         {
             if (player == null || isRunning) yield break;
 
@@ -139,6 +143,11 @@ namespace MolimoByLulucaGameDev
                 clone.FaceTowards(center - clone.transform.position);
                 clone.MarkInPosition();
             }
+
+            // Fim da invocação: os clones estão nos slots — o Player volta a ter controlo.
+            // Cada investida individual volta a bloqueá-lo por sua conta (trava
+            // owner-scoped deste componente, em StrikeRoutine).
+            if (onClonesInPosition != null) onClonesInPosition();
 
             while (active.Count > 0)
             {
