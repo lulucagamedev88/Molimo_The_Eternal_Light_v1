@@ -30153,8 +30153,8 @@ MonoBehaviour:
   vfxDied: {fileID: 4776113996208637987, guid: dbc59f8bd1e98e646ae24595fdd40ad8, type: 3}
   vfxDiedOffset: {x: 0, y: 1, z: 0}
   lootDropper: {fileID: 1506334070}
-  vfxEnemiesContainer: {fileID: 0}
-  sfxEnemiesContainer: {fileID: 0}
+  vfxEnemiesContainer: {fileID: 1813431844}
+  sfxEnemiesContainer: {fileID: 1584384061}
   audioSource: {fileID: 1506334064}
   hitImpactSounds:
   - {fileID: 11400000, guid: 46ac71a02a7cde348ae4ac9c57e033e4, type: 2}
@@ -30180,13 +30180,13 @@ MonoBehaviour:
   - enabled: 1
     triggerName: Attack_01
     cooldown: 2
-    range: 4
+    range: 5
     weight: 1
     minPhase: 1
-  - enabled: 0
+  - enabled: 1
     triggerName: Attack_02
     cooldown: 1
-    range: 2.5
+    range: 5
     weight: 1
     minPhase: 1
   - enabled: 0
@@ -30209,7 +30209,7 @@ MonoBehaviour:
     minPhase: 1
   attackMinRange: 0.9
   attackEndFallback: 3
-  swordStepDistance: 2
+  swordStepDistance: 1
   swordStepDuration: 0.1
   enableStrongAttacks: 1
   telegraphs: {fileID: 1506334073}
@@ -31561,8 +31561,16 @@ MonoBehaviour:
     slashPrefab: {fileID: 7611201976539897820, guid: 7c0946d958893fc40a917a4850083e7f, type: 3}
     rotacaoLocal: {x: 0, y: 180, z: 0}
     offsetPosicao: {x: 0, y: 0, z: 0}
-    seguirPersonagem: 1
+    seguirPersonagem: 0
+    flip: 0
+  - nomeDoGolpe: Attack_02
+    slashPrefab: {fileID: 7611201976539897820, guid: 7c0946d958893fc40a917a4850083e7f, type: 3}
+    rotacaoLocal: {x: 0, y: 180, z: 0}
+    offsetPosicao: {x: 0, y: 0, z: 0}
+    seguirPersonagem: 0
+    flip: 0
   tempoDeVida: 1.2
+  velocidadeDaAnimacao: 1
 --- !u!4 &1507991215 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 41641120112618927, guid: 5bba041c37f8acc47903540a97a7d97b, type: 3}
