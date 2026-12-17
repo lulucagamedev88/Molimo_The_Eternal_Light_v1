@@ -45,8 +45,23 @@ namespace MolimoByLulucaGameDev
         [Min(0.05f)]
         public float tempoDeVida = 1.2f;
 
-        /// <summary>Animation Event: spawna o corte do golpe 'index' (ordem do array Golpes).</summary>
+        /// <summary>Animation Event: spawna o corte do golpe 'index' (ordem do array Golpes).
+        /// O Flip usado é o do setup no Inspector.</summary>
         public void SpawnSlash(int index)
+        {
+            SpawnSlashInternal(index, null);
+        }
+
+        /// <summary>Animation Event: igual ao SpawnSlash mas FORÇA o Flip ON —
+        /// usa esta variante no evento quando o swing desse clip precisa do corte
+        /// espelhado, sem mudar o checkbox no Inspector (o Unity só aceita UM
+        /// parâmetro por evento, por isso o flip vem pela função escolhida).</summary>
+        public void SpawnSlashFlipped(int index)
+        {
+            SpawnSlashInternal(index, true);
+        }
+
+        private void SpawnSlashInternal(int index, bool? flipOverride)
         {
             if (index < 0 || golpes == null || index >= golpes.Length) return;
 
@@ -61,7 +76,9 @@ namespace MolimoByLulucaGameDev
 
             // Flip horizontal: espelha o corte no eixo X LOCAL do prefab
             // (preserva a escala original do prefab, apenas inverte o sinal do X).
-            if (setup.flip)
+            // O evento pode forçar o flip (SpawnSlashFlipped) ou usar o do Inspector.
+            bool flip = flipOverride ?? setup.flip;
+            if (flip)
             {
                 Vector3 scale = slash.transform.localScale;
                 scale.x = -scale.x;
