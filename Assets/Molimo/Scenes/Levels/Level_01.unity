@@ -30131,7 +30131,7 @@ MonoBehaviour:
   - {fileID: 0}
   commandVoiceSounds:
   - {fileID: 11400000, guid: 10f6b09a4249c34498fc82f55065eab9, type: 2}
-  attackSwooshSounds:
+  kickAttackSounds:
   - {fileID: 11400000, guid: 0062643af6874e669d3054071b658c45, type: 2}
   twinRushSounds:
   - {fileID: 11400000, guid: 6bfbc347628a42b0865088460c09bd61, type: 2}
@@ -51623,14 +51623,17 @@ MonoBehaviour:
   m_GameObject: {fileID: 2109981528}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 442dd8430e3553149a914be0aceb3ed2, type: 3}
+  m_Script: {fileID: 11500000, guid: 4f601d225db944859bd8afec3abbd3cd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.EnemyWeaponHitbox
+  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.ZakarWeaponHitBox
   owner: {fileID: 1444086807}
   damage: 30
   targetLayers:
     serializedVersion: 2
     m_Bits: 8
+  swooshSounds:
+  - {fileID: 11400000, guid: 0062643af6874e669d3054071b658c45, type: 2}
+  slashVfx: {fileID: 0}
   debugLogs: 0
 --- !u!1001 &2115249273
 PrefabInstance:

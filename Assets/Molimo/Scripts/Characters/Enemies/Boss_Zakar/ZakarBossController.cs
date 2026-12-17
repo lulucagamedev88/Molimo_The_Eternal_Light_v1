@@ -113,8 +113,8 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private SoundData[] hurtVoiceSounds = new SoundData[0];
         [Tooltip("VOZ do COMANDO aos capangas — tocada no momento em que ordena o ataque.")]
         [SerializeField] private SoundData[] commandVoiceSounds = new SoundData[0];
-        [Tooltip("SWOOSH da espada — tocado no arranque de cada golpe normal (Attack_01/Combo_All/Kick).")]
-        [SerializeField] private SoundData[] attackSwooshSounds = new SoundData[0];
+        [Tooltip("SOM do KICK — swoosh do pé no arranque do Kick de punição. (O SWOOSH da ESPADA vive agora na ZakarWeaponHitBox, na própria espada.)")]
+        [SerializeField] private SoundData[] kickAttackSounds = new SoundData[0];
         [Tooltip("DASH ATTACK (TwinRush) — tocado no momento em que a investida arranca.")]
         [SerializeField] private SoundData[] twinRushSounds = new SoundData[0];
         [Tooltip("INVOCAR CLONES (CloneSiege) — tocado no gesto de cerco, antes dos clones surgirem.")]
@@ -1975,7 +1975,7 @@ namespace MolimoByLulucaGameDev
             if (heavyAttack != null)
                 heavyAttack.SetAttackName(kickTriggerName, allowClash: false); // Kick pesado, mas não é confronto de espadas
             SetAnimatorTrigger(kickTriggerHash);
-            PlayRandomSound(attackSwooshSounds);
+            PlayRandomSound(kickAttackSounds);
             return true;
         }
 
@@ -2321,15 +2321,13 @@ namespace MolimoByLulucaGameDev
             PlayOne(sounds[UnityEngine.Random.Range(0, sounds.Length)]);
         }
 
-        /// <summary>Animation Event: toca um SoundData específico (definir no
-        /// objectReferenceParameter do evento, ex.: sd_sfx_zak_swoosh_01).</summary>
-        public void PlaySoundOneShot(SoundData sound) => PlayOne(sound);
         /// <summary>Animation Event: passo sincronizado com o contacto do pé em Z_Walk.</summary>
         public void PlayFootstepSound(SoundData sound) => PlayOne(sound);
 
-        /// <summary>Animation Event sem parâmetros: toca um swoosh aleatório do
-        /// attackSwooshSounds (o som da espada).</summary>
-        public void PlaySwooshSound() => PlayRandomSound(attackSwooshSounds);
+        // NOTA: o SFX e o VFX da ESPADA vivem agora na ZakarWeaponHitBox (na própria
+        // espada). O ZakarAnimationEventRelay encaminha os Animation Events
+        // (PlaySwooshSound / PlaySoundOneShot / PlaySwordSlashVFX / StopSwordSlashVFX)
+        // para lá — o corpo do Zakar deixa de ter qualquer controlo sobre eles.
 
         private void PlayOne(SoundData selectedSound)
         {

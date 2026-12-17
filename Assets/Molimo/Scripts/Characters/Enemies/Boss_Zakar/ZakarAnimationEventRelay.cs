@@ -9,13 +9,18 @@ namespace MolimoByLulucaGameDev
     ///   HitEnable / HitDisable   -> janela de dano da ESPADA (Attack_01, Combo_All)
     ///   KickEnable / KickDisable -> janela de dano do PÉ (Kick — esfera no corpo)
     ///   AttackEnd                -> fim do ataque (devolve a locomoção ao controller)
+    ///   SwordStepForward         -> avanço curto sincronizado com o golpe
+    /// VFX e SFX da ESPADA: este relay é apenas a PONTE — o controlo real vive no
+    /// ZakarWeaponHitBox (na própria espada), que é configurável por evento:
+    ///   PlaySwooshSound / PlaySoundOneShot      -> encaminha para a ZakarWeaponHitBox
+    ///   PlaySwordSlashVFX / StopSwordSlashVFX   -> encaminha para a ZakarWeaponHitBox
     /// Nota de grafia: o método correto é HitDisable (não "HitDesenable").
     /// </summary>
     [DisallowMultipleComponent]
     [AddComponentMenu("Molimo/Boss/Zakar Animation Event Relay")]
     public class ZakarAnimationEventRelay : MonoBehaviour
     {
-        [Tooltip("EnemyWeaponHitbox da espada (Attack_01 / Combo_All).")]
+        [Tooltip("EnemyWeaponHitbox da espada (Attack_01 / Combo_All). Deve ser uma ZakarWeaponHitBox — é ela que controla o SFX/VFX da espada.")]
         [SerializeField] private EnemyWeaponHitbox swordHitbox;
         [Tooltip("EnemyWeaponHitbox do pé (Kick — esfera no corpo do Zakar).")]
         [SerializeField] private EnemyWeaponHitbox kickHitbox;
@@ -23,8 +28,7 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private ZakarBossController boss;
 
         private EnemyWeaponHitbox[] allHitboxes;
-        private GameObject swordTrailReplica;
-        private ParticleSystem[] swordTrailReplicaSystems;
+        private ZakarWeaponHitBox swordWeapon;
 
         private void Awake()
         {
@@ -44,6 +48,8 @@ namespace MolimoByLulucaGameDev
                     else if (kickHitbox == null) kickHitbox = boxes[i];
                 }
             }
+
+            swordWeapon = ResolveSwordWeapon();
         }
 
         private void OnDisable()
@@ -88,93 +94,73 @@ namespace MolimoByLulucaGameDev
             if (boss != null) boss.NotifyAttackAnimationEnded();
         }
 
-        /// <summary>
-        /// Clona o ParticleSystem real da espada da Kim, em vez de criar um efeito diferente.
-        /// A réplica fica parentada à hitbox da espada do Zakar e mantém os materiais/configuração originais.
-        /// </summary>
-        private bool ResolveSwordTrailReplica()
+        // ---------------------------------------------------------------
+        // PONTE — VFX/SFX da espada (controlo real na ZakarWeaponHitBox)
+        // ---------------------------------------------------------------
+
+        private ZakarWeaponHitBox ResolveSwordWeapon()
         {
-            if (swordTrailReplicaSystems != null && swordTrailReplicaSystems.Length > 0)
-                return true;
-            if (swordHitbox == null) return false;
-
-            WeaponHitBox[] playerWeapons = FindObjectsByType<WeaponHitBox>();
-            for (int i = 0; i < playerWeapons.Length; i++)
+            if (swordHitbox != null)
             {
-                WeaponHitBox playerWeapon = playerWeapons[i];
-                if (playerWeapon == null || playerWeapon.GetComponentInParent<PlayerBrain>() == null)
-                    continue;
-
-                ParticleSystem playerTrail = playerWeapon.SwordTrail;
-                if (playerTrail == null) continue;
-
-                swordTrailReplica = Instantiate(playerTrail.gameObject, swordHitbox.transform, false);
-                swordTrailReplica.name = "Zakar_PlayerSwordTrail_Replica";
-                swordTrailReplica.transform.localRotation = playerWeapon.SwordTrailBaseRotation;
-                ParticleSystemRenderer sourceRenderer = playerTrail.GetComponent<ParticleSystemRenderer>();
-                ParticleSystemRenderer replicaRenderer = swordTrailReplica.GetComponent<ParticleSystemRenderer>();
-                if (sourceRenderer != null && replicaRenderer != null)
-                    replicaRenderer.flip = playerWeapon.SwordTrailBaseFlip;
-
-                // Normalmente o trail é um filho dedicado. Se estiver no próprio objeto da
-                // WeaponHitBox da Kim, remove da cópia os componentes de combate/colisão:
-                // queremos apenas o ParticleSystem visual, nunca uma segunda hitbox no boss.
-                WeaponHitBox copiedWeapon = swordTrailReplica.GetComponent<WeaponHitBox>();
-                if (copiedWeapon != null) Destroy(copiedWeapon);
-                Collider[] copiedColliders = swordTrailReplica.GetComponents<Collider>();
-                for (int j = 0; j < copiedColliders.Length; j++)
-                {
-                    copiedColliders[j].enabled = false;
-                    Destroy(copiedColliders[j]);
-                }
-
-                swordTrailReplicaSystems = swordTrailReplica.GetComponentsInChildren<ParticleSystem>(true);
-                for (int j = 0; j < swordTrailReplicaSystems.Length; j++)
-                    swordTrailReplicaSystems[j].Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-                return swordTrailReplicaSystems.Length > 0;
+                ZakarWeaponHitBox weapon = swordHitbox as ZakarWeaponHitBox;
+                if (weapon != null) return weapon;
             }
-
-            return false;
+            return GetComponentInChildren<ZakarWeaponHitBox>(true);
         }
 
-        /// <summary>Animation Event no início de cada corte: ativa a réplica exata do trail da Kim.</summary>
+        private ZakarWeaponHitBox EnsureSwordWeapon(string forEvent)
+        {
+            if (swordWeapon == null) swordWeapon = ResolveSwordWeapon();
+            if (swordWeapon == null)
+                Debug.LogWarning("[ZakarAnimationEventRelay] " + forEvent + ": a espada não tem ZakarWeaponHitBox. " +
+                                 "Adiciona o componente ZakarWeaponHitBox à espada — é ele que controla o SFX/VFX da espada.", this);
+            return swordWeapon;
+        }
+
+        /// <summary>Animation Event no início de cada corte: liga o VFX do corte (controlado pela ZakarWeaponHitBox).</summary>
         public void PlaySwordSlashVFX()
         {
-            if (!ResolveSwordTrailReplica()) return;
-            for (int i = 0; i < swordTrailReplicaSystems.Length; i++)
-            {
-                swordTrailReplicaSystems[i].Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-                swordTrailReplicaSystems[i].Play(true);
-            }
+            ZakarWeaponHitBox weapon = EnsureSwordWeapon("PlaySwordSlashVFX");
+            if (weapon != null) weapon.PlaySwordSlashVFX();
         }
 
         /// <summary>Animation Event no fim da janela visual do corte.</summary>
         public void StopSwordSlashVFX()
         {
-            if (swordTrailReplicaSystems == null) return;
-            for (int i = 0; i < swordTrailReplicaSystems.Length; i++)
-                if (swordTrailReplicaSystems[i] != null)
-                    swordTrailReplicaSystems[i].Stop(true, ParticleSystemStopBehavior.StopEmitting);
-        }
-
-        /// <summary>Animation Event no contacto do pé durante Z_Walk.</summary>
-        public void PlayFootstepSound(SoundData sound)
-        {
-            if (boss != null) boss.PlayFootstepSound(sound);
+            // Sem warning aqui: o OnDisable do relay corre mesmo sem arma configurada.
+            if (swordWeapon == null) swordWeapon = ResolveSwordWeapon();
+            if (swordWeapon != null) swordWeapon.StopSwordSlashVFX();
         }
 
         /// <summary>Animation Event: som da espada (swoosh) com SoundData no
         /// objectReferenceParameter do evento (podes escolher o som por swing).</summary>
         public void PlaySwooshSound(SoundData sound)
         {
-            if (boss != null) boss.PlaySoundOneShot(sound);
+            ZakarWeaponHitBox weapon = EnsureSwordWeapon("PlaySwooshSound(SoundData)");
+            if (weapon != null) weapon.PlaySwooshSound(sound);
         }
 
         /// <summary>Animation Event: som da espada (swoosh) sem parâmetro —
-        /// toca um aleatório do attackSwooshSounds do ZakarBossController.</summary>
+        /// toca um aleatório do Swoosh Sounds da ZakarWeaponHitBox.</summary>
         public void PlaySwooshSound()
         {
-            if (boss != null) boss.PlaySwooshSound();
+            ZakarWeaponHitBox weapon = EnsureSwordWeapon("PlaySwooshSound");
+            if (weapon != null) weapon.PlaySwooshSound();
+        }
+
+        /// <summary>Animation Event: toca um SoundData específico na ZakarWeaponHitBox
+        /// (ex.: o som do Clash no clip Z_Clash).</summary>
+        public void PlaySoundOneShot(SoundData sound)
+        {
+            ZakarWeaponHitBox weapon = EnsureSwordWeapon("PlaySoundOneShot");
+            if (weapon != null) weapon.PlaySoundOneShot(sound);
+        }
+
+        /// <summary>Animation Event no contacto do pé durante Z_Walk (som do CORPO —
+        /// continua no controller, não é som da espada).</summary>
+        public void PlayFootstepSound(SoundData sound)
+        {
+            if (boss != null) boss.PlayFootstepSound(sound);
         }
 
         /// <summary>Fecha todas as janelas de dano (morte, disable, segurança).</summary>

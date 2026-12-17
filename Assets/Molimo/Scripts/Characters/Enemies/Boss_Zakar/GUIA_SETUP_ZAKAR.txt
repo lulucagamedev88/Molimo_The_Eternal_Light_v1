@@ -197,13 +197,21 @@ INTEGRIDADE DO PROJETO
     - AttackEnd -> devolve a locomoção no fim do clip
     (grafia correta: HitDisable, não "HitDesenable")
 
-  SOM DA ESPADA (swoosh) — por Animation Event (não no arranque do ataque):
-    - Evento PlaySwooshSound inserido nos clips em CADA swing (nos mesmos
-      tempos dos HitEnable), com o SoundData sd_sfx_zak_swoosh_01 no
-      objectReferenceParameter — podes trocar o som por swing na janela
-      Animation (evento PlaySwooshSound + arrastar outro SoundData).
-    - Duas variantes no relay: PlaySwooshSound (com SoundData) e
-      PlaySwooshSound sem parâmetro (usa o attackSwooshSounds do boss).
+  SOM + VFX DA ESPADA — agora na ZakarWeaponHitBox (na própria espada):
+    - A hitbox da espada passou de EnemyWeaponHitbox para ZakarWeaponHitBox
+      (réplica com o PODER TOTAL do SFX e VFX da espada). O
+      ZakarAnimationEventRelay é só a PONTE: encaminha os eventos para a
+      arma — o corpo do Zakar (controller/relay) deixa de controlar SFX/VFX
+      da espada.
+    - Evento PlaySwooshSound nos clips em CADA swing: com SoundData no
+      objectReferenceParameter (troca o som por swing na janela Animation)
+      ou sem parâmetro (toca um aleatório do array Swoosh Sounds da
+      ZakarWeaponHitBox).
+    - PlaySoundOneShot (ex.: Z_Clash) também encaminha para a ZakarWeaponHitBox.
+    - VFX do corte: evento PlaySwordSlashVFX/StopSwordSlashVFX → campo
+      Slash Vfx da ZakarWeaponHitBox (ParticleSystem); vazio = replica o
+      trail da espada da Kim em runtime (comportamento anterior).
+    - SFX sai pelo SFXEnemiesContainer (pool 3D dos inimigos).
     - NOTA: os clones usam os MESMOS clips (Attack_01/Kick) — o Unity
       pode avisar "no receiver" para os eventos nos clones; é inofensivo.
 
@@ -297,8 +305,9 @@ INTEGRIDADE DO PROJETO
   SONS DE COMBATE + GHOST TRAIL (FEITO):
     - 3 SoundData novos em Assets/Molimo/Data/SoundData/SD_Characters/
       SD_Enemy/SD_SFX_Zakar/, já ligados no ZakarBossController da Level_01:
-        · sd_sfx_zak_swoosh_01 (sfx_swosh_02.wav) → attackSwooshSounds:
-          swoosh no arranque de cada golpe normal (Attack_01/Combo_All/Kick).
+        · sd_sfx_zak_swoosh_01 (sfx_swosh_02.wav) → Swoosh Sounds da
+          ZakarWeaponHitBox: swoosh em cada corte da espada (arrasta o
+          SoundData também nos eventos PlaySwooshSound dos clips).
         · sd_sfx_zak_dash_01 (teleport.wav) → twinRushSounds: no momento
           em que a investida do TwinRush arranca.
         · sd_sfx_zak_summon_01 (SoulEnergy01.wav) → summonSounds: no gesto
