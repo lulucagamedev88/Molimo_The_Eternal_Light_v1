@@ -20,6 +20,8 @@ namespace MolimoByLulucaGameDev
         public Vector3 offsetPosicao;     // Ajuste fino para frente/lado se precisar
         [Tooltip("ON: o corte acompanha o movimento do personagem (parentado a ele).")]
         public bool seguirPersonagem = true;
+        [Tooltip("ON: espelha o corte no eixo X local (flip horizontal) \u2014 para golpes que v\u00e3o do lado oposto, sem criares um segundo prefab.")]
+        public bool flip = false;
     }
 
     /// <summary>
@@ -56,6 +58,15 @@ namespace MolimoByLulucaGameDev
             Quaternion rot = center.rotation * Quaternion.Euler(setup.rotacaoLocal);
 
             GameObject slash = Instantiate(setup.slashPrefab, pos, rot);
+
+            // Flip horizontal: espelha o corte no eixo X LOCAL do prefab
+            // (preserva a escala original do prefab, apenas inverte o sinal do X).
+            if (setup.flip)
+            {
+                Vector3 scale = slash.transform.localScale;
+                scale.x = -scale.x;
+                slash.transform.localScale = scale;
+            }
 
             // Faz o efeito acompanhar o movimento/dash do personagem.
             if (setup.seguirPersonagem)
