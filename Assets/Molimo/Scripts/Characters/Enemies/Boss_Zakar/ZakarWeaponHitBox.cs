@@ -25,6 +25,8 @@ namespace MolimoByLulucaGameDev
         [Header("=== VFX da espada ===")]
         [Tooltip("Trail/corte da espada (ParticleSystem). Vazio = replica em runtime o trail da espada da Kim (comportamento anterior do relay).")]
         [SerializeField] private ParticleSystem slashVfx;
+        [Tooltip("SlashVFXController (cortes estilizados por índice — Simple Stylized Slash Pack 2). Vazio = procurado no Zakar (parent) e nos filhos.")]
+        [SerializeField] private SlashVFXController slashController;
 
         private AudioSource fallbackAudioSource;
         private SFXPool sfxPool;
@@ -114,6 +116,24 @@ namespace MolimoByLulucaGameDev
             for (int i = 0; i < slashSystems.Length; i++)
                 if (slashSystems[i] != null)
                     slashSystems[i].Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        }
+
+        /// <summary>Animation Event (via relay): corte ESTILIZADO por índice do array
+        /// Golpes do SlashVFXController (ex.: 0 = diagonal, 1 = horizontal...).
+        /// Caminho independente do trail ParticleSystem — usa o SlashCenter do Zakar.</summary>
+        public void SpawnSlashByIndex(int index)
+        {
+            SlashVFXController controller = slashController != null ? slashController : ResolveSlashController();
+            if (controller != null) controller.SpawnSlash(index);
+        }
+
+        private SlashVFXController ResolveSlashController()
+        {
+            if (slashController != null) return slashController;
+            slashController = GetComponentInParent<SlashVFXController>();
+            if (slashController == null)
+                slashController = GetComponentInChildren<SlashVFXController>(true);
+            return slashController;
         }
 
         /// <summary>

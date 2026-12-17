@@ -1,0 +1,70 @@
+using System;
+using UnityEngine;
+
+namespace MolimoByLulucaGameDev
+{
+    /// <summary>
+    /// Configuração de UM corte estilizado (Simple Stylized Slash Pack 2).
+    /// Cada entrada corresponde a um swing/golpe distinto do personagem.
+    /// </summary>
+    [Serializable]
+    public class SlashSetup
+    {
+        [Tooltip("Nome do golpe para identificar no Inspector. Ex.: Attack1_Diagonal.")]
+        public string nomeDoGolpe;        // Ex: "Attack1_Diagonal"
+        [Tooltip("Prefab do corte (Simple Stylized Slash Pack 2).")]
+        public GameObject slashPrefab;    // Prefab do Simple Stylized Slash Pack 2
+        [Tooltip("Rotação local do corte. Ex.: (0, 0, -45) para diagonal.")]
+        public Vector3 rotacaoLocal;      // Ex: (0, 0, -45) para diagonal
+        [Tooltip("Ajuste fino de posição relativamente ao SlashCenter (frente/lado).")]
+        public Vector3 offsetPosicao;     // Ajuste fino para frente/lado se precisar
+        [Tooltip("ON: o corte acompanha o movimento do personagem (parentado a ele).")]
+        public bool seguirPersonagem = true;
+    }
+
+    /// <summary>
+    /// Controlador GENÉRICO de cortes estilizados da espada — serve para qualquer
+    /// personagem com espada (Zakar, Kim, clones...). Requer um Empty "SlashCenter"
+    /// na raiz do personagem, à altura do peito/ombro (Y ≈ 1.1-1.2, Z ≈ 0.3-0.5
+    /// à frente): o corte nasce sempre em torno desse eixo, alinhado com a
+    /// direção para onde o personagem olha.
+    /// Chamado por Animation Event (SpawnSlash com o índice do golpe) ou por
+    /// ponte (ex.: ZakarWeaponHitBox.SpawnSlashByIndex via ZakarAnimationEventRelay).
+    /// </summary>
+    [DisallowMultipleComponent]
+    [AddComponentMenu("Molimo/VFX/Slash VFX Controller")]
+    public class SlashVFXController : MonoBehaviour
+    {
+        [Tooltip("Empty SlashCenter (peito/ombro do personagem, um pouco à frente). Vazio = usa o próprio transform.")]
+        public Transform slashCenter;     // Arraste o objeto SlashCenter aqui
+        [Tooltip("Configure cada ataque no Inspector (um por swing).")]
+        public SlashSetup[] golpes;       // Configure cada ataque no Inspector
+        [Tooltip("Tempo de vida do corte quando o prefab NÃO tem VFXAutoDestroy (self-destruct).")]
+        [Min(0.05f)]
+        public float tempoDeVida = 1.2f;
+
+        /// <summary>Animation Event: spawna o corte do golpe 'index' (ordem do array Golpes).</summary>
+        public void SpawnSlash(int index)
+        {
+            if (index < 0 || golpes == null || index >= golpes.Length) return;
+
+            SlashSetup setup = golpes[index];
+            if (setup == null || setup.slashPrefab == null) return;
+
+            Transform center = slashCenter != null ? slashCenter : transform;
+            Vector3 pos = center.TransformPoint(setup.offsetPosicao);
+            Quaternion rot = center.rotation * Quaternion.Euler(setup.rotacaoLocal);
+
+            GameObject slash = Instantiate(setup.slashPrefab, pos, rot);
+
+            // Faz o efeito acompanhar o movimento/dash do personagem.
+            if (setup.seguirPersonagem)
+                slash.transform.SetParent(transform, true);
+
+            // Prefabs com VFXAutoDestroy tratam do próprio ciclo de vida
+            // (padrão do projeto); os outros autodestroem após Tempo De Vida.
+            if (slash.GetComponent<VFXAutoDestroy>() == null)
+                Destroy(slash, tempoDeVida);
+        }
+    }
+}

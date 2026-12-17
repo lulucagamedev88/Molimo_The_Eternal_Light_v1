@@ -132,6 +132,14 @@ namespace MolimoByLulucaGameDev
             if (swordWeapon != null) swordWeapon.StopSwordSlashVFX();
         }
 
+        /// <summary>Animation Event: corte ESTILIZADO por índice (SlashSetup do
+        /// SlashVFXController no Zakar). IntParameter do evento = índice do golpe.</summary>
+        public void PlaySlashByIndex(int index)
+        {
+            ZakarWeaponHitBox weapon = EnsureSwordWeapon("PlaySlashByIndex");
+            if (weapon != null) weapon.SpawnSlashByIndex(index);
+        }
+
         /// <summary>Animation Event: som da espada (swoosh) com SoundData no
         /// objectReferenceParameter do evento (podes escolher o som por swing).</summary>
         public void PlaySwooshSound(SoundData sound)

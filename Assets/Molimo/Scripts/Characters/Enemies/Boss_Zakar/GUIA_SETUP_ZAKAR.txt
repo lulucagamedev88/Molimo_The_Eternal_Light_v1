@@ -215,6 +215,22 @@ INTEGRIDADE DO PROJETO
     - NOTA: os clones usam os MESMOS clips (Attack_01/Kick) — o Unity
       pode avisar "no receiver" para os eventos nos clones; é inofensivo.
 
+  CORTES ESTILIZADOS (SlashVFXController — Simple Stylized Slash Pack 2):
+    - Componente genérico (Assets/Molimo/Scripts/World/VFX/), serve para
+      QUALQUER personagem com espada (Zakar, Kim, clones).
+    - Setup no Zakar:
+        1. Empty "SlashCenter" na raiz do Zakar, à altura do peito/ombro
+           (Y ≈ 1.1-1.2, Z ≈ 0.3-0.5 à frente) — o corte nasce sempre
+           em torno desse eixo, alinhado com a direção do olhar.
+        2. SlashVFXController no raiz do Zakar: arrasta o SlashCenter para
+           Slash Center e preenche o array Golpes (um SlashSetup por swing:
+           prefab do corte + rotação local + offset + seguir personagem).
+    - Animation Event NOS CLIPS: PlaySlashByIndex com o IntParameter =
+      índice do golpe no array (0, 1, 2...). O relay encaminha para a
+      ZakarWeaponHitBox, que chama o SlashVFXController.
+    - Caminho independente do trail ParticleSystem (PlaySwordSlashVFX):
+      podes usar um, outro, ou ambos nos mesmos clips.
+
   Animation Events já inseridos nos clips (normalizados; ajustar na janela
   Animation se o timing do golpe pedir):
     Z_Attack_01: PlaySwooshSound 0.5, HitEnable 0.5, HitDisable 0.75,
