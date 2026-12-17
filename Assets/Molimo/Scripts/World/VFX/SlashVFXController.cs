@@ -44,6 +44,10 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Tempo de vida do corte quando o prefab NÃO tem VFXAutoDestroy (self-destruct).")]
         [Min(0.05f)]
         public float tempoDeVida = 1.2f;
+        [Tooltip("ON: a velocidade do corte acompanha o Speed do Animator do personagem — estados de ataque mais lentos/rápidos e slow-mo desaceleram/aceleram o corte também. O Tempo De Vida ajusta-se em consequência.")]
+        public bool velocidadeDaAnimacao = true;
+
+        private Animator cachedAnimator;
 
         /// <summary>Animation Event: spawna o corte do golpe 'index' (ordem do array Golpes).
         /// O Flip usado é o do setup no Inspector.</summary>
@@ -74,6 +78,18 @@ namespace MolimoByLulucaGameDev
 
             GameObject slash = Instantiate(setup.slashPrefab, pos, rot);
 
+            // Velocidade do corte = velocidade da ANIMAÇÃO do personagem:
+            // multiplica a simulation speed dos ParticleSystems e o speed de
+            // Animator/Animation do próprio corte pelo speed atual do Animator.
+            float animSpeed = 1f;
+            if (velocidadeDaAnimacao)
+            {
+                if (cachedAnimator == null) cachedAnimator = GetComponentInParent<Animator>();
+                if (cachedAnimator != null) animSpeed = Mathf.Max(0.01f, cachedAnimator.speed);
+            }
+            if (!Mathf.Approximately(animSpeed, 1f))
+                ApplySlashSpeed(slash, animSpeed);
+
             // Flip horizontal: espelha o corte no eixo X LOCAL do prefab
             // (preserva a escala original do prefab, apenas inverte o sinal do X).
             // O evento pode forçar o flip (SpawnSlashFlipped) ou usar o do Inspector.
@@ -90,9 +106,33 @@ namespace MolimoByLulucaGameDev
                 slash.transform.SetParent(transform, true);
 
             // Prefabs com VFXAutoDestroy tratam do próprio ciclo de vida
-            // (padrão do projeto); os outros autodestroem após Tempo De Vida.
+            // (padrão do projeto); os outros autodestroem após Tempo De Vida —
+            // esticado/encolhido pela velocidade da animação (corte lento vive mais).
             if (slash.GetComponent<VFXAutoDestroy>() == null)
-                Destroy(slash, tempoDeVida);
+                Destroy(slash, tempoDeVida / animSpeed);
+        }
+
+        /// <summary>Escala a velocidade de reprodução do corte pelo fator dado
+        /// (ParticleSystems, Animator e Animation do prefab).</summary>
+        private static void ApplySlashSpeed(GameObject slash, float speed)
+        {
+            ParticleSystem[] systems = slash.GetComponentsInChildren<ParticleSystem>(true);
+            for (int i = 0; i < systems.Length; i++)
+            {
+                if (systems[i] == null) continue;
+                ParticleSystem.MainModule main = systems[i].main;
+                main.simulationSpeed = main.simulationSpeed * speed;
+            }
+
+            Animator slashAnimator = slash.GetComponent<Animator>();
+            if (slashAnimator != null) slashAnimator.speed *= speed;
+
+            Animation slashAnimation = slash.GetComponent<Animation>();
+            if (slashAnimation != null)
+            {
+                foreach (AnimationState state in slashAnimation)
+                    state.speed *= speed;
+            }
         }
     }
 }
