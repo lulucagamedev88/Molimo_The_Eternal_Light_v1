@@ -12,8 +12,8 @@ namespace MolimoByLulucaGameDev
     ///   SwordStepForward         -> avanço curto sincronizado com o golpe
     /// VFX e SFX da ESPADA: este relay é apenas a PONTE — o controlo real vive no
     /// ZakarWeaponHitBox (na própria espada), que é configurável por evento:
-    ///   PlaySwooshSound / PlaySoundOneShot      -> encaminha para a ZakarWeaponHitBox
-    ///   PlaySwordSlashVFX / StopSwordSlashVFX   -> encaminha para a ZakarWeaponHitBox
+    ///   PlaySwooshSound / PlaySoundOneShot  -> encaminha para a ZakarWeaponHitBox
+    ///   PlaySlashByIndex (índice)           -> corte estilizado (SlashVFXController)
     /// Nota de grafia: o método correto é HitDisable (não "HitDesenable").
     /// </summary>
     [DisallowMultipleComponent]
@@ -117,20 +117,13 @@ namespace MolimoByLulucaGameDev
             return swordWeapon;
         }
 
-        /// <summary>Animation Event no início de cada corte: liga o VFX do corte (controlado pela ZakarWeaponHitBox).</summary>
-        public void PlaySwordSlashVFX()
-        {
-            ZakarWeaponHitBox weapon = EnsureSwordWeapon("PlaySwordSlashVFX");
-            if (weapon != null) weapon.PlaySwordSlashVFX();
-        }
-
-        /// <summary>Animation Event no fim da janela visual do corte.</summary>
-        public void StopSwordSlashVFX()
-        {
-            // Sem warning aqui: o OnDisable do relay corre mesmo sem arma configurada.
-            if (swordWeapon == null) swordWeapon = ResolveSwordWeapon();
-            if (swordWeapon != null) swordWeapon.StopSwordSlashVFX();
-        }
+        // EVENTOS LEGADOS dos clips (PlaySwordSlashVFX/StopSwordSlashVFX):
+        // mantidos como no-op para não darem "no receiver" até os clips serem
+        // editados. O VFX da espada é agora o SlashVFXController (cortes
+        // estilizados) via PlaySlashByIndex — substituir os eventos nos clips
+        // por PlaySlashByIndex (IntParameter = índice do golpe).
+        public void PlaySwordSlashVFX() { /* legado: sem efeito */ }
+        public void StopSwordSlashVFX() { /* legado: sem efeito */ }
 
         /// <summary>Animation Event: corte ESTILIZADO por índice (SlashSetup do
         /// SlashVFXController no Zakar). IntParameter do evento = índice do golpe.</summary>

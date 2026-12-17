@@ -208,9 +208,11 @@ INTEGRIDADE DO PROJETO
       ou sem parâmetro (toca um aleatório do array Swoosh Sounds da
       ZakarWeaponHitBox).
     - PlaySoundOneShot (ex.: Z_Clash) também encaminha para a ZakarWeaponHitBox.
-    - VFX do corte: evento PlaySwordSlashVFX/StopSwordSlashVFX → campo
-      Slash Vfx da ZakarWeaponHitBox (ParticleSystem); vazio = replica o
-      trail da espada da Kim em runtime (comportamento anterior).
+    - VFX da espada = SÓ o SlashVFXController (cortes estilizados +
+      SlashCenter). O trail ParticleSystem/réplica da Kim foi REMOVIDO:
+      os eventos legados PlaySwordSlashVFX/StopSwordSlashVFX nos clips
+      ficam sem efeito — substituí-los por PlaySlashByIndex
+      (IntParameter = índice do golpe no array Golpes).
     - SFX sai pelo SFXEnemiesContainer (pool 3D dos inimigos).
     - NOTA: os clones usam os MESMOS clips (Attack_01/Kick) — o Unity
       pode avisar "no receiver" para os eventos nos clones; é inofensivo.
@@ -228,8 +230,7 @@ INTEGRIDADE DO PROJETO
     - Animation Event NOS CLIPS: PlaySlashByIndex com o IntParameter =
       índice do golpe no array (0, 1, 2...). O relay encaminha para a
       ZakarWeaponHitBox, que chama o SlashVFXController.
-    - Caminho independente do trail ParticleSystem (PlaySwordSlashVFX):
-      podes usar um, outro, ou ambos nos mesmos clips.
+    - É o ÚNICO caminho de VFX da espada (não há trail ParticleSystem).
 
   Animation Events já inseridos nos clips (normalizados; ajustar na janela
   Animation se o timing do golpe pedir):

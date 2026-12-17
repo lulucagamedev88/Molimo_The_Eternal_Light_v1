@@ -4,13 +4,13 @@ namespace MolimoByLulucaGameDev
 {
     /// <summary>
     /// Hitbox da ESPADA do Zakar — réplica da EnemyWeaponHitbox com o PODER TOTAL
-    /// do SFX e do VFX da espada. Vive na espada (objeto separado do Animator);
-    /// como os Animation Events só disparam no GameObject do Animator, a ponte é
-    /// o ZakarAnimationEventRelay, que encaminha para cá:
-    ///   PlaySwooshSound / PlaySoundOneShot      -> SFX da espada (SoundData por evento)
-    ///   PlaySwordSlashVFX / StopSwordSlashVFX   -> VFX do corte
-    /// TODO o controlo de som/vfx da espada vive AQUI — removido do corpo do Zakar
-    /// (ZakarBossController e ZakarAnimationEventRelay só encaminham).
+    /// do SFX da espada e o encaminhamento do VFX estilizado. Vive na espada
+    /// (objeto separado do Animator); como os Animation Events só disparam no
+    /// GameObject do Animator, a ponte é o ZakarAnimationEventRelay:
+    ///   PlaySwooshSound / PlaySoundOneShot  -> SFX da espada (SoundData por evento)
+    ///   PlaySlashByIndex                    -> corte estilizado do SlashVFXController
+    /// NOTA: o VFX da espada é o SlashVFXController (cortes estilizados +
+    /// SlashCenter) — NÃO há mais trail ParticleSystem nem réplica da Kim aqui.
     /// </summary>
     [DisallowMultipleComponent]
     [AddComponentMenu("Molimo/Boss/Zakar Weapon Hit Box")]
@@ -22,16 +22,12 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Container do pool de SFX dos inimigos. Vazio = procura 'SFXEnemiesContainer' na cena. Fallback: AudioSource na própria espada.")]
         [SerializeField] private Transform sfxEnemiesContainer;
 
-        [Header("=== VFX da espada ===")]
-        [Tooltip("Trail/corte da espada (ParticleSystem). Vazio = replica em runtime o trail da espada da Kim (comportamento anterior do relay).")]
-        [SerializeField] private ParticleSystem slashVfx;
+        [Header("=== VFX da espada (cortes estilizados) ===")]
         [Tooltip("SlashVFXController (cortes estilizados por índice — Simple Stylized Slash Pack 2). Vazio = procurado no Zakar (parent) e nos filhos.")]
         [SerializeField] private SlashVFXController slashController;
 
         private AudioSource fallbackAudioSource;
         private SFXPool sfxPool;
-        private GameObject trailReplica;
-        private ParticleSystem[] slashSystems;
 
         // ---------------------------------------------------------------
         // SFX
@@ -94,33 +90,12 @@ namespace MolimoByLulucaGameDev
         }
 
         // ---------------------------------------------------------------
-        // VFX
+        // VFX (cortes estilizados via SlashVFXController)
         // ---------------------------------------------------------------
-
-        /// <summary>Animation Event (via relay): inicia o VFX do corte da espada.</summary>
-        public void PlaySwordSlashVFX()
-        {
-            if (!ResolveSlashSystems()) return;
-            for (int i = 0; i < slashSystems.Length; i++)
-            {
-                if (slashSystems[i] == null) continue;
-                slashSystems[i].Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-                slashSystems[i].Play(true);
-            }
-        }
-
-        /// <summary>Animation Event (via relay): para o VFX do corte da espada.</summary>
-        public void StopSwordSlashVFX()
-        {
-            if (slashSystems == null) return;
-            for (int i = 0; i < slashSystems.Length; i++)
-                if (slashSystems[i] != null)
-                    slashSystems[i].Stop(true, ParticleSystemStopBehavior.StopEmitting);
-        }
 
         /// <summary>Animation Event (via relay): corte ESTILIZADO por índice do array
         /// Golpes do SlashVFXController (ex.: 0 = diagonal, 1 = horizontal...).
-        /// Caminho independente do trail ParticleSystem — usa o SlashCenter do Zakar.</summary>
+        /// Usa o SlashCenter do Zakar — o único caminho de VFX da espada.</summary>
         public void SpawnSlashByIndex(int index)
         {
             SlashVFXController controller = slashController != null ? slashController : ResolveSlashController();
@@ -136,79 +111,5 @@ namespace MolimoByLulucaGameDev
             return slashController;
         }
 
-        /// <summary>
-        /// Resolve os ParticleSystems do corte: usa o Slash Vfx atribuído no Inspector;
-        /// sem atributo, replica em runtime o trail da espada da Kim (lógica que antes
-        /// vivia no ZakarAnimationEventRelay).
-        /// </summary>
-        private bool ResolveSlashSystems()
-        {
-            if (slashSystems != null && slashSystems.Length > 0) return true;
-
-            if (slashVfx != null)
-            {
-                // Instância dedicada parentada à espada: é um efeito PRESO à arma,
-                // não um one-shot solto (não vai para o VFXEnemiesContainer).
-                GameObject instance = Instantiate(slashVfx.gameObject, transform, false);
-                instance.name = "Zakar_SlashVFX";
-                slashSystems = instance.GetComponentsInChildren<ParticleSystem>(true);
-                for (int i = 0; i < slashSystems.Length; i++)
-                    slashSystems[i].Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-                return slashSystems.Length > 0;
-            }
-
-            return ResolveKimTrailReplica();
-        }
-
-        /// <summary>Clona o ParticleSystem real da espada da Kim (materiais/config originais)
-        /// e prende-o à espada do Zakar. Guard de segurança: nunca cria uma segunda hitbox.</summary>
-        private bool ResolveKimTrailReplica()
-        {
-            if (trailReplica != null && slashSystems != null && slashSystems.Length > 0)
-                return true;
-
-            WeaponHitBox[] playerWeapons = FindObjectsByType<WeaponHitBox>();
-            for (int i = 0; i < playerWeapons.Length; i++)
-            {
-                WeaponHitBox playerWeapon = playerWeapons[i];
-                if (playerWeapon == null || playerWeapon.GetComponentInParent<PlayerBrain>() == null)
-                    continue;
-
-                ParticleSystem playerTrail = playerWeapon.SwordTrail;
-                if (playerTrail == null) continue;
-
-                trailReplica = Instantiate(playerTrail.gameObject, transform, false);
-                trailReplica.name = "Zakar_PlayerSwordTrail_Replica";
-                trailReplica.transform.localRotation = playerWeapon.SwordTrailBaseRotation;
-                ParticleSystemRenderer sourceRenderer = playerTrail.GetComponent<ParticleSystemRenderer>();
-                ParticleSystemRenderer replicaRenderer = trailReplica.GetComponent<ParticleSystemRenderer>();
-                if (sourceRenderer != null && replicaRenderer != null)
-                    replicaRenderer.flip = playerWeapon.SwordTrailBaseFlip;
-
-                // Normalmente o trail é um filho dedicado. Se estiver no próprio objeto
-                // da WeaponHitBox da Kim, remove da cópia os componentes de combate:
-                // queremos apenas o ParticleSystem visual, nunca uma segunda hitbox.
-                WeaponHitBox copiedWeapon = trailReplica.GetComponent<WeaponHitBox>();
-                if (copiedWeapon != null) Destroy(copiedWeapon);
-                Collider[] copiedColliders = trailReplica.GetComponents<Collider>();
-                for (int j = 0; j < copiedColliders.Length; j++)
-                {
-                    copiedColliders[j].enabled = false;
-                    Destroy(copiedColliders[j]);
-                }
-
-                slashSystems = trailReplica.GetComponentsInChildren<ParticleSystem>(true);
-                for (int j = 0; j < slashSystems.Length; j++)
-                    slashSystems[j].Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-                return slashSystems.Length > 0;
-            }
-
-            return false;
-        }
-
-        private void OnDisable()
-        {
-            StopSwordSlashVFX();
-        }
     }
 }

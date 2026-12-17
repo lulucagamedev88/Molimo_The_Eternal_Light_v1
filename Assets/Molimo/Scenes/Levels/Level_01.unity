@@ -51633,7 +51633,6 @@ MonoBehaviour:
     m_Bits: 8
   swooshSounds:
   - {fileID: 11400000, guid: 0062643af6874e669d3054071b658c45, type: 2}
-  slashVfx: {fileID: 0}
   debugLogs: 0
 --- !u!1001 &2115249273
 PrefabInstance:
