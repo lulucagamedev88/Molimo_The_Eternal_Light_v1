@@ -98,6 +98,12 @@ namespace MolimoByLulucaGameDev
         [Tooltip("LootDropper chamado na morte. Se vazio, é procurado em filhos; sem LootDropper não há drop.")]
         [SerializeField] private LootDropper lootDropper;
 
+        [Header("=== containers de hierarquia (VFX/SFX) ===")]
+        [Tooltip("Pai de TODOS os VFX que o Zakar gera (dissolve de morte, sangue, círculos de invocação). Vazio = procura 'VFXEnemiesContainer' na cena. Mantém a Hierarquia limpa e os efeitos vivem até ao fim mesmo que o Zakar morra.")]
+        [SerializeField] private Transform vfxEnemiesContainer;
+        [Tooltip("Container do pool de SFX do Zakar. Vazio = procura 'SFXEnemiesContainer' na cena. Os sons passam a tocar de fontes pooled 3D na posição do boss. Fallback: AudioSource próprio do boss.")]
+        [SerializeField] private Transform sfxEnemiesContainer;
+
         [Header("=== sons (padrão Satanon: SoundData + AudioSource 3D) ===")]
         [Tooltip("AudioSource do Zakar. Se vazio, é adicionado automaticamente (3D, playOnAwake off).")]
         [SerializeField] private AudioSource audioSource;
@@ -546,6 +552,44 @@ namespace MolimoByLulucaGameDev
                 audioSource.playOnAwake = false;
                 audioSource.spatialBlend = 1f;
             }
+        }
+
+        // ---------------------------------------------------------------
+        // CONTAINERS DE HIERARQUIA (VFXEnemiesContainer / SFXEnemiesContainer)
+        // Todo o VFX/SFX que o Zakar gera é depositado nos containers que já
+        // existem na Hierarquia — a cena fica limpa e nenhum efeito morre com
+        // o boss (o Dissolve/som da morte sobrevivem à destruição dele).
+        // ---------------------------------------------------------------
+
+        private void EnsureVfxEnemiesContainer()
+        {
+            if (vfxEnemiesContainer != null) return;
+            GameObject found = GameObject.Find("VFXEnemiesContainer");
+            if (found != null) vfxEnemiesContainer = found.transform;
+        }
+
+        private SFXPool EnsureSfxEnemiesPool()
+        {
+            if (sfxEnemiesContainer == null)
+            {
+                GameObject found = GameObject.Find("SFXEnemiesContainer");
+                if (found != null) sfxEnemiesContainer = found.transform;
+            }
+            if (sfxEnemiesContainer == null) return null;
+            return SFXPool.GetOrCreate(sfxEnemiesContainer);
+        }
+
+        /// <summary>Instancia um VFX do Zakar e deposita-o no VFXEnemiesContainer.
+        /// worldPositionStays=true: preserva posição/rotação/escala mundiais do spawn.</summary>
+        private GameObject SpawnZakarVfx(GameObject prefab, Vector3 position, Quaternion rotation)
+        {
+            if (prefab == null) return null;
+
+            GameObject instance = Instantiate(prefab, position, rotation);
+            EnsureVfxEnemiesContainer();
+            if (vfxEnemiesContainer != null)
+                instance.transform.SetParent(vfxEnemiesContainer, true);
+            return instance;
         }
 
         // Toda a lógica corre no FixedUpdate: decisões e física no mesmo passo
@@ -1126,7 +1170,8 @@ namespace MolimoByLulucaGameDev
             Vector3 spawnPosition = transform.position + vfxDiedOffset;
             Quaternion spawnRotation = vfxDied.transform.rotation;
 
-            GameObject vfxInstance = Instantiate(vfxDied, spawnPosition, spawnRotation);
+            GameObject vfxInstance = SpawnZakarVfx(vfxDied, spawnPosition, spawnRotation);
+            if (vfxInstance == null) return;
 
             VFXAutoDestroy autoDestroy = vfxInstance.GetComponent<VFXAutoDestroy>();
             if (autoDestroy == null)
@@ -1144,7 +1189,8 @@ namespace MolimoByLulucaGameDev
             Vector3 spawnPosition = transform.position + bloodHitOffset;
             Quaternion spawnRotation = bloodHitVfx.transform.rotation;
 
-            GameObject vfxInstance = Instantiate(bloodHitVfx, spawnPosition, spawnRotation);
+            GameObject vfxInstance = SpawnZakarVfx(bloodHitVfx, spawnPosition, spawnRotation);
+            if (vfxInstance == null) return;
 
             VFXAutoDestroy autoDestroy = vfxInstance.GetComponent<VFXAutoDestroy>();
             if (autoDestroy == null)
@@ -1536,7 +1582,7 @@ namespace MolimoByLulucaGameDev
 
             // Respeita o Transform ORIGINAL do prefab (rotação/escala, ex.: quad deitado X = -90).
             // Só a Position é controlada aqui: ancorada no centro da invocação (+ offset do chão).
-            return Instantiate(summonCircleVfx, position, summonCircleVfx.transform.rotation);
+            return SpawnZakarVfx(summonCircleVfx, position, summonCircleVfx.transform.rotation);
         }
 
         /// <summary>Cresce o círculo negro dos pés até ao diâmetro do círculo de clones.</summary>
@@ -2125,7 +2171,8 @@ namespace MolimoByLulucaGameDev
         {
             if (summonCircleVfx == null) return null;
 
-            GameObject circle = Instantiate(summonCircleVfx, position, summonCircleVfx.transform.rotation);
+            GameObject circle = SpawnZakarVfx(summonCircleVfx, position, summonCircleVfx.transform.rotation);
+            if (circle == null) return null;
             if (animateGrow)
                 StartCoroutine(GrowCircleTo(circle, targetDiameter, repositionCircleGrowTime));
             else
@@ -2286,7 +2333,20 @@ namespace MolimoByLulucaGameDev
 
         private void PlayOne(SoundData selectedSound)
         {
-            if (selectedSound == null || selectedSound.clip == null || audioSource == null) return;
+            if (selectedSound == null || selectedSound.clip == null) return;
+
+            // SFX do Zakar são depositados no SFXEnemiesContainer (pool 3D dos
+            // inimigos) e tocam na posição do boss: a Hierarquia fica limpa e o
+            // som da morte sobrevive à destruição do AudioSource dele.
+            SFXPool pool = EnsureSfxEnemiesPool();
+            if (pool != null)
+            {
+                pool.Play(selectedSound, transform.position);
+                return;
+            }
+
+            // Fallback: sem SFXEnemiesContainer na cena, usa o AudioSource próprio.
+            if (audioSource == null) return;
             audioSource.pitch = selectedSound.GetPitch();
             audioSource.minDistance = selectedSound.minDistance;
             audioSource.maxDistance = selectedSound.maxDistance;
