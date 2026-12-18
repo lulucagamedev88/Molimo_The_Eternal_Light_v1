@@ -55,13 +55,15 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Segundos SEM tomar dano para o perigo 'expirar' (4-5 s recomendado).")]
         [SerializeField, Min(0.5f)] private float safeWindowAfterDamage = 4.5f;
 
-        [Header("Perigo por distância do Boss (opcional)")]
-        [Tooltip("Transform do Boss. Vazio = usa o ZakarBossController da cena automaticamente. " +
-                 "Se não houver Boss na cena, só a janela pós-dano conta como perigo.")]
+        [Header("Perigo por distância do Boss (OPCIONAL — OFF por defeito)")]
+        [Tooltip("ON: também conta como perigo estar perto do Boss. OFF por defeito — " +
+                 "a Player TEM de estar colada ao Boss para atacar, portanto a distância " +
+                 "mantinha o coração a bater em loop infinito. O critério principal é " +
+                 "a janela pós-dano.")]
+        [SerializeField] private bool useBossDistanceDanger = false;
+        [Tooltip("Transform do Boss. Vazio = usa o ZakarBossController da cena automaticamente.")]
         [SerializeField] private Transform bossTarget;
-        [Tooltip("Distância XZ ao Boss que conta como 'em perigo'. Valor baixo (3.5 m) " +
-                 "porque o Zakar PERSEGUE: só o combate corpo-a-corpo mantém o coração " +
-                 "a bater; perseguição a distância deixa o alerta expirar.")]
+        [Tooltip("Distância XZ ao Boss que conta como 'em perigo' (só se useBossDistanceDanger = ON).")]
         [SerializeField, Min(0.5f)] private float bossDangerRadius = 3.5f;
 
         // ---------------------------------------------------------------
@@ -163,12 +165,12 @@ namespace MolimoByLulucaGameDev
             bool inDanger = false;
             if (!dying && hpRatio <= lowHealthThreshold)
             {
+                // PERIGO = levou um hit há pouco tempo. Ponto: enquanto a Player
+                // está a bater no Boss ela está SEMPRE a <3.5 m dele — a distância
+                // como gatilho mantinha o coração em loop infinito. Por isso a
+                // distância é opcional (useBossDistanceDanger, OFF por defeito).
                 bool recentlyHit = timeSinceDamage < safeWindowAfterDamage;
-                // IMPORTANTE: a distância mede-se à PLAYER (health.transform) — nunca
-                // a este transform, que vive no Canvas do HUD (posição ~origem do
-                // mundo em Screen Space Overlay, o que mantinha o perigo "sempre ON"
-                // e o batimento a bater para sempre).
-                bool nearBoss = bossTarget != null && health != null &&
+                bool nearBoss = useBossDistanceDanger && bossTarget != null && health != null &&
                                 FlatDistance(bossTarget.position, health.transform.position) <= bossDangerRadius;
                 inDanger = recentlyHit || nearBoss;
             }
