@@ -107536,14 +107536,14 @@ AnimationClip:
     intParameter: 0
     messageOptions: 0
   - time: 2.5
-    functionName: HitEnable
+    functionName: PlaySwooshSound
     data: 
-    objectReferenceParameter: {fileID: 0}
+    objectReferenceParameter: {fileID: 11400000, guid: 0062643af6874e669d3054071b658c45, type: 2}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 2.5
-    functionName: SpawnSlash
+    functionName: HitEnable
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
@@ -107556,22 +107556,15 @@ AnimationClip:
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
-  - time: 2.5
-    functionName: PlaySwooshSound
-    data: 
-    objectReferenceParameter: {fileID: 11400000, guid: 0062643af6874e669d3054071b658c45, type: 2}
-    floatParameter: 0
-    intParameter: 0
-    messageOptions: 0
-  - time: 2.6666667
-    functionName: HitDisable
+  - time: 2.5833333
+    functionName: SpawnSlashFlipped
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 2.6666667
-    functionName: StopSwordSlashVFX
+    functionName: HitDisable
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0

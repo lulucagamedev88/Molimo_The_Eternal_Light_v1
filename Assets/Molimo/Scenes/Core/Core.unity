@@ -15687,7 +15687,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: e546d2d7171981b468cf29388d902e99, type: 2}
+  - {fileID: 2100000, guid: bd76d16c073ab6647969adf5c9c308ed, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -52398,6 +52398,7 @@ Transform:
   m_Children:
   - {fileID: 976523129}
   - {fileID: 1833485871}
+  - {fileID: 1222518818}
   m_Father: {fileID: 2032085103}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1196955075
@@ -52531,11 +52532,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.ShieldSoundController
   combat: {fileID: 976523135}
-  sfxContainer: {fileID: 0}
+  sfxContainer: {fileID: 1222518818}
   impactVFX:
   - {fileID: 560662885}
   moveVFXToImpactPoint: 1
-  impulseSource: {fileID: 0}
+  impulseSource: {fileID: 1623992718}
   shieldImpactSounds:
   - {fileID: 11400000, guid: b1a0d248fb41ad94cb7be333d596270b, type: 2}
   enemyLayerMask:
@@ -52641,6 +52642,37 @@ MonoBehaviour:
     DissipationDistance: 100
     PropagationSpeed: 343
   DefaultVelocity: {x: 0.1, y: -0.2, z: 1}
+--- !u!1 &1222518817
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1222518818}
+  m_Layer: 0
+  m_Name: SFXContainer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1222518818
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1222518817}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1177207299}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1263371290
 GameObject:
   m_ObjectHideFlags: 0
