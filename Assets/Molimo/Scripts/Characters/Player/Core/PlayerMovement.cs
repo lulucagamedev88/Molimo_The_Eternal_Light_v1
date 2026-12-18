@@ -114,10 +114,14 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private float blockRecoilDuration = 0.12f;
 
         [Header("Zakar Attack Recoil Settings")]
-        [Tooltip("Velocidade do empurrão recebido quando o Zakar acerta um combo.")]
+        [Tooltip("Velocidade do empurrão recebido quando o Zakar acerta um combo (recuo forte — reposiciona a Player para a Zona Média).")]
         [SerializeField, Min(0f)] private float zakarComboRecoilSpeed = 11f;
         [Tooltip("Duração do empurrão recebido quando o Zakar acerta um combo.")]
         [SerializeField, Min(0.01f)] private float zakarComboRecoilDuration = 0.32f;
+        [Tooltip("Velocidade do empurrão recebido nos ataques NORMAIS do Zakar (Attack_01/02/03 — recuo leve: conecta visualmente sem tirar a Player da Zona Média).")]
+        [SerializeField, Min(0f)] private float zakarNormalRecoilSpeed = 6f;
+        [Tooltip("Duração do empurrão recebido nos ataques NORMAIS do Zakar.")]
+        [SerializeField, Min(0.01f)] private float zakarNormalRecoilDuration = 0.25f;
         [Tooltip("Velocidade do empurrão recebido quando o Zakar acerta com o Kick.")]
         [SerializeField, Min(0f)] private float zakarKickRecoilSpeed = 3.5f;
         [Tooltip("Duração do empurrão recebido quando o Zakar acerta com o Kick.")]
@@ -1395,7 +1399,12 @@ namespace MolimoByLulucaGameDev
         /// Empurra o Player para longe do Zakar. Combos usam um perfil forte;
         /// Kick usa um perfil ligeiro. Ataques simples não chamam este método.
         /// </summary>
-        public void ApplyZakarAttackRecoil(Vector3 attackerPosition, bool isCombo)
+        /// <summary>Força do recuo causado por um golpe do Zakar: Normal (Attack_01/02/03,
+        /// leve), Combo (forte — reposiciona para a Zona Média) ou Kick (knockdown).
+        /// </summary>
+        public enum ZakarRecoilStrength { Normal, Combo, Kick }
+
+        public void ApplyZakarAttackRecoil(Vector3 attackerPosition, ZakarRecoilStrength strength)
         {
             if (rb == null || rb.isKinematic) return;
 
@@ -1407,8 +1416,21 @@ namespace MolimoByLulucaGameDev
             knockbackDirection = GetEightDirection(dir);
             if (knockbackDirection == Vector3.zero) knockbackDirection = dir;
 
-            currentKnockbackMaxSpeed = isCombo ? zakarComboRecoilSpeed : zakarKickRecoilSpeed;
-            currentKnockbackMaxDuration = isCombo ? zakarComboRecoilDuration : zakarKickRecoilDuration;
+            switch (strength)
+            {
+                case ZakarRecoilStrength.Combo:
+                    currentKnockbackMaxSpeed = zakarComboRecoilSpeed;
+                    currentKnockbackMaxDuration = zakarComboRecoilDuration;
+                    break;
+                case ZakarRecoilStrength.Kick:
+                    currentKnockbackMaxSpeed = zakarKickRecoilSpeed;
+                    currentKnockbackMaxDuration = zakarKickRecoilDuration;
+                    break;
+                default: // Normal
+                    currentKnockbackMaxSpeed = zakarNormalRecoilSpeed;
+                    currentKnockbackMaxDuration = zakarNormalRecoilDuration;
+                    break;
+            }
             knockbackTimer = currentKnockbackMaxDuration;
             isKnockedBack = true;
 

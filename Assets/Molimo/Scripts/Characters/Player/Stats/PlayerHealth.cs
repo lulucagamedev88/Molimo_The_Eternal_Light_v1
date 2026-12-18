@@ -309,14 +309,17 @@ namespace MolimoByLulucaGameDev
                 ? source.transform.position
                 : transform.position + transform.forward;
 
-            // Attack_01 é um golpe simples e não deve empurrar o Player.
-            if (string.Equals(attackName, "Attack_01", StringComparison.OrdinalIgnoreCase))
-                return;
-
+            // Recuo por força do golpe: Combo = forte (reposiciona para a Zona Média),
+            // Kick = knockdown, ataques normais (Attack_01/02/03) = leve — conecta
+            // visualmente sem tirar a Player da Zona Média (só um "tromp" pequeno).
+            // (Antes o Attack_01 tinha um early return sem recuo; Attack_02/03 também
+            // não caiam em nenhum branch e não empurravam.)
             if (attackName.IndexOf("Combo", StringComparison.OrdinalIgnoreCase) >= 0)
-                movement.ApplyZakarAttackRecoil(attackerPosition, true);
+                movement.ApplyZakarAttackRecoil(attackerPosition, PlayerMovement.ZakarRecoilStrength.Combo);
             else if (attackName.IndexOf("Kick", StringComparison.OrdinalIgnoreCase) >= 0)
-                movement.ApplyZakarAttackRecoil(attackerPosition, false);
+                movement.ApplyZakarAttackRecoil(attackerPosition, PlayerMovement.ZakarRecoilStrength.Kick);
+            else
+                movement.ApplyZakarAttackRecoil(attackerPosition, PlayerMovement.ZakarRecoilStrength.Normal);
         }
 
         /// <summary>
