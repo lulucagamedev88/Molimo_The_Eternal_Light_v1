@@ -59,8 +59,10 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Transform do Boss. Vazio = usa o ZakarBossController da cena automaticamente. " +
                  "Se não houver Boss na cena, só a janela pós-dano conta como perigo.")]
         [SerializeField] private Transform bossTarget;
-        [Tooltip("Distância XZ ao Boss que conta como 'em perigo'.")]
-        [SerializeField, Min(0.5f)] private float bossDangerRadius = 8f;
+        [Tooltip("Distância XZ ao Boss que conta como 'em perigo'. Valor baixo (3.5 m) " +
+                 "porque o Zakar PERSEGUE: só o combate corpo-a-corpo mantém o coração " +
+                 "a bater; perseguição a distância deixa o alerta expirar.")]
+        [SerializeField, Min(0.5f)] private float bossDangerRadius = 3.5f;
 
         // ---------------------------------------------------------------
         // FADES
