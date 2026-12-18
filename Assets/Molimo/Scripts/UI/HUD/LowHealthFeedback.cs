@@ -165,7 +165,14 @@ namespace MolimoByLulucaGameDev
         {
             timeSinceHit = 0f;
             if (!dying && hpRatio <= criticalThreshold)
+            {
                 pulseLevel = 1f; // ativação imediata — sem subida lenta
+
+                // Atualiza o controlador no próprio evento de dano, sem esperar
+                // pela ordem de execução do Update entre os dois componentes.
+                if (vignetteController != null)
+                    vignetteController.SetDangerLevel(pulseLevel);
+            }
         }
 
         /// <summary>Alias de OnPlayerDamaged para outros sistemas.</summary>
