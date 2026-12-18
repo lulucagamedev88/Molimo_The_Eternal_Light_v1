@@ -145,8 +145,14 @@ namespace MolimoByLulucaGameDev
             new ZakarAttackSetup { enabled = true,  triggerName = "Combo_02",  cooldown = 4f,   range = 3.6f },
             new ZakarAttackSetup { enabled = false, triggerName = "Combo_All", cooldown = 6f,   range = 3.6f },
         };
-        [Tooltip("Alcance mínimo: mais perto do que isto não tenta golpe.")]
+        [Tooltip("Alcance mínimo: mais perto do que isto não tenta golpe. Usado como DEFAULT; cada golpe pode ter o seu próprio minRange.")]
         [SerializeField, Min(0f)] private float attackMinRange = 0.9f;
+
+        [Header("=== spacing (zonas de distância) ===")]
+        [Tooltip("Limite (m) da ZONA CURTA: Player colada ao corpo. Aqui os swings horizontais NÃO conectam visualmente (a lâmina passa por cima dela) — só entram golpes com allowInCloseZone (overhead/varredura baixa/stomp) ou o Kick de punição.")]
+        [SerializeField, Min(0.5f)] private float zoneCurtaMax = 2.2f;
+        [Tooltip("Limite (m) da ZONA MÉDIA: a zona de ouro do duelo — meio e ponta da lâmina tocam a Player. Attack_01 e Combo_All vivem aqui. Acima disto é Zona Longa (só fechar/burrow, nunca swing fora de alcance).")]
+        [SerializeField, Min(1f)] private float zoneMediaMax = 5f;
         [Tooltip("Segurança: encerra o ataque se o Animation Event AttackEnd não chegar.")]
         [SerializeField, Min(0.5f)] private float attackEndFallback = 3f;
 
@@ -1264,6 +1270,16 @@ namespace MolimoByLulucaGameDev
         // ATAQUES (passo 4): Attack_01 / Combo_All (espada) e Kick (esfera)
         // ---------------------------------------------------------------
 
+        /// <summary>Zona de spacing atual (design de combate): Curta = Player colada
+        /// (só Kick/golpes allowInCloseZone); Média = duelo de espada; Longa = fechar.
+        /// Distância em plano XZ, igual à usada pelo seletor de ataques.</summary>
+        private ZakarSpacingZone GetSpacingZone(float distance)
+        {
+            if (distance <= zoneCurtaMax) return ZakarSpacingZone.Curta;
+            if (distance <= zoneMediaMax) return ZakarSpacingZone.Media;
+            return ZakarSpacingZone.Longa;
+        }
+
         /// <summary>Escolhe um ataque pronto (no alcance e fora de cooldown) e dispara-o.
         /// As janelas de dano abrem/fecham por Animation Events no ZakarAnimationEventRelay.</summary>
         private void TryStartAttack(float distance)
@@ -1279,6 +1295,11 @@ namespace MolimoByLulucaGameDev
             float cooldownScale = phase.cooldownMultiplier * (isEnraged ? enrageCooldownMultiplier : 1f);
             if (readyBuffer.Length < attacks.Count) readyBuffer = new int[attacks.Count];
 
+            // Zona de spacing atual: na Zona Curta só entram golpes com allowInCloseZone
+            // (golpes verticais/ataques de corpo que conectam com a Player colada) — os
+            // swings horizontais ao nível do peito passam por cima dela e ficam injustos.
+            ZakarSpacingZone zone = GetSpacingZone(distance);
+
             int n = 0;
             for (int i = 0; i < attacks.Count; i++)
             {
@@ -1287,7 +1308,11 @@ namespace MolimoByLulucaGameDev
                 if (a.minPhase > phaseNumber) continue;
                 // Combo_All: SÓ disponível no estado Enraged (ver §3B do design).
                 if (i == comboAllIndex && enableEnrage && !isEnraged) continue;
-                if (distance < attackMinRange || distance > a.range) continue;
+                // Alcance: cada golpe tem o seu minRange próprio; -1 usa o global attackMinRange.
+                float minRange = a.minRange >= 0f ? a.minRange : attackMinRange;
+                if (distance < minRange || distance > a.range) continue;
+                // Zona Curta: proibido swing normal — só golpes feitos para conectar colada.
+                if (zone == ZakarSpacingZone.Curta && !a.allowInCloseZone) continue;
                 if (now < attackLastUseTime[i] + a.cooldown * cooldownScale) continue;
                 readyBuffer[n++] = i;
             }
@@ -2394,6 +2419,13 @@ namespace MolimoByLulucaGameDev
             Gizmos.color = new Color(1f, 0.4f, 0.2f, 0.6f);
             Gizmos.DrawWireSphere(transform.position, attackMinRange);
 
+            // Zonas de spacing (design de combate: Curta = Kick/golpes de perto;
+            // Média = duelo com espada; Longa = fechar/burrow).
+            Gizmos.color = new Color(1f, 0.15f, 0.15f, 0.55f);
+            Gizmos.DrawWireSphere(transform.position, zoneCurtaMax);
+            Gizmos.color = new Color(0.2f, 0.9f, 1f, 0.55f);
+            Gizmos.DrawWireSphere(transform.position, zoneMediaMax);
+
             Gizmos.color = new Color(0.2f, 1f, 0.4f, 0.5f);
             Gizmos.DrawWireSphere(transform.position, disengageDistance);
 
@@ -2404,6 +2436,11 @@ namespace MolimoByLulucaGameDev
             Gizmos.DrawWireSphere(transform.position, kickRange);
         }
     }
+
+    /// <summary>Zonas de spacing do design de combate (ver GUIA_SETUP_ZAKAR.txt).
+    /// Curta: Player colada — só Kick/golpes com allowInCloseZone. Média: duelo de espada.
+    /// Longa: fechar distância, nunca swing fora de alcance.</summary>
+    public enum ZakarSpacingZone { Curta, Media, Longa }
 
     /// <summary>Configuração de um golpe normal do Zakar (lista "Attacks" no Inspector).
     /// Cada entrada = Trigger no Animator + cooldown + alcance máximo.</summary>
@@ -2418,6 +2455,10 @@ namespace MolimoByLulucaGameDev
         [Min(0.1f)] public float cooldown = 2.5f;
         [Tooltip("Alcance máximo (plano XZ) em metros.")]
         [Min(0.5f)] public float range = 3.2f;
+        [Tooltip("Alcance mínimo PRÓPRIO (m). -1 = usa o global 'Attack Min Range' do controlador.")]
+        [Min(-1f)] public float minRange = -1f;
+        [Tooltip("ON: este golpe pode sair na ZONA CURTA (Player colada). Só marcar em golpes que conectam de perto: overhead descendente até ao chão, varredura baixa, stomp/onda de choque. Swings horizontais ao nível do peito ficam desmarcados — passam por cima da Player.")]
+        public bool allowInCloseZone = false;
         [Tooltip("Peso na escolha aleatória (maior = sai mais vezes).")]
         [Min(0f)] public float weight = 1f;
         [Tooltip("Fase mínima em que este golpe entra no repertório (1 = desde o início).")]

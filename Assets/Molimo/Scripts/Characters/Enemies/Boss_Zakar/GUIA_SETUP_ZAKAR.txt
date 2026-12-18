@@ -435,6 +435,32 @@ INTEGRIDADE DO PROJETO
     - PRIORIDADES DE ATAQUE: reposicionar > Kick (pressão) > golpes normais
       (Attack_01/Attack_02/Attack_03/Combo_02 — Combo_All só enfurecido) >
       TwinRush / CloneSiege (fase final).
+
+    SPACING — ZONAS DE DISTÂNCIA (design de combate):
+      O Zakar já não escolhe golpes só por "range". A distância ao Player
+      (plano XZ) cai numa de 3 ZONAS e cada zona tem o seu repertório:
+      · ZONA CURTA (0 a zoneCurtaMax = 2.2 m, Player COLADA): os swings
+        horizontais da espada NÃO são usados — a lâmina ao nível do peito
+        passa por cima da cabeça dela (o problema visual do boss gigante).
+        Aqui só entram: o KICK de punição (pressão + hyper-armor) e golpes
+        marcados com 'Allow In Close Zone' no Inspector (golpes que conectam
+        colada: overhead descendente até ao chão, varredura baixa,
+        stomp/onda de choque — quando existirem clips/hitbox para eles).
+      · ZONA MÉDIA (2.2 a zoneMediaMax = 5 m, a "zona de ouro"): meio e
+        ponta da lâmina tocam a Player. Attack_01/02/03, Combo_02 e
+        Combo_All vivem aqui. O Combo e o Kick EMPURRAM a Player para
+        dentro desta zona — o Knockback do Kick deve aterrar a Player a
+        ~4 m (ajustar 'Zakar Kick Recoil Speed/Duration' no PlayerMovement:
+        atualmente 3.5 × 0.12 s ≈ 0.4 m — subir para ~7 × 0.5 s ≈ 3.5 m).
+      · ZONA LONGA (> 5 m): nunca swing fora de alcance — só fechar
+        (locomoção/dash/TwinRush) ou reposicionamento subterrâneo.
+      CONFIGURAÇÃO POR GOLPE (lista Attacks):
+      · 'Min Range' (-1 = usa o global 'Attack Min Range' 0.9 m): alcance
+        mínimo próprio de cada golpe.
+      · 'Allow In Close Zone' (default OFF): só marcar em golpes feitos
+        para conectar com a Player colada. Os swings normais ficam OFF.
+      GIZMOS (selecionar o Zakar na Scene view): anel vermelho = limite da
+      Zona Curta; anel azul-claro = limite da Zona Média.
     - Tudo configurável no Inspector: raio de deteção, distância de
       reposicionamento, cooldowns, thresholds de hits, multiplicadores de
       dano, alcance do Kick e threshold de vida do cerco (na lista Phases,
