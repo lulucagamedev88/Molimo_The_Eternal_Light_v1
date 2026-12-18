@@ -142,9 +142,6 @@ namespace MolimoByLulucaGameDev
                 pulseLevel = Mathf.MoveTowards(pulseLevel, 0f, fadeSpeed * Time.deltaTime);
             }
 
-            if (vignetteController != null)
-                vignetteController.SetDangerLevel(pulseLevel);
-
             UpdateBreathing();
         }
 
@@ -168,10 +165,6 @@ namespace MolimoByLulucaGameDev
             {
                 pulseLevel = 1f; // ativação imediata — sem subida lenta
 
-                // Atualiza o controlador no próprio evento de dano, sem esperar
-                // pela ordem de execução do Update entre os dois componentes.
-                if (vignetteController != null)
-                    vignetteController.SetDangerLevel(pulseLevel);
             }
         }
 

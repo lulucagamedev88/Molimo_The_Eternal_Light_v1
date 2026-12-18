@@ -72,11 +72,14 @@ namespace MolimoByLulucaGameDev
         private const float LUB_CYCLE = 0.15f;
         private const float DUB_CYCLE = 0.35f;
 
-        // Portão de PERIGO (0-1) — alimentado pelo LowHealthFeedback (SetDangerLevel).
-        // 1 = comportamento original (HP-driven); <1 = vinheta recua e o batimento
-        // abranda o volume, TUDO em fade suave. Default 1 = sem LowHealthFeedback
-        // na cena, nada muda.
-        private float dangerGate = 1f;
+        // O próprio controlador é a única autoridade do tempo do batimento.
+        // Um hit em HP crítico abre a janela por 3 s; depois o gate desce até zero.
+        [Header("Critical heartbeat timing")]
+        [SerializeField, Range(0.01f, 1f)] private float criticalHeartbeatThreshold = 0.25f;
+        [SerializeField, Min(0.1f)] private float heartbeatDurationAfterHit = 3f;
+        [SerializeField, Min(0.05f)] private float heartbeatFadeSpeed = 0.6f;
+        private float dangerGate;
+        private float lastCriticalHitTime = -999f;
 
         private float healthRatio = 1f;
         private float smoothedHealthRatio = 1f;
@@ -121,16 +124,7 @@ namespace MolimoByLulucaGameDev
             health.OnDeath += HandleDied;
             health.OnDamaged += HandleDamaged;
 
-            // Garante o DIRETOR DE PERIGO: sem um LowHealthFeedback na cena ninguém
-            // chama SetDangerLevel() e o dangerGate fica a 1 para sempre — o coração
-            // batia sem parar mesmo com a Player longe do inimigo. Se a Luluca ainda
-            // não colocou o componente no HUD, criamo-lo aqui (auto-setup).
-            if (FindAnyObjectByType<LowHealthFeedback>() == null)
-            {
-                LowHealthFeedback director = gameObject.AddComponent<LowHealthFeedback>();
-                Debug.Log("[PHVC] LowHealthFeedback não estava no HUD — adicionado automaticamente (diretor de perigo do batimento/vinheta).", director);
-            }
-
+            dangerGate = 0f;
             SetImagesEnabled(false);
         }
 
@@ -141,6 +135,13 @@ namespace MolimoByLulucaGameDev
             if (health == null) return;
 
             healthRatio = health.MaxHealth > 0f ? Mathf.Clamp01(health.CurrentHealth / health.MaxHealth) : 0f;
+
+            // O batimento depende apenas do HP crítico e do tempo desde o último hit.
+            // Não depende de distância, cura ou de outro componente atualizar o gate.
+            bool criticalHitWindow = healthRatio <= criticalHeartbeatThreshold &&
+                                     Time.time - lastCriticalHitTime < heartbeatDurationAfterHit;
+            float targetDanger = criticalHitWindow ? 1f : 0f;
+            dangerGate = Mathf.MoveTowards(dangerGate, targetDanger, heartbeatFadeSpeed * Time.deltaTime);
 
             if (vignetteRestoring)
                 TickVignetteRestore();
@@ -178,14 +179,11 @@ namespace MolimoByLulucaGameDev
                 isVignetteVisible && dangerGate > 0.02f);
         }
 
-        /// <summary>Nível de perigo atual (0-1), vindo do LowHealthFeedback.
-        /// 1 = alerta a fundo; 0 = vinheta recuada e batimento silenciado (HP baixo
-        /// mas fora de perigo). O valor é animado com fade pelo próprio diretor —
-        /// aqui chega já suave.</summary>
-        public void SetDangerLevel(float level)
-        {
-            dangerGate = Mathf.Clamp01(level);
-        }
+        /// <summary>
+        /// Compatibilidade com chamadas antigas. O gate agora é calculado
+        /// exclusivamente neste controlador a partir do último dano recebido.
+        /// </summary>
+        public void SetDangerLevel(float level) { }
 
         private void ApplyLayer(VignetteLayer layer, float beat, float visibility, Material forceMat)
         {
@@ -219,12 +217,25 @@ namespace MolimoByLulucaGameDev
         private void HandleDamaged(float amount)
         {
             currentHitBoost = hitVignetteBoost;
+
+            // PlayerHealth já atualizou CurrentHealth antes de emitir OnDamaged.
+            float currentRatio = health != null && health.MaxHealth > 0f
+                ? Mathf.Clamp01(health.CurrentHealth / health.MaxHealth)
+                : 1f;
+
+            if (currentRatio <= criticalHeartbeatThreshold)
+            {
+                lastCriticalHitTime = Time.time;
+                dangerGate = 1f; // ativa imediatamente no próprio evento do hit
+            }
         }
 
         private void HandleDied()
         {
             pulsePhase = 0f;
             currentHitBoost = 0f;
+            dangerGate = 0f;
+            lastCriticalHitTime = -999f;
             smoothedHealthRatio = 0f;
             vignetteRestoring = false;
         }
