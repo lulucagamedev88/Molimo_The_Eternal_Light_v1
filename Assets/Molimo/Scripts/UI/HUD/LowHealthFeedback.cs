@@ -181,8 +181,29 @@ namespace MolimoByLulucaGameDev
         // INTERNO
         // ---------------------------------------------------------------
 
-        private void HandleDamaged(float amount) => OnPlayerDamaged();
-        private void HandleHealthChanged(float current, float max) => UpdateHealth(current, max);
+        private void HandleDamaged(float amount)
+        {
+            // PlayerHealth atualiza CurrentHealth antes de disparar OnDamaged.
+            // Ler o valor diretamente evita avaliar o HP antigo (OnHealthChanged
+            // é emitido depois de OnDamaged em TakeDamage).
+            if (health != null)
+                UpdateHealth(health.CurrentHealth, health.MaxHealth);
+
+            OnPlayerDamaged();
+        }
+
+        private void HandleHealthChanged(float current, float max)
+        {
+            UpdateHealth(current, max);
+
+            // Permite reativar o feedback depois de revive/reset.
+            if (current > 0f && dying)
+            {
+                dying = false;
+                timeSinceHit = 999f;
+                pulseLevel = 0f;
+            }
+        }
 
         private void HandleDeath()
         {
