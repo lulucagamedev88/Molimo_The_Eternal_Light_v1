@@ -62,6 +62,10 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private SoundData pulseSound;
         [SerializeField] private SoundData dubSound;
         [SerializeField] private AudioSource pulseAudioSource;
+        [Tooltip("Segurança SEMPRE ativa: o batimento só soa até N segundos após o ÚLTIMO " +
+                 "dano recebido. Mesmo que o LowHealthFeedback falhe/esteja ausente, o " +
+                 "coração NUNCA bate sem fim — expira em fade suave.")]
+        [SerializeField, Min(0.5f)] private float pulseMaxTimeAfterDamage = 5f;
 
         private static readonly int HoleRadiusID = Shader.PropertyToID("_HoleRadius");
         private static readonly int FeatherID = Shader.PropertyToID("_Feather");
@@ -84,6 +88,7 @@ namespace MolimoByLulucaGameDev
         private bool lubFiredThisCycle;
         private bool dubFiredThisCycle;
         private float currentHitBoost = 0f;
+        private float lastDamageTime = -999f;
 
         private float heartbeatOriginalVolume = 1f;
         private bool heartbeatMuted;
@@ -168,7 +173,12 @@ namespace MolimoByLulucaGameDev
             ApplyLayer(plainLayer, beat, visPlain, forcePlainMaterial);
 
             bool isVignetteVisible = showVeins || showPlain;
-            DetectAndPlayPulseSound(pulsePhase % 1f, isVignetteVisible && dangerGate > 0.02f);
+            // O batimento exige: vinheta visível E gate de perigo ativo E dano recente.
+            // A trava de tempo é a rede de segurança FINAL — o coração nunca bate
+            // mais do que pulseMaxTimeAfterDamage segundos após o último hit.
+            DetectAndPlayPulseSound(pulsePhase % 1f,
+                isVignetteVisible && dangerGate > 0.02f
+                    && Time.time - lastDamageTime < pulseMaxTimeAfterDamage);
         }
 
         /// <summary>Nível de perigo atual (0-1), vindo do LowHealthFeedback.
@@ -209,7 +219,11 @@ namespace MolimoByLulucaGameDev
         }
 
         private void HandleHealthChanged(float current, float max) => healthRatio = max > 0f ? Mathf.Clamp01(current / max) : 0f;
-        private void HandleDamaged(float amount) => currentHitBoost = hitVignetteBoost;
+        private void HandleDamaged(float amount)
+        {
+            currentHitBoost = hitVignetteBoost;
+            lastDamageTime = Time.time;
+        }
 
         private void HandleDied()
         {

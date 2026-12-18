@@ -1012,6 +1012,16 @@ namespace MolimoByLulucaGameDev
             }
         }
 
+        /// <summary>Quebra a guarda (knockdown): solta o block mesmo que a input de Block
+        /// esteja desativada — durante o knockdown o evento de "soltar o botão" nunca
+        /// chegava e o escudo ficava PRESO, tornando a Player invulnerável a todos os
+        /// golpes (tudo era bloqueado).</summary>
+        public void ForceReleaseBlock()
+        {
+            if (shield == null) shield = GetComponentInChildren<PlayerShieldController>(true);
+            if (shield != null) shield.CancelBlock();
+        }
+
         private void OnAttackPerformed(InputAction.CallbackContext context)
         {
             if (!isInitialized || !hasWeapon || !combatAllowed) return;

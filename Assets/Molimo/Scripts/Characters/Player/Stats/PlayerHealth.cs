@@ -256,6 +256,11 @@ namespace MolimoByLulucaGameDev
                     // treme via ShieldFeedbackController — aqui não duplicamos).
                     TriggerHitShake(true);
 
+                    // Knockdown QUEBRA A GUARDA: sem isto, o block ficava preso ligado
+                    // (a input de Block desativa durante o knockdown e o release nunca
+                    // chegava) e a Player ficava invulnerável a todos os golpes.
+                    if (combat != null) combat.ForceReleaseBlock();
+
                     brain.TriggerKnockdown();
                     return;
                 }
@@ -297,6 +302,9 @@ namespace MolimoByLulucaGameDev
             // Ataque pesado sem block: knockdown garantido, mesmo acima do threshold de vida.
             if (isHeavyAttack)
             {
+                // Knockdown quebra a guarda (ver comentário no path de block acima).
+                if (combat != null) combat.ForceReleaseBlock();
+
                 brain.TriggerKnockdown();
             }
 
@@ -304,6 +312,10 @@ namespace MolimoByLulucaGameDev
             if (!hasKnockdownTriggered && currentHealth <= thresholdHP)
             {
                 hasKnockdownTriggered = true;
+
+                // Knockdown quebra a guarda (ver comentário no path de block acima).
+                if (combat != null) combat.ForceReleaseBlock();
+
                 brain.TriggerKnockdown();
             }
         }
