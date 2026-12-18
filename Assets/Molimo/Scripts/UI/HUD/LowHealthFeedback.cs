@@ -117,7 +117,12 @@ namespace MolimoByLulucaGameDev
                 return;
             }
 
-            if (vignetteController == null) vignetteController = FindAnyObjectByType<PlayerHealthVignetteController>();
+            if (vignetteController == null)
+            {
+                vignetteController = FindAnyObjectByType<PlayerHealthVignetteController>();
+                if (vignetteController == null)
+                    Debug.LogWarning("[LowHealthFeedback] PlayerHealthVignetteController não encontrado — o gate de perigo não vai chegar à vinheta/batimento. Coloca este componente no mesmo GameObject do HUD.", this);
+            }
             if (bossTarget == null)
             {
                 ZakarBossController boss = FindAnyObjectByType<ZakarBossController>();
@@ -157,8 +162,12 @@ namespace MolimoByLulucaGameDev
             if (!dying && hpRatio <= lowHealthThreshold)
             {
                 bool recentlyHit = timeSinceDamage < safeWindowAfterDamage;
-                bool nearBoss = bossTarget != null &&
-                                FlatDistance(bossTarget.position, transform.position) <= bossDangerRadius;
+                // IMPORTANTE: a distância mede-se à PLAYER (health.transform) — nunca
+                // a este transform, que vive no Canvas do HUD (posição ~origem do
+                // mundo em Screen Space Overlay, o que mantinha o perigo "sempre ON"
+                // e o batimento a bater para sempre).
+                bool nearBoss = bossTarget != null && health != null &&
+                                FlatDistance(bossTarget.position, health.transform.position) <= bossDangerRadius;
                 inDanger = recentlyHit || nearBoss;
             }
 
