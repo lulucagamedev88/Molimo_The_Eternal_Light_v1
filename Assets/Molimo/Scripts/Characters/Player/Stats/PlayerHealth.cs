@@ -1,4 +1,5 @@
 using System;
+using Unity.Cinemachine;
 using UnityEngine;
 
 namespace MolimoByLulucaGameDev
@@ -19,6 +20,12 @@ namespace MolimoByLulucaGameDev
         [Header("Health Settings")]
         [SerializeField] private float maxHealth = 100f;
         [SerializeField] private float currentHealth = 100f;
+
+        [Header("Hit Camera Shake (Cinemachine Impulse)")]
+        [Tooltip("CinemachineImpulseSource na Kim — gera o tremor da câmara quando ela RECEBE um hit (ataques não bloqueados). Se ficar vazio, é resolvido automaticamente nos filhos deste GameObject.")]
+        [SerializeField] private CinemachineImpulseSource hitShakeImpulseSource;
+        [Tooltip("Multiplicador do shake quando o hit é PESADO (knockdown) — o golpe tem mais peso visual.")]
+        [SerializeField, Min(1f)] private float heavyHitShakeMultiplier = 1.6f;
 
         [Header("Knockdown Trigger")]
         [Range(0f, 1f)]
@@ -245,6 +252,10 @@ namespace MolimoByLulucaGameDev
                     if (_haptics == null) _haptics = GetComponentInParent<PlayerHaptics>();
                     _haptics?.PlayBlockImpact();
 
+                    // Block quebrou com golpe pesado: shake forte (o escudo normal já
+                    // treme via ShieldFeedbackController — aqui não duplicamos).
+                    TriggerHitShake(true);
+
                     brain.TriggerKnockdown();
                     return;
                 }
@@ -272,6 +283,9 @@ namespace MolimoByLulucaGameDev
             OnDamaged?.Invoke(amount);
             OnHealthChanged?.Invoke(currentHealth, maxHealth);
 
+            // Hit recebido (não bloqueado): shake da câmara — pesado treme mais.
+            TriggerHitShake(isHeavyAttack);
+
             if (currentHealth <= 0f)
             {
                 StopHeal();
@@ -292,6 +306,22 @@ namespace MolimoByLulucaGameDev
                 hasKnockdownTriggered = true;
                 brain.TriggerKnockdown();
             }
+        }
+
+        /// <summary>Shake de câmara quando a Kim recebe hit: usa o CinemachineImpulseSource
+        /// dela (DefaultVelocity). Golpes pesados multiplicam a amplitude. Se o campo
+        /// estiver vazio, resolve automaticamente nos filhos (o componente que a Luluca
+        /// adicionou vive na Kim).</summary>
+        private void TriggerHitShake(bool heavy)
+        {
+            if (hitShakeImpulseSource == null)
+                hitShakeImpulseSource = GetComponentInChildren<CinemachineImpulseSource>(true);
+            if (hitShakeImpulseSource == null) return;
+
+            if (heavy)
+                hitShakeImpulseSource.GenerateImpulse(hitShakeImpulseSource.DefaultVelocity * heavyHitShakeMultiplier);
+            else
+                hitShakeImpulseSource.GenerateImpulse();
         }
 
         /// <summary>
