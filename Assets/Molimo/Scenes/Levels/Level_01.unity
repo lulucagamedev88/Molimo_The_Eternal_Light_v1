@@ -30181,27 +30181,37 @@ MonoBehaviour:
     triggerName: Attack_01
     cooldown: 1.5
     range: 5
+    minRange: -1
+    allowInCloseZone: 0
     weight: 1
     minPhase: 1
   - enabled: 1
     triggerName: Attack_02
     cooldown: 2
     range: 5
+    minRange: -1
+    allowInCloseZone: 0
     weight: 1
     minPhase: 1
   - enabled: 1
     triggerName: Attack_03
     cooldown: 2.5
     range: 5
+    minRange: -1
+    allowInCloseZone: 0
     weight: 1
     minPhase: 1
   - enabled: 1
     triggerName: Combo_All
     cooldown: 3.5
     range: 5
+    minRange: -1
+    allowInCloseZone: 0
     weight: 1
     minPhase: 1
   attackMinRange: 0.9
+  zoneCurtaMax: 3
+  zoneMediaMax: 6
   attackEndFallback: 3
   swordStepDistance: 1
   swordStepDuration: 0.1
