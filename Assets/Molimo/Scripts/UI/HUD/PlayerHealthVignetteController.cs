@@ -120,6 +120,16 @@ namespace MolimoByLulucaGameDev
             health.OnDeath += HandleDied;
             health.OnDamaged += HandleDamaged;
 
+            // Garante o DIRETOR DE PERIGO: sem um LowHealthFeedback na cena ninguém
+            // chama SetDangerLevel() e o dangerGate fica a 1 para sempre — o coração
+            // batia sem parar mesmo com a Player longe do inimigo. Se a Luluca ainda
+            // não colocou o componente no HUD, criamo-lo aqui (auto-setup).
+            if (FindAnyObjectByType<LowHealthFeedback>() == null)
+            {
+                LowHealthFeedback director = gameObject.AddComponent<LowHealthFeedback>();
+                Debug.Log("[PHVC] LowHealthFeedback não estava no HUD — adicionado automaticamente (diretor de perigo do batimento/vinheta).", director);
+            }
+
             SetImagesEnabled(false);
         }
 
