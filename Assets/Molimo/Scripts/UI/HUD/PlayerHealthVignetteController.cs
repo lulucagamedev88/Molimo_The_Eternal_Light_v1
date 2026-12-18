@@ -62,10 +62,13 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private SoundData pulseSound;
         [SerializeField] private SoundData dubSound;
         [SerializeField] private AudioSource pulseAudioSource;
-        [Tooltip("Segurança SEMPRE ativa: o batimento só soa até N segundos após o ÚLTIMO " +
-                 "dano recebido. Mesmo que o LowHealthFeedback falhe/esteja ausente, o " +
-                 "coração NUNCA bate sem fim — expira em fade suave.")]
+        [Tooltip("ENVELOPE DO PULSAR: a vinheta e o batimento só tocam até N segundos após " +
+                 "o ÚLTIMO dano recebido. Hit com HP crítico = liga JÁ no máximo; expirar " +
+                 "os segundos = fade-out suave (nada de corte seco). Independente de " +
+                 "qualquer outro componente.")]
         [SerializeField, Min(0.5f)] private float pulseMaxTimeAfterDamage = 5f;
+        [Tooltip("Velocidade do fade-OUT do pulsar quando os segundos expiram (0.6 ≈ 1.7 s de descida).")]
+        [SerializeField, Min(0.05f)] private float pulseFadeOutSpeed = 0.6f;
 
         private static readonly int HoleRadiusID = Shader.PropertyToID("_HoleRadius");
         private static readonly int FeatherID = Shader.PropertyToID("_Feather");
@@ -89,6 +92,13 @@ namespace MolimoByLulucaGameDev
         private bool dubFiredThisCycle;
         private float currentHitBoost = 0f;
         private float lastDamageTime = -999f;
+
+        // Envelope do pulsar (0-1): 1 = vinheta+batimento a fundo (dentro da janela
+        // pós-dano), 0 = calado. O hit põe a 1 JÁ (ativação imediata); expirar a
+        // janela desce em fade suave. Substitui o gate por threshold fixo — assim
+        // o pulsar segue os MESMOS limiares de HP da vinheta (camadas 0.4/0.3 da
+        // cena) em vez de um segundo limiar que os cortava.
+        private float pulseEnvelope;
 
         private float heartbeatOriginalVolume = 1f;
         private bool heartbeatMuted;
@@ -172,13 +182,15 @@ namespace MolimoByLulucaGameDev
             ApplyLayer(veinsLayer, beat, visVeins, forceVeinsMaterial);
             ApplyLayer(plainLayer, beat, visPlain, forcePlainMaterial);
 
-            bool isVignetteVisible = showVeins || showPlain;
-            // O batimento exige: vinheta visível E gate de perigo ativo E dano recente.
-            // A trava de tempo é a rede de segurança FINAL — o coração nunca bate
-            // mais do que pulseMaxTimeAfterDamage segundos após o último hit.
-            DetectAndPlayPulseSound(pulsePhase % 1f,
-                isVignetteVisible && dangerGate > 0.02f
-                    && Time.time - lastDamageTime < pulseMaxTimeAfterDamage);
+            // Rede de segurança contra mute preso (morte/contagem que nunca
+            // restoreu): com a Player viva e com vida, o batimento volta a poder soar.
+            if (heartbeatMuted && health != null && health.CurrentHealth > 0f)
+                RestoreHeartbeat();
+
+            TickPulseEnvelope();
+
+            bool isVignetteVisible = (showVeins || showPlain) && pulseEnvelope > 0.01f;
+            DetectAndPlayPulseSound(pulsePhase % 1f, isVignetteVisible);
         }
 
         /// <summary>Nível de perigo atual (0-1), vindo do LowHealthFeedback.
@@ -192,9 +204,9 @@ namespace MolimoByLulucaGameDev
 
         private void ApplyLayer(VignetteLayer layer, float beat, float visibility, Material forceMat)
         {
-            // O portão de perigo multiplica TUDO (vinheta + boost de hit): fora de
-            // perigo a vinheta recua suavemente sem cortes secos.
-            float finalVisibility = Mathf.Clamp01((visibility + currentHitBoost) * dangerGate);
+            // O envelope do pulsar multiplica TUDO (vinheta + boost de hit):
+            // expirar os 5 s pós-dano faz a vinheta recuar em fade suave.
+            float finalVisibility = Mathf.Clamp01((visibility + currentHitBoost) * pulseEnvelope);
 
             float hole = layer.holeSizeByHealth.Evaluate(smoothedHealthRatio);
             if (layer.pulseHoleWithBeat) hole *= 1f + beat * layer.holePulseAmount;
@@ -223,6 +235,7 @@ namespace MolimoByLulucaGameDev
         {
             currentHitBoost = hitVignetteBoost;
             lastDamageTime = Time.time;
+            pulseEnvelope = 1f; // ATIVAÇÃO IMEDIATA — sem subida lenta
         }
 
         private void HandleDied()
@@ -269,9 +282,9 @@ namespace MolimoByLulucaGameDev
             SoundData sound = isDub ? dubSound : pulseSound;
             if (sound == null || sound.GetClip() == null || pulseAudioSource == null) return;
             pulseAudioSource.pitch = sound.GetPitch();
-            // O volume escala com o portão de perigo: no fade-out cada batimento
-            // successive soa mais baixo — fade suave sem cortar a fonte.
-            pulseAudioSource.PlayOneShot(sound.GetClip(), sound.GetVolume() * dangerGate);
+            // O volume escala com o envelope: no fade-out cada batimento sucessivo
+            // soa mais baixo — fade suave sem cortar a fonte.
+            pulseAudioSource.PlayOneShot(sound.GetClip(), sound.GetVolume() * pulseEnvelope);
         }
 
         private void SetupAudioSource()
@@ -349,6 +362,21 @@ namespace MolimoByLulucaGameDev
             }
 
             SetImagesEnabled(false);
+        }
+
+        /// <summary>Envelope do pulsar: hit → 1 imediato; janela expirada → desce em
+        /// fade suave até 0 (vinheta some, batimento silencia batimento a batimento).</summary>
+        private void TickPulseEnvelope()
+        {
+            bool windowOpen = Time.time - lastDamageTime < pulseMaxTimeAfterDamage;
+            if (windowOpen)
+            {
+                if (pulseEnvelope < 1f) pulseEnvelope = 1f; // hit recente = já no máximo
+            }
+            else if (pulseEnvelope > 0f)
+            {
+                pulseEnvelope = Mathf.MoveTowards(pulseEnvelope, 0f, pulseFadeOutSpeed * Time.deltaTime);
+            }
         }
 
         private void TickHeartbeatFade()
