@@ -10,7 +10,7 @@ namespace MolimoByLulucaGameDev
     ///      o pulsar (vinheta + batimento) sobe JÁ ao máximo.
     ///   2. Manter: outro hit reinicia a contagem e mantém o pulsar no máximo
     ///      (a vida está no limite).
-    ///   3. EXPIRAÇÃO: sem novos hits durante pulseDurationAfterHit (5 s) →
+    ///   3. EXPIRAÇÃO: sem novos hits durante pulseDurationAfterHit (3 s) →
     ///      o pulsar desce com fade-out suave (Mathf.MoveTowards, sem corte seco).
     ///      A vida NÃO regenera — isto é só feedback.
     ///   4. REATIVAÇÃO: novo hit com HP ainda crítico → pulsar volta imediatamente.
@@ -44,7 +44,7 @@ namespace MolimoByLulucaGameDev
         [SerializeField, Range(0.01f, 1f)] private float criticalThreshold = 0.25f;
 
         [Tooltip("Segundos sem levar dano para o pulsar expirar (a partir do ÚLTIMO hit).")]
-        [SerializeField, Min(0.5f)] private float pulseDurationAfterHit = 5f;
+        [SerializeField, Min(0.5f)] private float pulseDurationAfterHit = 3f;
 
         [Tooltip("Velocidade do fade-OUT quando os segundos expiram (volume/intensidade por " +
                  "segundo). 0.6 = descida suave ~1.7 s, sem corte seco. A SUBIDA é imediata.")]
@@ -255,7 +255,7 @@ namespace MolimoByLulucaGameDev
         //    Boss/Transform para arrastar — a distância foi removida por design.
         // 3. Respiração (opcional): AudioSource em LOOP 2D com o clip de respiração
         //    ofegante → arrasta para "Breathing Source". Volume sugerido 0.3-0.4.
-        // 4. Ajusta: Critical Threshold (0.25), Pulse Duration After Hit (5 s),
+        // 4. Ajusta: Critical Threshold (0.25), Pulse Duration After Hit (3 s),
         //    Fade Speed (0.6 = saída suave ~1.7 s).
         //
         // Chamadas públicas (opcional — os eventos do PlayerHealth já fazem tudo):

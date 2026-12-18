@@ -265,8 +265,8 @@ namespace MolimoByLulucaGameDev
             SoundData sound = isDub ? dubSound : pulseSound;
             if (sound == null || sound.GetClip() == null || pulseAudioSource == null) return;
             pulseAudioSource.pitch = sound.GetPitch();
-            // O volume escala com o nível de perigo: no fade-out cada batimento
-            // sucessivo soa mais baixo — fade suave sem cortar a fonte.
+            // O volume escala com o envelope: no fade-out cada batimento sucessivo
+            // soa mais baixo — fade suave sem cortar a fonte.
             pulseAudioSource.PlayOneShot(sound.GetClip(), sound.GetVolume() * dangerGate);
         }
 
