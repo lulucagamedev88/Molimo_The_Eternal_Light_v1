@@ -87,6 +87,11 @@
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
 
+            // RENDER FACE BOTH: sem Cull, o material é visto da frente E de trás
+            // (equivalente ao 'Render Face: Both' do Shader Graph). O flip da
+            // normal no backface está no frag (semântica VFACE).
+            Cull Off
+
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
@@ -127,10 +132,17 @@
                 return o;
             }
 
-            float4 frag (v2f i) : SV_Target
+            float4 frag (v2f i, float facing : VFACE) : SV_Target
             {
                 float3 normal  = normalize(i.worldNormal);
                 float3 viewDir = normalize(i.viewDir);
+
+                // Render Face Both: no backface a normal interpolada aponta para
+                // longe da câmara — invertemos para o toon shading ficar correto
+                // visto por trás (sem isto, a face de trás aparecia iluminada
+                // como se fosse a frente).
+                if (facing < 0.0)
+                    normal = -normal;
 
                 float4 shadowCoord = TransformWorldToShadowCoord(i.worldPos);
                 Light mainLight = GetMainLight(shadowCoord);
@@ -184,6 +196,9 @@
             Name "ShadowCaster"
             Tags{"LightMode" = "ShadowCaster"}
 
+            // Render Face Both: ambas as faces projetam sombra (consistente com
+            // o ForwardLit e com o padrão já usado no STFoliage/STGrass).
+            Cull Off
             ZWrite On
             ZTest LEqual
             ColorMask 0
