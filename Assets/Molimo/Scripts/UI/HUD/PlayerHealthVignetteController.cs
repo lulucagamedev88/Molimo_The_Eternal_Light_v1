@@ -71,6 +71,12 @@ namespace MolimoByLulucaGameDev
         private const float LUB_CYCLE = 0.15f;
         private const float DUB_CYCLE = 0.35f;
 
+        // Portão de PERIGO (0-1) — alimentado pelo LowHealthFeedback (SetDangerLevel).
+        // 1 = comportamento original (HP-driven); <1 = vinheta recua e o batimento
+        // abranda o volume, TUDO em fade suave. Default 1 = sem LowHealthFeedback
+        // na cena, nada muda.
+        private float dangerGate = 1f;
+
         private float healthRatio = 1f;
         private float smoothedHealthRatio = 1f;
         private float pulsePhase;
@@ -152,12 +158,23 @@ namespace MolimoByLulucaGameDev
             ApplyLayer(plainLayer, beat, visPlain, forcePlainMaterial);
 
             bool isVignetteVisible = showVeins || showPlain;
-            DetectAndPlayPulseSound(pulsePhase % 1f, isVignetteVisible);
+            DetectAndPlayPulseSound(pulsePhase % 1f, isVignetteVisible && dangerGate > 0.02f);
+        }
+
+        /// <summary>Nível de perigo atual (0-1), vindo do LowHealthFeedback.
+        /// 1 = alerta a fundo; 0 = vinheta recuada e batimento silenciado (HP baixo
+        /// mas fora de perigo). O valor é animado com fade pelo próprio diretor —
+        /// aqui chega já suave.</summary>
+        public void SetDangerLevel(float level)
+        {
+            dangerGate = Mathf.Clamp01(level);
         }
 
         private void ApplyLayer(VignetteLayer layer, float beat, float visibility, Material forceMat)
         {
-            float finalVisibility = Mathf.Clamp01(visibility + currentHitBoost);
+            // O portão de perigo multiplica TUDO (vinheta + boost de hit): fora de
+            // perigo a vinheta recua suavemente sem cortes secos.
+            float finalVisibility = Mathf.Clamp01((visibility + currentHitBoost) * dangerGate);
 
             float hole = layer.holeSizeByHealth.Evaluate(smoothedHealthRatio);
             if (layer.pulseHoleWithBeat) hole *= 1f + beat * layer.holePulseAmount;
@@ -228,7 +245,9 @@ namespace MolimoByLulucaGameDev
             SoundData sound = isDub ? dubSound : pulseSound;
             if (sound == null || sound.GetClip() == null || pulseAudioSource == null) return;
             pulseAudioSource.pitch = sound.GetPitch();
-            pulseAudioSource.PlayOneShot(sound.GetClip(), sound.GetVolume());
+            // O volume escala com o portão de perigo: no fade-out cada batimento
+            // successive soa mais baixo — fade suave sem cortar a fonte.
+            pulseAudioSource.PlayOneShot(sound.GetClip(), sound.GetVolume() * dangerGate);
         }
 
         private void SetupAudioSource()
