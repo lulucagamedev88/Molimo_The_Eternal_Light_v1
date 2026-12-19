@@ -412,8 +412,6 @@ MonoBehaviour:
   bgmPitchDropDuration: 2.5
   bgmVolumeFadeDuration: 2.5
   bgmRestoreDuration: 2.5
-  vignetteController: {fileID: 921294843}
-  heartbeatFadeOutDuration: 1
   ambientAudio: {fileID: 0}
   ambientFadeOutDuration: 2
   ambientRestoreDuration: 0.5
@@ -45775,7 +45773,6 @@ GameObject:
   - component: {fileID: 921294846}
   - component: {fileID: 921294845}
   - component: {fileID: 921294844}
-  - component: {fileID: 921294843}
   - component: {fileID: 921294842}
   m_Layer: 5
   m_Name: PlayerVeinsVignette
@@ -45812,7 +45809,7 @@ AudioSource:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 921294840}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: -5823759683353769629, guid: 1b571bd4103a46d429c5e97d4046b989, type: 2}
   m_audioClip: {fileID: 0}
@@ -45902,146 +45899,7 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!114 &921294843
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 921294840}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cfe5848874d6e574aa9ed2e0a8775bb3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.PlayerHealthVignetteController
-  health: {fileID: 976523138}
-  forceVeinsMaterial: {fileID: 2100000, guid: 5930563cace33bb4e935cf5c0fee04e2, type: 2}
-  forcePlainMaterial: {fileID: 2100000, guid: cbf17ee06098fe948b9356b763e5bed0, type: 2}
-  veinsLayer:
-    image: {fileID: 481894440}
-    startHealth: 0.4
-    useFadeIn: 1
-    holeSizeByHealth:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 3.2543254
-        outSlope: 3.2543254
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0.061001156
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: -0.6066847
-        outSlope: -0.6066847
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0.52837574
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    holeFeather: 0.25
-    pulseHoleWithBeat: 1
-    holePulseAmount: 0.05
-    minPulseAlpha: 0.75
-    runtimeMaterial: {fileID: 0}
-  plainLayer:
-    image: {fileID: 2057306459}
-    startHealth: 0.3
-    useFadeIn: 1
-    holeSizeByHealth:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 4.9718785
-        outSlope: 4.9718785
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0.039138943
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: -0.06594376
-        outSlope: -0.06594376
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0.10567516
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    holeFeather: 0.35
-    pulseHoleWithBeat: 1
-    holePulseAmount: 0.05
-    minPulseAlpha: 0.85
-    runtimeMaterial: {fileID: 0}
-  hitVignetteBoost: 0.5
-  hitVignetteFadeSpeed: 1.5
-  healFadeSpeed: 0.5
-  bpmByHealth:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 30
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 0.05
-      value: 180
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 0.2
-      value: 140
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 0.5
-      value: 90
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 1
-      value: 65
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  dubIntensity: 0.65
-  enablePulseSound: 1
-  pulseSound: {fileID: 11400000, guid: be0a21cbefe638644926b390f4e15dbb, type: 2}
-  dubSound: {fileID: 11400000, guid: 902aefe2bc8a9e24e9b0a5037b82e73d, type: 2}
-  pulseAudioSource: {fileID: 921294842}
+
 --- !u!114 &921294844
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -6,11 +6,9 @@ using UnityEngine.InputSystem;
 namespace MolimoByLulucaGameDev
 {
     /// <summary>
-    /// Conta decrescente de morte (10 → 00) exibida no HUD quando o jogador morre,
-    /// seguida da tela final de derrota. Não toca vinhetas/áudio: isso já é feito
-    /// pelo PlayerHealthVignetteController — aqui apenas sincronizamos o pulso do
-    /// texto com a mesma cadência de BPM da morte (30 BPM por padrão).
-    /// </summary>
+    /// Conta decrescente de morte exibida no HUD quando o jogador morre,
+    /// seguida da tela final de derrota. O pulso do texto é independente do
+    /// sistema de batimento cardíaco, que permanece arquivado e inativo.
     public class PlayerDeathCountdownUI : MonoBehaviour
     {
         private enum CountdownState { Idle, Counting, Defeat }
@@ -50,12 +48,6 @@ namespace MolimoByLulucaGameDev
         [SerializeField, Min(0.01f)] private float bgmVolumeFadeDuration = 2.5f;
         [Tooltip("Duração da restauração de pitch/volume no revive (por omissão alinhada com o Revive Fade).")]
         [SerializeField, Min(0.01f)] private float bgmRestoreDuration = 1f;
-
-        [Header("Heartbeat (via Vignette)")]
-        [Tooltip("Controlador da vinheta que toca o batimento; silenciado no game over.")]
-        [SerializeField] private PlayerHealthVignetteController vignetteController;
-        [Tooltip("Duração do fade out do batimento ao chegar em 00.")]
-        [SerializeField, Min(0.01f)] private float heartbeatFadeOutDuration = 1f;
 
         [Header("Ambient")]
         [Tooltip("AudioSource do som ambiente da cena (fade out no game over, restaurado no revive).")]
@@ -205,10 +197,6 @@ namespace MolimoByLulucaGameDev
             if (playerBrain != null)
                 playerBrain.Revive();
 
-            // Limpa a vinheta de morte com fade suave, coordenado com o fade in da BGM.
-            if (vignetteController != null)
-                vignetteController.FadeToAliveHealth(reviveFadeDuration);
-
             BeginAudioRestore();
             onRevived?.Invoke();
         }
@@ -316,10 +304,7 @@ namespace MolimoByLulucaGameDev
         {
             state = CountdownState.Defeat;
 
-            // Silencia o batimento e o ambiente para a tela de derrota em silêncio total.
-            if (vignetteController != null)
-                vignetteController.FadeOutAndMuteHeartbeat(heartbeatFadeOutDuration);
-
+            // O sistema de batimento está desativado. Mantém apenas o fade do ambiente.
             BeginAmbientFadeOut();
 
             // Esconde e reseta o texto da contagem.
@@ -452,7 +437,7 @@ namespace MolimoByLulucaGameDev
             ResetVisualState();
         }
 
-        // ---------------- Audio flow (BGM / heartbeat / ambient) ----------------
+        // ---------------- Audio flow (BGM / ambient) ----------------
 
         private void TickAudio()
         {
@@ -562,7 +547,7 @@ namespace MolimoByLulucaGameDev
             }
         }
 
-        /// <summary>Devolve BGM, ambiente e batimento aos valores originais (revive/reset).</summary>
+        /// <summary>Devolve BGM e ambiente aos valores originais (revive/reset).</summary>
         private void BeginAudioRestore()
         {
             if (backgroundMusic != null && (bgmTapeStopActive || bgmPaused))
@@ -590,8 +575,6 @@ namespace MolimoByLulucaGameDev
                 ambientTimer = 0f;
             }
 
-            if (vignetteController != null)
-                vignetteController.RestoreHeartbeat();
         }
 
         /// <summary>
@@ -629,8 +612,6 @@ namespace MolimoByLulucaGameDev
                     ambientAudio.Play();
             }
 
-            if (vignetteController != null && (bgmAffected || ambientAffected || reviveFading))
-                vignetteController.ResetVignetteToAlive();
         }
     }
 }
