@@ -56,7 +56,7 @@ namespace MolimoByLulucaGameDev
         [SerializeField, Min(0.01f)] private float ambientRestoreDuration = 0.5f;
 
         [Header("Revive Fade (smooth)")]
-        [Tooltip("Duração do fade suave da vinheta de morte e da UI de contagem/derrota no revive.")]
+        [Tooltip("Duração do fade suave da UI de contagem/derrota no revive.")]
         [SerializeField, Min(0.01f)] private float reviveFadeDuration = 1f;
 
         [Header("Revive Input (optional)")]
