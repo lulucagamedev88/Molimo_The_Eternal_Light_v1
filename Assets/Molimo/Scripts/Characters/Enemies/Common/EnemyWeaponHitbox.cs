@@ -22,8 +22,17 @@ namespace MolimoByLulucaGameDev
         // O dano base fica aqui; o controller do boss só ajusta o multiplicador por golpe.
         private float _damageMultiplier = 1f;
 
+        [Header("Segurança")]
+        [Tooltip("Tempo máximo (s) que a janela de dano pode ficar aberta. 0 = sem limite. " +
+                 "Rede de segurança contra clips cujo estado sai do Animator ANTES do evento " +
+                 "HitDisable/KickDisable — nesse caso a espada ficava a causar dano com o boss " +
+                 "parado/em locomoção, sem executar ataques. As janelas legítimas duram < 1s.")]
+        [Min(0f)][SerializeField] private float maxWindowSeconds = 3f;
+
         [Header("Debug")]
         [SerializeField] private bool debugLogs = false;
+
+        private float _windowOpenTime;
 
         public event Action<PlayerHealth, Vector3> Hit;
         public bool IsActive => _active;
@@ -93,6 +102,17 @@ namespace MolimoByLulucaGameDev
 
         private void FixedUpdate()
         {
+            // Rede de segurança: janela aberta há demasiado tempo fecha sozinha.
+            // Acontece quando o estado de ataque sai do clip antes do HitDisable
+            // (Exit Time do Animator antes do evento) — a espada ficava "ligada".
+            if (_active && maxWindowSeconds > 0f && Time.time - _windowOpenTime >= maxWindowSeconds)
+            {
+                Debug.LogWarning($"[{nameof(EnemyWeaponHitbox)}] Janela de dano de '{name}' aberta há mais de " +
+                                 $"{maxWindowSeconds}s — fechada automaticamente. Verifica os Animation Events " +
+                                 "HitEnable/HitDisable (ou KickEnable/KickDisable) do clip e o Exit Time do estado.", this);
+                EndSwing();
+            }
+
             if (!_active) return;
 
             // Fallback determinístico para armas que se deslocam por Transform
@@ -191,6 +211,7 @@ namespace MolimoByLulucaGameDev
         {
             _alreadyHit.Clear();
             _reportedWhileClosed.Clear();
+            _windowOpenTime = Time.time;
             _active = true;
             if (debugLogs) Debug.Log($"[{nameof(EnemyWeaponHitbox)}] Janela ABERTA ('{name}').", this);
         }

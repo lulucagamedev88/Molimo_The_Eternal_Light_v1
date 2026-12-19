@@ -630,6 +630,13 @@ namespace MolimoByLulucaGameDev
                 return;
             }
 
+            // Fallback do fim de ataque corre MESMO durante o stun do knockback:
+            // sem isto, uma sequência de hits do Player (stuns encadeados de ~0.25s)
+            // saltava sempre o branch 'attacking' e o EndAttack nunca corria — janela
+            // de dano aberta com o boss parado, sem executar ataques.
+            if (attacking && !dashActive && Time.time >= attackEndTime)
+                EndAttack();
+
             // O KnockbackReceiver controla a velocidade durante o recuo. Sem esta guarda,
             // o controlador sobrescreve o impulso com StopMotion/ApplyMotion no mesmo FixedUpdate.
             // A investida mantém prioridade absoluta e não pode ser interrompida por hits do Player.
