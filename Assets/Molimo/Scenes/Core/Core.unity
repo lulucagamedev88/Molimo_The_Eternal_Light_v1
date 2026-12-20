@@ -45899,7 +45899,6 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-
 --- !u!114 &921294844
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -46623,8 +46622,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.Health
   brain: {fileID: 976523139}
   combat: {fileID: 976523135}
-  maxHealth: 50000
-  currentHealth: 50000
+  maxHealth: 500
+  currentHealth: 500
+  hitShakeImpulseSource: {fileID: 976523156}
+  heavyHitShakeMultiplier: 1.6
   knockdownHealthThreshold: 0.6
   criticalHealthThreshold: 0.25
   healLayerCount: 3
