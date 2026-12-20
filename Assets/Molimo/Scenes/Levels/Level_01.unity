@@ -20,7 +20,7 @@ RenderSettings:
   m_FogDensity: 0.014
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.5463161, g: 0.5131339, b: 0.41803542, a: 0.8056312}
+  m_AmbientSkyColor: {r: 0.57782805, g: 0.50823176, b: 0.3867888, a: 0.80741084}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
   m_AmbientIntensity: 1
@@ -10176,7 +10176,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &523612599
 Transform:
   m_ObjectHideFlags: 0
@@ -24013,7 +24013,7 @@ MonoBehaviour:
   millisecondSpeed: 1
   msPerGameMinute: 1000
   hourScaleSpeed: 1
-  currentTimeOfDay: 8
+  currentTimeOfDay: 13.1
   isTimePaused: 0
   khepriStartHour: 5
   raStartHour: 11
@@ -24023,8 +24023,8 @@ MonoBehaviour:
     serializedVersion: 2
     key0: {r: 0.25, g: 0.35, b: 0.55, a: 1}
     key1: {r: 1, g: 0.7, b: 0.45, a: 1}
-    key2: {r: 1, g: 0.98, b: 0.92, a: 0}
-    key3: {r: 1, g: 1, b: 0.96, a: 0}
+    key2: {r: 0.801, g: 0.7852941, b: 0.73817647, a: 0}
+    key3: {r: 0.801, g: 0.801, b: 0.76958823, a: 0}
     key4: {r: 1, g: 0.55, b: 0.2, a: 0}
     key5: {r: 0.25, g: 0.35, b: 0.55, a: 0}
     key6: {r: 0.25, g: 0.35, b: 0.55, a: 0}
@@ -24046,7 +24046,7 @@ MonoBehaviour:
     atime6: 0
     atime7: 0
     m_Mode: 0
-    m_ColorSpace: -1
+    m_ColorSpace: 0
     m_NumColorKeys: 7
     m_NumAlphaKeys: 2
   ambientColorGradient:
@@ -24083,8 +24083,8 @@ MonoBehaviour:
     serializedVersion: 2
     m_Curve:
     - serializedVersion: 3
-      time: 0.0019607544
-      value: 5.9270782
+      time: 0.003914081
+      value: 5.727263
       inSlope: -50.80728
       outSlope: -50.80728
       tangentMode: 0
@@ -24092,49 +24092,58 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0.14895399
     - serializedVersion: 3
-      time: 0.13335359
+      time: 0.13140047
       value: 0.7882377
-      inSlope: -11.135749
-      outSlope: -11.135749
+      inSlope: -12.687982
+      outSlope: -12.687982
       tangentMode: 0
       weightedMode: 0
-      inWeight: 0.6127196
+      inWeight: 0.42021394
       outWeight: 0.45379385
     - serializedVersion: 3
       time: 0.29997483
-      value: 1.0083241
-      inSlope: 19.1074
-      outSlope: 19.1074
+      value: 0.9650794
+      inSlope: 14.58014
+      outSlope: 14.58014
       tangentMode: 0
       weightedMode: 0
       inWeight: 0.33333334
-      outWeight: 0.36441773
+      outWeight: 0.31871882
     - serializedVersion: 3
-      time: 0.4670699
-      value: 4.919144
-      inSlope: 16.156107
-      outSlope: 16.156107
+      time: 0.4436302
+      value: 3.5016327
+      inSlope: 19.567904
+      outSlope: 19.567904
       tangentMode: 0
       weightedMode: 0
       inWeight: 0.44531068
-      outWeight: 0.37247074
+      outWeight: 0.4031906
     - serializedVersion: 3
-      time: 0.6919885
-      value: 4.538471
-      inSlope: -18.901667
-      outSlope: -18.901667
+      time: 0.5606229
+      value: 5.098625
+      inSlope: 5.128255
+      outSlope: 5.128255
       tangentMode: 0
       weightedMode: 0
-      inWeight: 0.32563436
-      outWeight: 0.6542291
+      inWeight: 0.99291575
+      outWeight: 0.31242207
+    - serializedVersion: 3
+      time: 0.73446035
+      value: 3.3800828
+      inSlope: -32.683163
+      outSlope: -32.683163
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.17831886
+      outWeight: 0.8095046
     - serializedVersion: 3
       time: 0.78522456
       value: 1.4096127
-      inSlope: -64.38606
-      outSlope: -64.38606
+      inSlope: -44.36435
+      outSlope: -44.36435
       tangentMode: 0
       weightedMode: 0
-      inWeight: 0.30788222
+      inWeight: 0.49488205
       outWeight: 1
     - serializedVersion: 3
       time: 0.8234497
@@ -24146,8 +24155,8 @@ MonoBehaviour:
       inWeight: 0.33333334
       outWeight: 0.37878805
     - serializedVersion: 3
-      time: 0.9073478
-      value: 6.4107494
+      time: 0.91125405
+      value: 6.3438435
       inSlope: 16.610723
       outSlope: 16.610723
       tangentMode: 0
@@ -24155,8 +24164,8 @@ MonoBehaviour:
       inWeight: 0.33333334
       outWeight: 0.47288388
     - serializedVersion: 3
-      time: 1.0001106
-      value: 5.973999
+      time: 0.9981575
+      value: 5.6020203
       inSlope: -16.011473
       outSlope: -16.011473
       tangentMode: 0
@@ -27589,8 +27598,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 1
-  m_Color: {r: 1, g: 0.9803914, b: 0.9207827, a: 1}
-  m_Intensity: 1.735879
+  m_Color: {r: 0.83747894, g: 0.7549889, b: 0.66517633, a: 1}
+  m_Intensity: 5.0025935
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -27947,6 +27956,7 @@ MonoBehaviour:
   targetLayers:
     serializedVersion: 2
     m_Bits: 8
+  maxWindowSeconds: 3
   debugLogs: 0
 --- !u!65 &1319693563
 BoxCollider:
@@ -44659,7 +44669,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 08:00 KHEPRI
+  m_text: 13:06 KHEPRI
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 7fcddeb41f7887141b6c0d5423bde319, type: 2}
   m_sharedMaterial: {fileID: 8507870920797099034, guid: 7fcddeb41f7887141b6c0d5423bde319, type: 2}
@@ -51699,6 +51709,7 @@ MonoBehaviour:
   targetLayers:
     serializedVersion: 2
     m_Bits: 8
+  maxWindowSeconds: 3
   debugLogs: 0
   swooshSounds:
   - {fileID: 11400000, guid: 0062643af6874e669d3054071b658c45, type: 2}
