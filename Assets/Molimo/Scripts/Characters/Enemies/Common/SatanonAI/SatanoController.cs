@@ -142,11 +142,10 @@ namespace MolimoByLulucaGameDev
                  "(campo Damage no Inspector dela) — quem causa dano ao Player é a hitbox, não este controller.")]
         [SerializeField] private EnemyWeaponHitbox weaponHitbox;
 
-        [Header("Sword VFX (Animation Events)")]
-        [Tooltip("ParticleSystem do efeito da espada (na lâmina). PlaySwordVFX / StopSwordVFX via " +
-                 "Animation Events nos clips de ataque — Play na frame do golpe, Stop no fim, sem loop. " +
-                 "Se vazio, auto-resolvido em children.")]
-        [SerializeField] private ParticleSystem swordVFX;
+        [Header("Sword VFX (cortes estilizados — igual ao Zakar)")]
+        [Tooltip("SlashVFXController na raiz do Satanon (mesmo sistema do Zakar). Os Animation Events " +
+                 "SpawnSlash / SpawnSlashFlipped nos clips resolvem diretamente no controller.")]
+        [SerializeField] private SlashVFXController slashVfxController;
 
         [Header("Death — Loot & VFX de Almas")]
         [Tooltip("Prefab do VFX de morte (almas a sair do corpo para o ar). É instanciado NO MOMENTO em " +
@@ -477,12 +476,10 @@ namespace MolimoByLulucaGameDev
             if (weaponHitbox == null) weaponHitbox = GetComponentInChildren<EnemyWeaponHitbox>();
             if (heavyAttack == null) heavyAttack = GetComponentInChildren<EnemyHeavyAttack>();
             if (impulseSource == null) impulseSource = GetComponent<CinemachineImpulseSource>();
-            if (swordVFX == null) swordVFX = GetComponentInChildren<ParticleSystem>();
+            if (slashVfxController == null) slashVfxController = GetComponent<SlashVFXController>();
             if (lootDropper == null) lootDropper = GetComponentInChildren<LootDropper>();
 
             // Dano da espada: configurado na própria EnemyWeaponHitbox (Inspector).
-
-            ConfigureSwordVFX();
 
             knockback = GetComponent<KnockbackReceiver>();
             if (knockback == null)
@@ -877,9 +874,6 @@ namespace MolimoByLulucaGameDev
             // Nunca deixar um trigger pendente: dispararia um ataque fora de hora.
             ClearAttackTriggers();
 
-            // Segurança: se faltar o Animation Event Stop, o VFX nunca fica a emitir.
-            StopSwordVFX();
-
             if (weaponHitbox != null)
                 weaponHitbox.EndSwing();
 
@@ -1229,39 +1223,6 @@ namespace MolimoByLulucaGameDev
         private void PlaySwordSound()
         {
             PlayRandomSound(swordSounds);
-        }
-
-        // Garante comportamento de burst por golpe: sem loop, sem auto-play.
-        private void ConfigureSwordVFX()
-        {
-            if (swordVFX == null) return;
-
-            var main = swordVFX.main;
-            main.playOnAwake = false;
-            main.loop = false;
-        }
-
-        /// <summary>
-        /// VFX DA ESPADA — chamar por Animation Event no clip de ataque, na frame em que a lâmina
-        /// começa a golpear. Limpa partículas antigas antes de tocar (burst sempre igual).
-        /// </summary>
-        public void PlaySwordVFX()
-        {
-            if (swordVFX == null) return;
-
-            swordVFX.Clear(true);
-            swordVFX.Play(true);
-        }
-
-        /// <summary>
-        /// VFX DA ESPADA — chamar por Animation Event no fim do golpe. Para de emitir e limpa,
-        /// garantindo que nunca fica em loop.
-        /// </summary>
-        public void StopSwordVFX()
-        {
-            if (swordVFX == null) return;
-
-            swordVFX.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         }
 
         // Cria a AudioSource se não existir (3D, playOnAwake off) — mesmo padrão da EnemySpiderAI.
