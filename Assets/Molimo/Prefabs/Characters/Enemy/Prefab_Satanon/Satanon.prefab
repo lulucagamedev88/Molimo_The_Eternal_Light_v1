@@ -5649,8 +5649,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.KnockbackReceiver
   rb: {fileID: 6648383902582780627}
   defaultDuration: 0.2
-  maxDistance: 5
-  weight: 1
+  maxDistance: 2
+  weight: 4
   useRigidbodyMassAsWeight: 0
   extraStun: 0.05
   directionFromPlayer: 1
