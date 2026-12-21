@@ -11506,8 +11506,8 @@ ParticleSystem:
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2
-    m_Position: {x: -0.34, y: 0.65, z: -0.15}
-    m_Rotation: {x: -25, y: 0, z: 0}
+    m_Position: {x: 0, y: 0, z: 0}
+    m_Rotation: {x: 0, y: 0, z: 0}
     m_Scale: {x: 1, y: 1, z: 1}
     placementMode: 0
     m_MeshMaterialIndex: 0
@@ -15747,13 +15747,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 560662884}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.373, y: 0, z: 0.544}
+  m_LocalRotation: {x: -0.2588186, y: -0, z: -0, w: 0.965926}
+  m_LocalPosition: {x: 0.0020000003, y: 0.706, z: 0.437}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1994105806}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -30, y: 0, z: 0}
 --- !u!1 &580885504
 GameObject:
   m_ObjectHideFlags: 0
@@ -45738,7 +45738,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 29c93ade9858a314f821f5cc1f1dc7b3, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 29c93ade9858a314f821f5cc1f1dc7b3, type: 3}
       propertyPath: m_TagString
@@ -46928,10 +46928,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 71252cfba89f4c97a3ceb1b79f2959a8, type: 2}
   - {fileID: 11400000, guid: 5d788cd2d53e47cf9b148a5a142377fd, type: 2}
   - {fileID: 11400000, guid: 9095bcb9d5e54503b425e270452cb355, type: 2}
-  voiceSounds:
-  - {fileID: 11400000, guid: 1d7b1c3e5f854c1287d5211f901a5b47, type: 2}
-  - {fileID: 0}
-  - {fileID: 11400000, guid: eb71a14470da4241b821101434c2578e, type: 2}
+  voiceSounds: []
   use3DOneShotObjects: 1
   preloadClipsOnStart: 1
   logPlayedCategories: 0
@@ -58608,7 +58605,6 @@ MonoBehaviour:
   vfxContainer: {fileID: 1833485871}
   swingSounds:
   - {fileID: 11400000, guid: 3813986af5be3d64aa41bf9161b49ecf, type: 2}
-  - {fileID: 11400000, guid: e17811165738ad84188ea12e99cab94d, type: 2}
   swordImpactSounds:
   - impactName: Sword_Impact
     sounds:

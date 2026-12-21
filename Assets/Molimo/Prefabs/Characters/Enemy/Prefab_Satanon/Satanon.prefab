@@ -5506,7 +5506,7 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4799719608029113690}
   serializedVersion: 5
-  m_Mass: 5
+  m_Mass: 20
   m_LinearDamping: 0
   m_AngularDamping: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}
@@ -5651,6 +5651,7 @@ MonoBehaviour:
   defaultDuration: 0.2
   maxDistance: 5
   weight: 1
+  useRigidbodyMassAsWeight: 0
   extraStun: 0.05
   directionFromPlayer: 1
   playerTarget: {fileID: 0}
@@ -5883,6 +5884,7 @@ MonoBehaviour:
   targetLayers:
     serializedVersion: 2
     m_Bits: 8
+  maxWindowSeconds: 3
   debugLogs: 0
 --- !u!1001 &8449712077012568281
 PrefabInstance:
