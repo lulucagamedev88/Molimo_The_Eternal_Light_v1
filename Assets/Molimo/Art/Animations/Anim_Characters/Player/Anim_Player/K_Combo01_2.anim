@@ -65315,7 +65315,7 @@ AnimationClip:
     functionName: SetKnockbackDistance
     data: 
     objectReferenceParameter: {fileID: 0}
-    floatParameter: 6
+    floatParameter: 2.5
     intParameter: 0
     messageOptions: 0
   - time: 0
