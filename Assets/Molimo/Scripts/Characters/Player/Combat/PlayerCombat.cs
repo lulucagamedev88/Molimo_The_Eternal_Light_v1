@@ -25,8 +25,15 @@ namespace MolimoByLulucaGameDev
             Combo1 = 3,
             Combo2 = 4,
             Combo3 = 5,
-            Combo4 = 6
+            Combo4 = 6,
+            Combo5 = 7,
+            Combo6 = 8
         }
+
+        [Header("Progressão / Combo 04")]
+        [Tooltip("Fonte de verdade do XP e do desbloqueio do segundo combo (K_Combo04_1/2/3).\n" +
+                 "Resolve-se automaticamente se ficar vazio.")]
+        [SerializeField] private PlayerProgression progression;
 
         [Header("Animation")]
         [SerializeField] private Animator animator;
@@ -231,6 +238,9 @@ namespace MolimoByLulucaGameDev
             InitializeInputSystem();
 
             if (shield == null) shield = GetComponentInChildren<PlayerShieldController>(true);
+
+            if (progression == null) progression = GetComponentInParent<PlayerProgression>();
+            if (progression == null) progression = GetComponentInChildren<PlayerProgression>();
 
             EnsureStepForwardArrayShape();
 
@@ -554,9 +564,20 @@ namespace MolimoByLulucaGameDev
             }
         }
 
-        private static bool CanAdvanceFrom(AttackStage stage)
+        /// <summary>
+        /// Gate de avanço da cadeia. Combo01 (e os estágios de entrada) é sempre livre;
+        /// a partir do Combo4 o avanço exige o desbloqueio por XP (PlayerProgression).
+        /// </summary>
+        private bool CanAdvanceFrom(AttackStage stage)
         {
-            return stage >= AttackStage.Attack1 && stage <= AttackStage.Combo3;
+            if (stage >= AttackStage.Attack1 && stage <= AttackStage.Combo3)
+                return true;
+
+            // Combo04 (K_Combo04_1/2/3) — só continua se o segundo combo estiver desbloqueado.
+            if (stage >= AttackStage.Combo4 && stage <= AttackStage.Combo5)
+                return progression != null && progression.IsCombo04Unlocked;
+
+            return false;
         }
 
         private static bool IsTargetAlive(Collider col)
@@ -903,6 +924,8 @@ namespace MolimoByLulucaGameDev
                 case AttackStage.Combo2:
                 case AttackStage.Combo3:
                 case AttackStage.Combo4:
+                case AttackStage.Combo5:
+                case AttackStage.Combo6:
                     lockDuration = comboMovementLockDuration;
                     triggerHash = comboTriggerHash;
                     hasTrigger = hasComboTriggerParameter;
