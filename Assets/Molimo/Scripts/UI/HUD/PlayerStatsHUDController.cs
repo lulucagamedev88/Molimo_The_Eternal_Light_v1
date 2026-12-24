@@ -72,9 +72,16 @@ namespace MolimoByLulucaGameDev
 
             if (progression == null)
             {
-                PlayerHealth h = health;
-                if (h != null) progression = h.GetComponentInParent<PlayerProgression>();
-                if (progression == null) progression = FindAnyObjectByType<PlayerProgression>();
+                progression = health.GetComponentInParent<PlayerProgression>();
+                if (progression == null) progression = FindFirstObjectByType<PlayerProgression>(FindObjectsInactive.Include);
+            }
+
+            // Auto-bootstrap: se NINGUÉM adicionou o PlayerProgression em cena, criámos
+            // nós próprios no root do Player — o XP (e a barra) funcionam sem vínculo manual.
+            if (progression == null)
+            {
+                progression = health.gameObject.AddComponent<PlayerProgression>();
+                Debug.Log("[HUD] PlayerProgression não existia em cena — auto-criado no Player.", progression);
             }
 
             targetHealLayers = new float[healLayerFillImages != null ? healLayerFillImages.Length : 0];
