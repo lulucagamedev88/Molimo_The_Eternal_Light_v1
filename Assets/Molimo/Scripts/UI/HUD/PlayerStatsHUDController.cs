@@ -11,6 +11,10 @@ namespace MolimoByLulucaGameDev
         [Tooltip("leave empty is localizar the Health of the object with the tag Player.")]
         [SerializeField] private PlayerHealth health;
 
+        [Header("reference of the progression (XP)")]
+        [Tooltip("Progressão do Player (XP / desbloqueio do Combo04). Resolve-se automaticamente se ficar vazio.")]
+        [SerializeField] private PlayerProgression progression;
+
         [Header("reference of Molimo")]
         [Tooltip("leave empty is localizar the MolimoHealthContainer in the scene.")]
         [SerializeField] private MolimoHealthContainer healthContainer;
@@ -18,6 +22,9 @@ namespace MolimoByLulucaGameDev
         [Header("Barras")]
         [SerializeField] private Image healthFillImage;
         [SerializeField] private Image staminaFillImage;
+
+        [Tooltip("Barra de XP (Filled). Alimenta pela PlayerProgression.OnXpChanged.")]
+        [SerializeField] private Image xpFillImage;
 
         [Header("Barras of energy")]
         [Tooltip("the Image (Filled) by layer of the Heal, by order of the layers (1.ª, 2.ª, 3.ª).")]
@@ -47,6 +54,7 @@ namespace MolimoByLulucaGameDev
 
         private float targetHealth = 1f;
         private float targetStamina = 1f;
+        private float targetXp = 0f;
         private float[] targetHealLayers;
         private float targetContainer;
 
@@ -62,11 +70,21 @@ namespace MolimoByLulucaGameDev
             if (healthContainer == null)
                 healthContainer = FindAnyObjectByType<MolimoHealthContainer>();
 
+            if (progression == null)
+            {
+                PlayerHealth h = health;
+                if (h != null) progression = h.GetComponentInParent<PlayerProgression>();
+                if (progression == null) progression = FindAnyObjectByType<PlayerProgression>();
+            }
+
             targetHealLayers = new float[healLayerFillImages != null ? healLayerFillImages.Length : 0];
 
             health.OnHealthChanged += HandleHealthChanged;
             health.OnStaminaChanged += HandleStaminaChanged;
             health.OnHealReserveChanged += HandleHealReserveChanged;
+
+            if (progression != null)
+                progression.OnXpChanged += HandleXpChanged;
         }
 
         private void OnDestroy()
@@ -77,6 +95,9 @@ namespace MolimoByLulucaGameDev
                 health.OnStaminaChanged -= HandleStaminaChanged;
                 health.OnHealReserveChanged -= HandleHealReserveChanged;
             }
+
+            if (progression != null)
+                progression.OnXpChanged -= HandleXpChanged;
         }
 
         private void Start() => SnapBars();
@@ -88,6 +109,9 @@ namespace MolimoByLulucaGameDev
 
             if (staminaFillImage != null)
                 staminaFillImage.fillAmount = Smooth(staminaFillImage.fillAmount, targetStamina);
+
+            if (xpFillImage != null)
+                xpFillImage.fillAmount = Smooth(xpFillImage.fillAmount, targetXp);
 
             if (healLayerFillImages != null)
             {
@@ -116,6 +140,9 @@ namespace MolimoByLulucaGameDev
 
         private void HandleStaminaChanged(float current, float max)
             => targetStamina = max > 0f ? Mathf.Clamp01(current / max) : 0f;
+
+        private void HandleXpChanged(float current, float max)
+            => targetXp = max > 0f ? Mathf.Clamp01(current / max) : 0f;
 
         private void HandleHealReserveChanged(float current, float max)
             => RefreshHealLayerTargets();
@@ -218,8 +245,12 @@ namespace MolimoByLulucaGameDev
             RefreshHealLayerTargets();
             targetContainer = ContainerNormalized();
 
+            if (progression != null)
+                targetXp = progression.MaxXp > 0f ? Mathf.Clamp01(progression.CurrentXp / progression.MaxXp) : 0f;
+
             if (healthFillImage != null) healthFillImage.fillAmount = targetHealth;
             if (staminaFillImage != null) staminaFillImage.fillAmount = targetStamina;
+            if (xpFillImage != null) xpFillImage.fillAmount = targetXp;
 
             if (healLayerFillImages != null && targetHealLayers != null)
             {
