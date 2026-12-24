@@ -84,7 +84,15 @@ namespace MolimoByLulucaGameDev
             health.OnHealReserveChanged += HandleHealReserveChanged;
 
             if (progression != null)
+            {
                 progression.OnXpChanged += HandleXpChanged;
+
+                // Sincroniza JÁ com o estado inicial (currentXp=0) — a barra começa
+                // vazia mesmo que o OnEnable da Progression tenha corrido antes
+                // desta subscrição (ordem de Awake não é garantida).
+                HandleXpChanged(progression.CurrentXp, progression.MaxXp);
+                if (xpFillImage != null) xpFillImage.fillAmount = targetXp;
+            }
         }
 
         private void OnDestroy()
@@ -238,6 +246,13 @@ namespace MolimoByLulucaGameDev
 
         public void SnapBars()
         {
+            // XP é independente do health: snap SEMPRE (mesmo sem health ligado),
+            // senão a barra ficava com o fillAmount residual (1) da cena.
+            targetXp = progression != null && progression.MaxXp > 0f
+                ? Mathf.Clamp01(progression.CurrentXp / progression.MaxXp)
+                : 0f;
+            if (xpFillImage != null) xpFillImage.fillAmount = targetXp;
+
             if (health == null) return;
 
             targetHealth = health.MaxHealth > 0f ? Mathf.Clamp01(health.CurrentHealth / health.MaxHealth) : 0f;
@@ -245,12 +260,8 @@ namespace MolimoByLulucaGameDev
             RefreshHealLayerTargets();
             targetContainer = ContainerNormalized();
 
-            if (progression != null)
-                targetXp = progression.MaxXp > 0f ? Mathf.Clamp01(progression.CurrentXp / progression.MaxXp) : 0f;
-
             if (healthFillImage != null) healthFillImage.fillAmount = targetHealth;
             if (staminaFillImage != null) staminaFillImage.fillAmount = targetStamina;
-            if (xpFillImage != null) xpFillImage.fillAmount = targetXp;
 
             if (healLayerFillImages != null && targetHealLayers != null)
             {

@@ -36,6 +36,17 @@ namespace MolimoByLulucaGameDev
         public int Combo04Cost => combo04Cost;
         public bool IsCombo04Unlocked => combo04Unlocked;
 
+        /// <summary>
+        /// Notifica a HUD com o estado inicial (currentXp começa em 0) — garante que
+        /// a barra de XP nunca arranca com valor residual (ex.: fillAmount 1 na cena).
+        /// </summary>
+        private void OnEnable()
+        {
+            if (maxXp < 1f) maxXp = 100f;
+            currentXp = Mathf.Clamp(currentXp, 0f, maxXp);
+            OnXpChanged?.Invoke(currentXp, maxXp);
+        }
+
         /// <summary>Adiciona XP (chamado pelo LootPickup ao coletar um loot com xpValue).</summary>
         public void AddXp(int amount)
         {
