@@ -13,16 +13,36 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private bool destroyOnPickup = true;
         [SerializeField] private LayerMask playerLayer;
 
+        private PlayerProgression _progressionCache;
+
         private void OnTriggerEnter(Collider other)
         {
 
             if ((playerLayer.value & (1 << other.gameObject.layer)) != 0 || other.CompareTag("Player"))
             {
-                Pickup(other.gameObject);
+                Pickup(other);
             }
         }
 
-        private void Pickup(GameObject player)
+        /// <summary>
+        /// Resolve o PlayerProgression a partir do collider atingido com fallback em cadeia
+        /// (o collider pode ser um filho/arma do Player, não a raiz). Com cache — o Player
+        /// não muda durante a sessão.
+        /// </summary>
+        private PlayerProgression ResolveProgression(Collider hit)
+        {
+            if (_progressionCache != null) return _progressionCache;
+
+            PlayerProgression progression = hit.GetComponent<PlayerProgression>();
+            if (progression == null) progression = hit.GetComponentInParent<PlayerProgression>();
+            if (progression == null) progression = hit.GetComponentInChildren<PlayerProgression>();
+            if (progression == null) progression = FindFirstObjectByType<PlayerProgression>();
+
+            _progressionCache = progression;
+            return progression;
+        }
+
+        private void Pickup(Collider player)
         {
             if (lootItemData == null)
             {
@@ -36,7 +56,7 @@ namespace MolimoByLulucaGameDev
             // desbloqueio do Combo04) em vez de entrar no inventário.
             if (lootItemData.xpValue > 0)
             {
-                var progression = player.GetComponentInParent<PlayerProgression>();
+                PlayerProgression progression = ResolveProgression(player);
                 if (progression != null)
                 {
                     progression.AddXp(lootItemData.xpValue);
@@ -48,7 +68,7 @@ namespace MolimoByLulucaGameDev
             }
             else
             {
-                var playerInventory = player.GetComponent<PlayerInventory>();
+                var playerInventory = player.GetComponentInParent<PlayerInventory>();
                 if (playerInventory != null)
                 {
                     playerInventory.AddItem(lootItemData);
