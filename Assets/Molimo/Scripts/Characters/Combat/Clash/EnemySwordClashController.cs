@@ -208,6 +208,19 @@ namespace MolimoByLulucaGameDev
             // impacto — re-validar as janelas aqui falharia em silêncio (fecham em poucas
             // frames).
             animator.ResetTrigger(_clashTriggerHash);
+
+            // Guarda: o componente é auto-adicionado a QUALQUER enemy com EnemyWeaponHitbox
+            // (com default "Z_Clash", que só existe no controller do Zakar). Forçar Play de
+            // um estado inexistente lança "Animator.GotoState: State could not be found".
+            if (!animator.HasState(0, _clashStateHash))
+            {
+                // Fallback seguro: sem o estado no controller NÃO forçamos o Play —
+                // a FSM do enemy corre normal (o trigger já foi desarmado acima).
+                Debug.LogWarning($"[{nameof(EnemySwordClashController)}] Estado de Clash '{clashStateName}' " +
+                                 "não existe no Animator deste enemy — watchdog não força o Play.", this);
+                yield break;
+            }
+
             animator.Play(_clashStateHash, 0, 0f);
         }
     }
