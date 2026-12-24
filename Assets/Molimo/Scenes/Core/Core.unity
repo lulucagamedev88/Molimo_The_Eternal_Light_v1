@@ -46622,8 +46622,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.Health
   brain: {fileID: 976523139}
   combat: {fileID: 976523135}
-  maxHealth: 500
-  currentHealth: 500
+  maxHealth: 600
+  currentHealth: 600
   hitShakeImpulseSource: {fileID: 976523156}
   heavyHitShakeMultiplier: 1.6
   knockdownHealthThreshold: 0.6
@@ -46633,8 +46633,8 @@ MonoBehaviour:
   startingHealEnergy: 0
   healthPerEnergy: 20
   healthRecoveryRate: 25
-  maxStamina: 300
-  currentStamina: 300
+  maxStamina: 400
+  currentStamina: 400
   staminaRegenRate: 20
   staminaRegenDelay: 1.5
   exhaustedStaminaRegenRate: 10
@@ -93961,8 +93961,8 @@ MonoBehaviour:
   maxAttackDistanceFromPlayer: 5
   enemyLayer:
     serializedVersion: 2
-    m_Bits: 0
-  enemyTag: 0
+    m_Bits: 32768
+  enemyTag: Enemy
   attackSpeed: 15
   returnSpeed: 12
   attackCooldown: 10
