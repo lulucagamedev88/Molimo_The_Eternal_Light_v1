@@ -1583,6 +1583,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 1589fa2014ca2164f9e08237fde95310, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5129484782817930283}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 1589fa2014ca2164f9e08237fde95310, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7100000000000000041}
   m_SourcePrefab: {fileID: 100100000, guid: 1589fa2014ca2164f9e08237fde95310, type: 3}
 --- !u!1 &5860486851423821518 stripped
 GameObject:
@@ -1723,6 +1726,7 @@ MonoBehaviour:
   detachHitVfxOnDeath: 1
   debrisPrefab: {fileID: 7793042228190279728, guid: 80ddbeb940777594999b8c5037569252, type: 3}
   spawnDebrisOnDeath: 1
+  lootDropper: {fileID: 0}
   hideVisualsOnDeath: 0
   destroyDelayOnDeath: 0.1
   parentObjectToDestroy: {fileID: 0}
@@ -1811,7 +1815,7 @@ MonoBehaviour:
     DissipationMode: 2
     DissipationDistance: 100
     PropagationSpeed: 343
-  DefaultVelocity: {x: 0.1, y: -0.25, z: 1}
+  DefaultVelocity: {x: 0.1, y: -0.1, z: 0.8}
 --- !u!114 &4092198840058288153
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1861,11 +1865,6 @@ MonoBehaviour:
   - {fileID: 5527668862548940484}
   maxFillOpacity: 1
   fadeSpeed: 7
---- !u!4 &6494033506178860148 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 1589fa2014ca2164f9e08237fde95310, type: 3}
-  m_PrefabInstance: {fileID: 6743516384748888991}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &7100000000000000041
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1884,3 +1883,8 @@ MonoBehaviour:
   fallbackSpawnForwardOffset: 0.45
   applyPopUpForce: 1
   dropForce: 2.5
+--- !u!4 &6494033506178860148 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 1589fa2014ca2164f9e08237fde95310, type: 3}
+  m_PrefabInstance: {fileID: 6743516384748888991}
+  m_PrefabAsset: {fileID: 0}
