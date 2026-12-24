@@ -26,6 +26,9 @@ namespace MolimoByLulucaGameDev
         [Tooltip("Barra de XP (Filled). Alimenta pela PlayerProgression.OnXpChanged.")]
         [SerializeField] private Image xpFillImage;
 
+        [Tooltip("Nome do objeto da barra de XP — usado no auto-vínculo se o campo acima estiver vazio.")]
+        [SerializeField] private string xpFillObjectName = "XP_Fill";
+
         [Header("Barras of energy")]
         [Tooltip("the Image (Filled) by layer of the Heal, by order of the layers (1.ª, 2.ª, 3.ª).")]
         [SerializeField] private Image[] healLayerFillImages;
@@ -69,6 +72,11 @@ namespace MolimoByLulucaGameDev
 
             if (healthContainer == null)
                 healthContainer = FindAnyObjectByType<MolimoHealthContainer>();
+
+            // Auto-vínculo da barra de XP: se o campo não foi arrastado no Inspector,
+            // procura o objeto 'XP_Fill' sob o mesmo canvas — a barra nunca fica "morta".
+            if (xpFillImage == null)
+                xpFillImage = FindXpFillImage();
 
             if (progression == null)
             {
@@ -158,6 +166,28 @@ namespace MolimoByLulucaGameDev
 
         private void HandleXpChanged(float current, float max)
             => targetXp = max > 0f ? Mathf.Clamp01(current / max) : 0f;
+
+        /// <summary>Procura a barra de XP por nome (filho direto do canvas; fallback: descendentes).</summary>
+        private Image FindXpFillImage()
+        {
+            if (string.IsNullOrEmpty(xpFillObjectName)) return null;
+
+            Transform rootT = transform.root;
+            Transform t = rootT.Find(xpFillObjectName);
+
+            if (t == null)
+            {
+                foreach (Transform child in rootT.GetComponentsInChildren<Transform>(true))
+                {
+                    if (child.name == xpFillObjectName) { t = child; break; }
+                }
+            }
+
+            Image img = t != null ? t.GetComponent<Image>() : null;
+            if (img != null)
+                Debug.Log($"[HUD] Barra de XP auto-vinculada ao objeto '{xpFillObjectName}'.", img);
+            return img;
+        }
 
         private void HandleHealReserveChanged(float current, float max)
             => RefreshHealLayerTargets();
