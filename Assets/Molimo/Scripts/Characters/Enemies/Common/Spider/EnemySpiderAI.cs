@@ -178,6 +178,10 @@ namespace MolimoByLulucaGameDev
         [Header("Death / destroy")]
         [SerializeField] private GameObject debrisPrefab;
         [SerializeField] private bool spawnDebrisOnDeath = true;
+
+        [Header("Loot")]
+        [Tooltip("Dropper de loot (XP) chamado no Die(). Resolve-se automaticamente se ficar vazio.")]
+        [SerializeField] private LootDropper lootDropper;
         [SerializeField] private bool hideVisualsOnDeath = true;
         [SerializeField] private float destroyDelayOnDeath = 4f;
         [SerializeField] private GameObject parentObjectToDestroy;
@@ -263,6 +267,7 @@ namespace MolimoByLulucaGameDev
         {
             if (rb == null) rb = GetComponent<Rigidbody>();
             if (animator == null) animator = GetComponentInChildren<Animator>();
+            if (lootDropper == null) lootDropper = GetComponent<LootDropper>();
             if (bodyCollider == null) bodyCollider = GetComponent<Collider>();
             if (impulseSource == null) impulseSource = GetComponent<CinemachineImpulseSource>();
             _knockback = GetComponent<KnockbackReceiver>();
@@ -812,6 +817,10 @@ namespace MolimoByLulucaGameDev
 
             if (spawnDebrisOnDeath && debrisPrefab != null)
                 Instantiate(debrisPrefab, transform.position, transform.rotation);
+
+            // Dropa o loot (orbe de XP) uma única vez na morte.
+            if (lootDropper != null)
+                lootDropper.DropLoot();
 
             if (detachHitVfxOnDeath && hitVfxParticle != null && hitVfxParticle.transform.IsChildOf(transform))
             {

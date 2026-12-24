@@ -15,6 +15,11 @@ namespace MolimoByLulucaGameDev
         [TextArea]
         public string description;
 
+        [Header("XP")]
+        [Tooltip("XP dado ao Player ao coletar este loot (0 = não é loot de XP).\n" +
+                 "Loot com xpValue > 0 vai para o PlayerProgression em vez do inventário.")]
+        public int xpValue = 0;
+
         [Header("visual")]
         public Sprite icon;
 

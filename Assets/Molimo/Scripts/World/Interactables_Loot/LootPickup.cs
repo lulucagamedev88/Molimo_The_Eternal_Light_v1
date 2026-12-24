@@ -32,10 +32,27 @@ namespace MolimoByLulucaGameDev
 
             Debug.Log($"Item coletado: {lootItemData.itemName}");
 
-            var playerInventory = player.GetComponent<PlayerInventory>();
-            if (playerInventory != null)
+            // Loot de XP (xpValue > 0): envia o valor ao PlayerProgression (barra de XP /
+            // desbloqueio do Combo04) em vez de entrar no inventário.
+            if (lootItemData.xpValue > 0)
             {
-                playerInventory.AddItem(lootItemData);
+                var progression = player.GetComponentInParent<PlayerProgression>();
+                if (progression != null)
+                {
+                    progression.AddXp(lootItemData.xpValue);
+                }
+                else
+                {
+                    Debug.LogWarning($"{name}: PlayerProgression não encontrado no Player — XP não aplicado.");
+                }
+            }
+            else
+            {
+                var playerInventory = player.GetComponent<PlayerInventory>();
+                if (playerInventory != null)
+                {
+                    playerInventory.AddItem(lootItemData);
+                }
             }
 
             if (destroyOnPickup)
