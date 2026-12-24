@@ -63,6 +63,12 @@ namespace MolimoByLulucaGameDev
         private int _clashTriggerHash;
         private int _clashStateHash;
 
+        // Verificação ÚNICA (no Awake): o componente é auto-adicionado a QUALQUER enemy
+        // com EnemyWeaponHitbox (com default "Z_Clash", que só existe no controller do
+        // Zakar). Sem o estado, o watchdog abstém-se em silêncio — sem log repetitivo
+        // em combate.
+        private bool _canForceClashState;
+
         private void Awake()
         {
             _clashTriggerHash = Animator.StringToHash(clashTriggerName);
@@ -78,6 +84,10 @@ namespace MolimoByLulucaGameDev
                                  "o Clash não consegue validar a janela de ataque do enemy.", this);
             if (animator == null)
                 Debug.LogWarning($"[{nameof(EnemySwordClashController)}] Animator não encontrado nos pais — sem animação de Clash.", this);
+
+            // Verificação única do estado de Clash (silenciosa): enemies sem animação de
+            // Clash (ex.: spiders) simplesmente não forçam o Play no watchdog.
+            _canForceClashState = animator != null && animator.HasState(0, _clashStateHash);
 
             BindRelays();
         }
@@ -209,17 +219,10 @@ namespace MolimoByLulucaGameDev
             // frames).
             animator.ResetTrigger(_clashTriggerHash);
 
-            // Guarda: o componente é auto-adicionado a QUALQUER enemy com EnemyWeaponHitbox
-            // (com default "Z_Clash", que só existe no controller do Zakar). Forçar Play de
-            // um estado inexistente lança "Animator.GotoState: State could not be found".
-            if (!animator.HasState(0, _clashStateHash))
-            {
-                // Fallback seguro: sem o estado no controller NÃO forçamos o Play —
-                // a FSM do enemy corre normal (o trigger já foi desarmado acima).
-                Debug.LogWarning($"[{nameof(EnemySwordClashController)}] Estado de Clash '{clashStateName}' " +
-                                 "não existe no Animator deste enemy — watchdog não força o Play.", this);
+            // Sem o estado no controller (verificado UMA vez no Awake) não forçamos o
+            // Play — a FSM do enemy corre normal. Silencioso: o trigger já foi desarmado.
+            if (!_canForceClashState)
                 yield break;
-            }
 
             animator.Play(_clashStateHash, 0, 0f);
         }
