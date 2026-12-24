@@ -58,8 +58,8 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private float maxStamina = 100f;
         [SerializeField] private float currentStamina = 100f;
         [SerializeField] private float staminaRegenRate = 15f;
-        [SerializeField] private float staminaRegenDelay = 1.5f;
-        [SerializeField] private float exhaustedStaminaRegenRate = 8f;
+        [SerializeField] private float staminaRegenDelay = 1.0f;
+        [SerializeField] private float exhaustedStaminaRegenRate = 16f;
 
         [Header("Stamina Costs")]
         [SerializeField] private float sprintStaminaCostPerSecond = 15f;
