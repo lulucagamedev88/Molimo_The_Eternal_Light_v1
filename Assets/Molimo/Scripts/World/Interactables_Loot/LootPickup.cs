@@ -36,7 +36,15 @@ namespace MolimoByLulucaGameDev
             PlayerProgression progression = hit.GetComponent<PlayerProgression>();
             if (progression == null) progression = hit.GetComponentInParent<PlayerProgression>();
             if (progression == null) progression = hit.GetComponentInChildren<PlayerProgression>();
-            if (progression == null) progression = FindFirstObjectByType<PlayerProgression>();
+            if (progression == null) progression = FindFirstObjectByType<PlayerProgression>(FindObjectsInactive.Include);
+
+            // Último recurso: auto-bootstrap no root do collider (a HUD costuma já ter
+            // criado o componente no Awake dela — este ramo cobre cenas sem HUD).
+            if (progression == null)
+            {
+                progression = hit.transform.root.gameObject.AddComponent<PlayerProgression>();
+                Debug.Log($"[LootPickup] PlayerProgression auto-criado em '{hit.transform.root.name}'.", progression);
+            }
 
             _progressionCache = progression;
             return progression;
