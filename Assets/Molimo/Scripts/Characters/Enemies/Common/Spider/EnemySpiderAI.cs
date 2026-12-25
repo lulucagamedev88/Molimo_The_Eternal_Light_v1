@@ -812,7 +812,7 @@ namespace MolimoByLulucaGameDev
 
             if (_progressionCache == null)
                 _progressionCache = GetComponentInParent<PlayerProgression>()
-                    ?? FindFirstObjectByType<PlayerProgression>(FindObjectsInactive.Include);
+                    ?? FindAnyObjectByType<PlayerProgression>(FindObjectsInactive.Include);
 
             if (_progressionCache != null)
                 _progressionCache.AddXp(xpOnDeath);
