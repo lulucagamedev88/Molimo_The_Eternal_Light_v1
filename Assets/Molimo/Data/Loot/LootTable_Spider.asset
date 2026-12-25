@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: LootTable_Spider
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.LootTable
   lootEntries:
-  - item: {fileID: 11400000, guid: 6cf3d135396346e4bd7fe75557f38eb9, type: 2}
-    dropChance: 100
+  - item: {fileID: 11400000, guid: c7bd80f0e07385d4daa37560e2e67331, type: 2}
+    dropChance: 30

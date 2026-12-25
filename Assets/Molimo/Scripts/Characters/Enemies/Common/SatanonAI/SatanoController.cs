@@ -154,9 +154,15 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private GameObject vfxDied;
         [Tooltip("Offset de spawn do VFX de morte, somado à posição do corpo.")]
         [SerializeField] private Vector3 vfxDiedOffset = new Vector3(0f, 1f, 0f);
-        [Tooltip("LootDropper que larga o drop para o Molimo quando a morte termina. " +
+        [Tooltip("LootDropper que larga o drop (vida/cura) para o Molimo quando a morte termina. " +
                  "Se vazio, é auto-resolvido em children.")]
         [SerializeField] private LootDropper lootDropper;
+
+        [Header("XP")]
+        [Tooltip("XP concedido diretamente ao Player quando o Satanon morre (sem loot de XP).")]
+        [SerializeField, Min(0)] private int xpOnDeath = 45;
+
+        private PlayerProgression _progressionCache;
 
         [Header("Blood VFX (Hit)")]
         [Tooltip("Prefab do VFX de sangue (com ParticleSystem) instanciado TODA VEZ que o Satanon leva " +
@@ -1011,6 +1017,9 @@ namespace MolimoByLulucaGameDev
         // Larga o loot para o Molimo e faz nascer as partículas do corpo para o ar.
         private void BeginDeathCleanup()
         {
+            // XP direto por abate (sem loot) — uma única vez na morte.
+            AwardKillXp();
+
             DropLoot();
 
             if (enableDebugLogs)
@@ -1033,6 +1042,22 @@ namespace MolimoByLulucaGameDev
             }
 
             lootDropper.DropLoot();
+        }
+
+        // XP direto por abate (sem orbe/Loot): resolve o PlayerProgression com fallback
+        // seguro (pai → cena) e soma o XP. Chamado uma única vez na morte.
+        private void AwardKillXp()
+        {
+            if (xpOnDeath <= 0) return;
+
+            if (_progressionCache == null)
+                _progressionCache = GetComponentInParent<PlayerProgression>()
+                    ?? FindFirstObjectByType<PlayerProgression>(FindObjectsInactive.Include);
+
+            if (_progressionCache != null)
+                _progressionCache.AddXp(xpOnDeath);
+            else
+                Debug.LogWarning($"{name}: PlayerProgression não encontrado — XP do abate não aplicado.", this);
         }
 
         // Instancia o VFX de almas SEM parent — vive independentemente da carcaça — e limpa-se

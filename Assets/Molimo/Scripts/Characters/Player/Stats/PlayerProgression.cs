@@ -18,7 +18,7 @@ namespace MolimoByLulucaGameDev
         [Tooltip("XP máximo da barra ( enchimento completo da XP_Fill ).")]
         [SerializeField, Min(1f)] private float maxXp = 100f;
 
-        [Tooltip("XP atual. Enchida pela coleta de Loot com xpValue > 0.")]
+        [Tooltip("XP atual. Enchido diretamente pelos inimigos no Die() (XP por abate).")]
         [SerializeField, Min(0f)] private float currentXp = 0f;
 
         [Header("Combo 04 (K_Combo04_1/2/3) — consumível")]
@@ -46,7 +46,7 @@ namespace MolimoByLulucaGameDev
             OnXpChanged?.Invoke(currentXp, maxXp);
         }
 
-        /// <summary>Adiciona XP (chamado pelo LootPickup ao coletar um loot com xpValue).</summary>
+        /// <summary>Adiciona XP (chamado pelos inimigos no Die() — XP direto por abate).</summary>
         public void AddXp(int amount)
         {
             if (amount <= 0) return;
