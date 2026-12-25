@@ -43,6 +43,9 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private string attack1TriggerName = "Attack1";
         [SerializeField] private string attack2TriggerName = "Attack2";
         [SerializeField] private string comboTriggerName = "Combo";
+        [Tooltip("Trigger de ENTRADA direta no Combo04 (K_Combo04_1) a partir de Idle/Move — " +
+                 "usado quando há carga de barra cheia, substituindo o Combo01.")]
+        [SerializeField] private string combo04TriggerName = "Combo04";
         [Tooltip("Nome of the state of locomotion (Base Layer) used when the attack is cancelado.")]
         [SerializeField] private string locomotionStateName = "Locomotion";
 
@@ -172,16 +175,23 @@ namespace MolimoByLulucaGameDev
         // Guarda anti-gasto-duplo da carga do Combo04 dentro da mesma cadeia.
         private bool combo04ChargeSpentThisChain = false;
 
+        // Indica que a cadeia ativa é a do Combo04 (K_Combo04_1/2/3, stages Combo4..Combo6).
+        // O Combo01 (K_Combo01_1..4) NUNCA avança para o Combo04 — este substitui-o
+        // apenas na entrada direta com carga de barra cheia.
+        private bool inCombo04Chain = false;
+
         private int isAttackingParameterHash;
         private int attack1TriggerHash;
         private int attack2TriggerHash;
         private int comboTriggerHash;
+        private int combo04TriggerHash;
         private int locomotionStateHash;
 
         private bool hasIsAttackingParameter = false;
         private bool hasAttack1TriggerParameter = false;
         private bool hasAttack2TriggerParameter = false;
         private bool hasComboTriggerParameter = false;
+        private bool hasCombo04TriggerParameter = false;
 
         private static readonly Collider[] targetScanBuffer = new Collider[24];
 
@@ -260,6 +270,7 @@ namespace MolimoByLulucaGameDev
             attack1TriggerHash = Animator.StringToHash(attack1TriggerName);
             attack2TriggerHash = Animator.StringToHash(attack2TriggerName);
             comboTriggerHash = Animator.StringToHash(comboTriggerName);
+            combo04TriggerHash = Animator.StringToHash(combo04TriggerName);
             locomotionStateHash = Animator.StringToHash(locomotionStateName);
         }
 
@@ -293,11 +304,13 @@ namespace MolimoByLulucaGameDev
             hasAttack1TriggerParameter = HasAnimatorParameter(attack1TriggerHash);
             hasAttack2TriggerParameter = HasAnimatorParameter(attack2TriggerHash);
             hasComboTriggerParameter = HasAnimatorParameter(comboTriggerHash);
+            hasCombo04TriggerParameter = HasAnimatorParameter(combo04TriggerHash);
 
             if (!hasIsAttackingParameter) Debug.LogWarning($"[Combat] parameter '{isAttackingParameterName}' does not exist in the Animator.", this);
             if (!hasAttack1TriggerParameter) Debug.LogWarning($"[Combat] parameter '{attack1TriggerName}' does not exist in the Animator.", this);
             if (!hasAttack2TriggerParameter) Debug.LogWarning($"[Combat] parameter '{attack2TriggerName}' does not exist in the Animator.", this);
             if (!hasComboTriggerParameter) Debug.LogWarning($"[Combat] parameter '{comboTriggerName}' does not exist in the Animator.", this);
+            if (!hasCombo04TriggerParameter) Debug.LogWarning($"[Combat] parameter '{combo04TriggerName}' does not exist in the Animator — Combo04 não arranca com a barra cheia.", this);
         }
 
         private static StepForwardData[] DefaultStepForward()
@@ -578,9 +591,11 @@ namespace MolimoByLulucaGameDev
             if (stage >= AttackStage.Attack1 && stage <= AttackStage.Combo3)
                 return true;
 
-            // Combo04 (K_Combo04_1/2/3) — só continua enquanto houver carga (barra cheia).
+            // Combo04 (K_Combo04_1/2/3) — só avança DENTRO da cadeia do Combo04 com carga.
+            // A partir do K_Combo01_4 (fora da cadeia) o Combo01 termina: o Combo04
+            // substitui-o apenas na entrada direta com a barra cheia.
             if (stage >= AttackStage.Combo4 && stage <= AttackStage.Combo5)
-                return progression != null && progression.HasCombo04Charge;
+                return inCombo04Chain && progression != null && progression.HasCombo04Charge;
 
             return false;
         }
@@ -847,7 +862,12 @@ namespace MolimoByLulucaGameDev
         {
             if (currentStage == AttackStage.None)
             {
-                EnterStage(AttackStage.Attack1, faceTarget: true);
+                // Barra cheia (carga do Combo04 disponível): o Combo04 SUBSTITUI o Combo01 —
+                // entra diretamente em K_Combo04_1 (stage Combo4) via trigger 'Combo04'.
+                if (progression != null && progression.HasCombo04Charge)
+                    EnterStage(AttackStage.Combo4, faceTarget: true, enterCombo04: true);
+                else
+                    EnterStage(AttackStage.Attack1, faceTarget: true);
                 return;
             }
 
@@ -876,13 +896,20 @@ namespace MolimoByLulucaGameDev
             EnterStage(nextStage, faceTarget: nextStage == AttackStage.Combo1);
         }
 
-        private void EnterStage(AttackStage stage, bool faceTarget)
+        private void EnterStage(AttackStage stage, bool faceTarget, bool enterCombo04 = false)
         {
             if (animator == null) return;
 
             currentStage = stage;
             isAttacking = true;
             stageStartTime = Time.time;
+
+            // Marca a cadeia ativa: o Combo04 (K_Combo04_1/2/3) só é alcançável pela
+            // entrada direta com carga (enterCombo04) ou continuando a própria cadeia.
+            if (stage >= AttackStage.Combo4 && stage <= AttackStage.Combo6)
+                inCombo04Chain = enterCombo04 || inCombo04Chain;
+            else
+                inCombo04Chain = false;
 
             // Nova cadeia do Combo04: rearma a guarda de consumo da carga.
             if (stage == AttackStage.Combo4)
@@ -912,7 +939,12 @@ namespace MolimoByLulucaGameDev
 
             if (hasIsAttackingParameter) animator.SetBool(isAttackingParameterHash, true);
             ResetAttackTriggers();
-            if (hasTrigger) animator.SetTrigger(triggerHash);
+            // Entrada direta no Combo04 usa o trigger dedicado 'Combo04' (AnyState →
+            // K_Combo04_1); os avanços internos da cadeia continuam a usar 'Combo'.
+            if (enterCombo04 && hasCombo04TriggerParameter)
+                animator.SetTrigger(combo04TriggerHash);
+            else if (hasTrigger)
+                animator.SetTrigger(triggerHash);
         }
 
         private void GetStageSettings(AttackStage stage, out float lockDuration, out int triggerHash, out bool hasTrigger)
@@ -954,6 +986,7 @@ namespace MolimoByLulucaGameDev
             if (hasAttack1TriggerParameter) animator.ResetTrigger(attack1TriggerHash);
             if (hasAttack2TriggerParameter) animator.ResetTrigger(attack2TriggerHash);
             if (hasComboTriggerParameter) animator.ResetTrigger(comboTriggerHash);
+            if (hasCombo04TriggerParameter) animator.ResetTrigger(combo04TriggerHash);
         }
 
         private void UpdateAttackSafetyTimeout()
@@ -994,6 +1027,7 @@ namespace MolimoByLulucaGameDev
             isAttacking = false;
             currentStage = AttackStage.None;
             stageStartTime = 0f;
+            inCombo04Chain = false;
 
             comboWindowOpen = false;
             attackInputBuffered = false;
