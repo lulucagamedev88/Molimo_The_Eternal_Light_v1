@@ -58,6 +58,11 @@ namespace MolimoByLulucaGameDev
 
             PrepareDroppedLoot(droppedLoot);
 
+            // Propaga o LootItem sorteado à orbe: o prefab partilhado tem um lootItemData
+            // por omissão (ex.: XP da Spider) — sem isto, TODAS as orbes davam o XP do
+            // prefab em vez do XP do inimigo que dropou (15/45/100).
+            droppedLoot.GetComponentInChildren<LootPickup>(true)?.SetLootItem(lootItem);
+
             Debug.Log($"{name}: Loot created → {lootItem.itemName}");
         }
 

@@ -93030,6 +93030,13 @@ AnimationClip:
     intParameter: 0
     messageOptions: 0
   - time: 0.456
+    functionName: SetCustomDamage
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 55
+    intParameter: 0
+    messageOptions: 0
+  - time: 0.456
     functionName: EnableWeaponHitBox
     data: 
     objectReferenceParameter: {fileID: 0}
