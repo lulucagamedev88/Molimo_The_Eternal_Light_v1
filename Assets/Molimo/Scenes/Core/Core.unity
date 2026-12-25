@@ -46436,7 +46436,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6d9b097ccdc0a2e4ca35b8b1b63feb9d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.Combat
-  animator: {fileID: 0}
+  progression: {fileID: 0}
+  animator: {fileID: 976523152}
   isAttackingParameterName: IsAttacking
   attack1TriggerName: Attack1
   attack2TriggerName: Attack2
@@ -46491,7 +46492,7 @@ MonoBehaviour:
   enemyLayer:
     serializedVersion: 2
     m_Bits: 32768
-  weaponHitBox: {fileID: 0}
+  weaponHitBox: {fileID: 1623992712}
   shield: {fileID: 1219763532}
 --- !u!114 &976523136
 MonoBehaviour:
@@ -47185,7 +47186,7 @@ MonoBehaviour:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    ImpulseDuration: 0.2
+    ImpulseDuration: 0.1
     ImpulseType: 0
     DissipationRate: 0.25
     RawSignal: {fileID: 0}
@@ -47216,7 +47217,7 @@ MonoBehaviour:
     DissipationMode: 2
     DissipationDistance: 100
     PropagationSpeed: 343
-  DefaultVelocity: {x: 0, y: -1, z: 0}
+  DefaultVelocity: {x: 0.1, y: -1, z: 0}
 --- !u!1 &999489838
 GameObject:
   m_ObjectHideFlags: 0
@@ -88285,9 +88286,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.PlayerStatsHUDController
   health: {fileID: 976523138}
+  progression: {fileID: 0}
   healthContainer: {fileID: 1935214818}
   healthFillImage: {fileID: 392741104}
   staminaFillImage: {fileID: 628680308}
+  xpFillImage: {fileID: 0}
   healLayerFillImages:
   - {fileID: 215186798}
   - {fileID: 488555348}
