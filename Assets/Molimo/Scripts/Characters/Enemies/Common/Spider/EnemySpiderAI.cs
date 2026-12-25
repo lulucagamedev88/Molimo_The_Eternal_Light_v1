@@ -180,8 +180,14 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private bool spawnDebrisOnDeath = true;
 
         [Header("Loot")]
-        [Tooltip("Dropper de loot (XP) chamado no Die(). Resolve-se automaticamente se ficar vazio.")]
+        [Tooltip("Dropper de loot (vida/cura) chamado no Die(). Resolve-se automaticamente se ficar vazio.")]
         [SerializeField] private LootDropper lootDropper;
+
+        [Header("XP")]
+        [Tooltip("XP concedido diretamente ao Player quando a Spider morre (sem loot de XP).")]
+        [SerializeField, Min(0)] private int xpOnDeath = 15;
+
+        private PlayerProgression _progressionCache;
         [SerializeField] private bool hideVisualsOnDeath = true;
         [SerializeField] private float destroyDelayOnDeath = 4f;
         [SerializeField] private GameObject parentObjectToDestroy;
@@ -798,6 +804,22 @@ namespace MolimoByLulucaGameDev
                 impulseSource.GenerateImpulse();
         }
 
+        // XP direto por abate (sem orbe/Loot): resolve o PlayerProgression com fallback
+        // seguro (pai → cena) e soma o XP. Chamado uma única vez no Die().
+        private void AwardKillXp()
+        {
+            if (xpOnDeath <= 0) return;
+
+            if (_progressionCache == null)
+                _progressionCache = GetComponentInParent<PlayerProgression>()
+                    ?? FindFirstObjectByType<PlayerProgression>(FindObjectsInactive.Include);
+
+            if (_progressionCache != null)
+                _progressionCache.AddXp(xpOnDeath);
+            else
+                Debug.LogWarning($"{name}: PlayerProgression não encontrado — XP do abate não aplicado.", this);
+        }
+
         private void Die()
         {
             if (_isDead) return;
@@ -818,7 +840,10 @@ namespace MolimoByLulucaGameDev
             if (spawnDebrisOnDeath && debrisPrefab != null)
                 Instantiate(debrisPrefab, transform.position, transform.rotation);
 
-            // Dropa o loot (orbe de XP) uma única vez na morte.
+            // XP direto por abate (sem loot) — uma única vez na morte.
+            AwardKillXp();
+
+            // Dropa o loot (vida/cura) uma única vez na morte.
             if (lootDropper != null)
                 lootDropper.DropLoot();
 

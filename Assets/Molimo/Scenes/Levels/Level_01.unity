@@ -54701,7 +54701,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33efaf534e8ad1d4d9aa713d931b8452, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  lootTable: {fileID: 11400000, guid: a70db1bed449453e8f239fabd70bdd82, type: 2}
+  lootTable: {fileID: 11400000, guid: ca7b9e1c7af64fd49c360c10e6eec57e, type: 2}
   dropPoint: {fileID: 0}
   fallbackSpawnHeight: 0.35
   fallbackSpawnForwardOffset: 0.45

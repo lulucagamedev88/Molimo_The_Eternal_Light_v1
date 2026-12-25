@@ -95,8 +95,14 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private GameObject vfxDied;
         [Tooltip("Deslocamento do ponto de spawn do dissolve relativamente à raiz do Zakar.")]
         [SerializeField] private Vector3 vfxDiedOffset = new Vector3(0f, 1f, 0f);
-        [Tooltip("LootDropper chamado na morte. Se vazio, é procurado em filhos; sem LootDropper não há drop.")]
+        [Tooltip("LootDropper chamado na morte (vida/cura). Se vazio, é procurado em filhos; sem LootDropper não há drop.")]
         [SerializeField] private LootDropper lootDropper;
+
+        [Header("XP")]
+        [Tooltip("XP concedido diretamente ao Player quando o Zakar morre (sem loot de XP).")]
+        [SerializeField, Min(0)] private int xpOnDeath = 100;
+
+        private PlayerProgression _progressionCache;
 
         [Header("=== containers de hierarquia (VFX/SFX) ===")]
         [Tooltip("Pai de TODOS os VFX que o Zakar gera (dissolve de morte, sangue, círculos de invocação). Vazio = procura 'VFXEnemiesContainer' na cena. Mantém a Hierarquia limpa e os efeitos vivem até ao fim mesmo que o Zakar morra.")]
@@ -1242,6 +1248,9 @@ namespace MolimoByLulucaGameDev
         // VFXAutoDestroy já existente (sem partículas na raiz = fallback 6s + buffer 0.5s).
         private void BeginDeathCleanup()
         {
+            // XP direto por abate (sem loot) — uma única vez na morte.
+            AwardKillXp();
+
             DropLoot();
 
             VFXAutoDestroy autoDestroy = GetComponent<VFXAutoDestroy>();
@@ -1265,6 +1274,22 @@ namespace MolimoByLulucaGameDev
             }
 
             lootDropper.DropLoot();
+        }
+
+        // XP direto por abate (sem orbe/Loot): resolve o PlayerProgression com fallback
+        // seguro (pai → cena) e soma o XP. Chamado uma única vez na morte.
+        private void AwardKillXp()
+        {
+            if (xpOnDeath <= 0) return;
+
+            if (_progressionCache == null)
+                _progressionCache = GetComponentInParent<PlayerProgression>()
+                    ?? FindFirstObjectByType<PlayerProgression>(FindObjectsInactive.Include);
+
+            if (_progressionCache != null)
+                _progressionCache.AddXp(xpOnDeath);
+            else
+                Debug.LogWarning($"{name}: PlayerProgression não encontrado — XP do abate não aplicado.", this);
         }
 
         private void SetAnimatorTrigger(int triggerHash)
