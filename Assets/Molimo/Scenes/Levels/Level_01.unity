@@ -54689,3 +54689,21 @@ SceneRoots:
   - {fileID: 1105042512}
   - {fileID: 494052612}
   - {fileID: 393445492}
+--- !u!114 &7100000000000000051
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1444086805}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33efaf534e8ad1d4d9aa713d931b8452, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lootTable: {fileID: 11400000, guid: a70db1bed449453e8f239fabd70bdd82, type: 2}
+  dropPoint: {fileID: 0}
+  fallbackSpawnHeight: 0.35
+  fallbackSpawnForwardOffset: 0.45
+  applyPopUpForce: 1
+  dropForce: 2.5

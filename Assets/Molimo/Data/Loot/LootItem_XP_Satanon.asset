@@ -10,11 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1fd290ead5857a74fb7c363fa935d67e, type: 3}
-  m_Name: LootItem_XP
+  m_Name: LootItem_XP_Satanon
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.LootItem
-  itemName: Orbe de XP
-  description: XP coletado de inimigos. Enche a barra de XP e desbloqueia o segundo
-    combo (K_Combo04) ao atingir 100 XP.
-  xpValue: 20
+  itemName: Orbe de XP (Satanon)
+  description: XP do Satanon. 45 XP por abate.
+  xpValue: 45
   icon: {fileID: 0}
   itemPrefab: {fileID: 7100000000000000201, guid: 55ee4d6b298f4316825b2d802657efd5, type: 3}

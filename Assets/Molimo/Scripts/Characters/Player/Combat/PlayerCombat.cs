@@ -169,6 +169,9 @@ namespace MolimoByLulucaGameDev
         private float currentStepSpeed = 0f;
         private Vector3 stepDirection = Vector3.forward;
 
+        // Guarda anti-gasto-duplo da carga do Combo04 dentro da mesma cadeia.
+        private bool combo04ChargeSpentThisChain = false;
+
         private int isAttackingParameterHash;
         private int attack1TriggerHash;
         private int attack2TriggerHash;
@@ -299,7 +302,7 @@ namespace MolimoByLulucaGameDev
 
         private static StepForwardData[] DefaultStepForward()
         {
-            return new StepForwardData[6]
+            return new StepForwardData[8]
             {
                 new StepForwardData { speed = 4f, duration = 0.15f, delay = 0.05f },
                 new StepForwardData { speed = 5f, duration = 0.15f, delay = 0.05f },
@@ -307,12 +310,14 @@ namespace MolimoByLulucaGameDev
                 new StepForwardData { speed = 6f, duration = 0.18f, delay = 0.05f },
                 new StepForwardData { speed = 7f, duration = 0.20f, delay = 0.05f },
                 new StepForwardData { speed = 7f, duration = 0.20f, delay = 0.05f },
+                new StepForwardData { speed = 7f, duration = 0.20f, delay = 0.05f },
+                new StepForwardData { speed = 8f, duration = 0.20f, delay = 0.05f },
             };
         }
 
         private void EnsureStepForwardArrayShape()
         {
-            if (stepForwardData == null || stepForwardData.Length != 6)
+            if (stepForwardData == null || stepForwardData.Length < 8)
                 stepForwardData = DefaultStepForward();
         }
 
@@ -566,16 +571,16 @@ namespace MolimoByLulucaGameDev
 
         /// <summary>
         /// Gate de avanço da cadeia. Combo01 (e os estágios de entrada) é sempre livre;
-        /// a partir do Combo4 o avanço exige o desbloqueio por XP (PlayerProgression).
+        /// a partir do Combo4 o avanço exige carga de barra cheia (combo consumível).
         /// </summary>
         private bool CanAdvanceFrom(AttackStage stage)
         {
             if (stage >= AttackStage.Attack1 && stage <= AttackStage.Combo3)
                 return true;
 
-            // Combo04 (K_Combo04_1/2/3) — só continua se o segundo combo estiver desbloqueado.
+            // Combo04 (K_Combo04_1/2/3) — só continua enquanto houver carga (barra cheia).
             if (stage >= AttackStage.Combo4 && stage <= AttackStage.Combo5)
-                return progression != null && progression.IsCombo04Unlocked;
+                return progression != null && progression.HasCombo04Charge;
 
             return false;
         }
@@ -879,6 +884,10 @@ namespace MolimoByLulucaGameDev
             isAttacking = true;
             stageStartTime = Time.time;
 
+            // Nova cadeia do Combo04: rearma a guarda de consumo da carga.
+            if (stage == AttackStage.Combo4)
+                combo04ChargeSpentThisChain = false;
+
             comboWindowOpen = false;
             attackInputBuffered = false;
             preserveBufferedInputThroughMashLock = false;
@@ -1000,6 +1009,16 @@ namespace MolimoByLulucaGameDev
 
         private void FinishAttack()
         {
+            // Consumo da carga do Combo04: só quando a cadeia termina NORMALMENTE
+            // (AE_EndAttack do K_Combo04_3 — stage 8). Cancelar a meio NÃO gasta a carga.
+            // A guarda combo04ChargeSpentThisChain impede gasto duplo (ex.: safety timeout
+            // a correr depois do evento).
+            if (currentStage == AttackStage.Combo6 && !combo04ChargeSpentThisChain
+                && progression != null && progression.TryConsumeCombo04Charge())
+            {
+                combo04ChargeSpentThisChain = true;
+            }
+
             ResetAttackState();
 
             if (animator != null)

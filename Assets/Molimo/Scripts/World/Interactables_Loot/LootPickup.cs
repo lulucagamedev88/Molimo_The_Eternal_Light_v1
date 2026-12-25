@@ -15,6 +15,15 @@ namespace MolimoByLulucaGameDev
 
         private PlayerProgression _progressionCache;
 
+        /// <summary>
+        /// Define o loot desta orbe em runtime — usado pelo LootDropper para propagar o
+        /// LootItem sorteado (ex.: XP de 15/45/100 conforme o inimigo) à orbe instanciada.
+        /// </summary>
+        public void SetLootItem(LootItem item)
+        {
+            if (item != null) lootItemData = item;
+        }
+
         private void OnTriggerEnter(Collider other)
         {
 

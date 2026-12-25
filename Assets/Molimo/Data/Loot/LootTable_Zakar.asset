@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: LootTable_Zakar
   m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.LootTable
   lootEntries:
-  - item: {fileID: 11400000, guid: c7bd80f0e07385d4daa37560e2e67331, type: 2}
+  - item: {fileID: 11400000, guid: a70db1bed449453e8f239fabd70bdd82, type: 2}
     dropChance: 100
