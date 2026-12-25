@@ -81,7 +81,7 @@ namespace MolimoByLulucaGameDev
             if (progression == null)
             {
                 progression = health.GetComponentInParent<PlayerProgression>();
-                if (progression == null) progression = FindFirstObjectByType<PlayerProgression>(FindObjectsInactive.Include);
+                if (progression == null) progression = FindAnyObjectByType<PlayerProgression>(FindObjectsInactive.Include);
             }
 
             // Auto-bootstrap: se NINGUÉM adicionou o PlayerProgression em cena, criámos
