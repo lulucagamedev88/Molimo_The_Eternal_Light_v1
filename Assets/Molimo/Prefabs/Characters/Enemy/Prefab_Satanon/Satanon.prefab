@@ -539,6 +539,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6508956548776952912}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7100000000000000003}
     - targetCorrespondingSourceObject: {fileID: -4805771536039107143, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7176040403403276972}
@@ -660,14 +663,15 @@ MonoBehaviour:
   vfxDied: {fileID: 4776113996208637987, guid: a55c888ef51b08643a9f72458fd4c391, type: 3}
   vfxDiedOffset: {x: 0, y: 1, z: 0}
   lootDropper: {fileID: 6508956548776952912}
-  bloodHitVfx: {fileID: 0}
-  bloodHitOffset: {x: 0, y: 1, z: 0}
+  xpOnDeath: 45
+  bloodHitVfx: {fileID: 8823248894449607716, guid: 5d8a1c92f3e64b7081a9d2c4e6f8b013, type: 3}
+  bloodHitOffset: {x: 0, y: 0.1, z: 0}
   hurtStateName: Sat_Hurt
   deathStateName: Sat_Died
   hurtParameterName: Hurt
   deathParameterName: Died
   cancelAttackOnHurt: 1
-  maxHealth: 1500
+  maxHealth: 1000
   impulseSource: {fileID: 6155864809607406728}
   audioSource: {fileID: 7875570695876093321}
   footstepSounds:
@@ -930,6 +934,34 @@ MonoBehaviour:
   fallbackSpawnForwardOffset: 0.45
   applyPopUpForce: 1
   dropForce: 2.5
+--- !u!114 &7100000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4799719608029113690}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54938ba248004b9fb39584895d4decd1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  slashCenter: {fileID: 0}
+  golpes:
+  - nomeDoGolpe: Attack_01
+    slashPrefab: {fileID: 7611201976539897820, guid: 7c0946d958893fc40a917a4850083e7f, type: 3}
+    rotacaoLocal: {x: 0, y: 180, z: 0}
+    offsetPosicao: {x: 0, y: 0, z: 0}
+    seguirPersonagem: 0
+    flip: 0
+  - nomeDoGolpe: Attack_02
+    slashPrefab: {fileID: 7611201976539897820, guid: 7c0946d958893fc40a917a4850083e7f, type: 3}
+    rotacaoLocal: {x: 0, y: 180, z: 0}
+    offsetPosicao: {x: 0, y: 0, z: 0}
+    seguirPersonagem: 0
+    flip: 0
+  tempoDeVida: 1.2
+  velocidadeDaAnimacao: 1
 --- !u!4 &5320958022178912224 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 5b1c707c57cd0464c826ad1ba27fd73e, type: 3}
@@ -1078,62 +1110,3 @@ MonoBehaviour:
   normalScale: 0.45
   minScale: -0.8
   scaleSmoothness: 10
---- !u!1 &7100000000000000001
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7100000000000000002}
-  m_Layer: 0
-  m_Name: SlashCenter
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &7100000000000000002
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7100000000000000001}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.15, z: 0.35}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 5680942085175484402}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &7100000000000000003
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4799719608029113690}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 54938ba248004b9fb39584895d4decd1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  slashCenter: {fileID: 7100000000000000002}
-  golpes:
-  - nomeDoGolpe: Attack_01
-    slashPrefab: {fileID: 7611201976539897820, guid: 7c0946d958893fc40a917a4850083e7f, type: 3}
-    rotacaoLocal: {x: 0, y: 180, z: 0}
-    offsetPosicao: {x: 0, y: 0, z: 0}
-    seguirPersonagem: 0
-    flip: 0
-  - nomeDoGolpe: Attack_02
-    slashPrefab: {fileID: 7611201976539897820, guid: 7c0946d958893fc40a917a4850083e7f, type: 3}
-    rotacaoLocal: {x: 0, y: 180, z: 0}
-    offsetPosicao: {x: 0, y: 0, z: 0}
-    seguirPersonagem: 0
-    flip: 0
-  tempoDeVida: 1.2
-  velocidadeDaAnimacao: 1
