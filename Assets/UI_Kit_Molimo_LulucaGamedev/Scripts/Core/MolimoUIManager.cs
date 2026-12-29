@@ -115,6 +115,8 @@ namespace MolimoByLulucaGameDev
 
             input.OnGameplayPausePressed += HandleGamepadStartPressed;
             input.OnGameplayMapPressed += HandleGamepadMapPressed;
+            input.OnGameplayInventoryPressed += HandleGamepadInventoryPressed;
+            input.OnGameplayEquipmentPressed += HandleGamepadEquipmentPressed;
             input.OnUIPausePressed += HandleGamepadStartPressed;
             input.OnUICancelPressed += HandleGamepadBackPressed;
             input.OnUIPreviousTabPressed += HandleGamepadPreviousTab;
@@ -130,6 +132,8 @@ namespace MolimoByLulucaGameDev
             {
                 input.OnGameplayPausePressed -= HandleGamepadStartPressed;
                 input.OnGameplayMapPressed -= HandleGamepadMapPressed;
+                input.OnGameplayInventoryPressed -= HandleGamepadInventoryPressed;
+                input.OnGameplayEquipmentPressed -= HandleGamepadEquipmentPressed;
                 input.OnUIPausePressed -= HandleGamepadStartPressed;
                 input.OnUICancelPressed -= HandleGamepadBackPressed;
                 input.OnUIPreviousTabPressed -= HandleGamepadPreviousTab;
@@ -332,6 +336,8 @@ namespace MolimoByLulucaGameDev
 
         private void HandleGamepadStartPressed() => TogglePauseMenu();
         private void HandleGamepadMapPressed() => ToggleMap();
+        private void HandleGamepadInventoryPressed() => ToggleInventory();
+        private void HandleGamepadEquipmentPressed() => ToggleEquipment();
 
         private void HandleGamepadBackPressed()
         {

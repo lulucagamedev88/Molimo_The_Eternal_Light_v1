@@ -50,6 +50,8 @@ namespace MolimoByLulucaGameDev
         private InputAction _gpQuickNavigation;
         private InputAction _gpPause;
         private InputAction _gpOpenMap;
+        private InputAction _gpOpenInventory;
+        private InputAction _gpOpenEquipment;
 
         // UI Actions
         private InputAction _uiNavigate;
@@ -120,6 +122,8 @@ namespace MolimoByLulucaGameDev
         public event Action<Vector2> OnGameplayQuickNavPressed;
         public event Action OnGameplayPausePressed;
         public event Action OnGameplayMapPressed;
+        public event Action OnGameplayInventoryPressed;
+        public event Action OnGameplayEquipmentPressed;
 
         // UI Events
         public event Action OnUISubmitPressed;
@@ -358,6 +362,8 @@ namespace MolimoByLulucaGameDev
                 _gpQuickNavigation = _gameplayMap.FindAction("QuickNavigation", false);
                 _gpPause = _gameplayMap.FindAction("Pause", false);
                 _gpOpenMap = _gameplayMap.FindAction("OpenMap", false);
+                _gpOpenInventory = _gameplayMap.FindAction("OpenInventory", false);
+                _gpOpenEquipment = _gameplayMap.FindAction("OpenEquipment", false);
             }
 
             if (_uiMap != null)
@@ -412,6 +418,8 @@ namespace MolimoByLulucaGameDev
             if (_gpQuickNavigation != null) _gpQuickNavigation.performed += HandleQuickNav;
             if (_gpPause != null) _gpPause.performed += HandleGameplayPause;
             if (_gpOpenMap != null) _gpOpenMap.performed += HandleGameplayMap;
+            if (_gpOpenInventory != null) _gpOpenInventory.performed += HandleGameplayInventory;
+            if (_gpOpenEquipment != null) _gpOpenEquipment.performed += HandleGameplayEquipment;
 
             if (_uiSubmit != null) _uiSubmit.performed += HandleUISubmit;
             if (_uiCancel != null) _uiCancel.performed += HandleUICancel;
@@ -453,6 +461,8 @@ namespace MolimoByLulucaGameDev
             if (_gpQuickNavigation != null) _gpQuickNavigation.performed -= HandleQuickNav;
             if (_gpPause != null) _gpPause.performed -= HandleGameplayPause;
             if (_gpOpenMap != null) _gpOpenMap.performed -= HandleGameplayMap;
+            if (_gpOpenInventory != null) _gpOpenInventory.performed -= HandleGameplayInventory;
+            if (_gpOpenEquipment != null) _gpOpenEquipment.performed -= HandleGameplayEquipment;
 
             if (_uiSubmit != null) _uiSubmit.performed -= HandleUISubmit;
             if (_uiCancel != null) _uiCancel.performed -= HandleUICancel;
@@ -585,6 +595,22 @@ namespace MolimoByLulucaGameDev
             {
                 ConsumeInputsForCurrentFrame();
                 OnGameplayMapPressed?.Invoke();
+            }
+        }
+        private void HandleGameplayInventory(InputAction.CallbackContext ctx)
+        {
+            if (!IsInputBlocked() && CurrentState == MolimoInputState.Gameplay)
+            {
+                ConsumeInputsForCurrentFrame();
+                OnGameplayInventoryPressed?.Invoke();
+            }
+        }
+        private void HandleGameplayEquipment(InputAction.CallbackContext ctx)
+        {
+            if (!IsInputBlocked() && CurrentState == MolimoInputState.Gameplay)
+            {
+                ConsumeInputsForCurrentFrame();
+                OnGameplayEquipmentPressed?.Invoke();
             }
         }
 
