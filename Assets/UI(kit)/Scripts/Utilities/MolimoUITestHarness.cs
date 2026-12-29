@@ -79,7 +79,7 @@ namespace MolimoByLulucaGameDev
         {
             if (MolimoInputManager.Instance != null)
             {
-                MolimoInputManager.Instance.SetInputState(MolimoInputState.Map);
+                MolimoInputManager.Instance.SetState(MolimoInputState.Map);
                 MolimoInputManager.Instance.OnActiveInputModeChanged -= HandleInputModeChanged;
                 MolimoInputManager.Instance.OnActiveInputModeChanged += HandleInputModeChanged;
             }
@@ -221,7 +221,7 @@ namespace MolimoByLulucaGameDev
         {
             if (GameSessionManager.Instance != null)
             {
-                GameSessionManager.Instance.ReturnToMainMenu();
+                GameSessionManager.Instance.ReturnToMainMenuAsync();
             }
         }
     }

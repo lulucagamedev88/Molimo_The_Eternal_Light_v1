@@ -69,7 +69,7 @@ namespace MolimoByLulucaGameDev
         public static SettingsManager EnsureExists()
         {
             if (Instance != null) return Instance;
-            SettingsManager existing = FindFirstObjectByType<SettingsManager>();
+            SettingsManager existing = FindAnyObjectByType<SettingsManager>();
             if (existing != null)
             {
                 Instance = existing;
@@ -123,7 +123,7 @@ namespace MolimoByLulucaGameDev
         {
             AudioListener.volume = Mathf.Clamp01(_current.masterVolume);
 
-            UIAudioSettings uiAudio = FindFirstObjectByType<UIAudioSettings>();
+            UIAudioSettings uiAudio = FindAnyObjectByType<UIAudioSettings>();
             if (uiAudio != null)
             {
                 uiAudio.ApplyAllChannels(_current.masterVolume, _current.musicVolume, _current.sfxVolume, _current.uiVolume, true);
