@@ -175,7 +175,7 @@ namespace MolimoByLulucaGameDev
             if (useVeins && LevelTransitionController.Instance != null)
             {
                 MolimoTransitionCanvasController veins = LevelTransitionController.Instance.GetTransitionCanvas();
-                if (veins != null && veins.IsClosed)
+                if (veins != null && veins.IsFullyCovered)
                 {
                     yield return veins.OpenTransition();
                 }
@@ -356,8 +356,8 @@ namespace MolimoByLulucaGameDev
                 return;
             }
 
-            float master = SettingsManager.Instance != null ? SettingsManager.Instance.MasterVolume : 1f;
-            float music = SettingsManager.Instance != null ? SettingsManager.Instance.MusicVolume : 1f;
+            float master = SettingsManager.Instance != null ? SettingsManager.Instance.Current.masterVolume : 1f;
+            float music = SettingsManager.Instance != null ? SettingsManager.Instance.Current.musicVolume : 1f;
             cutsceneAudioSource.clip = cutsceneData.CutsceneAudioClip;
             cutsceneAudioSource.volume = Mathf.Clamp01(cutsceneData.CutsceneAudioVolume * master * music);
             cutsceneAudioSource.loop = false;
