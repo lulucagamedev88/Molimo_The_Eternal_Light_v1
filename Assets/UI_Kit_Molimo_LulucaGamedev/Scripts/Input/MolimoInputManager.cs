@@ -83,6 +83,10 @@ namespace MolimoByLulucaGameDev
         private bool _isInitialized;
         private bool _isSubscribed;
         private int _blockInputsUntilFrame = -1;
+        // Troca de map/rebinding do módulo de UI adiada 1 frame (ver Update).
+        private bool _hasPendingMapApply;
+        private MolimoInputState _pendingMapState;
+        private int _pendingMapRequestFrame = -1;
         private MolimoActiveInputMode _activeInputMode = MolimoActiveInputMode.Gamepad;
 
         public InputActionAsset SourceActionsAsset => inputActionsAsset;
@@ -495,8 +499,23 @@ namespace MolimoByLulucaGameDev
                 StopRumble();
             }
 
-            ApplyActiveActionMap(current);
-            uiInputController?.BindModuleForState(current);
+            // A troca de maps é adiada para o frame seguinte: SetState pode correr
+            // DENTRO do callback de uma action (ex.: Cancel/B), e desativar a action
+            // a meio do processamento do InputSystemUIInputModule provoca
+            // IndexOutOfRangeException em CallbackContext.get_control().
+            _pendingMapState = current;
+            _pendingMapRequestFrame = Time.frameCount;
+            _hasPendingMapApply = true;
+        }
+
+        private void Update()
+        {
+            if (!_hasPendingMapApply) return;
+            if (Time.frameCount <= _pendingMapRequestFrame) return;
+
+            _hasPendingMapApply = false;
+            ApplyActiveActionMap(_pendingMapState);
+            uiInputController?.BindModuleForState(_pendingMapState);
         }
 
         private void ApplyActiveActionMap(MolimoInputState state)
