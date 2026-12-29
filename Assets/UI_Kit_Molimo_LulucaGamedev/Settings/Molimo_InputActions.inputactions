@@ -167,7 +167,7 @@
         {
           "name": "",
           "id": "3e13e0e2-14ed-5a85-bc52-d39d5d58fc01",
-          "path": "<Gamepad>/buttonSouth",
+          "path": "<Gamepad>/buttonWest",
           "interactions": "",
           "processors": "",
           "groups": "Gamepad",
@@ -178,7 +178,7 @@
         {
           "name": "",
           "id": "7bb88d6d-5b73-530d-a8b6-2705a60cad13",
-          "path": "<Gamepad>/buttonWest",
+          "path": "<Gamepad>/buttonEast",
           "interactions": "",
           "processors": "",
           "groups": "Gamepad",
@@ -189,7 +189,7 @@
         {
           "name": "",
           "id": "8c5a8a39-8cd5-565f-be41-d61d346c6c3b",
-          "path": "<Gamepad>/buttonEast",
+          "path": "<Gamepad>/buttonSouth",
           "interactions": "",
           "processors": "",
           "groups": "Gamepad",
@@ -200,7 +200,7 @@
         {
           "name": "",
           "id": "161bfef9-8687-5875-9939-64a2ba3b9720",
-          "path": "<Gamepad>/buttonNorth",
+          "path": "<Gamepad>/leftShoulder",
           "interactions": "",
           "processors": "",
           "groups": "Gamepad",
@@ -211,8 +211,8 @@
         {
           "name": "",
           "id": "16266876-1746-5e94-a607-294b7d18df13",
-          "path": "<Gamepad>/leftShoulder",
-          "interactions": "",
+          "path": "<Gamepad>/rightTrigger",
+          "interactions": "Hold",
           "processors": "",
           "groups": "Gamepad",
           "action": "ShieldDefense",
@@ -223,7 +223,7 @@
           "name": "",
           "id": "80794589-2057-510f-9ca4-bd14c4a6921d",
           "path": "<Gamepad>/rightShoulder",
-          "interactions": "",
+          "interactions": "Hold(duration=0.4)",
           "processors": "",
           "groups": "Gamepad",
           "action": "CompanionAction",
@@ -244,7 +244,7 @@
         {
           "name": "",
           "id": "cb3d4eaf-d1fd-567a-91c6-a2233362379b",
-          "path": "<Gamepad>/rightTrigger",
+          "path": "<Gamepad>/buttonNorth",
           "interactions": "",
           "processors": "",
           "groups": "Gamepad",
@@ -419,30 +419,8 @@
         },
         {
           "name": "",
-          "id": "9261a2f2-6c9a-5ab0-9172-f40b6e4380d6",
-          "path": "<Keyboard>/j",
-          "interactions": "",
-          "processors": "",
-          "groups": "KeyboardMouse",
-          "action": "PrimaryAttack",
-          "isComposite": false,
-          "isPartOfComposite": false
-        },
-        {
-          "name": "",
           "id": "f86e8012-8349-5c52-8e51-310eb44b2de8",
           "path": "<Mouse>/rightButton",
-          "interactions": "",
-          "processors": "",
-          "groups": "KeyboardMouse",
-          "action": "SecondaryAttack",
-          "isComposite": false,
-          "isPartOfComposite": false
-        },
-        {
-          "name": "",
-          "id": "6a089a39-6fd4-50b5-898f-e2d1a58b24cb",
-          "path": "<Keyboard>/k",
           "interactions": "",
           "processors": "",
           "groups": "KeyboardMouse",
@@ -475,7 +453,7 @@
         {
           "name": "",
           "id": "a7afbef3-8ff6-5179-948c-9522ba909c57",
-          "path": "<Keyboard>/q",
+          "path": "<Keyboard>/e",
           "interactions": "",
           "processors": "",
           "groups": "KeyboardMouse",
@@ -485,34 +463,12 @@
         },
         {
           "name": "",
-          "id": "a9be5682-658c-5fa6-8d67-a6d38d8fcad8",
-          "path": "<Keyboard>/leftCtrl",
-          "interactions": "",
-          "processors": "",
-          "groups": "KeyboardMouse",
-          "action": "ShieldDefense",
-          "isComposite": false,
-          "isPartOfComposite": false
-        },
-        {
-          "name": "",
           "id": "1038d495-0b2f-55f3-ac05-72c994e38253",
-          "path": "<Keyboard>/e",
-          "interactions": "",
-          "processors": "",
-          "groups": "KeyboardMouse",
-          "action": "CompanionAction",
-          "isComposite": false,
-          "isPartOfComposite": false
-        },
-        {
-          "name": "",
-          "id": "a37d69cd-0673-5fab-9d67-abf0bb2ddbf3",
           "path": "<Keyboard>/r",
           "interactions": "",
           "processors": "",
           "groups": "KeyboardMouse",
-          "action": "HeavyAttack",
+          "action": "CompanionAction",
           "isComposite": false,
           "isPartOfComposite": false
         },
@@ -590,6 +546,72 @@
           "processors": "",
           "groups": "Gamepad",
           "action": "OpenEquipment",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "e4e56373-0dc6-40b7-811d-d990fa1ede8d",
+          "path": "<Gamepad>/dpad",
+          "interactions": "",
+          "processors": "",
+          "groups": "Gamepad",
+          "action": "Move",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "55b037b1-9e73-4150-82a9-39d9adb1f1ff",
+          "path": "<Mouse>/middleButton",
+          "interactions": "",
+          "processors": "",
+          "groups": "KeyboardMouse",
+          "action": "HeavyAttack",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "a3fd2042-890f-48a9-baf5-80f89f24a96c",
+          "path": "<Keyboard>/f",
+          "interactions": "",
+          "processors": "",
+          "groups": "KeyboardMouse",
+          "action": "HeavyAttack",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "f374bf4d-00d1-413b-ab6f-abd70479cf0c",
+          "path": "<Gamepad>/leftTrigger",
+          "interactions": "",
+          "processors": "",
+          "groups": "Gamepad",
+          "action": "Dodge",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "4b9ee1b6-8095-4e40-8959-db45c7449f8e",
+          "path": "<Mouse>/rightButton",
+          "interactions": "Hold",
+          "processors": "",
+          "groups": "KeyboardMouse",
+          "action": "ShieldDefense",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "f4c7106b-d7a2-4b42-ad24-a67de1891213",
+          "path": "<Keyboard>/q",
+          "interactions": "Hold",
+          "processors": "",
+          "groups": "KeyboardMouse",
+          "action": "ShieldDefense",
           "isComposite": false,
           "isPartOfComposite": false
         }
@@ -1094,17 +1116,6 @@
           "name": "",
           "id": "9cdc7afd-a3cf-5b77-aa67-b009e394878d",
           "path": "<Keyboard>/e",
-          "interactions": "",
-          "processors": "",
-          "groups": "KeyboardMouse",
-          "action": "NextTab",
-          "isComposite": false,
-          "isPartOfComposite": false
-        },
-        {
-          "name": "",
-          "id": "e482b1d9-72f0-4a8e-9c12-3049f182a701",
-          "path": "<Keyboard>/tab",
           "interactions": "",
           "processors": "",
           "groups": "KeyboardMouse",

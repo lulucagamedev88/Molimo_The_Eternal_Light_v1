@@ -295,10 +295,17 @@ namespace MolimoByLulucaGameDev
             }
 
             _lastValidSelection = resolved;
-            if (EventSystem.current == null) return;
+            EventSystem eventSystem = EventSystem.current;
+            if (eventSystem == null)
+            {
+                // Fallback seguro: o EventSystem pode ainda não estar registado no início da cena.
+                eventSystem = _activeUiModule != null ? _activeUiModule.GetComponent<EventSystem>() : null;
+                if (eventSystem == null) eventSystem = FindAnyObjectByType<EventSystem>();
+            }
+            if (eventSystem == null) return;
 
-            EventSystem.current.SetSelectedGameObject(null);
-            EventSystem.current.SetSelectedGameObject(resolved);
+            eventSystem.SetSelectedGameObject(null);
+            eventSystem.SetSelectedGameObject(resolved);
         }
 
         public void PushFocusAndSelect(GameObject targetOrContainer, GameObject fallbackRoot = null)

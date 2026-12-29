@@ -228,6 +228,7 @@ namespace MolimoByLulucaGameDev
             }
 
             SceneManager.sceneLoaded -= HandleSceneLoaded;
+            _hasPendingMapApply = false;
             DisableAllActionMaps();
         }
 
@@ -576,6 +577,12 @@ namespace MolimoByLulucaGameDev
             else if (string.Equals(sName, "UITest", StringComparison.OrdinalIgnoreCase))
             {
                 SetState(MolimoInputState.MainMenu);
+            }
+            else
+            {
+                // Fallback: qualquer outro nível (Level_01, Core, etc.) é gameplay.
+                // Sem isto, o estado ficava preso (ex.: Loading) com todos os action maps desativados.
+                SetState(MolimoInputState.Gameplay);
             }
 
             uiInputController?.ConfigureActiveSceneEventSystem();

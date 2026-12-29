@@ -53,6 +53,8 @@ namespace MolimoByLulucaGameDev
         {
             SyncSessionState();
             ShowHudOnly();
+            // Garante a ligação dos atalhos mesmo se OnEnable() correr antes de MolimoInputManager.Awake().
+            SubscribeGamepadEvents();
         }
 
         private void OnEnable()
