@@ -51,9 +51,9 @@ namespace MolimoByLulucaGameDev
 
         [Header("Controlo de Skip & Destino")]
         [SerializeField] private bool allowSkip = true;
-        [SerializeField] [Min(0f)] private float minimumWatchSecondsBeforeSkip = 0.6f;
-        [SerializeField] private string fallbackGameplayScene = "GameplayUI";
-        [SerializeField] private bool useVeinsTransitions = true;
+        [SerializeField] [Min(0f)] private float minimumWatchSecondsBeforeSkip = 0f;
+        [SerializeField] private string fallbackGameplayScene = "GameplayHUD";
+        [SerializeField] private bool useVeinsTransitions = false;
 
         public CutsceneDisplayMode PreferredMode => preferredMode;
         public VideoClip VideoClip => videoClip;
@@ -74,7 +74,7 @@ namespace MolimoByLulucaGameDev
             AudioClip audio,
             bool showSubtitles = true,
             bool skipEnabled = true,
-            string gameplayScene = "GameplayUI")
+            string gameplayScene = "GameplayHUD")
         {
             preferredMode = mode;
             videoClip = clip;
@@ -82,7 +82,7 @@ namespace MolimoByLulucaGameDev
             cutsceneAudioClip = audio;
             subtitlesEnabledByDefault = showSubtitles;
             allowSkip = skipEnabled;
-            fallbackGameplayScene = string.IsNullOrWhiteSpace(gameplayScene) ? "GameplayUI" : gameplayScene;
+            fallbackGameplayScene = string.IsNullOrWhiteSpace(gameplayScene) ? "GameplayHUD" : gameplayScene;
         }
     }
 }

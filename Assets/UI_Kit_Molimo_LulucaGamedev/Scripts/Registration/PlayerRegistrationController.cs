@@ -258,7 +258,7 @@ namespace MolimoByLulucaGameDev
             if (newGameButton != null)
             {
                 newGameButton.interactable = valid;
-                PixelButtonVisuals visuals = newGameButton.GetComponent<PixelButtonVisuals>();
+                MolimoSciFiButtonAnimator visuals = newGameButton.GetComponent<MolimoSciFiButtonAnimator>();
                 visuals?.SyncInteractableVisuals();
             }
 

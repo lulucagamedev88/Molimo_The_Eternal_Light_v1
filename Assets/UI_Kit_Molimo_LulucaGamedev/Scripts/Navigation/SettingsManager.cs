@@ -63,6 +63,8 @@ namespace MolimoByLulucaGameDev
         private MolimoGameSettingsData _current = new MolimoGameSettingsData();
 
         public MolimoGameSettingsData Current => _current;
+        public float MasterVolume => _current != null ? _current.masterVolume : 1f;
+        public float MusicVolume => _current != null ? _current.musicVolume : 1f;
 
         public event Action<MolimoGameSettingsData> OnSettingsChanged;
 

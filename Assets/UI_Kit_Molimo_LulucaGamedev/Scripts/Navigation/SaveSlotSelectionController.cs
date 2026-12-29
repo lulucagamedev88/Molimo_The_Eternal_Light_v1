@@ -53,6 +53,7 @@ namespace MolimoByLulucaGameDev
         public void Open()
         {
             gameObject.SetActive(true);
+            EnsureFourSlotRowLayout();
             BindSlotFocusHooks();
             RefreshSlots();
             MolimoInputManager.Instance?.SetState(MolimoInputState.SaveSlots);
@@ -84,6 +85,38 @@ namespace MolimoByLulucaGameDev
                 gameObject.SetActive(false);
                 OnClosed?.Invoke();
             });
+        }
+
+
+        private void EnsureFourSlotRowLayout()
+        {
+            const float slotWidth = 302f;
+            const float slotHeight = 304f;
+            const float spacing = 22f;
+            int count = slotControllers.Count;
+            if (count == 0) return;
+
+            Transform slotsParent = slotControllers[0] != null ? slotControllers[0].transform.parent : null;
+            if (slotsParent != null)
+            {
+                HorizontalLayoutGroup hlg = slotsParent.GetComponent<HorizontalLayoutGroup>();
+                if (hlg != null) hlg.enabled = false;
+            }
+
+            float totalWidth = count * slotWidth + (count - 1) * spacing;
+            float startX = -totalWidth * 0.5f + slotWidth * 0.5f;
+            for (int i = 0; i < count; i++)
+            {
+                if (slotControllers[i] == null) continue;
+                RectTransform rt = slotControllers[i].GetComponent<RectTransform>();
+                if (rt == null) continue;
+                rt.anchorMin = new Vector2(0.5f, 0.5f);
+                rt.anchorMax = new Vector2(0.5f, 0.5f);
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.sizeDelta = new Vector2(slotWidth, slotHeight);
+                rt.anchoredPosition = new Vector2(startX + i * (slotWidth + spacing), 0f);
+                slotControllers[i].gameObject.SetActive(true);
+            }
         }
 
         public void RefreshSlots()

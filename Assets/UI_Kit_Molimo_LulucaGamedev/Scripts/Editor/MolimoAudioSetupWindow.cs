@@ -8,12 +8,12 @@ using UnityEngine;
 namespace MolimoByLulucaGameDev
 {
     /// <summary>
-    /// Utilitário de Editor para Unity 6.5: configura os 3 WAVs oficiais em Assets/MOLIMO/UI/Audio/,
+    /// Utilitário de Editor para Unity 6.5: configura os 3 WAVs oficiais em Assets/UI_Kit_Molimo_LulucaGamedev/Audio/,
     /// gera UIAudioLibrary.asset e reconstrói o prefab Molimo_UIAudioManager.
     /// </summary>
     public static class MolimoAudioSetupWindow
     {
-        private const string KitRoot = "Assets/MOLIMO/UI";
+        private const string KitRoot = "Assets/UI_Kit_Molimo_LulucaGamedev";
         private const string AudioRoot = KitRoot + "/Audio";
         private const string LibraryAssetPath = KitRoot + "/ScriptableObjects/Audio/UIAudioLibrary.asset";
         private const string ManagerPrefabPath = KitRoot + "/Prefabs/Common/Molimo_UIAudioManager.prefab";

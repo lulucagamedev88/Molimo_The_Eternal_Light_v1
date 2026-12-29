@@ -525,7 +525,7 @@ namespace MolimoByLulucaGameDev
                 symbol.color = !interactable ? dirDisabledColor : (isActive ? dirActiveColor : dirNormalColor);
             }
 
-            PixelButtonVisuals visuals = btn.GetComponent<PixelButtonVisuals>();
+            MolimoSciFiButtonAnimator visuals = btn.GetComponent<MolimoSciFiButtonAnimator>();
             visuals?.SyncInteractableVisuals();
         }
 

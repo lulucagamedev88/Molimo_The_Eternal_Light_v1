@@ -20,6 +20,7 @@ namespace MolimoByLulucaGameDev
 
         [Header("Submenus & Modais")]
         [SerializeField] private GameObject mainButtonsContainer;
+        [SerializeField] private GameObject logoLockup;
         [SerializeField] private SaveSlotSelectionController saveSlotsPanel;
         [SerializeField] private MolimoSettingsPanel settingsPanel;
         [SerializeField] private MolimoCreditsPanel creditsPanel;
@@ -34,6 +35,11 @@ namespace MolimoByLulucaGameDev
 
         private void Awake()
         {
+            if (logoLockup == null)
+            {
+                Transform foundLogo = transform.Find("LogoLockup");
+                if (foundLogo != null) logoLockup = foundLogo.gameObject;
+            }
             if (newGameButton != null)
                 newGameButton.onClick.AddListener(HandleNewGame);
             if (continueButton != null)
@@ -97,13 +103,14 @@ namespace MolimoByLulucaGameDev
             if (continueButton != null)
             {
                 continueButton.interactable = saveExists;
-                PixelButtonVisuals visuals = continueButton.GetComponent<PixelButtonVisuals>();
+                MolimoSciFiButtonAnimator visuals = continueButton.GetComponent<MolimoSciFiButtonAnimator>();
                 visuals?.SyncInteractableVisuals();
             }
         }
 
         public void ShowMainMenu()
         {
+            if (logoLockup != null) logoLockup.SetActive(true);
             if (mainButtonsContainer != null) mainButtonsContainer.SetActive(true);
             if (saveSlotsPanel != null) saveSlotsPanel.gameObject.SetActive(false);
             if (settingsPanel != null) settingsPanel.gameObject.SetActive(false);
@@ -128,6 +135,7 @@ namespace MolimoByLulucaGameDev
 
             UITransitionController.EnsureExists().FadeBetweenUIActions(() =>
             {
+                if (logoLockup != null) logoLockup.SetActive(false);
                 if (mainButtonsContainer != null) mainButtonsContainer.SetActive(false);
                 if (settingsPanel != null) settingsPanel.gameObject.SetActive(false);
                 if (creditsPanel != null) creditsPanel.gameObject.SetActive(false);
@@ -141,6 +149,7 @@ namespace MolimoByLulucaGameDev
             UIAudioManager.Instance?.PlayEnter();
             UITransitionController.EnsureExists().FadeBetweenUIActions(() =>
             {
+                if (logoLockup != null) logoLockup.SetActive(false);
                 if (mainButtonsContainer != null) mainButtonsContainer.SetActive(false);
                 if (saveSlotsPanel != null) saveSlotsPanel.gameObject.SetActive(false);
                 if (creditsPanel != null) creditsPanel.gameObject.SetActive(false);
@@ -158,6 +167,7 @@ namespace MolimoByLulucaGameDev
             UIAudioManager.Instance?.PlayEnter();
             UITransitionController.EnsureExists().FadeBetweenUIActions(() =>
             {
+                if (logoLockup != null) logoLockup.SetActive(false);
                 if (mainButtonsContainer != null) mainButtonsContainer.SetActive(false);
                 if (saveSlotsPanel != null) saveSlotsPanel.gameObject.SetActive(false);
                 if (settingsPanel != null) settingsPanel.gameObject.SetActive(false);

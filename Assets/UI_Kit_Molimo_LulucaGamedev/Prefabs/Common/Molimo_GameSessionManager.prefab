@@ -15,8 +15,8 @@ MonoBehaviour:
   mainMenuSceneName: MainMenu
   playerRegistrationSceneName: PlayerRegistration
   cutsceneSceneName: Cutscene
-  gameplaySceneName: GameplayUI
-  firstLevelSceneName: GameplayUI
+  gameplaySceneName: GameplayHUD
+  firstLevelSceneName: GameplayHUD
   transitionCanvasPrefab: {fileID: 120, guid: 0cc118f05cca08300feca23bda733b9c, type: 3}
   audioManagerPrefab: {fileID: 104, guid: 21105a5df055768a2172eed144f54f70, type: 3}
   inputManagerPrefab: {fileID: 106, guid: d4bd238fd3247333748b94b398f096fb, type: 3}

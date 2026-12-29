@@ -286,7 +286,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_UiScaleMode: 1
-  m_ReferencePixelsPerUnit: 64
+  m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 1920, y: 1080}
   m_ScreenMatchMode: 0
@@ -399,7 +399,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 0.067, g: 0.059, b: 0.051, a: 0.0}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -719,8 +719,8 @@ MonoBehaviour:
   mainMenuSceneName: MainMenu
   playerRegistrationSceneName: PlayerRegistration
   cutsceneSceneName: Cutscene
-  gameplaySceneName: GameplayUI
-  firstLevelSceneName: GameplayUI
+  gameplaySceneName: GameplayHUD
+  firstLevelSceneName: GameplayHUD
   transitionCanvasPrefab: {fileID: 120, guid: 0cc118f05cca08300feca23bda733b9c, type: 3}
   audioManagerPrefab: {fileID: 104, guid: 21105a5df055768a2172eed144f54f70, type: 3}
   inputManagerPrefab: {fileID: 106, guid: d4bd238fd3247333748b94b398f096fb, type: 3}
@@ -943,7 +943,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_UiScaleMode: 1
-  m_ReferencePixelsPerUnit: 64
+  m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 1920, y: 1080}
   m_ScreenMatchMode: 0
@@ -1000,7 +1000,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0dd7cabef485dcc9f981545853a764de, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  initialSelectedObject: {fileID: 145}
+  initialSelectedObject: {fileID: 0}
   selectOnEnable: 1
 --- !u!1 &142
 GameObject:
@@ -1031,6 +1031,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 146}
   m_Father: {fileID: 137}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0.0}
   m_AnchorMin: {x: 0.0, y: 0.0}
@@ -1102,3 +1103,9 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e7c10000000000000000000000000006, type: 3}
+
+--- !u!224 &146 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 102, guid: e7c10000000000000000000000000006, type: 3}
+  m_PrefabInstance: {fileID: 1450}
+  m_PrefabAsset: {fileID: 0}

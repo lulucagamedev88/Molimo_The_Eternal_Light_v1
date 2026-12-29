@@ -9,7 +9,7 @@ namespace MolimoByLulucaGameDev
         public int slotId = 1;
         public bool isOccupied = false;
         public string playerName = string.Empty;
-        public string currentLevelSceneName = "GameplayUI";
+        public string currentLevelSceneName = "GameplayHUD";
         public string currentLevelDisplayName = "Santuário Interior";
         public float playtimeSeconds = 0f;
         public string lastSavedIso = string.Empty;

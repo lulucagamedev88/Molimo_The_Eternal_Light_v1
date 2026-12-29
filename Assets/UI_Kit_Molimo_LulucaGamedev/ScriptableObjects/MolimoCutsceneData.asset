@@ -41,6 +41,6 @@ MonoBehaviour:
     endTimeSeconds: 12
     subtitleText: "A travessia come\xE7a al\xE9m do santu\xE1rio esquecido."
   allowSkip: 1
-  minimumWatchSecondsBeforeSkip: 0.6
-  fallbackGameplayScene: GameplayUI
-  useVeinsTransitions: 1
+  minimumWatchSecondsBeforeSkip: 0
+  fallbackGameplayScene: GameplayHUD
+  useVeinsTransitions: 0

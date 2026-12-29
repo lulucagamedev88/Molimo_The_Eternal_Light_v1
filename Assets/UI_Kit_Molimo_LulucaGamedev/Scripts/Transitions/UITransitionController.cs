@@ -68,6 +68,12 @@ namespace MolimoByLulucaGameDev
             return StartCoroutine(RunUISceneFadeRoutine(sceneName));
         }
 
+        public Coroutine FadeToPreloadedSceneAsync(AsyncOperation preloadedOp, string fallbackSceneName)
+        {
+            if (_isFading) return null;
+            return StartCoroutine(RunUIPreloadedSceneFadeRoutine(preloadedOp, fallbackSceneName));
+        }
+
         private IEnumerator RunUIFadeRoutine(Action switchAction, GameObject focusAfter)
         {
             _isFading = true;
@@ -92,6 +98,47 @@ namespace MolimoByLulucaGameDev
             _isFading = false;
         }
 
+        private IEnumerator RunUIPreloadedSceneFadeRoutine(AsyncOperation preloadedOp, string fallbackSceneName)
+        {
+            _isFading = true;
+            Time.timeScale = 1f;
+            EnsureOverlayCreated();
+            _fadeCanvas.enabled = true;
+            _fadeGroup.blocksRaycasts = true;
+
+            yield return AnimateAlpha(0f, 1f, fadeOutSeconds);
+
+            if (preloadedOp != null)
+            {
+                preloadedOp.allowSceneActivation = true;
+                while (!preloadedOp.isDone)
+                {
+                    yield return null;
+                }
+            }
+            else if (!string.IsNullOrWhiteSpace(fallbackSceneName) && Application.CanStreamedLevelBeLoaded(fallbackSceneName))
+            {
+                AsyncOperation op = SceneManager.LoadSceneAsync(fallbackSceneName);
+                if (op != null)
+                {
+                    while (!op.isDone)
+                    {
+                        yield return null;
+                    }
+                }
+            }
+            else
+            {
+                Debug.LogError($"[UITransitionController] Cena '{fallbackSceneName}' não está registrada no Build Profile.");
+            }
+
+            yield return null;
+            yield return AnimateAlpha(1f, 0f, fadeInSeconds);
+            _fadeGroup.blocksRaycasts = false;
+            _fadeCanvas.enabled = false;
+            _isFading = false;
+        }
+
         private IEnumerator RunUISceneFadeRoutine(string sceneName)
         {
             _isFading = true;
@@ -101,6 +148,15 @@ namespace MolimoByLulucaGameDev
             _fadeGroup.blocksRaycasts = true;
 
             // Sem som em transições de UI
+            if (!Application.CanStreamedLevelBeLoaded(sceneName))
+            {
+                Debug.LogError($"[UITransitionController] Cena '{sceneName}' não está registrada no Build Profile (File -> Build Profiles) nem em Molimo -> UI Kit v2 -> 4. Registrar Cenas no Build Profile.");
+                _fadeGroup.blocksRaycasts = false;
+                _fadeCanvas.enabled = false;
+                _isFading = false;
+                yield break;
+            }
+
             yield return AnimateAlpha(0f, 1f, fadeOutSeconds);
 
             AsyncOperation op = SceneManager.LoadSceneAsync(sceneName);

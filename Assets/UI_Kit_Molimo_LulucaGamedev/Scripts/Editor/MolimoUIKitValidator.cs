@@ -48,6 +48,18 @@ namespace MolimoByLulucaGameDev.Editor
             StringBuilder sb = new StringBuilder();
             sb.AppendLine("=== VALIDAÇÃO UI_Kit_Molimo_LulucaGamedev (UNITY 6.5) ===");
             sb.AppendLine($"GUIDs únicos: {guids.Count} | .meta em falta: {missingMeta} | Duplicados: {dupGuids}");
+            int legacyHits = 0;
+            string[] forbidden = { "PixelButtonVisuals", "btn_sil_", "ornament_corner_tl", "menu_logo_crest", "equip_guardian_diagram" };
+            foreach (string entry in Directory.EnumerateFiles(KitRoot, "*.*", SearchOption.AllDirectories))
+            {
+                if (!entry.EndsWith(".cs") && !entry.EndsWith(".prefab") && !entry.EndsWith(".unity")) continue;
+                string content = File.ReadAllText(entry);
+                foreach (string f in forbidden)
+                {
+                    if (content.Contains(f)) { legacyHits++; Debug.LogWarning($"[Molimo Legacy] {f} em {entry}"); }
+                }
+            }
+            sb.AppendLine($"Referências antigas encontradas: {legacyHits}");
             Debug.Log(sb.ToString());
         }
     }

@@ -10,10 +10,10 @@ namespace MolimoByLulucaGameDev
         [Header("Campos Editáveis")]
         [SerializeField] private string gameTitle = "MOLIMO — A Luz Eterna";
         [SerializeField] private string gameDeveloper = "Luluca GameDev 2027";
-        [SerializeField] private string programming = "A preencher";
-        [SerializeField] private string artDirection = "A preencher";
-        [SerializeField] private string musicAndSound = "A preencher";
-        [SerializeField] private string specialThanks = "A preencher";
+        [SerializeField] private string programming = "Luluca GameDev";
+        [SerializeField] private string artDirection = "Desolate Royal Fantasy";
+        [SerializeField] private string musicAndSound = "Molimo Audio Team (3-Sound System)";
+        [SerializeField] private string specialThanks = "Comunidade Molimo";
 
         [Header("Referências TextMeshPro")]
         [SerializeField] private TMP_Text gameTitleText;

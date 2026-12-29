@@ -17,7 +17,7 @@ namespace MolimoByLulucaGameDev.Editor
     {
         public const string KitRoot = "Assets/UI_Kit_Molimo_LulucaGamedev";
 
-        [MenuItem("Molimo/UI Kit v2/1. Aplicar Importação Crisp nos Sprites")]
+                [MenuItem("Molimo/UI Kit v2/1. Configurar Sprites Modernos (v2)")]
         public static void ApplyImportSettings()
         {
             string[] guids = AssetDatabase.FindAssets("t:Texture2D", new[] { $"{KitRoot}/Art" });
@@ -29,21 +29,30 @@ namespace MolimoByLulucaGameDev.Editor
                 if (imp == null) continue;
                 bool isScanline = path.EndsWith("btn_scifi_scanline.png");
                 bool isVeins = path.EndsWith("veins_kingdom_tile.png");
+                bool isBackdrop = path.Contains("/Backgrounds/");
+                bool isSmallPixelIcon = path.Contains("/Icons/") || path.Contains("/Silhouettes/") || path.EndsWith("hud_portrait_demo.png") || path.Contains("/Ornaments/");
+
                 imp.textureType = isVeins ? TextureImporterType.Default : TextureImporterType.Sprite;
-                imp.filterMode = FilterMode.Point;
+                imp.filterMode = (isSmallPixelIcon || isScanline) ? FilterMode.Point : FilterMode.Bilinear;
                 imp.textureCompression = TextureImporterCompression.Uncompressed;
                 imp.mipmapEnabled = false;
                 imp.alphaIsTransparency = true;
                 imp.wrapMode = (isScanline || isVeins) ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
-                if (path.Contains("btn_scifi_") && !isScanline && !path.EndsWith("sweep.png"))
+
+                if (isVeins || isBackdrop)
                 {
-                    imp.spritePixelsPerUnit = 200f;
-                    imp.spriteBorder = new Vector4(22f, 22f, 22f, 22f);
+                    imp.spritePixelsPerUnit = 100f;
                 }
+                else if (!isSmallPixelIcon && !isScanline && !path.EndsWith("btn_scifi_sweep.png"))
+                {
+                    // Modern 2x SDF chamfered surfaces (Panels, Borders, Buttons, HUD)
+                    imp.spritePixelsPerUnit = 200f;
+                }
+
                 imp.SaveAndReimport();
                 count++;
             }
-            Debug.Log($"[Molimo v2] {count} texturas configuradas para Unity 6.5.");
+            Debug.Log($"[Molimo v2] {count} texturas modernas configuradas (Bilinear PPU 200 nos painéis/botões/HUD; Point nos ícones pixel).");
         }
 
         [MenuItem("Molimo/UI Kit v2/2. Gerar Prefab do HUD Compacto")]

@@ -11,7 +11,7 @@ namespace MolimoByLulucaGameDev
         public string playerName = string.Empty;
         public bool hasActiveSave = false;
         public int aurumBalance = 1450;
-        public string currentLevelSceneName = "GameplayUI";
+        public string currentLevelSceneName = "GameplayHUD";
         public string lastSavedUtc = string.Empty;
     }
 
@@ -27,10 +27,10 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private string mainMenuSceneName = "MainMenu";
         [SerializeField] private string playerRegistrationSceneName = "PlayerRegistration";
         [SerializeField] private string cutsceneSceneName = "Cutscene";
-        [SerializeField] private string gameplaySceneName = "GameplayUI";
+        [SerializeField] private string gameplaySceneName = "GameplayHUD";
 
         [Header("Primeiro Nível Configurável")]
-        [SerializeField] private string firstLevelSceneName = "GameplayUI";
+        [SerializeField] private string firstLevelSceneName = "GameplayHUD";
 
         [Header("Referências Globais Opcionais")]
         [SerializeField] private MolimoTransitionCanvasController transitionCanvasPrefab;
@@ -212,7 +212,7 @@ namespace MolimoByLulucaGameDev
         {
             if (string.IsNullOrWhiteSpace(targetGameplayScene)) return;
             PendingTargetScene = ResolvePlayableTargetScene(targetGameplayScene);
-            LevelTransitionController.EnsureExists().TransitionToLevel(cutsceneSceneName);
+            NavigateUISceneWithFadeAsync(cutsceneSceneName);
         }
 
         public string ConsumePendingTargetScene()

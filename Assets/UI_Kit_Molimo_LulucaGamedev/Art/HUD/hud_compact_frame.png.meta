@@ -34,7 +34,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 0
+    filterMode: 1
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -45,11 +45,11 @@ TextureImporter:
   compressionQuality: 50
   spriteMode: 1
   spriteExtrude: 1
-  spriteMeshType: 0
+  spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
-  spriteBorder: {x: 12, y: 12, z: 12, w: 12}
+  spritePixelsToUnits: 200
+  spriteBorder: {x: 28, y: 24, z: 28, w: 24}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
   alphaIsTransparency: 1
@@ -67,7 +67,7 @@ TextureImporter:
   swizzle: 50462976
   cookieLightType: 0
   platformSettings:
-  - serializedVersion: 3
+  - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
     maxTextureSize: 2048
     resizeAlgorithm: 0
@@ -75,7 +75,7 @@ TextureImporter:
     textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
-    allowsAlphaSplitting: 0
+    allowsAlphaEditing: 0
     overridden: 0
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
@@ -84,16 +84,20 @@ TextureImporter:
     serializedVersion: 2
     sprites: []
     outline: []
+    customData:
     physicsShape: []
     bones: []
-    spriteID: e9401342b899ac1e54846185e74d51d2
-    internalID: 0
+    spriteID: e9401342b899ac1e0000000000000000
+    internalID: 21300000
     vertices: []
     indices: []
     edges: []
     weights: []
     secondaryTextures: []
     nameFileIdTable: {}
-  userData: 
-  assetBundleName: 
-  assetBundleVariant: 
+  spritePackingTag:
+  pSDRemoveMatte: 0
+  pSDShowRemoveMatteOption: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

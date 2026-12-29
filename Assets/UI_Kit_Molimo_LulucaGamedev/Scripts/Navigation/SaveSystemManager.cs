@@ -132,7 +132,7 @@ namespace MolimoByLulucaGameDev
         public SaveSlotData CreateOrOverwriteSlot(
             int slotId,
             string playerName,
-            string levelSceneName = "GameplayUI",
+            string levelSceneName = "GameplayHUD",
             string levelDisplayName = "Santuário Interior",
             int startingAurum = 1450)
         {
@@ -140,7 +140,7 @@ namespace MolimoByLulucaGameDev
             slot.slotId = Mathf.Clamp(slotId, 1, MaxSaveSlots);
             slot.isOccupied = true;
             slot.playerName = string.IsNullOrWhiteSpace(playerName) ? "KIM" : playerName.Trim();
-            slot.currentLevelSceneName = string.IsNullOrWhiteSpace(levelSceneName) ? "GameplayUI" : levelSceneName;
+            slot.currentLevelSceneName = string.IsNullOrWhiteSpace(levelSceneName) ? "GameplayHUD" : levelSceneName;
             slot.currentLevelDisplayName = string.IsNullOrWhiteSpace(levelDisplayName) ? "Santuário Interior" : levelDisplayName;
             slot.playtimeSeconds = 0f;
             slot.progressPercent = 0;
@@ -188,7 +188,7 @@ namespace MolimoByLulucaGameDev
             slot.progressPercent = 0;
             slot.aurumBalance = 1450;
             slot.lastSavedIso = string.Empty;
-            slot.currentLevelSceneName = "GameplayUI";
+            slot.currentLevelSceneName = "GameplayHUD";
             slot.currentLevelDisplayName = "Santuário Interior";
 
             if (_collection.activeSlotId == slot.slotId)

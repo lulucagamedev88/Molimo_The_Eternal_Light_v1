@@ -143,8 +143,6 @@ namespace MolimoByLulucaGameDev
             }
 
             _activeUiModule.deselectOnBackgroundClick = false;
-            // sendPointerHoverToParent é 'protected' nesta versão da Unity — o InputSystemUIInputModule
-            // trata o hover internamente; remover a atribuição elimina o CS0122.
 
             ApplyNavigationTiming();
 

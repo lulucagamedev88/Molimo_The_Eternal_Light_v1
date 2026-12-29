@@ -41,7 +41,7 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private TMP_Text skipButtonLabel;
 
         [Header("Destino & Pré-carregamento Silencioso")]
-        [SerializeField] private string fallbackGameplayScene = "GameplayUI";
+        [SerializeField] private string fallbackGameplayScene = "GameplayHUD";
 
         private AsyncOperation _backgroundPreloadOp;
         private RenderTexture _videoRenderTexture;
@@ -133,13 +133,18 @@ namespace MolimoByLulucaGameDev
 
         public void RequestSkip()
         {
-            if (_finishing || !IsPlaying) return;
+            if (_finishing) return;
             bool allowSkip = cutsceneData == null || cutsceneData.AllowSkip;
-            float minWatch = cutsceneData != null ? cutsceneData.MinimumWatchSecondsBeforeSkip : 0.6f;
-            if (!allowSkip || _elapsedWatchSeconds < minWatch) return;
+            if (!allowSkip) return;
 
             _skipRequested = true;
             UIAudioManager.Instance?.PlayExit();
+
+            // Se a coroutine de reprodução não estiver ativa por qualquer motivo, avança diretamente para GameplayHUD
+            if (!IsPlaying)
+            {
+                StartCoroutine(CompleteAndEnterGameplayRoutine(ResolveTargetGameplayScene(), false));
+            }
         }
 
         public void SetSubtitlesEnabled(bool enabled)
@@ -170,12 +175,12 @@ namespace MolimoByLulucaGameDev
             string targetScene = ResolveTargetGameplayScene();
             StartSilentBackgroundPreload(targetScene);
 
-            // Abertura suave pelas Veias do Reino (sem áudio de transição)
-            bool useVeins = cutsceneData == null || cutsceneData.UseVeinsTransitions;
-            if (useVeins && LevelTransitionController.Instance != null)
+            // Transição de entrada sem The Veins (conforme solicitado)
+            bool useVeins = false;
+            if (LevelTransitionController.Instance != null)
             {
                 MolimoTransitionCanvasController veins = LevelTransitionController.Instance.GetTransitionCanvas();
-                if (veins != null && veins.IsFullyCovered)
+                if (veins != null && veins.IsClosed)
                 {
                     yield return veins.OpenTransition();
                 }
@@ -302,37 +307,31 @@ namespace MolimoByLulucaGameDev
                 skipButton.interactable = false;
             }
 
-            yield return FadeOutCutsceneAudioRoutine(0.35f);
+            yield return FadeOutCutsceneAudioRoutine(_skipRequested ? 0.12f : 0.35f);
 
-            if (useVeins)
+            // Transição limpa e imediata via UITransitionController (DontDestroyOnLoad) para garantir ida a GameplayHUD
+            UITransitionController uiFade = UITransitionController.EnsureExists();
+            if (_backgroundPreloadOp != null)
             {
-                LevelTransitionController transition = LevelTransitionController.EnsureExists();
-                if (_backgroundPreloadOp != null)
-                {
-                    yield return transition.CompleteActivatedLevelReveal(_backgroundPreloadOp);
-                    yield break;
-                }
-                transition.TransitionToLevel(targetScene);
+                uiFade.FadeToPreloadedSceneAsync(_backgroundPreloadOp, targetScene);
                 yield break;
             }
 
-            if (_backgroundPreloadOp != null)
+            if (Application.CanStreamedLevelBeLoaded(targetScene))
             {
-                _backgroundPreloadOp.allowSceneActivation = true;
-                while (!_backgroundPreloadOp.isDone)
-                {
-                    yield return null;
-                }
+                uiFade.FadeToSceneAsync(targetScene);
             }
             else
             {
-                SceneManager.LoadSceneAsync(targetScene);
+                Debug.LogError($"[MolimoCutsceneController] Cena '{targetScene}' não está registrada no Build Profile. Use Molimo -> UI Kit v2 -> 4. Registrar Cenas no Build Profile.");
+                _finishing = false;
+                if (skipButton != null) skipButton.interactable = true;
             }
         }
 
         private void StartSilentBackgroundPreload(string targetScene)
         {
-            if (string.IsNullOrWhiteSpace(targetScene)) return;
+            if (string.IsNullOrWhiteSpace(targetScene) || !Application.CanStreamedLevelBeLoaded(targetScene)) return;
             _backgroundPreloadOp = SceneManager.LoadSceneAsync(targetScene);
             if (_backgroundPreloadOp != null)
             {
@@ -346,7 +345,7 @@ namespace MolimoByLulucaGameDev
             {
                 return GameSessionManager.Instance.ConsumePendingTargetScene();
             }
-            return string.IsNullOrWhiteSpace(fallbackGameplayScene) ? "GameplayUI" : fallbackGameplayScene;
+            return string.IsNullOrWhiteSpace(fallbackGameplayScene) ? "GameplayHUD" : fallbackGameplayScene;
         }
 
         private void StartCutsceneAudio()
@@ -356,8 +355,8 @@ namespace MolimoByLulucaGameDev
                 return;
             }
 
-            float master = SettingsManager.Instance != null ? SettingsManager.Instance.Current.masterVolume : 1f;
-            float music = SettingsManager.Instance != null ? SettingsManager.Instance.Current.musicVolume : 1f;
+            float master = SettingsManager.Instance != null ? SettingsManager.Instance.MasterVolume : 1f;
+            float music = SettingsManager.Instance != null ? SettingsManager.Instance.MusicVolume : 1f;
             cutsceneAudioSource.clip = cutsceneData.CutsceneAudioClip;
             cutsceneAudioSource.volume = Mathf.Clamp01(cutsceneData.CutsceneAudioVolume * master * music);
             cutsceneAudioSource.loop = false;

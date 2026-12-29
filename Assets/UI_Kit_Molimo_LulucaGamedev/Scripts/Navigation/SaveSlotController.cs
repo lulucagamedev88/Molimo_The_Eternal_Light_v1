@@ -109,20 +109,35 @@ namespace MolimoByLulucaGameDev
                     metadataText.text = $"{data.FormattedPlaytime}  ·  {data.FormattedDate}  ·  {data.aurumBalance} Aurum";
                 if (progressText != null) progressText.text = $"{data.progressPercent}%";
                 if (primaryButtonLabel != null) primaryButtonLabel.text = "CONTINUE";
-                if (overwriteButton != null) overwriteButton.gameObject.SetActive(true);
+                if (primarySlotButton != null)
+                {
+                    RectTransform prt = primarySlotButton.GetComponent<RectTransform>();
+                    if (prt != null) { prt.anchoredPosition = new Vector2(-66f, -104f); prt.sizeDelta = new Vector2(124f, 42f); }
+                }
+                if (overwriteButton != null)
+                {
+                    overwriteButton.gameObject.SetActive(true);
+                    RectTransform ort = overwriteButton.GetComponent<RectTransform>();
+                    if (ort != null) { ort.anchoredPosition = new Vector2(66f, -104f); ort.sizeDelta = new Vector2(124f, 42f); }
+                }
             }
             else
             {
                 if (playerNameText != null) playerNameText.text = "EMPTY";
                 if (levelText != null) levelText.text = "Pronto para nova jornada";
                 if (metadataText != null) metadataText.text = "Sem gravação";
-                if (progressText != null) progressText.text = "0%";
+                if (progressText != null) progressText.text = "EMPTY";
                 if (primaryButtonLabel != null) primaryButtonLabel.text = "NEW SAVE";
+                if (primarySlotButton != null)
+                {
+                    RectTransform prt = primarySlotButton.GetComponent<RectTransform>();
+                    if (prt != null) { prt.anchoredPosition = new Vector2(0f, -104f); prt.sizeDelta = new Vector2(258f, 42f); }
+                }
                 if (overwriteButton != null) overwriteButton.gameObject.SetActive(false);
             }
 
-            primarySlotButton?.GetComponent<PixelButtonVisuals>()?.SyncInteractableVisuals();
-            overwriteButton?.GetComponent<PixelButtonVisuals>()?.SyncInteractableVisuals();
+            primarySlotButton?.GetComponent<MolimoSciFiButtonAnimator>()?.SyncInteractableVisuals();
+            overwriteButton?.GetComponent<MolimoSciFiButtonAnimator>()?.SyncInteractableVisuals();
             RefreshCardVisuals();
         }
 

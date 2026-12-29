@@ -34,6 +34,7 @@ namespace MolimoByLulucaGameDev
         public TransitionPhase Phase => _phase;
         public float Progress => _progress;
         public bool IsFullyCovered => _phase == TransitionPhase.ClosedHold && _progress >= 0.999f;
+        public bool IsClosed => _phase == TransitionPhase.ClosedHold || _progress >= 0.999f;
 
         public event Action OnCloseCompleted;
         public event Action OnOpenCompleted;
@@ -210,7 +211,7 @@ namespace MolimoByLulucaGameDev
         private void ConfigureVeinsTexture()
         {
             if (approvedVeinsTexture == null) return;
-            approvedVeinsTexture.filterMode = FilterMode.Point;
+            approvedVeinsTexture.filterMode = FilterMode.Bilinear;
             approvedVeinsTexture.wrapMode = TextureWrapMode.Repeat;
 
             if (primaryVeinsLayer != null) primaryVeinsLayer.texture = approvedVeinsTexture;

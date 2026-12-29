@@ -34,13 +34,18 @@ namespace MolimoByLulucaGameDev
         private void Awake()
         {
             CacheComponents();
-            ApplyPatternSettings();
+            ApplyPatternSettings(false);
         }
 
         private void OnEnable()
         {
             CacheComponents();
-            ApplyPatternSettings();
+            ApplyPatternSettings(false);
+        }
+
+        private void Start()
+        {
+            ApplyPatternSettings(true);
         }
 
         private void OnRectTransformDimensionsChange()
@@ -54,26 +59,22 @@ namespace MolimoByLulucaGameDev
 #if UNITY_EDITOR
         private void OnValidate()
         {
+            // Never call SetAsFirstSibling or AddComponent during OnValidate (Unity forbids SendMessage there).
             CacheComponents();
-            // SetAsFirstSibling (dentro de ApplyPatternSettings) usa SendMessage, que não
-            // pode correr durante OnValidate — adia a aplicação para depois do tick do Editor.
-            UnityEditor.EditorApplication.delayCall += () =>
-            {
-                if (this != null) ApplyPatternSettings();
-            };
+            ApplyPatternSettings(false);
         }
 #endif
 
         public void SetPatternActive(bool active)
         {
             patternActive = active;
-            ApplyPatternSettings();
+            ApplyPatternSettings(true);
         }
 
         public void SetOpacity(float newOpacity)
         {
             opacity = Mathf.Clamp(newOpacity, 0.03f, 0.20f);
-            ApplyPatternSettings();
+            ApplyPatternSettings(false);
         }
 
         public void SetScale(float newScale)
@@ -85,7 +86,7 @@ namespace MolimoByLulucaGameDev
         public void SetTexture(Texture2D texture)
         {
             veinsTexture = texture;
-            ApplyPatternSettings();
+            ApplyPatternSettings(false);
         }
 
         public void SetTileOffset(Vector2 offset)
@@ -96,6 +97,11 @@ namespace MolimoByLulucaGameDev
 
         public void ApplyPatternSettings()
         {
+            ApplyPatternSettings(true);
+        }
+
+        private void ApplyPatternSettings(bool allowHierarchyChanges)
+        {
             CacheComponents();
             if (_rawImage == null) return;
 
@@ -104,13 +110,16 @@ namespace MolimoByLulucaGameDev
 
             if (veinsTexture != null)
             {
-                if (veinsTexture.filterMode != FilterMode.Point)
+                if (Application.isPlaying)
                 {
-                    veinsTexture.filterMode = FilterMode.Point;
-                }
-                if (enableTiling && veinsTexture.wrapMode != TextureWrapMode.Repeat)
-                {
-                    veinsTexture.wrapMode = TextureWrapMode.Repeat;
+                    if (veinsTexture.filterMode != FilterMode.Bilinear)
+                    {
+                        veinsTexture.filterMode = FilterMode.Bilinear;
+                    }
+                    if (enableTiling && veinsTexture.wrapMode != TextureWrapMode.Repeat)
+                    {
+                        veinsTexture.wrapMode = TextureWrapMode.Repeat;
+                    }
                 }
                 _rawImage.texture = veinsTexture;
             }
@@ -119,12 +128,12 @@ namespace MolimoByLulucaGameDev
             finalColor.a = patternActive ? opacity : 0f;
             _rawImage.color = finalColor;
 
-            if (forceBehindSiblings && transform.parent != null)
+            if (allowHierarchyChanges && forceBehindSiblings && transform.parent != null && transform.GetSiblingIndex() != 0)
             {
                 transform.SetAsFirstSibling();
             }
 
-            ApplySortingOrder();
+            ApplySortingOrder(allowHierarchyChanges);
             UpdateUvTiling();
         }
 
@@ -154,7 +163,7 @@ namespace MolimoByLulucaGameDev
             );
         }
 
-        private void ApplySortingOrder()
+        private void ApplySortingOrder(bool allowAddComponent)
         {
             if (!useCanvasSortingOrder)
             {
@@ -166,6 +175,10 @@ namespace MolimoByLulucaGameDev
                 _optionalCanvas = GetComponent<Canvas>();
                 if (_optionalCanvas == null)
                 {
+                    if (!allowAddComponent)
+                    {
+                        return;
+                    }
                     _optionalCanvas = gameObject.AddComponent<Canvas>();
                 }
             }

@@ -540,7 +540,7 @@ namespace MolimoByLulucaGameDev
             {
                 SetState(MolimoInputState.Loading);
             }
-            else if (string.Equals(sName, "GameplayUI", StringComparison.OrdinalIgnoreCase))
+            else if (string.Equals(sName, "GameplayHUD", StringComparison.OrdinalIgnoreCase) || string.Equals(sName, "GameplayUI", StringComparison.OrdinalIgnoreCase))
             {
                 SetState(MolimoInputState.Gameplay);
             }
