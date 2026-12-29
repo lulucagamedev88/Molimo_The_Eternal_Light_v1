@@ -55,12 +55,7 @@ namespace MolimoByLulucaGameDev
         private void OnValidate()
         {
             CacheComponents();
-            // SetAsFirstSibling (dentro de ApplyPatternSettings) usa SendMessage, que não
-            // pode correr durante OnValidate — adia a aplicação para depois do tick do Editor.
-            UnityEditor.EditorApplication.delayCall += () =>
-            {
-                if (this != null) ApplyPatternSettings();
-            };
+            ApplyPatternSettings();
         }
 #endif
 

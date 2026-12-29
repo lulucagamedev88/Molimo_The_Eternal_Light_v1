@@ -97,7 +97,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1.0, g: 1.0, b: 1.0, a: 0.085}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.04}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -466,7 +466,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 2100000, guid: c25ffc4b4c2f912c4bc071ffab195e7c, type: 2}
-  m_Color: {r: 1.0, g: 1.0, b: 1.0, a: 1.0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -512,10 +512,10 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
-    m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: 21300000, guid: 4f557abe77ef08ab88aca06ca881c306, type: 3}
+    m_PressedSprite: {fileID: 21300000, guid: f2c373ad15bfe9acb54e12c0e5f9ccd8, type: 3}
+    m_SelectedSprite: {fileID: 21300000, guid: 06bbd7510e4b21ee88a5b5afe383232b, type: 3}
+    m_DisabledSprite: {fileID: 21300000, guid: a939d0734d6cefc39e42ce4c117f4d14, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -564,7 +564,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.957, g: 0.937, b: 0.894, a: 1.0}
+  m_Color: {r: 0.898, g: 0.843, b: 0.737, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -581,7 +581,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
-  m_textAlignment: 65535
+  m_textAlignment: 514
   m_enableWordWrapping: 1
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
@@ -597,11 +597,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cea4512b054e2372c869469ec16d32dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  contentTarget: {fileID: 153}
-  pressedOffsetY: -4
+  backgroundImage: {fileID: 149}
+  sweepLayer: {fileID: 0}
+  scanlineLayer: {fileID: 0}
+  leftLockRail: {fileID: 0}
+  labelTarget: {fileID: 153}
   labelText: {fileID: 155}
-  normalTextColor: {r: 0.957, g: 0.937, b: 0.894, a: 1.0}
-  disabledTextColor: {r: 0.478, g: 0.431, b: 0.357, a: 1}
+  chevronIcon: {fileID: 0}
+  normalSprite: {fileID: 21300000, guid: f517896487a3733ec018a4594ef5869a, type: 3}
+  hoverSprite: {fileID: 21300000, guid: 4f557abe77ef08ab88aca06ca881c306, type: 3}
+  selectedSprite: {fileID: 21300000, guid: 06bbd7510e4b21ee88a5b5afe383232b, type: 3}
+  pressedSprite: {fileID: 21300000, guid: f2c373ad15bfe9acb54e12c0e5f9ccd8, type: 3}
+  disabledSprite: {fileID: 21300000, guid: a939d0734d6cefc39e42ce4c117f4d14, type: 3}
+  normalTextColor: {r: 0.898, g: 0.843, b: 0.737, a: 1}
+  activeTextColor: {r: 0.067, g: 0.055, b: 0.043, a: 1}
+  disabledTextColor: {r: 0.353, g: 0.298, b: 0.239, a: 1}
+  labelNudgeX: 6
+  transitionDuration: 0.2
+  sweepDuration: 0.42
+  sweepTravel: 260
 --- !u!222 &159
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -623,7 +637,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 2100000, guid: c25ffc4b4c2f912c4bc071ffab195e7c, type: 2}
-  m_Color: {r: 1.0, g: 1.0, b: 1.0, a: 1.0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -669,10 +683,10 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
-    m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: 21300000, guid: 4f557abe77ef08ab88aca06ca881c306, type: 3}
+    m_PressedSprite: {fileID: 21300000, guid: f2c373ad15bfe9acb54e12c0e5f9ccd8, type: 3}
+    m_SelectedSprite: {fileID: 21300000, guid: 06bbd7510e4b21ee88a5b5afe383232b, type: 3}
+    m_DisabledSprite: {fileID: 21300000, guid: a939d0734d6cefc39e42ce4c117f4d14, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -721,7 +735,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.067, g: 0.059, b: 0.051, a: 1.0}
+  m_Color: {r: 0.067, g: 0.055, b: 0.043, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -738,7 +752,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
-  m_textAlignment: 65535
+  m_textAlignment: 514
   m_enableWordWrapping: 1
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
@@ -754,11 +768,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cea4512b054e2372c869469ec16d32dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  contentTarget: {fileID: 164}
-  pressedOffsetY: -4
+  backgroundImage: {fileID: 160}
+  sweepLayer: {fileID: 0}
+  scanlineLayer: {fileID: 0}
+  leftLockRail: {fileID: 0}
+  labelTarget: {fileID: 164}
   labelText: {fileID: 166}
-  normalTextColor: {r: 0.067, g: 0.059, b: 0.051, a: 1.0}
-  disabledTextColor: {r: 0.478, g: 0.431, b: 0.357, a: 1}
+  chevronIcon: {fileID: 0}
+  normalSprite: {fileID: 21300000, guid: 2c4548a8a2fafdd0d076cca5a64714d3, type: 3}
+  hoverSprite: {fileID: 21300000, guid: 4f557abe77ef08ab88aca06ca881c306, type: 3}
+  selectedSprite: {fileID: 21300000, guid: 06bbd7510e4b21ee88a5b5afe383232b, type: 3}
+  pressedSprite: {fileID: 21300000, guid: f2c373ad15bfe9acb54e12c0e5f9ccd8, type: 3}
+  disabledSprite: {fileID: 21300000, guid: a939d0734d6cefc39e42ce4c117f4d14, type: 3}
+  normalTextColor: {r: 0.067, g: 0.055, b: 0.043, a: 1}
+  activeTextColor: {r: 0.067, g: 0.055, b: 0.043, a: 1}
+  disabledTextColor: {r: 0.353, g: 0.298, b: 0.239, a: 1}
+  labelNudgeX: 6
+  transitionDuration: 0.2
+  sweepDuration: 0.42
+  sweepTravel: 260
 --- !u!114 &168
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1275,7 +1303,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0.0}
   m_AnchorMin: {x: 0.0, y: 0.0}
   m_AnchorMax: {x: 1.0, y: 1.0}
-  m_AnchoredPosition: {x: 0.0, y: 0.0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: -0.0, y: -0.0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &157
@@ -1353,6 +1381,6 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0.0}
   m_AnchorMin: {x: 0.0, y: 0.0}
   m_AnchorMax: {x: 1.0, y: 1.0}
-  m_AnchoredPosition: {x: 0.0, y: 0.0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: -0.0, y: -0.0}
   m_Pivot: {x: 0.5, y: 0.5}

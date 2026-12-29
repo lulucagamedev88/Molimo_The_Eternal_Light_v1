@@ -59,7 +59,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1.0, g: 1.0, b: 1.0, a: 0.08}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.04}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1444,7 +1444,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1.0, g: 1.0, b: 1.0, a: 0.07}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.04}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2321,18 +2321,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cea4512b054e2372c869469ec16d32dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  contentTarget: {fileID: 337}
-  pressedOffsetY: -4
+  backgroundImage: {fileID: 333}
+  sweepLayer: {fileID: 0}
+  scanlineLayer: {fileID: 0}
+  leftLockRail: {fileID: 0}
+  labelTarget: {fileID: 337}
   labelText: {fileID: 339}
-  normalTextColor: {r: 0.957, g: 0.937, b: 0.894, a: 1.0}
-  disabledTextColor: {r: 0.478, g: 0.431, b: 0.357, a: 1}
-
-  tintBackgroundImage: 1
-  normalBackgroundColor: {r: 1, g: 1, b: 1, a: 1}
-  hoverBackgroundColor: {r: 1.08, g: 1.04, b: 0.96, a: 1}
-  selectedBackgroundColor: {r: 1.12, g: 1.06, b: 0.96, a: 1}
-  pressedBackgroundColor: {r: 0.86, g: 0.78, b: 0.64, a: 1}
-  disabledBackgroundColor: {r: 0.5, g: 0.48, b: 0.45, a: 0.55}
+  chevronIcon: {fileID: 0}
+  normalSprite: {fileID: 21300000, guid: 2ad5c213f19d422a9793001a47ccc8d3, type: 3}
+  hoverSprite: {fileID: 21300000, guid: 2ad5c213f19d422a9793001a47ccc8d3, type: 3}
+  selectedSprite: {fileID: 21300000, guid: 2ad5c213f19d422a9793001a47ccc8d3, type: 3}
+  pressedSprite: {fileID: 21300000, guid: 2ad5c213f19d422a9793001a47ccc8d3, type: 3}
+  disabledSprite: {fileID: 21300000, guid: 2ad5c213f19d422a9793001a47ccc8d3, type: 3}
+  normalTextColor: {r: 0.937, g: 0.890, b: 0.784, a: 1}
+  activeTextColor: {r: 0.902, g: 0.827, b: 0.639, a: 1}
+  disabledTextColor: {r: 0.45, g: 0.40, b: 0.34, a: 1}
+  labelNudgeX: 0
+  transitionDuration: 0.15
+  sweepDuration: 0.35
+  sweepTravel: 0
 --- !u!222 &343
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2485,18 +2492,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cea4512b054e2372c869469ec16d32dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  contentTarget: {fileID: 348}
-  pressedOffsetY: -4
+  backgroundImage: {fileID: 344}
+  sweepLayer: {fileID: 0}
+  scanlineLayer: {fileID: 0}
+  leftLockRail: {fileID: 0}
+  labelTarget: {fileID: 348}
   labelText: {fileID: 350}
-  normalTextColor: {r: 0.957, g: 0.937, b: 0.894, a: 1.0}
-  disabledTextColor: {r: 0.478, g: 0.431, b: 0.357, a: 1}
-
-  tintBackgroundImage: 1
-  normalBackgroundColor: {r: 1, g: 1, b: 1, a: 1}
-  hoverBackgroundColor: {r: 1.08, g: 1.04, b: 0.96, a: 1}
-  selectedBackgroundColor: {r: 1.12, g: 1.06, b: 0.96, a: 1}
-  pressedBackgroundColor: {r: 0.86, g: 0.78, b: 0.64, a: 1}
-  disabledBackgroundColor: {r: 0.5, g: 0.48, b: 0.45, a: 0.55}
+  chevronIcon: {fileID: 0}
+  normalSprite: {fileID: 21300000, guid: 2ad5c213f19d422a9793001a47ccc8d3, type: 3}
+  hoverSprite: {fileID: 21300000, guid: 2ad5c213f19d422a9793001a47ccc8d3, type: 3}
+  selectedSprite: {fileID: 21300000, guid: 2ad5c213f19d422a9793001a47ccc8d3, type: 3}
+  pressedSprite: {fileID: 21300000, guid: 2ad5c213f19d422a9793001a47ccc8d3, type: 3}
+  disabledSprite: {fileID: 21300000, guid: 2ad5c213f19d422a9793001a47ccc8d3, type: 3}
+  normalTextColor: {r: 0.937, g: 0.890, b: 0.784, a: 1}
+  activeTextColor: {r: 0.902, g: 0.827, b: 0.639, a: 1}
+  disabledTextColor: {r: 0.45, g: 0.40, b: 0.34, a: 1}
+  labelNudgeX: 0
+  transitionDuration: 0.15
+  sweepDuration: 0.35
+  sweepTravel: 0
 --- !u!222 &354
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2649,18 +2663,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cea4512b054e2372c869469ec16d32dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  contentTarget: {fileID: 359}
-  pressedOffsetY: -4
+  backgroundImage: {fileID: 355}
+  sweepLayer: {fileID: 0}
+  scanlineLayer: {fileID: 0}
+  leftLockRail: {fileID: 0}
+  labelTarget: {fileID: 359}
   labelText: {fileID: 361}
-  normalTextColor: {r: 0.957, g: 0.937, b: 0.894, a: 1.0}
-  disabledTextColor: {r: 0.478, g: 0.431, b: 0.357, a: 1}
-
-  tintBackgroundImage: 1
-  normalBackgroundColor: {r: 1, g: 1, b: 1, a: 1}
-  hoverBackgroundColor: {r: 1.08, g: 1.04, b: 0.96, a: 1}
-  selectedBackgroundColor: {r: 1.12, g: 1.06, b: 0.96, a: 1}
-  pressedBackgroundColor: {r: 0.86, g: 0.78, b: 0.64, a: 1}
-  disabledBackgroundColor: {r: 0.5, g: 0.48, b: 0.45, a: 0.55}
+  chevronIcon: {fileID: 0}
+  normalSprite: {fileID: 21300000, guid: 2ad5c213f19d422a9793001a47ccc8d3, type: 3}
+  hoverSprite: {fileID: 21300000, guid: 2ad5c213f19d422a9793001a47ccc8d3, type: 3}
+  selectedSprite: {fileID: 21300000, guid: 2ad5c213f19d422a9793001a47ccc8d3, type: 3}
+  pressedSprite: {fileID: 21300000, guid: 2ad5c213f19d422a9793001a47ccc8d3, type: 3}
+  disabledSprite: {fileID: 21300000, guid: 2ad5c213f19d422a9793001a47ccc8d3, type: 3}
+  normalTextColor: {r: 0.937, g: 0.890, b: 0.784, a: 1}
+  activeTextColor: {r: 0.902, g: 0.827, b: 0.639, a: 1}
+  disabledTextColor: {r: 0.45, g: 0.40, b: 0.34, a: 1}
+  labelNudgeX: 0
+  transitionDuration: 0.15
+  sweepDuration: 0.35
+  sweepTravel: 0
 --- !u!222 &365
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2813,18 +2834,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cea4512b054e2372c869469ec16d32dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  contentTarget: {fileID: 370}
-  pressedOffsetY: -4
+  backgroundImage: {fileID: 366}
+  sweepLayer: {fileID: 0}
+  scanlineLayer: {fileID: 0}
+  leftLockRail: {fileID: 0}
+  labelTarget: {fileID: 370}
   labelText: {fileID: 372}
-  normalTextColor: {r: 0.957, g: 0.937, b: 0.894, a: 1.0}
-  disabledTextColor: {r: 0.478, g: 0.431, b: 0.357, a: 1}
-
-  tintBackgroundImage: 1
-  normalBackgroundColor: {r: 1, g: 1, b: 1, a: 1}
-  hoverBackgroundColor: {r: 1.08, g: 1.04, b: 0.96, a: 1}
-  selectedBackgroundColor: {r: 1.12, g: 1.06, b: 0.96, a: 1}
-  pressedBackgroundColor: {r: 0.86, g: 0.78, b: 0.64, a: 1}
-  disabledBackgroundColor: {r: 0.5, g: 0.48, b: 0.45, a: 0.55}
+  chevronIcon: {fileID: 0}
+  normalSprite: {fileID: 21300000, guid: 2ad5c213f19d422a9793001a47ccc8d3, type: 3}
+  hoverSprite: {fileID: 21300000, guid: 2ad5c213f19d422a9793001a47ccc8d3, type: 3}
+  selectedSprite: {fileID: 21300000, guid: 2ad5c213f19d422a9793001a47ccc8d3, type: 3}
+  pressedSprite: {fileID: 21300000, guid: 2ad5c213f19d422a9793001a47ccc8d3, type: 3}
+  disabledSprite: {fileID: 21300000, guid: 2ad5c213f19d422a9793001a47ccc8d3, type: 3}
+  normalTextColor: {r: 0.937, g: 0.890, b: 0.784, a: 1}
+  activeTextColor: {r: 0.902, g: 0.827, b: 0.639, a: 1}
+  disabledTextColor: {r: 0.45, g: 0.40, b: 0.34, a: 1}
+  labelNudgeX: 0
+  transitionDuration: 0.15
+  sweepDuration: 0.35
+  sweepTravel: 0
 --- !u!222 &376
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2884,7 +2912,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1.0, g: 1.0, b: 1.0, a: 0.065}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.04}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -6031,24 +6059,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cea4512b054e2372c869469ec16d32dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  contentTarget: {fileID: 405}
-  pressedOffsetY: -2
-  labelText: {fileID: 407}
-  silhouetteIcon: {fileID: 0}
   backgroundImage: {fileID: 400}
-  accentBorderImage: {fileID: 0}
-  normalTextColor: {r: 0.957, g: 0.937, b: 0.894, a: 1}
-  hoverTextColor: {r: 0.91, g: 0.804, b: 0.541, a: 1}
-  focusedTextColor: {r: 0.91, g: 0.804, b: 0.541, a: 1}
-  pressedTextColor: {r: 1, g: 0.965, b: 0.867, a: 1}
-  disabledTextColor: {r: 0.431, g: 0.388, b: 0.329, a: 1}
-  tintBackgroundImage: 1
-  normalBackgroundColor: {r: 1, g: 1, b: 1, a: 1}
-  hoverBackgroundColor: {r: 1.08, g: 1.04, b: 0.96, a: 1}
-  selectedBackgroundColor: {r: 1.12, g: 1.06, b: 0.96, a: 1}
-  pressedBackgroundColor: {r: 0.86, g: 0.78, b: 0.64, a: 1}
-  disabledBackgroundColor: {r: 0.5, g: 0.48, b: 0.45, a: 0.55}
-  submitPulseDuration: 0.08
+  sweepLayer: {fileID: 0}
+  scanlineLayer: {fileID: 0}
+  leftLockRail: {fileID: 0}
+  labelTarget: {fileID: 405}
+  labelText: {fileID: 407}
+  chevronIcon: {fileID: 0}
+  normalSprite: {fileID: 21300000, guid: 2ad5c213f19d422a9793001a47ccc8d3, type: 3}
+  hoverSprite: {fileID: 21300000, guid: 2ad5c213f19d422a9793001a47ccc8d3, type: 3}
+  selectedSprite: {fileID: 21300000, guid: 2ad5c213f19d422a9793001a47ccc8d3, type: 3}
+  pressedSprite: {fileID: 21300000, guid: 2ad5c213f19d422a9793001a47ccc8d3, type: 3}
+  disabledSprite: {fileID: 21300000, guid: 2ad5c213f19d422a9793001a47ccc8d3, type: 3}
+  normalTextColor: {r: 0.937, g: 0.890, b: 0.784, a: 1}
+  activeTextColor: {r: 0.902, g: 0.827, b: 0.639, a: 1}
+  disabledTextColor: {r: 0.45, g: 0.40, b: 0.34, a: 1}
+  labelNudgeX: 0
+  transitionDuration: 0.15
+  sweepDuration: 0.35
+  sweepTravel: 0
 --- !u!1 &404
 GameObject:
   m_ObjectHideFlags: 0
@@ -6293,24 +6322,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cea4512b054e2372c869469ec16d32dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  contentTarget: {fileID: 208}
-  pressedOffsetY: -1
-  labelText: {fileID: 210}
-  silhouetteIcon: {fileID: 0}
   backgroundImage: {fileID: 206}
-  accentBorderImage: {fileID: 0}
-  normalTextColor: {r: 0.957, g: 0.937, b: 0.894, a: 1}
-  hoverTextColor: {r: 0.91, g: 0.804, b: 0.541, a: 1}
-  focusedTextColor: {r: 0.91, g: 0.804, b: 0.541, a: 1}
-  pressedTextColor: {r: 1, g: 0.965, b: 0.867, a: 1}
-  disabledTextColor: {r: 0.431, g: 0.388, b: 0.329, a: 1}
-  tintBackgroundImage: 1
-  normalBackgroundColor: {r: 1, g: 1, b: 1, a: 1}
-  hoverBackgroundColor: {r: 1.08, g: 1.04, b: 0.96, a: 1}
-  selectedBackgroundColor: {r: 1.12, g: 1.06, b: 0.96, a: 1}
-  pressedBackgroundColor: {r: 0.86, g: 0.78, b: 0.64, a: 1}
-  disabledBackgroundColor: {r: 0.5, g: 0.48, b: 0.45, a: 0.55}
-  submitPulseDuration: 0.08
+  sweepLayer: {fileID: 0}
+  scanlineLayer: {fileID: 0}
+  leftLockRail: {fileID: 0}
+  labelTarget: {fileID: 208}
+  labelText: {fileID: 210}
+  chevronIcon: {fileID: 0}
+  normalSprite: {fileID: 21300000, guid: 9884514970a343f886e523b9f35ad41e, type: 3}
+  hoverSprite: {fileID: 21300000, guid: 9884514970a343f886e523b9f35ad41e, type: 3}
+  selectedSprite: {fileID: 21300000, guid: 9884514970a343f886e523b9f35ad41e, type: 3}
+  pressedSprite: {fileID: 21300000, guid: 9884514970a343f886e523b9f35ad41e, type: 3}
+  disabledSprite: {fileID: 21300000, guid: 9884514970a343f886e523b9f35ad41e, type: 3}
+  normalTextColor: {r: 0.937, g: 0.890, b: 0.784, a: 1}
+  activeTextColor: {r: 0.902, g: 0.827, b: 0.639, a: 1}
+  disabledTextColor: {r: 0.45, g: 0.40, b: 0.34, a: 1}
+  labelNudgeX: 0
+  transitionDuration: 0.15
+  sweepDuration: 0.35
+  sweepTravel: 0
 --- !u!114 &415
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6395,24 +6425,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cea4512b054e2372c869469ec16d32dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  contentTarget: {fileID: 216}
-  pressedOffsetY: -1
-  labelText: {fileID: 218}
-  silhouetteIcon: {fileID: 0}
   backgroundImage: {fileID: 214}
-  accentBorderImage: {fileID: 0}
-  normalTextColor: {r: 0.957, g: 0.937, b: 0.894, a: 1}
-  hoverTextColor: {r: 0.91, g: 0.804, b: 0.541, a: 1}
-  focusedTextColor: {r: 0.91, g: 0.804, b: 0.541, a: 1}
-  pressedTextColor: {r: 1, g: 0.965, b: 0.867, a: 1}
-  disabledTextColor: {r: 0.431, g: 0.388, b: 0.329, a: 1}
-  tintBackgroundImage: 1
-  normalBackgroundColor: {r: 1, g: 1, b: 1, a: 1}
-  hoverBackgroundColor: {r: 1.08, g: 1.04, b: 0.96, a: 1}
-  selectedBackgroundColor: {r: 1.12, g: 1.06, b: 0.96, a: 1}
-  pressedBackgroundColor: {r: 0.86, g: 0.78, b: 0.64, a: 1}
-  disabledBackgroundColor: {r: 0.5, g: 0.48, b: 0.45, a: 0.55}
-  submitPulseDuration: 0.08
+  sweepLayer: {fileID: 0}
+  scanlineLayer: {fileID: 0}
+  leftLockRail: {fileID: 0}
+  labelTarget: {fileID: 216}
+  labelText: {fileID: 218}
+  chevronIcon: {fileID: 0}
+  normalSprite: {fileID: 21300000, guid: 897526f8355348ea9d9fadbb89bae4a6, type: 3}
+  hoverSprite: {fileID: 21300000, guid: 897526f8355348ea9d9fadbb89bae4a6, type: 3}
+  selectedSprite: {fileID: 21300000, guid: 897526f8355348ea9d9fadbb89bae4a6, type: 3}
+  pressedSprite: {fileID: 21300000, guid: 897526f8355348ea9d9fadbb89bae4a6, type: 3}
+  disabledSprite: {fileID: 21300000, guid: 897526f8355348ea9d9fadbb89bae4a6, type: 3}
+  normalTextColor: {r: 0.937, g: 0.890, b: 0.784, a: 1}
+  activeTextColor: {r: 0.902, g: 0.827, b: 0.639, a: 1}
+  disabledTextColor: {r: 0.45, g: 0.40, b: 0.34, a: 1}
+  labelNudgeX: 0
+  transitionDuration: 0.15
+  sweepDuration: 0.35
+  sweepTravel: 0
 --- !u!114 &418
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6497,24 +6528,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cea4512b054e2372c869469ec16d32dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  contentTarget: {fileID: 224}
-  pressedOffsetY: -1
-  labelText: {fileID: 226}
-  silhouetteIcon: {fileID: 0}
   backgroundImage: {fileID: 222}
-  accentBorderImage: {fileID: 0}
-  normalTextColor: {r: 0.957, g: 0.937, b: 0.894, a: 1}
-  hoverTextColor: {r: 0.91, g: 0.804, b: 0.541, a: 1}
-  focusedTextColor: {r: 0.91, g: 0.804, b: 0.541, a: 1}
-  pressedTextColor: {r: 1, g: 0.965, b: 0.867, a: 1}
-  disabledTextColor: {r: 0.431, g: 0.388, b: 0.329, a: 1}
-  tintBackgroundImage: 1
-  normalBackgroundColor: {r: 1, g: 1, b: 1, a: 1}
-  hoverBackgroundColor: {r: 1.08, g: 1.04, b: 0.96, a: 1}
-  selectedBackgroundColor: {r: 1.12, g: 1.06, b: 0.96, a: 1}
-  pressedBackgroundColor: {r: 0.86, g: 0.78, b: 0.64, a: 1}
-  disabledBackgroundColor: {r: 0.5, g: 0.48, b: 0.45, a: 0.55}
-  submitPulseDuration: 0.08
+  sweepLayer: {fileID: 0}
+  scanlineLayer: {fileID: 0}
+  leftLockRail: {fileID: 0}
+  labelTarget: {fileID: 224}
+  labelText: {fileID: 226}
+  chevronIcon: {fileID: 0}
+  normalSprite: {fileID: 21300000, guid: ea10fc11f18b44ac805af09e376f8852, type: 3}
+  hoverSprite: {fileID: 21300000, guid: ea10fc11f18b44ac805af09e376f8852, type: 3}
+  selectedSprite: {fileID: 21300000, guid: ea10fc11f18b44ac805af09e376f8852, type: 3}
+  pressedSprite: {fileID: 21300000, guid: ea10fc11f18b44ac805af09e376f8852, type: 3}
+  disabledSprite: {fileID: 21300000, guid: ea10fc11f18b44ac805af09e376f8852, type: 3}
+  normalTextColor: {r: 0.937, g: 0.890, b: 0.784, a: 1}
+  activeTextColor: {r: 0.902, g: 0.827, b: 0.639, a: 1}
+  disabledTextColor: {r: 0.45, g: 0.40, b: 0.34, a: 1}
+  labelNudgeX: 0
+  transitionDuration: 0.15
+  sweepDuration: 0.35
+  sweepTravel: 0
 --- !u!114 &421
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6599,21 +6631,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cea4512b054e2372c869469ec16d32dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  contentTarget: {fileID: 232}
-  pressedOffsetY: -1
-  labelText: {fileID: 234}
-  silhouetteIcon: {fileID: 0}
   backgroundImage: {fileID: 230}
-  accentBorderImage: {fileID: 0}
-  normalTextColor: {r: 0.957, g: 0.937, b: 0.894, a: 1}
-  hoverTextColor: {r: 0.91, g: 0.804, b: 0.541, a: 1}
-  focusedTextColor: {r: 0.91, g: 0.804, b: 0.541, a: 1}
-  pressedTextColor: {r: 1, g: 0.965, b: 0.867, a: 1}
-  disabledTextColor: {r: 0.431, g: 0.388, b: 0.329, a: 1}
-  tintBackgroundImage: 1
-  normalBackgroundColor: {r: 1, g: 1, b: 1, a: 1}
-  hoverBackgroundColor: {r: 1.08, g: 1.04, b: 0.96, a: 1}
-  selectedBackgroundColor: {r: 1.12, g: 1.06, b: 0.96, a: 1}
-  pressedBackgroundColor: {r: 0.86, g: 0.78, b: 0.64, a: 1}
-  disabledBackgroundColor: {r: 0.5, g: 0.48, b: 0.45, a: 0.55}
-  submitPulseDuration: 0.08
+  sweepLayer: {fileID: 0}
+  scanlineLayer: {fileID: 0}
+  leftLockRail: {fileID: 0}
+  labelTarget: {fileID: 232}
+  labelText: {fileID: 234}
+  chevronIcon: {fileID: 0}
+  normalSprite: {fileID: 21300000, guid: bfb6a81a5d224b6bb07de416d159f344, type: 3}
+  hoverSprite: {fileID: 21300000, guid: bfb6a81a5d224b6bb07de416d159f344, type: 3}
+  selectedSprite: {fileID: 21300000, guid: bfb6a81a5d224b6bb07de416d159f344, type: 3}
+  pressedSprite: {fileID: 21300000, guid: bfb6a81a5d224b6bb07de416d159f344, type: 3}
+  disabledSprite: {fileID: 21300000, guid: bfb6a81a5d224b6bb07de416d159f344, type: 3}
+  normalTextColor: {r: 0.937, g: 0.890, b: 0.784, a: 1}
+  activeTextColor: {r: 0.902, g: 0.827, b: 0.639, a: 1}
+  disabledTextColor: {r: 0.45, g: 0.40, b: 0.34, a: 1}
+  labelNudgeX: 0
+  transitionDuration: 0.15
+  sweepDuration: 0.35
+  sweepTravel: 0
