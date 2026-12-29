@@ -3164,3 +3164,188 @@ MonoBehaviour:
   gamepadHandler: {fileID: 7100000000000000704}
   uiInputController: {fileID: 7100000000000000705}
   syncStateOnSceneLoaded: 1
+--- !u!1001 &711
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications: []
+    m_RemoveInstructions: []
+  m_SourcePrefab: {fileID: 100100000, guid: 3ed317aeea46f338ea8aec97003c5934, type: 3}
+
+--- !u!1001 &712
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications: []
+    m_RemoveInstructions: []
+  m_SourcePrefab: {fileID: 100100000, guid: 3826ce1a8135e08186b49bb42293f825, type: 3}
+
+--- !u!1001 &713
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications: []
+    m_RemoveInstructions: []
+  m_SourcePrefab: {fileID: 100100000, guid: 14aa83a7a84ccdeb38725eaf3bb4201f, type: 3}
+
+--- !u!1001 &714
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications: []
+    m_RemoveInstructions: []
+  m_SourcePrefab: {fileID: 100100000, guid: 4462799f42ea37a5716510c6945d56f5, type: 3}
+
+--- !u!1001 &715
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications: []
+    m_RemoveInstructions: []
+  m_SourcePrefab: {fileID: 100100000, guid: 310e3273ef037d0b77b0564aeb52a2bb, type: 3}
+
+--- !u!1001 &716
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications: []
+    m_RemoveInstructions: []
+  m_SourcePrefab: {fileID: 100100000, guid: 21105a5df055768a2172eed144f54f70, type: 3}
+
+--- !u!1001 &717
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications: []
+    m_RemoveInstructions: []
+  m_SourcePrefab: {fileID: 100100000, guid: 8eccdb776f309e74ce01725352f8bcbd, type: 3}
+
+--- !u!1 &721 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 101, guid: 3ed317aeea46f338ea8aec97003c5934, type: 3}
+  m_PrefabInstance: {fileID: 711}
+  m_PrefabAsset: {fileID: 0}
+
+--- !u!114 &722 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 580, guid: 3ed317aeea46f338ea8aec97003c5934, type: 3}
+  m_PrefabInstance: {fileID: 711}
+  m_PrefabAsset: {fileID: 0}
+
+--- !u!1 &723 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 101, guid: 3826ce1a8135e08186b49bb42293f825, type: 3}
+  m_PrefabInstance: {fileID: 712}
+  m_PrefabAsset: {fileID: 0}
+
+--- !u!114 &724 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 288, guid: 3826ce1a8135e08186b49bb42293f825, type: 3}
+  m_PrefabInstance: {fileID: 712}
+  m_PrefabAsset: {fileID: 0}
+
+--- !u!1 &725 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 101, guid: 14aa83a7a84ccdeb38725eaf3bb4201f, type: 3}
+  m_PrefabInstance: {fileID: 713}
+  m_PrefabAsset: {fileID: 0}
+
+--- !u!114 &726 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 396, guid: 14aa83a7a84ccdeb38725eaf3bb4201f, type: 3}
+  m_PrefabInstance: {fileID: 713}
+  m_PrefabAsset: {fileID: 0}
+
+--- !u!1 &727 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 101, guid: 4462799f42ea37a5716510c6945d56f5, type: 3}
+  m_PrefabInstance: {fileID: 714}
+  m_PrefabAsset: {fileID: 0}
+
+--- !u!114 &728 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 322, guid: 4462799f42ea37a5716510c6945d56f5, type: 3}
+  m_PrefabInstance: {fileID: 714}
+  m_PrefabAsset: {fileID: 0}
+
+--- !u!1 &718
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 719}
+  - component: {fileID: 720}
+  m_Layer: 0
+  m_Name: Molimo_UIManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &719
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 718}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0.0, w: 1.0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0.0}
+--- !u!114 &720
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 718}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1350ead2cc70df3782878bf1c9325f32, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  demoDatabase: {fileID: 11400000, guid: 9da507b739d28c79aef986c2f904ae5f, type: 2}
+  hudController: {fileID: 1123}
+  inventoryController: {fileID: 722}
+  equipmentController: {fileID: 724}
+  shopController: {fileID: 0}
+  mapController: {fileID: 726}
+  pauseMenuController: {fileID: 728}
+  hudRoot: {fileID: 1007}
+  inventoryRoot: {fileID: 721}
+  equipmentRoot: {fileID: 723}
+  shopRoot: {fileID: 0}
+  mapRoot: {fileID: 725}
+  pauseMenuRoot: {fileID: 727}
+  playerNameBadgeText: {fileID: 0}
+  enableGamepadShortcuts: 1
+  veinsEnabled: 1
