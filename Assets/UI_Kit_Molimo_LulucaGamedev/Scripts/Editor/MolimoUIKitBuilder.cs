@@ -35,6 +35,11 @@ namespace MolimoByLulucaGameDev.Editor
                 imp.mipmapEnabled = false;
                 imp.alphaIsTransparency = true;
                 imp.wrapMode = (isScanline || isVeins) ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+                if (path.Contains("btn_scifi_") && !isScanline && !path.EndsWith("sweep.png"))
+                {
+                    imp.spritePixelsPerUnit = 200f;
+                    imp.spriteBorder = new Vector4(22f, 22f, 22f, 22f);
+                }
                 imp.SaveAndReimport();
                 count++;
             }

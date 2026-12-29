@@ -76,6 +76,7 @@ namespace MolimoByLulucaGameDev
         {
             _button = GetComponent<Button>();
             if (backgroundImage == null && _button != null) backgroundImage = _button.targetGraphic as Image;
+            if (backgroundImage != null && normalSprite != null) backgroundImage.type = Image.Type.Sliced;
             if (labelText == null) labelText = GetComponentInChildren<TMP_Text>(true);
             if (labelTarget == null && labelText != null) labelTarget = labelText.rectTransform;
             if (labelTarget != null)

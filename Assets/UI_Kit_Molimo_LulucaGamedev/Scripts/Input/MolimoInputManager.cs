@@ -147,7 +147,7 @@ namespace MolimoByLulucaGameDev
         {
             if (Instance != null) return Instance;
 
-            MolimoInputManager existing = FindAnyObjectByType<MolimoInputManager>();
+            MolimoInputManager existing = FindFirstObjectByType<MolimoInputManager>();
             if (existing != null)
             {
                 Instance = existing;

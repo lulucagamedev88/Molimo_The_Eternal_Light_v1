@@ -30,7 +30,7 @@ namespace MolimoByLulucaGameDev
         public static UIAudioManager EnsureExists()
         {
             if (Instance != null) return Instance;
-            UIAudioManager existing = FindAnyObjectByType<UIAudioManager>();
+            UIAudioManager existing = FindFirstObjectByType<UIAudioManager>();
             if (existing != null)
             {
                 Instance = existing;

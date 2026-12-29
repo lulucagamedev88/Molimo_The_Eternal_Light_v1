@@ -33,7 +33,7 @@ namespace MolimoByLulucaGameDev
         public static UITransitionController EnsureExists()
         {
             if (Instance != null) return Instance;
-            UITransitionController existing = FindAnyObjectByType<UITransitionController>();
+            UITransitionController existing = FindFirstObjectByType<UITransitionController>();
             if (existing != null)
             {
                 Instance = existing;

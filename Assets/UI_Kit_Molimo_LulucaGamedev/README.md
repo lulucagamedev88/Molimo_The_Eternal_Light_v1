@@ -5,13 +5,13 @@ Pacote oficial e exclusivo da **nova versão atualizada (v2)** do UI Kit de **MO
 **Não contém ficheiros de versões antigas.** As antigas cenas `GameplayUI.unity` e `UITest.unity` (que tinham o HUD antigo), os botões `btn_minimal_*` e o retrato duplicado foram totalmente removidos.
 
 ## Conteúdo Exato do Pacote
-- **106 sprites PNG** (crisp RGBA, incluindo os novos botões Sci-Fi e barras do HUD compacto)
+- **107 sprites PNG** (crisp RGBA, incluindo os novos botões Sci-Fi e barras do HUD compacto)
 - **11 clips `.anim` + 2 Animator Controllers**
 - **71 scripts C#** (namespace `MolimoByLulucaGameDev` / `.Editor`)
 - **15 prefabs** (todos os botões já ligados ao novo visual Sci-Fi via GUID)
 - **3 cenas** (`MainMenu.unity`, `PlayerRegistration.unity`, `Cutscene.unity`)
 - **3 WAVs oficiais** (`UI_Select.wav`, `UI_Enter.wav`, `UI_Exit.wav`)
-- **282 ficheiros `.meta`** (282 GUIDs únicos, 0 duplicados)
+- **283 ficheiros `.meta`** (283 GUIDs únicos, 0 duplicados)
 
 ## O que inclui este upgrade
 1. **HUD Compacto (236×58 px · Top-Left):**

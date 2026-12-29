@@ -80,7 +80,7 @@ namespace MolimoByLulucaGameDev
         {
             if (Instance != null) return Instance;
 
-            GameSessionManager existing = FindAnyObjectByType<GameSessionManager>();
+            GameSessionManager existing = FindFirstObjectByType<GameSessionManager>();
             if (existing != null)
             {
                 Instance = existing;

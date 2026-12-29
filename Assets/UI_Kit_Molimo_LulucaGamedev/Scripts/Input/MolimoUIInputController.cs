@@ -113,7 +113,7 @@ namespace MolimoByLulucaGameDev
 
         public void ConfigureActiveSceneEventSystem()
         {
-            EventSystem[] allEventSystems = FindObjectsByType<EventSystem>(FindObjectsInactive.Include);
+            EventSystem[] allEventSystems = FindObjectsByType<EventSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             EventSystem primary;
 
             if (allEventSystems.Length == 0)
@@ -143,8 +143,7 @@ namespace MolimoByLulucaGameDev
             }
 
             _activeUiModule.deselectOnBackgroundClick = false;
-            // sendPointerHoverToParent é 'protected' nesta versão da Unity — o InputSystemUIInputModule
-            // trata o hover internamente; remover a atribuição elimina o CS0122.
+            _activeUiModule.sendPointerHoverToParent = true;
 
             ApplyNavigationTiming();
 
