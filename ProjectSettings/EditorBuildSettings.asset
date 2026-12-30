@@ -17,4 +17,16 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Molimo/Scenes/Levels/Level_02.unity
     guid: 17d730d4a2d90034c917121fc9384c64
+  - enabled: 1
+    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI-Kit/Scenes/MainMenu/MainMenu.unity
+    guid: 76e9fdcddf3218c5265472e671bbbf94
+  - enabled: 1
+    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI-Kit/Scenes/PlayerRegistration/PlayerRegistration.unity
+    guid: 41f29e6ee889fbb598eab5fd88305675
+  - enabled: 1
+    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI-Kit/Scenes/Cutscene/Cutscene.unity
+    guid: e7c10000000000000000000000000008
+  - enabled: 1
+    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI-Kit/Scenes/GameplayHUD/GameplayHUD.unity
+    guid: 13e1170e9bc94df5b0e3d0576d41952a
   m_configObjects: {}
