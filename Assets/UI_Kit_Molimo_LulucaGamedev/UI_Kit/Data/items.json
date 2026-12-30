@@ -1,0 +1,301 @@
+{
+  "items": [
+    {
+      "id": "lamina-aurora",
+      "name": "Lâmina da Aurora",
+      "category": "Armas",
+      "rarity": "Sagrado",
+      "spritePath": "Assets/UI_Kit/Art/Icons/icon_sword_aurora.png",
+      "quantity": 1,
+      "price": 680,
+      "stock": 1,
+      "equipSlot": "Arma Principal",
+      "description": "Espada cerimonial forjada em liga de marfim temperado com canais de bronze que amplificam o impacto cinético.",
+      "stats": [
+        { "label": "Corte Físico", "value": "48" },
+        { "label": "Impulso Cinético", "value": "+14" },
+        { "label": "Velocidade", "value": "1.25x" }
+      ]
+    },
+    {
+      "id": "egide-guardia",
+      "name": "Égide da Guardiã",
+      "category": "Escudos",
+      "rarity": "Sagrado",
+      "spritePath": "Assets/UI_Kit/Art/Icons/icon_shield_aegis.png",
+      "quantity": 1,
+      "price": 620,
+      "stock": 1,
+      "equipSlot": "Escudo Ancestral",
+      "description": "Escudo hexagonal de placas articuladas em marfim e ouro antigo. Dissipa choques de combate.",
+      "stats": [
+        { "label": "Bloqueio", "value": "62" },
+        { "label": "Estabilidade", "value": "+20%" },
+        { "label": "Aparar Perfeito", "value": "180 ms" }
+      ]
+    },
+    {
+      "id": "espada-solsticio",
+      "name": "Espada do Solstício",
+      "category": "Armas",
+      "rarity": "Nobre",
+      "spritePath": "Assets/UI_Kit/Art/Icons/icon_sword_solstice.png",
+      "quantity": 1,
+      "price": 420,
+      "stock": 1,
+      "equipSlot": "Arma Principal",
+      "description": "Lâmina larga equilibrada com contrapeso solar em bronze para golpes em arco.",
+      "stats": [
+        { "label": "Corte Físico", "value": "56" },
+        { "label": "Alcance", "value": "+12%" },
+        { "label": "Velocidade", "value": "0.95x" }
+      ]
+    },
+    {
+      "id": "adaga-obsidiana",
+      "name": "Punhal de Basalto",
+      "category": "Armas",
+      "rarity": "Comum",
+      "spritePath": "Assets/UI_Kit/Art/Icons/icon_dagger_obsidian.png",
+      "quantity": 1,
+      "price": 190,
+      "stock": 1,
+      "equipSlot": "Arma Principal",
+      "description": "Arma secundária leve utilizada por batedores reais do deserto.",
+      "stats": [
+        { "label": "Corte Físico", "value": "29" },
+        { "label": "Crítico", "value": "+18%" },
+        { "label": "Velocidade", "value": "1.50x" }
+      ]
+    },
+    {
+      "id": "escudo-bronze",
+      "name": "Broquel de Bronze",
+      "category": "Escudos",
+      "rarity": "Comum",
+      "spritePath": "Assets/UI_Kit/Art/Icons/icon_shield_bronze.png",
+      "quantity": 1,
+      "price": 210,
+      "stock": 1,
+      "equipSlot": "Escudo Ancestral",
+      "description": "Escudo circular leve com anéis concêntricos gravados segundo o Primeiro Reino.",
+      "stats": [
+        { "label": "Bloqueio", "value": "38" },
+        { "label": "Peso", "value": "Leve" },
+        { "label": "Aparar Perfeito", "value": "150 ms" }
+      ]
+    },
+    {
+      "id": "peitoral-marfim",
+      "name": "Peitoral de Marfim",
+      "category": "Armaduras",
+      "rarity": "Sagrado",
+      "spritePath": "Assets/UI_Kit/Art/Icons/icon_chest_ivory.png",
+      "quantity": 1,
+      "price": 740,
+      "stock": 1,
+      "equipSlot": "Peitoral",
+      "description": "Armadura segmentada da linhagem das guardiãs com malha interna de bronze flexível.",
+      "stats": [
+        { "label": "Defesa", "value": "54" },
+        { "label": "Ressonância", "value": "+18" },
+        { "label": "Mobilidade", "value": "Alta" }
+      ]
+    },
+    {
+      "id": "coroa-filigrana",
+      "name": "Diadema de Filigrana",
+      "category": "Armaduras",
+      "rarity": "Nobre",
+      "spritePath": "Assets/UI_Kit/Art/Icons/icon_crown_filigree.png",
+      "quantity": 1,
+      "price": 490,
+      "stock": 1,
+      "equipSlot": "Diadema",
+      "description": "Tiara de ouro antigo com micro-resonadores ancestrais.",
+      "stats": [
+        { "label": "Defesa", "value": "16" },
+        { "label": "Energia Máx.", "value": "+25" },
+        { "label": "Foco", "value": "+12%" }
+      ]
+    },
+    {
+      "id": "manto-deserto",
+      "name": "Manto de Areia e Oliva",
+      "category": "Armaduras",
+      "rarity": "Nobre",
+      "spritePath": "Assets/UI_Kit/Art/Icons/icon_cloak_desert.png",
+      "quantity": 1,
+      "price": 340,
+      "stock": 1,
+      "equipSlot": "Manto",
+      "description": "Tecido pesado tingido em oliveira seca e areia fina com fecho dourado.",
+      "stats": [
+        { "label": "Defesa", "value": "22" },
+        { "label": "Esquiva", "value": "+10%" },
+        { "label": "Resist. Poeira", "value": "100%" }
+      ]
+    },
+    {
+      "id": "grevas-bronze",
+      "name": "Grevas Articuladas",
+      "category": "Armaduras",
+      "rarity": "Comum",
+      "spritePath": "Assets/UI_Kit/Art/Icons/icon_greaves_bronze.png",
+      "quantity": 1,
+      "price": 260,
+      "stock": 1,
+      "equipSlot": "Grevas",
+      "description": "Proteções de bronze batido com juntas mecânicas silenciosas.",
+      "stats": [
+        { "label": "Defesa", "value": "20" },
+        { "label": "Velocidade", "value": "+8%" },
+        { "label": "Postura", "value": "+12" }
+      ]
+    },
+    {
+      "id": "anel-solar",
+      "name": "Anel do Núcleo Solar",
+      "category": "Relíquias",
+      "rarity": "Sagrado",
+      "spritePath": "Assets/UI_Kit/Art/Icons/icon_ring_solar.png",
+      "quantity": 1,
+      "price": 540,
+      "stock": 1,
+      "equipSlot": "Anel",
+      "description": "Relíquia mecânica que recicla energia cinética durante o bloqueio.",
+      "stats": [
+        { "label": "Regen. Energia", "value": "+3 /s" },
+        { "label": "Ressonância", "value": "+10" }
+      ]
+    },
+    {
+      "id": "amuleto-deusa",
+      "name": "Talismã da Deusa",
+      "category": "Relíquias",
+      "rarity": "Sagrado",
+      "spritePath": "Assets/UI_Kit/Art/Icons/icon_amulet_goddess.png",
+      "quantity": 1,
+      "price": 890,
+      "stock": 1,
+      "equipSlot": "Amuleto",
+      "description": "Emblema hereditário da corte de Molimo.",
+      "stats": [
+        { "label": "Vitalidade Máx.", "value": "+40" },
+        { "label": "Aura Real", "value": "+15%" }
+      ]
+    },
+    {
+      "id": "fragmento-luz",
+      "name": "Fragmento de Luz Eterna",
+      "category": "Relíquias",
+      "rarity": "Nobre",
+      "spritePath": "Assets/UI_Kit/Art/Icons/icon_relic_light.png",
+      "quantity": 3,
+      "price": 310,
+      "stock": 3,
+      "equipSlot": "",
+      "description": "Cristal fóssil de civilização antiga utilizado em altares e forja.",
+      "stats": [
+        { "label": "Pureza", "value": "94%" },
+        { "label": "Uso", "value": "Forja / Altar" }
+      ]
+    },
+    {
+      "id": "seiva-real",
+      "name": "Frasco de Seiva Real",
+      "category": "Consumíveis",
+      "rarity": "Nobre",
+      "spritePath": "Assets/UI_Kit/Art/Icons/icon_elixir_sap.png",
+      "quantity": 4,
+      "price": 85,
+      "stock": 5,
+      "equipSlot": "",
+      "description": "Infusão botânica rara que restaura vitalidade gradualmente.",
+      "stats": [
+        { "label": "Cura", "value": "+90 PV" },
+        { "label": "Duração", "value": "3 s" }
+      ]
+    },
+    {
+      "id": "ambar-restauracao",
+      "name": "Âmbar de Restauração",
+      "category": "Consumíveis",
+      "rarity": "Comum",
+      "spritePath": "Assets/UI_Kit/Art/Icons/icon_amber_shard.png",
+      "quantity": 6,
+      "price": 55,
+      "stock": 8,
+      "equipSlot": "",
+      "description": "Cápsula mineral que recupera a barra de energia em combate.",
+      "stats": [
+        { "label": "Energia", "value": "+45 EN" },
+        { "label": "Ativação", "value": "Imediata" }
+      ]
+    },
+    {
+      "id": "selo-real",
+      "name": "Selo de Passagem Real",
+      "category": "Relíquias",
+      "rarity": "Nobre",
+      "spritePath": "Assets/UI_Kit/Art/Icons/icon_seal_royal.png",
+      "quantity": 2,
+      "price": 240,
+      "stock": 1,
+      "equipSlot": "",
+      "description": "Chave geométrica que destranca câmaras seladas dos antigos templos.",
+      "stats": [
+        { "label": "Acesso", "value": "Cripta Solis" },
+        { "label": "Cargas", "value": "2" }
+      ]
+    },
+    {
+      "id": "orbe-chama-solar",
+      "name": "Orbe da Chama Solar",
+      "category": "Relíquias",
+      "rarity": "Sagrado",
+      "spritePath": "Assets/UI_Kit/Art/Icons/icon_relic_light.png",
+      "quantity": 1,
+      "price": 760,
+      "stock": 2,
+      "equipSlot": "",
+      "description": "Magia de ataque ancestral que conjura lanças solares contra inimigos em área.",
+      "stats": [
+        { "label": "Dano Mágico", "value": "68" },
+        { "label": "Custo Energia", "value": "28 EN" },
+        { "label": "Elemento", "value": "Luz Solar" }
+      ]
+    }
+  ],
+  "initialBag": [
+    {
+      "id": "carta-para-kim",
+      "name": "Carta",
+      "kind": "letter",
+      "spritePath": "Assets/UI_Kit/Art/Equipment/icon_letter_item.jpg",
+      "quantity": 1,
+      "category": "Documento",
+      "rarity": "Nobre",
+      "description": "Carta selada destinada a Kim. Clique para abrir e ler a imagem da carta.",
+      "stats": []
+    },
+    {
+      "id": "kit-base-saude",
+      "name": "Kit Base de Saúde",
+      "kind": "health_kit",
+      "spritePath": "Assets/UI_Kit/Art/Equipment/icon_health_kit.jpg",
+      "quantity": 1,
+      "category": "Cura Básica",
+      "rarity": "Comum",
+      "description": "Kit médico básico da Guardiã. Só restaura vitalidade se a saúde estiver crítica (≤ 25 PV).",
+      "stats": [
+        { "label": "Restauração", "value": "+35 PV" },
+        { "label": "Condição", "value": "Saúde Crítica (≤ 25 PV)" }
+      ]
+    }
+  ],
+  "initialEquipment": {
+    "shieldId": "egide-guardia",
+    "weaponId": "lamina-aurora"
+  }
+}

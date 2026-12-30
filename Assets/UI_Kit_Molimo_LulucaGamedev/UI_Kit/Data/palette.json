@@ -1,0 +1,23 @@
+{
+  "ratio": "60/30/10",
+  "colors": [
+    { "name": "Void", "role": "Fundo extremo", "hex": "#0B0907", "group": "60% Fundos & Pedra" },
+    { "name": "Obsidiana Profunda", "role": "Fundo base & contornos externos", "hex": "#0D0B09", "group": "60% Fundos & Pedra" },
+    { "name": "Basalto Carvão", "role": "Superfície principal dos painéis", "hex": "#14110E", "group": "60% Fundos & Pedra" },
+    { "name": "Umbra Desolada", "role": "Sub-painéis & molduras internas", "hex": "#1D1712", "group": "60% Fundos & Pedra" },
+    { "name": "Pedra Ancestral", "role": "Slots rebaixados & áreas inativas", "hex": "#282119", "group": "60% Fundos & Pedra" },
+    { "name": "Marfim Real", "role": "Tipografia nobre & seleções principais", "hex": "#EFE3C8", "group": "30% Marfim, Bronze & Terra" },
+    { "name": "Pergaminho Antigo", "role": "Textos descritivos & rótulos médios", "hex": "#D8C7A4", "group": "30% Marfim, Bronze & Terra" },
+    { "name": "Areia Desolada", "role": "Metadados & valores secundários", "hex": "#A69578", "group": "30% Marfim, Bronze & Terra" },
+    { "name": "Terra Sombria", "role": "Linhas secundárias & divisores", "hex": "#5B4732", "group": "30% Marfim, Bronze & Terra" },
+    { "name": "Bronze Antigo", "role": "Hairlines 1px & cantoneiras", "hex": "#7A5E3B", "group": "30% Marfim, Bronze & Terra" },
+    { "name": "Ouro Antigo", "role": "Molduras reais, ícones & destaques", "hex": "#C8A25A", "group": "10% Ouro Real & Acentos Naturais" },
+    { "name": "Ouro Champanhe", "role": "Foco ativo & brilho solar", "hex": "#E6D3A3", "group": "10% Ouro Real & Acentos Naturais" },
+    { "name": "Rubi Escuro", "role": "Barra de vida contínua & selo real", "hex": "#8C2D2D", "group": "10% Ouro Real & Acentos Naturais" },
+    { "name": "Rubi Rastro", "role": "Rastro retardado de dano na vida", "hex": "#4A1212", "group": "10% Ouro Real & Acentos Naturais" },
+    { "name": "Rubi Crítico", "role": "Vida crítica (≤ 25 PV)", "hex": "#C94E4E", "group": "10% Ouro Real & Acentos Naturais" },
+    { "name": "Champanhe Stamina", "role": "Barra de energia / vigor", "hex": "#DFCFA6", "group": "10% Ouro Real & Acentos Naturais" },
+    { "name": "Âmbar Solar", "role": "Foco cerimonial & aura solar", "hex": "#C99848", "group": "10% Ouro Real & Acentos Naturais" },
+    { "name": "Carmesim Crítico", "role": "Estado crítico & descarte", "hex": "#A83B3B", "group": "10% Ouro Real & Acentos Naturais" }
+  ]
+}
