@@ -302,7 +302,7 @@ namespace MolimoByLulucaGameDev.Editor
             Scene active = SceneManager.GetActiveScene();
             sb.AppendLine($"  Scene ativa: {active.name} ({active.path})");
 
-            EventSystem es = FindFirstObjectByType<EventSystem>();
+            EventSystem es = FindAnyObjectByType<EventSystem>();
             if (es == null)
             {
                 sb.AppendLine("  AVISO: Nenhum EventSystem na Scene ativa.");
@@ -322,7 +322,7 @@ namespace MolimoByLulucaGameDev.Editor
                 }
             }
 
-            Canvas[] canvases = FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            Canvas[] canvases = FindObjectsByType<Canvas>(FindObjectsInactive.Include);
             foreach (Canvas c in canvases)
             {
                 CanvasScaler scaler = c.GetComponent<CanvasScaler>();
@@ -333,7 +333,7 @@ namespace MolimoByLulucaGameDev.Editor
                 }
             }
 
-            TMP_Text[] tmps = FindObjectsByType<TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            TMP_Text[] tmps = FindObjectsByType<TMP_Text>(FindObjectsInactive.Include);
             int missingFont = 0;
             foreach (TMP_Text t in tmps)
             {

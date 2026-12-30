@@ -113,7 +113,7 @@ namespace MolimoByLulucaGameDev
 
         public void ConfigureActiveSceneEventSystem()
         {
-            EventSystem[] allEventSystems = FindObjectsByType<EventSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            EventSystem[] allEventSystems = FindObjectsByType<EventSystem>(FindObjectsInactive.Include);
             EventSystem primary;
 
             if (allEventSystems.Length == 0)
@@ -143,7 +143,6 @@ namespace MolimoByLulucaGameDev
             }
 
             _activeUiModule.deselectOnBackgroundClick = false;
-            _activeUiModule.sendPointerHoverToParent = true;
 
             ApplyNavigationTiming();
 

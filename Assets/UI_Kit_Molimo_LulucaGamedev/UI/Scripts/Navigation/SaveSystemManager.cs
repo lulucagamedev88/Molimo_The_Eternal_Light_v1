@@ -30,7 +30,7 @@ namespace MolimoByLulucaGameDev
         public static SaveSystemManager EnsureExists()
         {
             if (Instance != null) return Instance;
-            SaveSystemManager existing = FindFirstObjectByType<SaveSystemManager>();
+            SaveSystemManager existing = FindAnyObjectByType<SaveSystemManager>();
             if (existing != null)
             {
                 Instance = existing;
