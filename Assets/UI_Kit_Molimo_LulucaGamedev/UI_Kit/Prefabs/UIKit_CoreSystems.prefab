@@ -1,0 +1,187 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &200010
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200020}
+  - component: {fileID: 200030}
+  - component: {fileID: 200040}
+  - component: {fileID: 200050}
+  m_Layer: 0
+  m_Name: "UIKit_CoreSystems"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &200020
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 200010}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &200030
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 200010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 541ea7ae3d4e3cf35c6a1e46b71ca6d9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  itemsJson: {fileID: 4900000, guid: a5aed1e4ad837702422922da8eb7e31d, type: 3}
+  shopJson: {fileID: 4900000, guid: a624def6ff0078c3b4b2702865835c2b, type: 3}
+  mapRegionsJson: {fileID: 4900000, guid: 53987840f21c1d945414c3e681ed31ec, type: 3}
+  cutsceneCuesJson: {fileID: 4900000, guid: 5913142fa4cc00789519f32f89b1d2b9, type: 3}
+  paletteJson: {fileID: 4900000, guid: f6f88afd6f2b8cb41e0ddf82ae8ca97a, type: 3}
+  sprites:
+  - path: "Assets/UI_Kit/Art/Backgrounds/desolate_solar_ruins_bg.png"
+    sprite: {fileID: 21300000, guid: 4d79ddbbe1f188894bc8dd60c324f556, type: 3}
+  - path: "Assets/UI_Kit/Art/Equipment/icon_bag_pouch.jpg"
+    sprite: {fileID: 21300000, guid: 8aff9f9fad21d85af1fb2a707ad5c4bb, type: 3}
+  - path: "Assets/UI_Kit/Art/Equipment/icon_health_kit.jpg"
+    sprite: {fileID: 21300000, guid: c2708c7ccd5f03947702215a09656959, type: 3}
+  - path: "Assets/UI_Kit/Art/Equipment/icon_letter_item.jpg"
+    sprite: {fileID: 21300000, guid: 83d29c035bab6dae60728d729b3e7e61, type: 3}
+  - path: "Assets/UI_Kit/Art/Equipment/letter_for_kim.jpg"
+    sprite: {fileID: 21300000, guid: b6404ff50a30c29a13d206b2a5bdd934, type: 3}
+  - path: "Assets/UI_Kit/Art/HUD/hud_compass_icon.png"
+    sprite: {fileID: 21300000, guid: 8d1fbf8213096b2b05515839f9aa6ce6, type: 3}
+  - path: "Assets/UI_Kit/Art/HUD/hud_guardian_crest.png"
+    sprite: {fileID: 21300000, guid: c8e8ac2814f71d1ee7f11ae30778d4d1, type: 3}
+  - path: "Assets/UI_Kit/Art/HUD/hud_kim_portrait_demo.png"
+    sprite: {fileID: 21300000, guid: 629edf7f0df4c1872f265a77a884e54c, type: 3}
+  - path: "Assets/UI_Kit/Art/HUD/hud_special_ready_crest.png"
+    sprite: {fileID: 21300000, guid: 1e4191223f0132632bf46c12fe953328, type: 3}
+  - path: "Assets/UI_Kit/Art/HUD/ui_white_pixel.png"
+    sprite: {fileID: 21300000, guid: e0e873332b569a6d5df8c72fc9304f93, type: 3}
+  - path: "Assets/UI_Kit/Art/Icons/icon_amber_shard.png"
+    sprite: {fileID: 21300000, guid: d4209a6a07b84572123acbca22d85d8a, type: 3}
+  - path: "Assets/UI_Kit/Art/Icons/icon_amulet_goddess.png"
+    sprite: {fileID: 21300000, guid: fef21ac59643ad84cd08af26c625ede6, type: 3}
+  - path: "Assets/UI_Kit/Art/Icons/icon_aurum_coin.png"
+    sprite: {fileID: 21300000, guid: cdc76d5bf1aa7492839a361a4dd736ec, type: 3}
+  - path: "Assets/UI_Kit/Art/Icons/icon_chest_ivory.png"
+    sprite: {fileID: 21300000, guid: 8c7d7cfa014bdcdd6b369669e55ab08c, type: 3}
+  - path: "Assets/UI_Kit/Art/Icons/icon_cloak_desert.png"
+    sprite: {fileID: 21300000, guid: 6f28aa1451957a19de669e97deaa7dcf, type: 3}
+  - path: "Assets/UI_Kit/Art/Icons/icon_crown_filigree.png"
+    sprite: {fileID: 21300000, guid: 8f1b4ae518c66454294b635a37c610a7, type: 3}
+  - path: "Assets/UI_Kit/Art/Icons/icon_dagger_obsidian.png"
+    sprite: {fileID: 21300000, guid: e7a8f1c013fc96b64eba9af3e32e3f9d, type: 3}
+  - path: "Assets/UI_Kit/Art/Icons/icon_elixir_sap.png"
+    sprite: {fileID: 21300000, guid: 528a2819f4c271437c84ed47e7694029, type: 3}
+  - path: "Assets/UI_Kit/Art/Icons/icon_greaves_bronze.png"
+    sprite: {fileID: 21300000, guid: 231b589f251be7b5b645c81eb69b76ef, type: 3}
+  - path: "Assets/UI_Kit/Art/Icons/icon_relic_light.png"
+    sprite: {fileID: 21300000, guid: 623cf0dd5216b2dba17c9d8e12638551, type: 3}
+  - path: "Assets/UI_Kit/Art/Icons/icon_ring_solar.png"
+    sprite: {fileID: 21300000, guid: 5d7cfe6c939be972c605e2cac5c30681, type: 3}
+  - path: "Assets/UI_Kit/Art/Icons/icon_seal_royal.png"
+    sprite: {fileID: 21300000, guid: 1faf2ce05eb2a5abd146bdffb2e1b28c, type: 3}
+  - path: "Assets/UI_Kit/Art/Icons/icon_shield_aegis.png"
+    sprite: {fileID: 21300000, guid: 57e16a6910c725296516a38b649e5b0f, type: 3}
+  - path: "Assets/UI_Kit/Art/Icons/icon_shield_bronze.png"
+    sprite: {fileID: 21300000, guid: c47b387482e7d63f8b6438658df5b5e9, type: 3}
+  - path: "Assets/UI_Kit/Art/Icons/icon_sword_aurora.png"
+    sprite: {fileID: 21300000, guid: 38ab484800ebbb2e8ece052babe80277, type: 3}
+  - path: "Assets/UI_Kit/Art/Icons/icon_sword_solstice.png"
+    sprite: {fileID: 21300000, guid: 951650eb5f31b646083ca7d5a8af4e0d, type: 3}
+  - path: "Assets/UI_Kit/Art/Map/map_compass_rose_base.png"
+    sprite: {fileID: 21300000, guid: 9a8d5a84223288dfeca8f989e68896b2, type: 3}
+  - path: "Assets/UI_Kit/Art/Map/map_marker_important.png"
+    sprite: {fileID: 21300000, guid: 2def93f483e3d368fea5ea38bacd6f4a, type: 3}
+  - path: "Assets/UI_Kit/Art/Map/map_marker_kim.png"
+    sprite: {fileID: 21300000, guid: c13c95ef32b2eccb0025a050a4a96fa4, type: 3}
+  - path: "Assets/UI_Kit/Art/Map/map_marker_locked.png"
+    sprite: {fileID: 21300000, guid: 9d385eaea839ba21b867d9a1e12b4302, type: 3}
+  - path: "Assets/UI_Kit/Art/Map/map_marker_objective.png"
+    sprite: {fileID: 21300000, guid: 34ee605cf53e688c14db8096798b2a21, type: 3}
+  - path: "Assets/UI_Kit/Art/Map/map_marker_poi.png"
+    sprite: {fileID: 21300000, guid: dd98d198792964837c014032ca823d55, type: 3}
+  - path: "Assets/UI_Kit/Art/Ornaments/equip_guardian_diagram.png"
+    sprite: {fileID: 21300000, guid: 6f0419a484704d9a48115e1855a00c1f, type: 3}
+  - path: "Assets/UI_Kit/Art/UI/backdrop_gradient.png"
+    sprite: {fileID: 21300000, guid: 024d484d24611e02535eb21f6f017236, type: 3}
+  - path: "Assets/UI_Kit/Art/UI/btn_chamfer_border.png"
+    sprite: {fileID: 21300000, guid: 19fa061fe5f52968363ee40db3b72280, type: 3}
+  - path: "Assets/UI_Kit/Art/UI/btn_chamfer_fill.png"
+    sprite: {fileID: 21300000, guid: 37cefe8a88fcb8a33f147692f14bb403, type: 3}
+  - path: "Assets/UI_Kit/Art/UI/circle_badge.png"
+    sprite: {fileID: 21300000, guid: bea7d8b51ad37e5732d7352a65f4b53a, type: 3}
+  - path: "Assets/UI_Kit/Art/UI/map_radial_bg.png"
+    sprite: {fileID: 21300000, guid: 974a0282b9fc5878c95a59204660aab1, type: 3}
+  - path: "Assets/UI_Kit/Art/UI/panel_tab_border.png"
+    sprite: {fileID: 21300000, guid: bdf5ff005803a6347f54525b7442d67e, type: 3}
+  - path: "Assets/UI_Kit/Art/UI/panel_tab_fill.png"
+    sprite: {fileID: 21300000, guid: 4a3331afdbe8b559d7f29d2556cc3319, type: 3}
+  - path: "Assets/UI_Kit/Art/UI/pixel_grid_tile.png"
+    sprite: {fileID: 21300000, guid: 59fa2fbed414fa4d6dbb57a4785d9925, type: 3}
+  - path: "Assets/UI_Kit/Art/UI/route_dashed.png"
+    sprite: {fileID: 21300000, guid: ee41cccf905826676577e65bbd8c201c, type: 3}
+  - path: "Assets/UI_Kit/Art/Veins/veins_kingdom_tile.png"
+    sprite: {fileID: 21300000, guid: 65261d7b499365a9b8f0fe154ba1c04f, type: 3}
+--- !u!114 &200040
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 200010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56b075c7110f14d5ffc9a74bccf84100, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  masterVolume: 0.85
+  uiVolume: 0.85
+  muted: 0
+  dontDestroyOnLoad: 1
+--- !u!114 &200050
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 200010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71057034f7eb389b762ac3c7116d1b6f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  catalog: {fileID: 200030}
+  dontDestroyOnLoad: 1
+  mainMenuSceneName: UIKit_MainMenu
+  registrationSceneName: UIKit_Registration
+  cutsceneSceneName: UIKit_Cutscene
+  hudSceneName: UIKit_HUD
+  worldMapSceneName: UIKit_WorldMap
+  inventorySceneName: UIKit_Inventory
+  equipmentSceneName: UIKit_Equipment
+  shopSceneName: UIKit_Shop
+  activeSlotId: 1
+  activePlayerName: KIM
+  playerHp: 78
+  playerStamina: 62
+  playerXp: 65
+  aurumBalance: 1450
+  equippedShieldId: egide-guardia
+  equippedWeaponId: lamina-aurora
+  sellPriceMultiplier: 0.6
