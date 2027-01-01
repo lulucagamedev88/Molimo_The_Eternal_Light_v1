@@ -29,6 +29,7 @@ namespace MolimoByLulucaGameDev
         private const string ScenesDir     = RootDir + "/Scenes";
         private const string WhitePng      = ArtDir + "/HUD/ui_white_pixel.png";
         private const string ExportPackage = "Assets/MOLIMO_UI_Kit_Unity65_URP.unitypackage";
+        private const string SharedInputActionsPath = "Assets/Molimo/Settings/Set_Input/InputSystem_Actions.inputactions";
 
         private static readonly Vector2 RefRes = new Vector2(1920f, 1080f);
 
@@ -125,7 +126,7 @@ namespace MolimoByLulucaGameDev
                 DataDir + "/map_regions.json",
                 DataDir + "/cutscene_cues.json",
                 DataDir + "/palette.json",
-                DataDir + "/Molimo_UIKit.inputactions"
+                SharedInputActionsPath
             };
             for (int i = 0; i < requiredJson.Length; i++)
             {
@@ -283,7 +284,7 @@ namespace MolimoByLulucaGameDev
             esGo.AddComponent<EventSystem>();
             var inputModule = esGo.AddComponent<InputSystemUIInputModule>();
             inputModule.AssignDefaultActions();
-            var actionsAsset = AssetDatabase.LoadAssetAtPath<InputActionAsset>(DataDir + "/Molimo_UIKit.inputactions");
+            var actionsAsset = AssetDatabase.LoadAssetAtPath<InputActionAsset>(SharedInputActionsPath);
             if (actionsAsset != null)
                 inputModule.actionsAsset = actionsAsset;
 

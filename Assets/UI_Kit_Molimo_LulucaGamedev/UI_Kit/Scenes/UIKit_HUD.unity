@@ -392,15 +392,15 @@ MonoBehaviour:
   m_MoveRepeatDelay: 0.5
   m_MoveRepeatRate: 0.1
   m_XRTrackingOrigin: {fileID: 0}
-  m_ActionsAsset: {fileID: -944628639613478452, guid: 2bab707e223e7aa7b48013af02e17684, type: 3}
-  m_PointAction: {fileID: 7426223248615993296, guid: 2bab707e223e7aa7b48013af02e17684, type: 3}
-  m_MoveAction: {fileID: 17092475980303730, guid: 2bab707e223e7aa7b48013af02e17684, type: 3}
-  m_SubmitAction: {fileID: -2824326812324176715, guid: 2bab707e223e7aa7b48013af02e17684, type: 3}
-  m_CancelAction: {fileID: 8471910021950520110, guid: 2bab707e223e7aa7b48013af02e17684, type: 3}
-  m_LeftClickAction: {fileID: -2244476275823451130, guid: 2bab707e223e7aa7b48013af02e17684, type: 3}
+  m_ActionsAsset: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  m_PointAction: {fileID: 0}
+  m_MoveAction: {fileID: 0}
+  m_SubmitAction: {fileID: 0}
+  m_CancelAction: {fileID: 0}
+  m_LeftClickAction: {fileID: 0}
   m_MiddleClickAction: {fileID: 0}
   m_RightClickAction: {fileID: 0}
-  m_ScrollWheelAction: {fileID: 2588774246624483323, guid: 2bab707e223e7aa7b48013af02e17684, type: 3}
+  m_ScrollWheelAction: {fileID: 0}
   m_TrackedDevicePositionAction: {fileID: 0}
   m_TrackedDeviceOrientationAction: {fileID: 0}
   m_DeselectOnBackgroundClick: 1
