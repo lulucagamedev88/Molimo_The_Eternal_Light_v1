@@ -102,8 +102,8 @@ namespace MolimoByLulucaGameDev
         {
             if (Gamepad.current != null)
             {
-                if (Gamepad.current.leftShoulder.wasPressedThisFrame) { UIKitAudioManager.PlaySafe(UIKitSoundId.TabSwitch); StepCategory(-1); }
-                if (Gamepad.current.rightShoulder.wasPressedThisFrame) { UIKitAudioManager.PlaySafe(UIKitSoundId.TabSwitch); StepCategory(1); }
+                if (!UIKitGamepadRouter.IsRouting && Gamepad.current.leftShoulder.wasPressedThisFrame) { UIKitAudioManager.PlaySafe(UIKitSoundId.TabSwitch); StepCategory(-1); }
+                if (!UIKitGamepadRouter.IsRouting && Gamepad.current.rightShoulder.wasPressedThisFrame) { UIKitAudioManager.PlaySafe(UIKitSoundId.TabSwitch); StepCategory(1); }
                 if (Gamepad.current.buttonNorth.wasPressedThisFrame) OnDetails(true);
                 if (Gamepad.current.buttonWest.wasPressedThisFrame) OnDiscard(true);
             }

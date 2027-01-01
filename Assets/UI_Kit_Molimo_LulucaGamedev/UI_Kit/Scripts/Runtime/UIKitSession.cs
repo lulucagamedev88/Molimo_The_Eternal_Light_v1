@@ -2,6 +2,8 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 
 namespace MolimoByLulucaGameDev
@@ -95,6 +97,11 @@ namespace MolimoByLulucaGameDev
             ApplyAudioSettings();
         }
 
+        private void Start()
+        {
+            EnsureEventSystemActions();
+        }
+
         private void OnDestroy()
         {
             SceneManager.sceneLoaded -= HandleSceneLoaded;
@@ -107,14 +114,51 @@ namespace MolimoByLulucaGameDev
             EnsureEventSystemActions();
         }
 
-        private static void EnsureEventSystemActions()
+        public static void EnsureEventSystemActions()
         {
-            var modules = FindObjectsByType<UnityEngine.InputSystem.UI.InputSystemUIInputModule>(FindObjectsSortMode.None);
+            var modules = FindObjectsByType<InputSystemUIInputModule>(FindObjectsSortMode.None);
             for (int i = 0; i < modules.Length; i++)
             {
-                if (modules[i] != null && (modules[i].actionsAsset == null || modules[i].point == null))
-                    modules[i].AssignDefaultActions();
+                InputSystemUIInputModule module = modules[i];
+                if (module == null) continue;
+
+                if (module.actionsAsset == null)
+                {
+                    module.AssignDefaultActions();
+                    continue;
+                }
+
+                ConfigureInputModule(module, module.actionsAsset);
             }
+        }
+
+        public static void ConfigureInputModule(InputSystemUIInputModule module, InputActionAsset asset)
+        {
+            if (module == null || asset == null) return;
+            module.actionsAsset = asset;
+
+            if (asset.FindAction("UI/Navigate", false) == null)
+            {
+                if (module.point == null) module.AssignDefaultActions();
+                return;
+            }
+
+            module.point = CreateActionReference(asset, "UI/Point");
+            module.move = CreateActionReference(asset, "UI/Navigate");
+            module.submit = CreateActionReference(asset, "UI/Submit");
+            module.cancel = CreateActionReference(asset, "UI/Cancel");
+            module.leftClick = CreateActionReference(asset, "UI/Click");
+            module.middleClick = CreateActionReference(asset, "UI/MiddleClick");
+            module.rightClick = CreateActionReference(asset, "UI/RightClick");
+            module.scrollWheel = CreateActionReference(asset, "UI/ScrollWheel");
+            module.trackedDevicePosition = CreateActionReference(asset, "UI/TrackedDevicePosition");
+            module.trackedDeviceOrientation = CreateActionReference(asset, "UI/TrackedDeviceOrientation");
+        }
+
+        private static InputActionReference CreateActionReference(InputActionAsset asset, string actionPath)
+        {
+            InputAction action = asset.FindAction(actionPath, false);
+            return action != null ? InputActionReference.Create(action) : null;
         }
 
         public void EnsureDatabaseLoaded()

@@ -283,10 +283,11 @@ namespace MolimoByLulucaGameDev
             var esGo = new GameObject("EventSystem");
             esGo.AddComponent<EventSystem>();
             var inputModule = esGo.AddComponent<InputSystemUIInputModule>();
-            inputModule.AssignDefaultActions();
             var actionsAsset = AssetDatabase.LoadAssetAtPath<InputActionAsset>(SharedInputActionsPath);
             if (actionsAsset != null)
-                inputModule.actionsAsset = actionsAsset;
+                UIKitSession.ConfigureInputModule(inputModule, actionsAsset);
+            else
+                inputModule.AssignDefaultActions();
 
             var canvasGo = new GameObject($"{name}_Canvas");
             var canvas = canvasGo.AddComponent<Canvas>();

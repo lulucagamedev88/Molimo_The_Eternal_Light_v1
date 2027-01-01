@@ -228,6 +228,7 @@ namespace MolimoByLulucaGameDev
         /// Gates de entrada do block, consultados pelo PlayerShieldController (dono do block).
         /// </summary>
         public bool CanStartBlock => isInitialized && combatAllowed && (brain == null || brain.IsAlive);
+        public bool CombatAllowed => combatAllowed;
 
         public void Initialize(PlayerBrain brainReference, Rigidbody rigidbody)
         {
