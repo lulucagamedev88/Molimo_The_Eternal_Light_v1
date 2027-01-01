@@ -5,21 +5,19 @@ using UnityEditor;
 namespace MolimoByLulucaGameDev
 {
     /// <summary>
-    /// Regista automaticamente as 8 cenas de Assets/UI_Kit/Scenes/ no EditorBuildSettings
-    /// assim que o pacote é importado ou o Editor compila, garantindo que Slot 01 -> Inserir Nome ->
-    /// Cutscene -> HUD funcionem imediatamente sem configuração manual.
+    /// Regista automaticamente as cenas de UI_Kit no EditorBuildSettings
+    /// assim que o pacote é importado ou o Editor compila, mantendo o gameplay em Core + Level_01.
     /// </summary>
     [InitializeOnLoad]
     public static class UIKitAutoBuildSettings
     {
-        private const string ScenesDir = "Assets/UI_Kit/Scenes";
+        private const string ScenesDir = "Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes";
 
         private static readonly string[] OrderedScenes =
         {
             "UIKit_MainMenu",
             "UIKit_Registration",
             "UIKit_Cutscene",
-            "UIKit_HUD",
             "UIKit_WorldMap",
             "UIKit_Inventory",
             "UIKit_Equipment",

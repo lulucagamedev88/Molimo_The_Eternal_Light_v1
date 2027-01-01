@@ -121,7 +121,7 @@ namespace MolimoByLulucaGameDev
         {
             RefreshUI(force: true);
             if (UIKitSession.Instance != null)
-                UIKitSession.Instance.LoadSceneIfAvailable(UIKitSession.Instance.hudSceneName);
+                UIKitSession.Instance.LoadGameplay();
         }
 
         private void RefreshUI(bool force)
