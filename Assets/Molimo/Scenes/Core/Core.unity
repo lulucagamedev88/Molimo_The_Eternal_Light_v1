@@ -521,7 +521,6 @@ GameObject:
   - component: {fileID: 4500200}
   - component: {fileID: 4502180}
   - component: {fileID: 4502190}
-  - component: {fileID: 4502191}
   m_Layer: 5
   m_Name: UIKit_HUD
   m_TagString: Untagged
@@ -4579,41 +4578,6 @@ MonoBehaviour:
   health: {fileID: 976523138}
   progression: {fileID: 0}
   autoCreateProgression: 1
---- !u!114 &4502191
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4500190}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8a91283efd734226950c2e77cd8ba169, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  actionAsset: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  navigateAction: {fileID: 0}
-  submitAction: {fileID: 0}
-  cancelAction: {fileID: 0}
-  tabPrevAction: {fileID: 0}
-  tabNextAction: {fileID: 0}
-  actionWestAction: {fileID: 0}
-  actionNorthAction: {fileID: 0}
-  openPauseAction: {fileID: 0}
-  openMapInventoryAction: {fileID: 0}
-  quickUseAction: {fileID: 0}
-  uiMapName: UI
-  hudRoot: {fileID: 4500190}
-  windowParent: {fileID: 4500200}
-  pauseWindowPrefab: {fileID: 1000010, guid: 303a87b4176e6078a600c23a6c744a18, type: 3}
-  worldMapPrefab: {fileID: 5000010, guid: 43440f49b70ffae2a477bba41c7bae83, type: 3}
-  inventoryPrefab: {fileID: 6000010, guid: cfbe9c885f7e445108924a559bb72f39, type: 3}
-  equipmentPrefab: {fileID: 7000010, guid: dcdabb6dee25f40e1a4d0f1cacf93e17, type: 3}
-  eventSystem: {fileID: 4500120}
-  defaultHudFocus: {fileID: 0}
-  pauseTime: 1
-  suspendGameplay: 1
-  playSounds: 1
 --- !u!1 &13100914
 GameObject:
   m_ObjectHideFlags: 0

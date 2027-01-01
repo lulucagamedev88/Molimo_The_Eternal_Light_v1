@@ -6,7 +6,7 @@ using UnityEngine.Serialization;
 namespace MolimoByLulucaGameDev
 {
 
-    public class PlayerMovement : MonoBehaviour, IUIKitGamepadMovement
+    public class PlayerMovement : MonoBehaviour
     {
         public enum PlayerFacingMode { Directions8, Directions6, Directions2 }
 
