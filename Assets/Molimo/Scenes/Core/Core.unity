@@ -297,9 +297,9 @@ MonoBehaviour:
   shopSceneName: UIKit_Shop
   activeSlotId: 1
   activePlayerName: KIM
-  playerHp: 78
-  playerStamina: 62
-  playerXp: 65
+  playerHp: 100
+  playerStamina: 100
+  playerXp: 0
   aurumBalance: 1450
   saveSlots: []
   settings:
@@ -520,6 +520,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4500200}
   - component: {fileID: 4502180}
+  - component: {fileID: 4502190}
   m_Layer: 5
   m_Name: UIKit_HUD
   m_TagString: Untagged
@@ -4545,10 +4546,10 @@ MonoBehaviour:
   - {fileID: 4501300}
   - {fileID: 4501380}
   - {fileID: 4501460}
-  targetHp: 78
-  targetStamina: 62
-  targetXp: 65
-  autoRecover: 1
+  targetHp: 100
+  targetStamina: 100
+  targetXp: 0
+  autoRecover: 0
   recoverInterval: 0.65
   recoverStep: 2
   hpLerpSpeed: 10
@@ -4561,6 +4562,22 @@ MonoBehaviour:
   staminaCostButton: {fileID: 4501950}
   xpGainButton: {fileID: 4502120}
   autoRecoverToggle: {fileID: 0}
+--- !u!114 &4502190
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4500190}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e8b55716cc1492abb839a2a955fbaa5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  hud: {fileID: 4502180}
+  health: {fileID: 976523138}
+  progression: {fileID: 0}
+  autoCreateProgression: 1
 --- !u!1 &13100914
 GameObject:
   m_ObjectHideFlags: 0
