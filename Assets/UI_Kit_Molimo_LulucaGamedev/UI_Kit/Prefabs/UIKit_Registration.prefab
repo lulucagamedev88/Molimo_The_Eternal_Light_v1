@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 2000020}
   - component: {fileID: 2005580}
   m_Layer: 5
-  m_Name: "UIKit_Registration"
+  m_Name: UIKit_Registration
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28,7 +28,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2000040}
   - {fileID: 2000080}
   - {fileID: 2000160}
@@ -55,7 +55,7 @@ MonoBehaviour:
   charCountText: {fileID: 2000400}
   nameInput: {fileID: 2000640}
   blockCaret: {fileID: 2000680}
-  keyButtons: 
+  keyButtons:
   - {fileID: 2000850}
   - {fileID: 2001000}
   - {fileID: 2001150}
@@ -85,34 +85,34 @@ MonoBehaviour:
   - {fileID: 2004830}
   - {fileID: 2004980}
   keyValues:
-  - "Q"
-  - "W"
-  - "E"
-  - "R"
-  - "T"
-  - "Y"
-  - "U"
-  - "I"
-  - "O"
-  - "P"
-  - "A"
-  - "S"
-  - "D"
-  - "F"
-  - "G"
-  - "H"
-  - "J"
-  - "K"
-  - "L"
-  - "Z"
-  - "X"
-  - "C"
-  - "V"
-  - "B"
-  - "N"
-  - "M"
-  - "—"
-  - "ENT"
+  - Q
+  - W
+  - E
+  - R
+  - T
+  - Y
+  - U
+  - I
+  - O
+  - P
+  - A
+  - S
+  - D
+  - F
+  - G
+  - H
+  - J
+  - K
+  - L
+  - Z
+  - X
+  - C
+  - V
+  - B
+  - N
+  - M
+  - "\u2014"
+  - ENT
   confirmButton: {fileID: 2005180}
   deleteButton: {fileID: 2005350}
   cancelButton: {fileID: 2005520}
@@ -130,7 +130,7 @@ GameObject:
   - component: {fileID: 2000050}
   - component: {fileID: 2000060}
   m_Layer: 5
-  m_Name: "Backdrop_Ruins"
+  m_Name: Backdrop_Ruins
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -205,7 +205,7 @@ GameObject:
   - component: {fileID: 2000090}
   - component: {fileID: 2000100}
   m_Layer: 5
-  m_Name: "Backdrop_Tint"
+  m_Name: Backdrop_Tint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -280,7 +280,7 @@ GameObject:
   - component: {fileID: 2000170}
   - component: {fileID: 2000180}
   m_Layer: 5
-  m_Name: "RegistrationCard"
+  m_Name: RegistrationCard
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -297,7 +297,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2000200}
   - {fileID: 2000240}
   - {fileID: 2000380}
@@ -363,7 +363,7 @@ GameObject:
   - component: {fileID: 2000210}
   - component: {fileID: 2000220}
   m_Layer: 5
-  m_Name: "Surface"
+  m_Name: Surface
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -436,7 +436,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2000240}
   m_Layer: 5
-  m_Name: "HeaderTab"
+  m_Name: HeaderTab
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -453,7 +453,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2000260}
   - {fileID: 2000300}
   - {fileID: 2000340}
@@ -476,7 +476,7 @@ GameObject:
   - component: {fileID: 2000270}
   - component: {fileID: 2000280}
   m_Layer: 5
-  m_Name: "TabFill"
+  m_Name: TabFill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -551,7 +551,7 @@ GameObject:
   - component: {fileID: 2000310}
   - component: {fileID: 2000320}
   m_Layer: 5
-  m_Name: "TabBorder"
+  m_Name: TabBorder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -626,7 +626,7 @@ GameObject:
   - component: {fileID: 2000350}
   - component: {fileID: 2000360}
   m_Layer: 5
-  m_Name: "TabLabel"
+  m_Name: TabLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -679,7 +679,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "INSERIR NOME · SLOT 01"
+  m_text: "INSERIR NOME \xB7 SLOT 01"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -688,7 +688,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4288926694
   m_fontColor: {r: 0.902, g: 0.8275, b: 0.6392, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -717,6 +717,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 2.5
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -762,7 +763,7 @@ GameObject:
   - component: {fileID: 2000390}
   - component: {fileID: 2000400}
   m_Layer: 5
-  m_Name: "CharCount"
+  m_Name: CharCount
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -815,7 +816,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "0 / 16"
+  m_text: 0 / 16
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -824,7 +825,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4288926694
   m_fontColor: {r: 0.902, g: 0.8275, b: 0.6392, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -853,6 +854,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -898,7 +900,7 @@ GameObject:
   - component: {fileID: 2000430}
   - component: {fileID: 2000440}
   m_Layer: 5
-  m_Name: "Hairline"
+  m_Name: Hairline
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -973,7 +975,7 @@ GameObject:
   - component: {fileID: 2000470}
   - component: {fileID: 2000480}
   m_Layer: 5
-  m_Name: "Heading"
+  m_Name: Heading
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1026,7 +1028,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "INSERIR NOME"
+  m_text: INSERIR NOME
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1035,7 +1037,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -1064,6 +1066,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 10
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -1110,7 +1113,7 @@ GameObject:
   - component: {fileID: 2000520}
   - component: {fileID: 2000640}
   m_Layer: 5
-  m_Name: "NameInput"
+  m_Name: NameInput
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1127,7 +1130,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2000540}
   - {fileID: 2000580}
   - {fileID: 2000660}
@@ -1270,11 +1273,13 @@ MonoBehaviour:
   m_GlobalFontAsset: {fileID: 0}
   m_OnFocusSelectAll: 1
   m_ResetOnDeActivation: 1
+  m_KeepTextSelectionVisible: 0
   m_RestoreOriginalTextOnEscape: 1
   m_isRichTextEditingAllowed: 0
   m_LineLimit: 0
+  isAlert: 0
   m_InputValidator: {fileID: 0}
-  m_VerticalScrollbarSpacing: 0
+  m_ShouldActivateOnSelect: 1
 --- !u!1 &2000530
 GameObject:
   m_ObjectHideFlags: 0
@@ -1287,7 +1292,7 @@ GameObject:
   - component: {fileID: 2000550}
   - component: {fileID: 2000560}
   m_Layer: 5
-  m_Name: "BottomLine"
+  m_Name: BottomLine
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1361,7 +1366,7 @@ GameObject:
   - component: {fileID: 2000580}
   - component: {fileID: 2000590}
   m_Layer: 5
-  m_Name: "Text Area"
+  m_Name: Text Area
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1378,7 +1383,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2000610}
   m_Father: {fileID: 2000500}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -1413,7 +1418,7 @@ GameObject:
   - component: {fileID: 2000620}
   - component: {fileID: 2000630}
   m_Layer: 5
-  m_Name: "Text"
+  m_Name: Text
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1466,7 +1471,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 
+  m_text: "\u200B"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1475,7 +1480,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -1504,12 +1509,13 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 6
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 3
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -1549,7 +1555,7 @@ GameObject:
   - component: {fileID: 2000670}
   - component: {fileID: 2000680}
   m_Layer: 5
-  m_Name: "BlockCaret"
+  m_Name: BlockCaret
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1623,7 +1629,7 @@ GameObject:
   - component: {fileID: 2000700}
   - component: {fileID: 2000710}
   m_Layer: 5
-  m_Name: "VirtualKeyboard"
+  m_Name: VirtualKeyboard
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1640,7 +1646,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2000730}
   - {fileID: 2002270}
   - {fileID: 2003660}
@@ -1689,7 +1695,7 @@ GameObject:
   - component: {fileID: 2000740}
   - component: {fileID: 2000750}
   m_Layer: 5
-  m_Name: "Row_0"
+  m_Name: Row_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1706,7 +1712,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2000770}
   - {fileID: 2000920}
   - {fileID: 2001070}
@@ -1719,8 +1725,8 @@ RectTransform:
   - {fileID: 2002120}
   m_Father: {fileID: 2000700}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 900, y: 68}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -1785,7 +1791,7 @@ GameObject:
   - component: {fileID: 2000850}
   - component: {fileID: 2000900}
   m_Layer: 5
-  m_Name: "Key_Q"
+  m_Name: Key_Q
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1802,12 +1808,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2000820}
   m_Father: {fileID: 2000730}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -1928,6 +1934,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2000840}
   targetBorder: {fileID: 2000790}
   targetLabel: {fileID: 2000890}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -1958,7 +1965,7 @@ GameObject:
   - component: {fileID: 2000830}
   - component: {fileID: 2000840}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1975,7 +1982,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2000870}
   m_Father: {fileID: 2000770}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -2034,7 +2041,7 @@ GameObject:
   - component: {fileID: 2000880}
   - component: {fileID: 2000890}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2087,7 +2094,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Q"
+  m_text: Q
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2096,7 +2103,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -2125,6 +2132,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -2173,7 +2181,7 @@ GameObject:
   - component: {fileID: 2001000}
   - component: {fileID: 2001050}
   m_Layer: 5
-  m_Name: "Key_W"
+  m_Name: Key_W
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2190,12 +2198,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2000970}
   m_Father: {fileID: 2000730}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -2316,6 +2324,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2000990}
   targetBorder: {fileID: 2000940}
   targetLabel: {fileID: 2001040}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -2346,7 +2355,7 @@ GameObject:
   - component: {fileID: 2000980}
   - component: {fileID: 2000990}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2363,7 +2372,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2001020}
   m_Father: {fileID: 2000920}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -2422,7 +2431,7 @@ GameObject:
   - component: {fileID: 2001030}
   - component: {fileID: 2001040}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2475,7 +2484,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "W"
+  m_text: W
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2484,7 +2493,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -2513,6 +2522,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -2561,7 +2571,7 @@ GameObject:
   - component: {fileID: 2001150}
   - component: {fileID: 2001200}
   m_Layer: 5
-  m_Name: "Key_E"
+  m_Name: Key_E
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2578,12 +2588,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2001120}
   m_Father: {fileID: 2000730}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -2704,6 +2714,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2001140}
   targetBorder: {fileID: 2001090}
   targetLabel: {fileID: 2001190}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -2734,7 +2745,7 @@ GameObject:
   - component: {fileID: 2001130}
   - component: {fileID: 2001140}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2751,7 +2762,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2001170}
   m_Father: {fileID: 2001070}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -2810,7 +2821,7 @@ GameObject:
   - component: {fileID: 2001180}
   - component: {fileID: 2001190}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2863,7 +2874,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "E"
+  m_text: E
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2872,7 +2883,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -2901,6 +2912,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -2949,7 +2961,7 @@ GameObject:
   - component: {fileID: 2001300}
   - component: {fileID: 2001350}
   m_Layer: 5
-  m_Name: "Key_R"
+  m_Name: Key_R
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2966,12 +2978,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2001270}
   m_Father: {fileID: 2000730}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -3092,6 +3104,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2001290}
   targetBorder: {fileID: 2001240}
   targetLabel: {fileID: 2001340}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -3122,7 +3135,7 @@ GameObject:
   - component: {fileID: 2001280}
   - component: {fileID: 2001290}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3139,7 +3152,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2001320}
   m_Father: {fileID: 2001220}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -3198,7 +3211,7 @@ GameObject:
   - component: {fileID: 2001330}
   - component: {fileID: 2001340}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3251,7 +3264,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "R"
+  m_text: R
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -3260,7 +3273,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -3289,6 +3302,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -3337,7 +3351,7 @@ GameObject:
   - component: {fileID: 2001450}
   - component: {fileID: 2001500}
   m_Layer: 5
-  m_Name: "Key_T"
+  m_Name: Key_T
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3354,12 +3368,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2001420}
   m_Father: {fileID: 2000730}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -3480,6 +3494,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2001440}
   targetBorder: {fileID: 2001390}
   targetLabel: {fileID: 2001490}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -3510,7 +3525,7 @@ GameObject:
   - component: {fileID: 2001430}
   - component: {fileID: 2001440}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3527,7 +3542,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2001470}
   m_Father: {fileID: 2001370}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -3586,7 +3601,7 @@ GameObject:
   - component: {fileID: 2001480}
   - component: {fileID: 2001490}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3639,7 +3654,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "T"
+  m_text: T
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -3648,7 +3663,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -3677,6 +3692,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -3725,7 +3741,7 @@ GameObject:
   - component: {fileID: 2001600}
   - component: {fileID: 2001650}
   m_Layer: 5
-  m_Name: "Key_Y"
+  m_Name: Key_Y
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3742,12 +3758,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2001570}
   m_Father: {fileID: 2000730}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -3868,6 +3884,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2001590}
   targetBorder: {fileID: 2001540}
   targetLabel: {fileID: 2001640}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -3898,7 +3915,7 @@ GameObject:
   - component: {fileID: 2001580}
   - component: {fileID: 2001590}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3915,7 +3932,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2001620}
   m_Father: {fileID: 2001520}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -3974,7 +3991,7 @@ GameObject:
   - component: {fileID: 2001630}
   - component: {fileID: 2001640}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4027,7 +4044,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Y"
+  m_text: Y
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -4036,7 +4053,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -4065,6 +4082,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -4113,7 +4131,7 @@ GameObject:
   - component: {fileID: 2001750}
   - component: {fileID: 2001800}
   m_Layer: 5
-  m_Name: "Key_U"
+  m_Name: Key_U
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4130,12 +4148,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2001720}
   m_Father: {fileID: 2000730}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -4256,6 +4274,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2001740}
   targetBorder: {fileID: 2001690}
   targetLabel: {fileID: 2001790}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -4286,7 +4305,7 @@ GameObject:
   - component: {fileID: 2001730}
   - component: {fileID: 2001740}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4303,7 +4322,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2001770}
   m_Father: {fileID: 2001670}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -4362,7 +4381,7 @@ GameObject:
   - component: {fileID: 2001780}
   - component: {fileID: 2001790}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4415,7 +4434,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "U"
+  m_text: U
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -4424,7 +4443,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -4453,6 +4472,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -4501,7 +4521,7 @@ GameObject:
   - component: {fileID: 2001900}
   - component: {fileID: 2001950}
   m_Layer: 5
-  m_Name: "Key_I"
+  m_Name: Key_I
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4518,12 +4538,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2001870}
   m_Father: {fileID: 2000730}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -4644,6 +4664,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2001890}
   targetBorder: {fileID: 2001840}
   targetLabel: {fileID: 2001940}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -4674,7 +4695,7 @@ GameObject:
   - component: {fileID: 2001880}
   - component: {fileID: 2001890}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4691,7 +4712,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2001920}
   m_Father: {fileID: 2001820}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -4750,7 +4771,7 @@ GameObject:
   - component: {fileID: 2001930}
   - component: {fileID: 2001940}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4803,7 +4824,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "I"
+  m_text: I
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -4812,7 +4833,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -4841,6 +4862,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -4889,7 +4911,7 @@ GameObject:
   - component: {fileID: 2002050}
   - component: {fileID: 2002100}
   m_Layer: 5
-  m_Name: "Key_O"
+  m_Name: Key_O
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4906,12 +4928,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2002020}
   m_Father: {fileID: 2000730}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -5032,6 +5054,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2002040}
   targetBorder: {fileID: 2001990}
   targetLabel: {fileID: 2002090}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -5062,7 +5085,7 @@ GameObject:
   - component: {fileID: 2002030}
   - component: {fileID: 2002040}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5079,7 +5102,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2002070}
   m_Father: {fileID: 2001970}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -5138,7 +5161,7 @@ GameObject:
   - component: {fileID: 2002080}
   - component: {fileID: 2002090}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5191,7 +5214,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "O"
+  m_text: O
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -5200,7 +5223,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -5229,6 +5252,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -5277,7 +5301,7 @@ GameObject:
   - component: {fileID: 2002200}
   - component: {fileID: 2002250}
   m_Layer: 5
-  m_Name: "Key_P"
+  m_Name: Key_P
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5294,12 +5318,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2002170}
   m_Father: {fileID: 2000730}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -5420,6 +5444,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2002190}
   targetBorder: {fileID: 2002140}
   targetLabel: {fileID: 2002240}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -5450,7 +5475,7 @@ GameObject:
   - component: {fileID: 2002180}
   - component: {fileID: 2002190}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5467,7 +5492,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2002220}
   m_Father: {fileID: 2002120}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -5526,7 +5551,7 @@ GameObject:
   - component: {fileID: 2002230}
   - component: {fileID: 2002240}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5579,7 +5604,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "P"
+  m_text: P
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -5588,7 +5613,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -5617,6 +5642,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -5662,7 +5688,7 @@ GameObject:
   - component: {fileID: 2002280}
   - component: {fileID: 2002290}
   m_Layer: 5
-  m_Name: "Row_1"
+  m_Name: Row_1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5679,7 +5705,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2002310}
   - {fileID: 2002460}
   - {fileID: 2002610}
@@ -5691,8 +5717,8 @@ RectTransform:
   - {fileID: 2003510}
   m_Father: {fileID: 2000700}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 900, y: 68}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -5757,7 +5783,7 @@ GameObject:
   - component: {fileID: 2002390}
   - component: {fileID: 2002440}
   m_Layer: 5
-  m_Name: "Key_A"
+  m_Name: Key_A
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5774,12 +5800,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2002360}
   m_Father: {fileID: 2002270}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -5900,6 +5926,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2002380}
   targetBorder: {fileID: 2002330}
   targetLabel: {fileID: 2002430}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -5930,7 +5957,7 @@ GameObject:
   - component: {fileID: 2002370}
   - component: {fileID: 2002380}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5947,7 +5974,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2002410}
   m_Father: {fileID: 2002310}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -6006,7 +6033,7 @@ GameObject:
   - component: {fileID: 2002420}
   - component: {fileID: 2002430}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6059,7 +6086,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "A"
+  m_text: A
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -6068,7 +6095,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -6097,6 +6124,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -6145,7 +6173,7 @@ GameObject:
   - component: {fileID: 2002540}
   - component: {fileID: 2002590}
   m_Layer: 5
-  m_Name: "Key_S"
+  m_Name: Key_S
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6162,12 +6190,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2002510}
   m_Father: {fileID: 2002270}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -6288,6 +6316,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2002530}
   targetBorder: {fileID: 2002480}
   targetLabel: {fileID: 2002580}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -6318,7 +6347,7 @@ GameObject:
   - component: {fileID: 2002520}
   - component: {fileID: 2002530}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6335,7 +6364,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2002560}
   m_Father: {fileID: 2002460}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -6394,7 +6423,7 @@ GameObject:
   - component: {fileID: 2002570}
   - component: {fileID: 2002580}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6447,7 +6476,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "S"
+  m_text: S
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -6456,7 +6485,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -6485,6 +6514,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -6533,7 +6563,7 @@ GameObject:
   - component: {fileID: 2002690}
   - component: {fileID: 2002740}
   m_Layer: 5
-  m_Name: "Key_D"
+  m_Name: Key_D
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6550,12 +6580,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2002660}
   m_Father: {fileID: 2002270}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -6676,6 +6706,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2002680}
   targetBorder: {fileID: 2002630}
   targetLabel: {fileID: 2002730}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -6706,7 +6737,7 @@ GameObject:
   - component: {fileID: 2002670}
   - component: {fileID: 2002680}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6723,7 +6754,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2002710}
   m_Father: {fileID: 2002610}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -6782,7 +6813,7 @@ GameObject:
   - component: {fileID: 2002720}
   - component: {fileID: 2002730}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6835,7 +6866,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "D"
+  m_text: D
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -6844,7 +6875,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -6873,6 +6904,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -6921,7 +6953,7 @@ GameObject:
   - component: {fileID: 2002840}
   - component: {fileID: 2002890}
   m_Layer: 5
-  m_Name: "Key_F"
+  m_Name: Key_F
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6938,12 +6970,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2002810}
   m_Father: {fileID: 2002270}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -7064,6 +7096,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2002830}
   targetBorder: {fileID: 2002780}
   targetLabel: {fileID: 2002880}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -7094,7 +7127,7 @@ GameObject:
   - component: {fileID: 2002820}
   - component: {fileID: 2002830}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7111,7 +7144,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2002860}
   m_Father: {fileID: 2002760}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -7170,7 +7203,7 @@ GameObject:
   - component: {fileID: 2002870}
   - component: {fileID: 2002880}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7223,7 +7256,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "F"
+  m_text: F
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -7232,7 +7265,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -7261,6 +7294,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -7309,7 +7343,7 @@ GameObject:
   - component: {fileID: 2002990}
   - component: {fileID: 2003040}
   m_Layer: 5
-  m_Name: "Key_G"
+  m_Name: Key_G
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7326,12 +7360,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2002960}
   m_Father: {fileID: 2002270}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -7452,6 +7486,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2002980}
   targetBorder: {fileID: 2002930}
   targetLabel: {fileID: 2003030}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -7482,7 +7517,7 @@ GameObject:
   - component: {fileID: 2002970}
   - component: {fileID: 2002980}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7499,7 +7534,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2003010}
   m_Father: {fileID: 2002910}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -7558,7 +7593,7 @@ GameObject:
   - component: {fileID: 2003020}
   - component: {fileID: 2003030}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7611,7 +7646,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "G"
+  m_text: G
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -7620,7 +7655,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -7649,6 +7684,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -7697,7 +7733,7 @@ GameObject:
   - component: {fileID: 2003140}
   - component: {fileID: 2003190}
   m_Layer: 5
-  m_Name: "Key_H"
+  m_Name: Key_H
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7714,12 +7750,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2003110}
   m_Father: {fileID: 2002270}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -7840,6 +7876,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2003130}
   targetBorder: {fileID: 2003080}
   targetLabel: {fileID: 2003180}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -7870,7 +7907,7 @@ GameObject:
   - component: {fileID: 2003120}
   - component: {fileID: 2003130}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7887,7 +7924,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2003160}
   m_Father: {fileID: 2003060}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -7946,7 +7983,7 @@ GameObject:
   - component: {fileID: 2003170}
   - component: {fileID: 2003180}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7999,7 +8036,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "H"
+  m_text: H
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -8008,7 +8045,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -8037,6 +8074,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -8085,7 +8123,7 @@ GameObject:
   - component: {fileID: 2003290}
   - component: {fileID: 2003340}
   m_Layer: 5
-  m_Name: "Key_J"
+  m_Name: Key_J
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8102,12 +8140,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2003260}
   m_Father: {fileID: 2002270}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -8228,6 +8266,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2003280}
   targetBorder: {fileID: 2003230}
   targetLabel: {fileID: 2003330}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -8258,7 +8297,7 @@ GameObject:
   - component: {fileID: 2003270}
   - component: {fileID: 2003280}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8275,7 +8314,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2003310}
   m_Father: {fileID: 2003210}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -8334,7 +8373,7 @@ GameObject:
   - component: {fileID: 2003320}
   - component: {fileID: 2003330}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8387,7 +8426,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "J"
+  m_text: J
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -8396,7 +8435,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -8425,6 +8464,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -8473,7 +8513,7 @@ GameObject:
   - component: {fileID: 2003440}
   - component: {fileID: 2003490}
   m_Layer: 5
-  m_Name: "Key_K"
+  m_Name: Key_K
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8490,12 +8530,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2003410}
   m_Father: {fileID: 2002270}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -8616,6 +8656,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2003430}
   targetBorder: {fileID: 2003380}
   targetLabel: {fileID: 2003480}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -8646,7 +8687,7 @@ GameObject:
   - component: {fileID: 2003420}
   - component: {fileID: 2003430}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8663,7 +8704,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2003460}
   m_Father: {fileID: 2003360}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -8722,7 +8763,7 @@ GameObject:
   - component: {fileID: 2003470}
   - component: {fileID: 2003480}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8775,7 +8816,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "K"
+  m_text: K
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -8784,7 +8825,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -8813,6 +8854,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -8861,7 +8903,7 @@ GameObject:
   - component: {fileID: 2003590}
   - component: {fileID: 2003640}
   m_Layer: 5
-  m_Name: "Key_L"
+  m_Name: Key_L
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8878,12 +8920,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2003560}
   m_Father: {fileID: 2002270}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -9004,6 +9046,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2003580}
   targetBorder: {fileID: 2003530}
   targetLabel: {fileID: 2003630}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -9034,7 +9077,7 @@ GameObject:
   - component: {fileID: 2003570}
   - component: {fileID: 2003580}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9051,7 +9094,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2003610}
   m_Father: {fileID: 2003510}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -9110,7 +9153,7 @@ GameObject:
   - component: {fileID: 2003620}
   - component: {fileID: 2003630}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9163,7 +9206,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "L"
+  m_text: L
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -9172,7 +9215,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -9201,6 +9244,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -9246,7 +9290,7 @@ GameObject:
   - component: {fileID: 2003670}
   - component: {fileID: 2003680}
   m_Layer: 5
-  m_Name: "Row_2"
+  m_Name: Row_2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9263,7 +9307,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2003700}
   - {fileID: 2003850}
   - {fileID: 2004000}
@@ -9275,8 +9319,8 @@ RectTransform:
   - {fileID: 2004900}
   m_Father: {fileID: 2000700}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 900, y: 68}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -9341,7 +9385,7 @@ GameObject:
   - component: {fileID: 2003780}
   - component: {fileID: 2003830}
   m_Layer: 5
-  m_Name: "Key_Z"
+  m_Name: Key_Z
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9358,12 +9402,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2003750}
   m_Father: {fileID: 2003660}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -9484,6 +9528,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2003770}
   targetBorder: {fileID: 2003720}
   targetLabel: {fileID: 2003820}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -9514,7 +9559,7 @@ GameObject:
   - component: {fileID: 2003760}
   - component: {fileID: 2003770}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9531,7 +9576,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2003800}
   m_Father: {fileID: 2003700}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -9590,7 +9635,7 @@ GameObject:
   - component: {fileID: 2003810}
   - component: {fileID: 2003820}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9643,7 +9688,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Z"
+  m_text: Z
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -9652,7 +9697,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -9681,6 +9726,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -9729,7 +9775,7 @@ GameObject:
   - component: {fileID: 2003930}
   - component: {fileID: 2003980}
   m_Layer: 5
-  m_Name: "Key_X"
+  m_Name: Key_X
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9746,12 +9792,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2003900}
   m_Father: {fileID: 2003660}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -9872,6 +9918,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2003920}
   targetBorder: {fileID: 2003870}
   targetLabel: {fileID: 2003970}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -9902,7 +9949,7 @@ GameObject:
   - component: {fileID: 2003910}
   - component: {fileID: 2003920}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9919,7 +9966,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2003950}
   m_Father: {fileID: 2003850}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -9978,7 +10025,7 @@ GameObject:
   - component: {fileID: 2003960}
   - component: {fileID: 2003970}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10031,7 +10078,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "X"
+  m_text: X
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -10040,7 +10087,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -10069,6 +10116,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -10117,7 +10165,7 @@ GameObject:
   - component: {fileID: 2004080}
   - component: {fileID: 2004130}
   m_Layer: 5
-  m_Name: "Key_C"
+  m_Name: Key_C
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10134,12 +10182,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2004050}
   m_Father: {fileID: 2003660}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -10260,6 +10308,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2004070}
   targetBorder: {fileID: 2004020}
   targetLabel: {fileID: 2004120}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -10290,7 +10339,7 @@ GameObject:
   - component: {fileID: 2004060}
   - component: {fileID: 2004070}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10307,7 +10356,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2004100}
   m_Father: {fileID: 2004000}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -10366,7 +10415,7 @@ GameObject:
   - component: {fileID: 2004110}
   - component: {fileID: 2004120}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10419,7 +10468,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "C"
+  m_text: C
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -10428,7 +10477,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -10457,6 +10506,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -10505,7 +10555,7 @@ GameObject:
   - component: {fileID: 2004230}
   - component: {fileID: 2004280}
   m_Layer: 5
-  m_Name: "Key_V"
+  m_Name: Key_V
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10522,12 +10572,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2004200}
   m_Father: {fileID: 2003660}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -10648,6 +10698,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2004220}
   targetBorder: {fileID: 2004170}
   targetLabel: {fileID: 2004270}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -10678,7 +10729,7 @@ GameObject:
   - component: {fileID: 2004210}
   - component: {fileID: 2004220}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10695,7 +10746,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2004250}
   m_Father: {fileID: 2004150}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -10754,7 +10805,7 @@ GameObject:
   - component: {fileID: 2004260}
   - component: {fileID: 2004270}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10807,7 +10858,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "V"
+  m_text: V
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -10816,7 +10867,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -10845,6 +10896,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -10893,7 +10945,7 @@ GameObject:
   - component: {fileID: 2004380}
   - component: {fileID: 2004430}
   m_Layer: 5
-  m_Name: "Key_B"
+  m_Name: Key_B
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10910,12 +10962,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2004350}
   m_Father: {fileID: 2003660}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -11036,6 +11088,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2004370}
   targetBorder: {fileID: 2004320}
   targetLabel: {fileID: 2004420}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -11066,7 +11119,7 @@ GameObject:
   - component: {fileID: 2004360}
   - component: {fileID: 2004370}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11083,7 +11136,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2004400}
   m_Father: {fileID: 2004300}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -11142,7 +11195,7 @@ GameObject:
   - component: {fileID: 2004410}
   - component: {fileID: 2004420}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11195,7 +11248,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "B"
+  m_text: B
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -11204,7 +11257,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -11233,6 +11286,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -11281,7 +11335,7 @@ GameObject:
   - component: {fileID: 2004530}
   - component: {fileID: 2004580}
   m_Layer: 5
-  m_Name: "Key_N"
+  m_Name: Key_N
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11298,12 +11352,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2004500}
   m_Father: {fileID: 2003660}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -11424,6 +11478,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2004520}
   targetBorder: {fileID: 2004470}
   targetLabel: {fileID: 2004570}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -11454,7 +11509,7 @@ GameObject:
   - component: {fileID: 2004510}
   - component: {fileID: 2004520}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11471,7 +11526,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2004550}
   m_Father: {fileID: 2004450}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -11530,7 +11585,7 @@ GameObject:
   - component: {fileID: 2004560}
   - component: {fileID: 2004570}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11583,7 +11638,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "N"
+  m_text: N
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -11592,7 +11647,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -11621,6 +11676,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -11669,7 +11725,7 @@ GameObject:
   - component: {fileID: 2004680}
   - component: {fileID: 2004730}
   m_Layer: 5
-  m_Name: "Key_M"
+  m_Name: Key_M
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11686,12 +11742,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2004650}
   m_Father: {fileID: 2003660}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -11812,6 +11868,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2004670}
   targetBorder: {fileID: 2004620}
   targetLabel: {fileID: 2004720}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -11842,7 +11899,7 @@ GameObject:
   - component: {fileID: 2004660}
   - component: {fileID: 2004670}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11859,7 +11916,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2004700}
   m_Father: {fileID: 2004600}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -11918,7 +11975,7 @@ GameObject:
   - component: {fileID: 2004710}
   - component: {fileID: 2004720}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11971,7 +12028,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "M"
+  m_text: M
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -11980,7 +12037,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -12009,6 +12066,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -12057,7 +12115,7 @@ GameObject:
   - component: {fileID: 2004830}
   - component: {fileID: 2004880}
   m_Layer: 5
-  m_Name: "Key_—"
+  m_Name: "Key_\u2014"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12074,12 +12132,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2004800}
   m_Father: {fileID: 2003660}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 72, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -12200,6 +12258,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2004820}
   targetBorder: {fileID: 2004770}
   targetLabel: {fileID: 2004870}
+  extraLabels: []
   normalBg: {r: 0.0784, g: 0.0667, b: 0.0549, a: 1}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -12230,7 +12289,7 @@ GameObject:
   - component: {fileID: 2004810}
   - component: {fileID: 2004820}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12247,7 +12306,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2004850}
   m_Father: {fileID: 2004750}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -12306,7 +12365,7 @@ GameObject:
   - component: {fileID: 2004860}
   - component: {fileID: 2004870}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12359,7 +12418,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "—"
+  m_text: "\u2014"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -12368,7 +12427,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -12397,6 +12456,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -12445,7 +12505,7 @@ GameObject:
   - component: {fileID: 2004980}
   - component: {fileID: 2005030}
   m_Layer: 5
-  m_Name: "Key_ENT"
+  m_Name: Key_ENT
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12462,12 +12522,12 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2004950}
   m_Father: {fileID: 2003660}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 128, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -12588,6 +12648,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2004970}
   targetBorder: {fileID: 2004920}
   targetLabel: {fileID: 2005020}
+  extraLabels: []
   normalBg: {r: 0.145, g: 0.114, b: 0.075, a: 0.96}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -12618,7 +12679,7 @@ GameObject:
   - component: {fileID: 2004960}
   - component: {fileID: 2004970}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12635,7 +12696,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2005000}
   m_Father: {fileID: 2004900}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -12694,7 +12755,7 @@ GameObject:
   - component: {fileID: 2005010}
   - component: {fileID: 2005020}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12747,7 +12808,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "ENT"
+  m_text: ENT
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -12756,7 +12817,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291882487
   m_fontColor: {r: 0.9686, g: 0.9294, b: 0.8157, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -12785,6 +12846,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -12829,7 +12891,7 @@ GameObject:
   - component: {fileID: 2005050}
   - component: {fileID: 2005060}
   m_Layer: 5
-  m_Name: "Actions"
+  m_Name: Actions
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12846,7 +12908,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2005080}
   - {fileID: 2005250}
   - {fileID: 2005420}
@@ -12896,7 +12958,7 @@ GameObject:
   - component: {fileID: 2005180}
   - component: {fileID: 2005230}
   m_Layer: 5
-  m_Name: "Btn_Confirmar"
+  m_Name: Btn_Confirmar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12913,14 +12975,14 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2005110}
   - {fileID: 2005150}
   - {fileID: 2005200}
   m_Father: {fileID: 2005050}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 210, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -13003,6 +13065,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2005130}
   targetBorder: {fileID: 2005170}
   targetLabel: {fileID: 2005220}
+  extraLabels: []
   normalBg: {r: 0.145, g: 0.114, b: 0.075, a: 0.96}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -13033,7 +13096,7 @@ GameObject:
   - component: {fileID: 2005120}
   - component: {fileID: 2005130}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13108,7 +13171,7 @@ GameObject:
   - component: {fileID: 2005160}
   - component: {fileID: 2005170}
   m_Layer: 5
-  m_Name: "Border"
+  m_Name: Border
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13183,7 +13246,7 @@ GameObject:
   - component: {fileID: 2005210}
   - component: {fileID: 2005220}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13236,7 +13299,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "CONFIRMAR"
+  m_text: CONFIRMAR
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -13245,7 +13308,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291882487
   m_fontColor: {r: 0.9686, g: 0.9294, b: 0.8157, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -13274,6 +13337,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -13320,7 +13384,7 @@ GameObject:
   - component: {fileID: 2005350}
   - component: {fileID: 2005400}
   m_Layer: 5
-  m_Name: "Btn_Apagar"
+  m_Name: Btn_Apagar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13337,14 +13401,14 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2005280}
   - {fileID: 2005320}
   - {fileID: 2005370}
   m_Father: {fileID: 2005050}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 190, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -13427,6 +13491,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2005300}
   targetBorder: {fileID: 2005340}
   targetLabel: {fileID: 2005390}
+  extraLabels: []
   normalBg: {r: 0.078, g: 0.067, b: 0.055, a: 0.94}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -13457,7 +13522,7 @@ GameObject:
   - component: {fileID: 2005290}
   - component: {fileID: 2005300}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13532,7 +13597,7 @@ GameObject:
   - component: {fileID: 2005330}
   - component: {fileID: 2005340}
   m_Layer: 5
-  m_Name: "Border"
+  m_Name: Border
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13607,7 +13672,7 @@ GameObject:
   - component: {fileID: 2005380}
   - component: {fileID: 2005390}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13660,7 +13725,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "APAGAR"
+  m_text: APAGAR
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -13669,7 +13734,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -13698,6 +13763,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -13744,7 +13810,7 @@ GameObject:
   - component: {fileID: 2005520}
   - component: {fileID: 2005570}
   m_Layer: 5
-  m_Name: "Btn_Cancelar"
+  m_Name: Btn_Cancelar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13761,14 +13827,14 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: 
+  m_Children:
   - {fileID: 2005450}
   - {fileID: 2005490}
   - {fileID: 2005540}
   m_Father: {fileID: 2005050}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 190, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -13851,6 +13917,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2005470}
   targetBorder: {fileID: 2005510}
   targetLabel: {fileID: 2005560}
+  extraLabels: []
   normalBg: {r: 0.078, g: 0.067, b: 0.055, a: 0.94}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
@@ -13881,7 +13948,7 @@ GameObject:
   - component: {fileID: 2005460}
   - component: {fileID: 2005470}
   m_Layer: 5
-  m_Name: "Bg"
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13956,7 +14023,7 @@ GameObject:
   - component: {fileID: 2005500}
   - component: {fileID: 2005510}
   m_Layer: 5
-  m_Name: "Border"
+  m_Name: Border
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14031,7 +14098,7 @@ GameObject:
   - component: {fileID: 2005550}
   - component: {fileID: 2005560}
   m_Layer: 5
-  m_Name: "Label"
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14084,7 +14151,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "CANCELAR"
+  m_text: CANCELAR
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -14093,7 +14160,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291355631
   m_fontColor: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -14122,6 +14189,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0

@@ -1576,9 +1576,6 @@ PrefabInstance:
       addedObject: {fileID: 2583044810709018526}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 1589fa2014ca2164f9e08237fde95310, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1681198789326783114}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 1589fa2014ca2164f9e08237fde95310, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 4092198840058288153}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 1589fa2014ca2164f9e08237fde95310, type: 3}
       insertIndex: -1
@@ -1680,7 +1677,7 @@ MonoBehaviour:
   rb: {fileID: 677907831118144351}
   bodyCollider: {fileID: 4338906747393031834}
   damageCollider: {fileID: 4265819662365297276}
-  impulseSource: {fileID: 1681198789326783114}
+  impulseSource: {fileID: 0}
   waitForPlayerAwakened: 1
   rotationMode: 3
   rotationOffsetY: 0
@@ -1727,6 +1724,7 @@ MonoBehaviour:
   debrisPrefab: {fileID: 7793042228190279728, guid: 80ddbeb940777594999b8c5037569252, type: 3}
   spawnDebrisOnDeath: 1
   lootDropper: {fileID: 0}
+  xpOnDeath: 15
   hideVisualsOnDeath: 0
   destroyDelayOnDeath: 0.1
   parentObjectToDestroy: {fileID: 0}
@@ -1763,59 +1761,6 @@ MonoBehaviour:
   logDamage: 0
   logAttack: 0
   logVfx: 0
---- !u!114 &1681198789326783114
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5860486851423821518}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 180ecf9b41d478f468eb3e9083753217, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineImpulseSource
-  ImpulseDefinition:
-    ImpulseChannel: 1
-    ImpulseShape: 1
-    CustomImpulseShape:
-      serializedVersion: 2
-      m_Curve: []
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    ImpulseDuration: 0.2
-    ImpulseType: 0
-    DissipationRate: 0.25
-    RawSignal: {fileID: 0}
-    AmplitudeGain: 1
-    FrequencyGain: 1
-    RepeatMode: 0
-    Randomize: 1
-    TimeEnvelope:
-      AttackShape:
-        serializedVersion: 2
-        m_Curve: []
-        m_PreInfinity: 2
-        m_PostInfinity: 2
-        m_RotationOrder: 4
-      DecayShape:
-        serializedVersion: 2
-        m_Curve: []
-        m_PreInfinity: 2
-        m_PostInfinity: 2
-        m_RotationOrder: 4
-      AttackTime: 0
-      SustainTime: 0.2
-      DecayTime: 0.7
-      ScaleWithImpact: 1
-      HoldForever: 0
-    ImpactRadius: 100
-    DirectionMode: 0
-    DissipationMode: 2
-    DissipationDistance: 100
-    PropagationSpeed: 343
-  DefaultVelocity: {x: 0.1, y: -0.1, z: 0.8}
 --- !u!114 &4092198840058288153
 MonoBehaviour:
   m_ObjectHideFlags: 0
