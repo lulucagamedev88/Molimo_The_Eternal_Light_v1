@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 namespace MolimoByLulucaGameDev
 {
 
-    public class PlayerCombat : MonoBehaviour, IClashInterruptible
+    public class PlayerCombat : MonoBehaviour, IClashInterruptible, IUIKitGamepadCombat
     {
 
         [System.Serializable]

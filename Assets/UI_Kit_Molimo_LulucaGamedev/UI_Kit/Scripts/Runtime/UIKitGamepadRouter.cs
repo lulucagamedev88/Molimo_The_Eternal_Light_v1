@@ -65,13 +65,15 @@ namespace MolimoByLulucaGameDev
 
         private sealed class MovementState
         {
-            public PlayerMovement movement;
+            public MonoBehaviour behaviour;
+            public IUIKitGamepadMovement movement;
             public bool active;
         }
 
         private sealed class CombatState
         {
-            public PlayerCombat combat;
+            public MonoBehaviour behaviour;
+            public IUIKitGamepadCombat combat;
             public bool allowed;
         }
 
@@ -566,20 +568,35 @@ namespace MolimoByLulucaGameDev
         {
             if (!suspendGameplay || !_gameplaySuspended) return;
 
-            PlayerMovement[] movements = FindObjectsByType<PlayerMovement>(FindObjectsSortMode.None);
-            for (int i = 0; i < movements.Length; i++)
+            MonoBehaviour[] behaviours = FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
+            for (int i = 0; i < behaviours.Length; i++)
             {
-                if (movements[i] == null || ContainsMovement(movements[i])) continue;
-                _movementStates.Add(new MovementState { movement = movements[i], active = movements[i].IsActive });
-                movements[i].SetActive(false);
-            }
+                MonoBehaviour behaviour = behaviours[i];
+                if (behaviour == null) continue;
 
-            PlayerCombat[] combats = FindObjectsByType<PlayerCombat>(FindObjectsSortMode.None);
-            for (int i = 0; i < combats.Length; i++)
-            {
-                if (combats[i] == null || ContainsCombat(combats[i])) continue;
-                _combatStates.Add(new CombatState { combat = combats[i], allowed = combats[i].CombatAllowed });
-                combats[i].SetCombatAllowed(false);
+                IUIKitGamepadMovement movement = behaviour as IUIKitGamepadMovement;
+                if (movement != null && !ContainsMovement(behaviour))
+                {
+                    _movementStates.Add(new MovementState
+                    {
+                        behaviour = behaviour,
+                        movement = movement,
+                        active = movement.IsActive
+                    });
+                    movement.SetActive(false);
+                }
+
+                IUIKitGamepadCombat combat = behaviour as IUIKitGamepadCombat;
+                if (combat != null && !ContainsCombat(behaviour))
+                {
+                    _combatStates.Add(new CombatState
+                    {
+                        behaviour = behaviour,
+                        combat = combat,
+                        allowed = combat.CombatAllowed
+                    });
+                    combat.SetCombatAllowed(false);
+                }
             }
         }
 
@@ -590,13 +607,13 @@ namespace MolimoByLulucaGameDev
             for (int i = 0; i < _movementStates.Count; i++)
             {
                 MovementState state = _movementStates[i];
-                if (state.movement != null) state.movement.SetActive(state.active);
+                if (state.behaviour != null) state.movement.SetActive(state.active);
             }
 
             for (int i = 0; i < _combatStates.Count; i++)
             {
                 CombatState state = _combatStates[i];
-                if (state.combat != null) state.combat.SetCombatAllowed(state.allowed);
+                if (state.behaviour != null) state.combat.SetCombatAllowed(state.allowed);
             }
 
             _movementStates.Clear();
@@ -604,17 +621,17 @@ namespace MolimoByLulucaGameDev
             _gameplaySuspended = false;
         }
 
-        private bool ContainsMovement(PlayerMovement movement)
+        private bool ContainsMovement(MonoBehaviour behaviour)
         {
             for (int i = 0; i < _movementStates.Count; i++)
-                if (_movementStates[i].movement == movement) return true;
+                if (_movementStates[i].behaviour == behaviour) return true;
             return false;
         }
 
-        private bool ContainsCombat(PlayerCombat combat)
+        private bool ContainsCombat(MonoBehaviour behaviour)
         {
             for (int i = 0; i < _combatStates.Count; i++)
-                if (_combatStates[i].combat == combat) return true;
+                if (_combatStates[i].behaviour == behaviour) return true;
             return false;
         }
 
