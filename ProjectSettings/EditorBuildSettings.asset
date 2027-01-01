@@ -6,8 +6,14 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Molimo/Scenes/Levels/Prologue/Prologue.unity
-    guid: 505f9da92dfcd204ea2e62da3a7db66d
+    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/UIKit_MainMenu.unity
+    guid: 5259e14554acc73228cb6a8618e187b3
+  - enabled: 1
+    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/UIKit_Registration.unity
+    guid: 76ae6ffe68c08d57be0a4e8d91fb4cea
+  - enabled: 1
+    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/UIKit_Cutscene.unity
+    guid: 8ef183bdba88b578779f6161f75fffbf
   - enabled: 1
     path: Assets/Molimo/Scenes/Core/Core.unity
     guid: 109c6be574e4df749a56eef0ab000e0a
@@ -17,93 +23,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Molimo/Scenes/Levels/Level_02.unity
     guid: 17d730d4a2d90034c917121fc9384c64
-  - enabled: 0
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/Scenes/MainMenu/MainMenu.unity
-    guid: 76e9fdcddf3218c5265472e671bbbf94
-  - enabled: 0
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/Scenes/PlayerRegistration/PlayerRegistration.unity
-    guid: 41f29e6ee889fbb598eab5fd88305675
-  - enabled: 0
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/Scenes/Cutscene/Cutscene.unity
-    guid: e7c10000000000000000000000000008
-  - enabled: 0
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/Scenes/GameplayHUD/GameplayHUD.unity
-    guid: 13e1170e9bc94df5b0e3d0576d41952a
   - enabled: 1
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/UIKit_MainMenu.unity
-    guid: 5259e14554acc73228cb6a8618e187b3
-  - enabled: 1
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/UIKit_Registration.unity
-    guid: 76ae6ffe68c08d57be0a4e8d91fb4cea
-  - enabled: 1
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/UIKit_Cutscene.unity
-    guid: 8ef183bdba88b578779f6161f75fffbf
-  - enabled: 1
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/UIKit_HUD.unity
-    guid: 142bfb2363c8e0abe70e976331129888
-  - enabled: 1
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/UIKit_WorldMap.unity
-    guid: 7c66423c10271a88dd07e691fdaf94d3
-  - enabled: 1
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/UIKit_Inventory.unity
-    guid: 3e7203f51fe1ad57b3932a2d470f8f14
-  - enabled: 1
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/UIKit_Equipment.unity
-    guid: 9de5a63e948d6b6d784b60815be47d9d
-  - enabled: 1
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/UIKit_Shop.unity
-    guid: ba7f61d12264d3e3f4386b7d847db745
-  - enabled: 0
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/UIKit_SoundKit.unity
-    guid: f63db7944b5042f158edd4f3bd4f3d9b
-  - enabled: 1
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/UIKit_MainMenu.unity
-    guid: 5259e14554acc73228cb6a8618e187b3
-  - enabled: 1
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/UIKit_Registration.unity
-    guid: 76ae6ffe68c08d57be0a4e8d91fb4cea
-  - enabled: 1
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/UIKit_Cutscene.unity
-    guid: 8ef183bdba88b578779f6161f75fffbf
-  - enabled: 1
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/UIKit_HUD.unity
-    guid: 142bfb2363c8e0abe70e976331129888
-  - enabled: 1
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/UIKit_WorldMap.unity
-    guid: 7c66423c10271a88dd07e691fdaf94d3
-  - enabled: 1
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/UIKit_Inventory.unity
-    guid: 3e7203f51fe1ad57b3932a2d470f8f14
-  - enabled: 1
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/UIKit_Equipment.unity
-    guid: 9de5a63e948d6b6d784b60815be47d9d
-  - enabled: 1
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/UIKit_Shop.unity
-    guid: ba7f61d12264d3e3f4386b7d847db745
-  - enabled: 0
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/Scenes/MainMenu/MainMenu.unity
-    guid: 76e9fdcddf3218c5265472e671bbbf94
-  - enabled: 0
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/Scenes/PlayerRegistration/PlayerRegistration.unity
-    guid: 41f29e6ee889fbb598eab5fd88305675
-  - enabled: 0
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/Scenes/Cutscene/Cutscene.unity
-    guid: e7c10000000000000000000000000008
-  - enabled: 0
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/Scenes/GameplayHUD/GameplayHUD.unity
-    guid: 13e1170e9bc94df5b0e3d0576d41952a
-  - enabled: 1
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/UIKit_MainMenu.unity
-    guid: 5259e14554acc73228cb6a8618e187b3
-  - enabled: 1
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/UIKit_Registration.unity
-    guid: 76ae6ffe68c08d57be0a4e8d91fb4cea
-  - enabled: 1
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/UIKit_Cutscene.unity
-    guid: 8ef183bdba88b578779f6161f75fffbf
-  - enabled: 1
-    path: Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/UIKit_HUD.unity
-    guid: 142bfb2363c8e0abe70e976331129888
+    path: Assets/Molimo/Scenes/Levels/Prologue/Prologue.unity
+    guid: 505f9da92dfcd204ea2e62da3a7db66d
   - enabled: 1
     path: Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/UIKit_WorldMap.unity
     guid: 7c66423c10271a88dd07e691fdaf94d3

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -26,6 +27,8 @@ namespace MolimoByLulucaGameDev
         public string mainMenuSceneName = "UIKit_MainMenu";
         public string registrationSceneName = "UIKit_Registration";
         public string cutsceneSceneName = "UIKit_Cutscene";
+        public string coreSceneName = "Core";
+        public string levelSceneName = "Level_01";
         public string hudSceneName = "UIKit_HUD";
         public string worldMapSceneName = "UIKit_WorldMap";
         public string inventorySceneName = "UIKit_Inventory";
@@ -55,6 +58,7 @@ namespace MolimoByLulucaGameDev
         public event Action<string> OnStatusMessage;
 
         private bool _dataInitialized;
+        private bool _isLoadingGameplay;
 
         private void Awake()
         {
@@ -439,6 +443,31 @@ namespace MolimoByLulucaGameDev
             credits = new UIKitCreditsData();
         }
 
+        public void LoadGameplay()
+        {
+            if (_isLoadingGameplay) return;
+            if (!Application.CanStreamedLevelBeLoaded(coreSceneName) || !Application.CanStreamedLevelBeLoaded(levelSceneName))
+            {
+                Debug.LogWarning($"[MOLIMO UI_Kit] '{coreSceneName}' ou '{levelSceneName}' não está registado em Build Settings.");
+                return;
+            }
+
+            _isLoadingGameplay = true;
+            Time.timeScale = 1f;
+            StartCoroutine(LoadGameplayRoutine());
+        }
+
+        private IEnumerator LoadGameplayRoutine()
+        {
+            AsyncOperation coreLoad = SceneManager.LoadSceneAsync(coreSceneName, LoadSceneMode.Single);
+            while (!coreLoad.isDone) yield return null;
+
+            AsyncOperation levelLoad = SceneManager.LoadSceneAsync(levelSceneName, LoadSceneMode.Additive);
+            while (!levelLoad.isDone) yield return null;
+
+            _isLoadingGameplay = false;
+        }
+
         public void LoadSceneIfAvailable(string sceneName)
         {
             if (string.IsNullOrEmpty(sceneName)) return;
@@ -448,7 +477,7 @@ namespace MolimoByLulucaGameDev
                 return;
             }
 #if UNITY_EDITOR
-            string scenePath = $"Assets/UI_Kit/Scenes/{sceneName}.unity";
+            string scenePath = $"Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/{sceneName}.unity";
             if (System.IO.File.Exists(scenePath))
             {
                 UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
