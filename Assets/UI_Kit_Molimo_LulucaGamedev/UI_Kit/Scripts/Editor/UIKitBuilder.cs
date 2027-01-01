@@ -29,7 +29,6 @@ namespace MolimoByLulucaGameDev
         private const string ScenesDir     = RootDir + "/Scenes";
         private const string WhitePng      = ArtDir + "/HUD/ui_white_pixel.png";
         private const string ExportPackage = "Assets/MOLIMO_UI_Kit_Unity65_URP.unitypackage";
-        private const string SharedInputActionsPath = "Assets/Molimo/Settings/Set_Input/InputSystem_Actions.inputactions";
 
         private static readonly Vector2 RefRes = new Vector2(1920f, 1080f);
 
@@ -126,7 +125,7 @@ namespace MolimoByLulucaGameDev
                 DataDir + "/map_regions.json",
                 DataDir + "/cutscene_cues.json",
                 DataDir + "/palette.json",
-                SharedInputActionsPath
+                DataDir + "/Molimo_UIKit.inputactions"
             };
             for (int i = 0; i < requiredJson.Length; i++)
             {
@@ -283,11 +282,10 @@ namespace MolimoByLulucaGameDev
             var esGo = new GameObject("EventSystem");
             esGo.AddComponent<EventSystem>();
             var inputModule = esGo.AddComponent<InputSystemUIInputModule>();
-            var actionsAsset = AssetDatabase.LoadAssetAtPath<InputActionAsset>(SharedInputActionsPath);
+            inputModule.AssignDefaultActions();
+            var actionsAsset = AssetDatabase.LoadAssetAtPath<InputActionAsset>(DataDir + "/Molimo_UIKit.inputactions");
             if (actionsAsset != null)
-                UIKitSession.ConfigureInputModule(inputModule, actionsAsset);
-            else
-                inputModule.AssignDefaultActions();
+                inputModule.actionsAsset = actionsAsset;
 
             var canvasGo = new GameObject($"{name}_Canvas");
             var canvas = canvasGo.AddComponent<Canvas>();
@@ -561,45 +559,80 @@ namespace MolimoByLulucaGameDev
             var ctrl = root.gameObject.AddComponent<UIKitRegistrationController>();
             AddBackdrop(root, withVeins: false, withLeftGradient: false);
 
-            var card = CreateSurfacePanel("RegistrationCard", root, new Vector2(1180f, 700f));
-            ctrl.tabTitleText = CreatePanelHeaderTab(card, "INSERIR NOME · SLOT 01", 340f);
-            ctrl.charCountText = CreateText("CharCount", card, "0 / 16", 18, UIKitPalette.Champagne, TextAlignmentOptions.Right, FontStyles.Bold);
-            SetAnchors(ctrl.charCountText.rectTransform, new Vector2(0.6f, 1f), new Vector2(1f, 1f), new Vector2(-40f, -20f), new Vector2(0f, 34f), new Vector2(1f, 1f));
-            AddHairline(card, new Vector2(0f, 1f), -68f, 40f);
+            // Quadro transparente sobre as ruínas (sem caixa opaca cobrindo o fundo, igual ao Preview)
+            var frame = CreateRect("RegistrationFrame", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1760f, 920f));
+            var frameTop = CreateImage("BorderTop", frame, UIKitPalette.HairlineGold, raycast: false);
+            SetAnchors(frameTop.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), Vector2.zero, new Vector2(0f, 1f), new Vector2(0.5f, 1f));
+            var frameBottom = CreateImage("BorderBottom", frame, UIKitPalette.HairlineGold, raycast: false);
+            SetAnchors(frameBottom.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), Vector2.zero, new Vector2(0f, 1f), new Vector2(0.5f, 0f));
+            var frameLeft = CreateImage("BorderLeft", frame, UIKitPalette.HairlineGold, raycast: false);
+            SetAnchors(frameLeft.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 1f), Vector2.zero, new Vector2(1f, 0f), new Vector2(0f, 0.5f));
+            var frameRight = CreateImage("BorderRight", frame, UIKitPalette.HairlineGold, raycast: false);
+            SetAnchors(frameRight.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 1f), Vector2.zero, new Vector2(1f, 0f), new Vector2(1f, 0.5f));
 
-            var heading = CreateText("Heading", card, "INSERIR NOME", 40, UIKitPalette.Ivory, TextAlignmentOptions.Center, FontStyles.Bold);
-            heading.characterSpacing = 10f;
-            SetAnchors(heading.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -104f), new Vector2(700f, 52f), new Vector2(0.5f, 1f));
+            ctrl.tabTitleText = CreatePanelHeaderTab(frame, "INSERIR NOME · SLOT 01", 340f);
+            SetAnchors((RectTransform)ctrl.tabTitleText.transform.parent, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 40f), new Vector2(340f, 40f), new Vector2(0f, 1f));
 
-            ctrl.nameInput = CreateInputField("NameInput", card, "", 30);
-            ctrl.nameInput.textComponent.alignment = TextAlignmentOptions.Center;
-            ctrl.nameInput.textComponent.characterSpacing = 6f;
-            SetAnchors((RectTransform)ctrl.nameInput.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -176f), new Vector2(560f, 68f), new Vector2(0.5f, 1f));
+            ctrl.charCountText = CreateText("CharCount", frame, "0 / 16", 16, UIKitPalette.Champagne, TextAlignmentOptions.Right, FontStyles.Bold);
+            SetAnchors(ctrl.charCountText.rectTransform, new Vector2(0.75f, 1f), new Vector2(1f, 1f), new Vector2(-8f, 34f), new Vector2(0f, 28f), new Vector2(1f, 1f));
 
-            var caretImg = CreateImage("BlockCaret", ctrl.nameInput.transform, UIKitPalette.Champagne, raycast: false);
-            SetAnchors(caretImg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(4f, 34f));
+            // Coluna central flutuando diretamente sobre as ruínas
+            var center = CreateRect("CenterStack", frame, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 6f), new Vector2(960f, 560f));
+
+            var heading = CreateText("Heading", center, "INSERIR NOME", 32, UIKitPalette.Ivory, TextAlignmentOptions.Center, FontStyles.Bold);
+            heading.characterSpacing = 8f;
+            SetAnchors(heading.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -18f), new Vector2(720f, 44f), new Vector2(0.5f, 1f));
+
+            // Campo escuro translúcido sem linha dourada inferior (igual .vkb-name-row)
+            var nameBg = CreateImage("NameInput", center, new Color(0.043f, 0.035f, 0.027f, 0.45f), raycast: true);
+            SetAnchors(nameBg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -76f), new Vector2(680f, 58f), new Vector2(0.5f, 1f));
+            var textArea = CreateRect("Text Area", nameBg.transform, Vector2.zero, Vector2.one, new Vector2(-24f, 0f), new Vector2(-88f, -10f));
+            textArea.gameObject.AddComponent<RectMask2D>();
+            var inputTxt = CreateText("Text", textArea, "", 28, UIKitPalette.Ivory, TextAlignmentOptions.Center);
+            inputTxt.characterSpacing = 6f;
+            SetAnchors(inputTxt.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            var inp = nameBg.gameObject.AddComponent<TMP_InputField>();
+            inp.textViewport = textArea;
+            inp.textComponent = inputTxt;
+            inp.text = "";
+            inp.caretColor = UIKitPalette.Champagne;
+            ctrl.nameInput = inp;
+
+            var caretImg = CreateImage("BlockCaret", nameBg.transform, UIKitPalette.Champagne, raycast: false);
+            SetAnchors(caretImg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(40f, 0f), new Vector2(10f, 26f));
             ctrl.blockCaret = caretImg;
 
+            ctrl.inlineCharCountText = CreateText("CharCountInline", nameBg.transform, "0 / 16", 15, UIKitPalette.Champagne, TextAlignmentOptions.Right);
+            SetAnchors(ctrl.inlineCharCountText.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-18f, 0f), new Vector2(80f, 24f), new Vector2(1f, 0.5f));
+
+            // Teclado virtual contíguo escalonado (zero gap, fundo #0C0A08, bordas sutis)
             string[][] rows =
             {
                 new[] { "Q","W","E","R","T","Y","U","I","O","P" },
                 new[] { "A","S","D","F","G","H","J","K","L" },
                 new[] { "Z","X","C","V","B","N","M","—","ENT" }
             };
+            int[] rowLeftOffsets = { 0, 22, 54 };
 
-            var kbWrap = CreateRect("VirtualKeyboard", card, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -54f), new Vector2(920f, 250f));
+            var kbWrap = CreateRect("VirtualKeyboard", center, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -12f), new Vector2(920f, 228f));
             var kvlg = kbWrap.gameObject.AddComponent<VerticalLayoutGroup>();
-            kvlg.spacing = 10f;
+            kvlg.spacing = 0f;
             kvlg.childAlignment = TextAnchor.MiddleCenter;
             kvlg.childControlWidth = false;
             kvlg.childControlHeight = false;
 
+            Color keyBgNorm      = new Color(0.047f, 0.039f, 0.031f, 0.96f);
+            Color keyBgHover     = UIKitPalette.ChampagneStam;
+            Color keyBorderNorm  = new Color(0.651f, 0.584f, 0.471f, 0.14f);
+            Color keyBorderHover = UIKitPalette.Ivory;
+
             for (int r = 0; r < rows.Length; r++)
             {
-                var rowGo = CreateRect($"Row_{r}", kbWrap, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900f, 68f));
-                AddLayoutEl(rowGo.gameObject, 68f, 900f);
+                var rowGo = CreateRect($"Row_{r}", kbWrap, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900f, 72f));
+                AddLayoutEl(rowGo.gameObject, 72f, 900f);
                 var hlg = rowGo.gameObject.AddComponent<HorizontalLayoutGroup>();
-                hlg.spacing = 10f;
+                hlg.spacing = 0f;
+                hlg.padding = new RectOffset(rowLeftOffsets[r], 0, 0, 0);
                 hlg.childAlignment = TextAnchor.MiddleCenter;
                 hlg.childControlWidth = false;
                 hlg.childControlHeight = false;
@@ -608,22 +641,40 @@ namespace MolimoByLulucaGameDev
                 {
                     string key = rows[r][k];
                     bool isEnt = key == "ENT";
-                    var kBtn = CreateOutlineButton($"Key_{key}", rowGo, key, isEnt ? 128f : 72f, 64f, isPrimary: isEnt);
+                    float kw = isEnt ? 128f : 82f;
+                    var kBorder = CreateImage($"Key_{key}", rowGo, keyBorderNorm, raycast: true);
+                    SetAnchors(kBorder.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(kw, 72f));
+                    AddLayoutEl(kBorder.gameObject, 72f, kw);
+                    var kBg = CreateImage("Bg", kBorder.transform, keyBgNorm, raycast: false);
+                    SetAnchors(kBg.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(-2f, -2f));
+                    var kBtn = kBorder.gameObject.AddComponent<Button>();
+                    kBtn.targetGraphic = kBorder;
+                    var kTxt = CreateText("Label", kBg.transform, key, isEnt ? 18 : 20, isEnt ? UIKitPalette.Champagne : UIKitPalette.Ivory, TextAlignmentOptions.Center, FontStyles.Bold);
+                    SetAnchors(kTxt.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                    var kFx = kBorder.gameObject.AddComponent<UIKitButtonFX>();
+                    kFx.targetBackground = kBg;
+                    kFx.targetBorder = kBorder;
+                    kFx.targetLabel = kTxt;
+                    kFx.animateScale = false;
+                    kFx.SetColors(keyBgNorm, keyBgHover, keyBorderNorm, keyBorderHover, isEnt ? UIKitPalette.Champagne : UIKitPalette.Ivory, UIKitPalette.Obsidian);
+                    kFx.clickSound = isEnt ? UIKitSoundId.Enter : UIKitSoundId.Click;
+
                     ctrl.keyButtons.Add(kBtn);
                     ctrl.keyValues.Add(key);
                 }
             }
 
-            var actRow = CreateRect("Actions", card, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 44f), new Vector2(720f, 54f), new Vector2(0.5f, 0f));
+            // 3 botões chanfrados iguais (CONFIRMAR, APAGAR, CANCELAR)
+            var actRow = CreateRect("Actions", center, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 34f), new Vector2(840f, 54f), new Vector2(0.5f, 0f));
             var ahlg = actRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-            ahlg.spacing = 18f;
+            ahlg.spacing = 24f;
             ahlg.childAlignment = TextAnchor.MiddleCenter;
             ahlg.childControlWidth = false;
             ahlg.childControlHeight = false;
 
-            ctrl.confirmButton = CreateChamferButton("Btn_Confirmar", actRow, "CONFIRMAR", 210f, 50f, isPrimary: true);
-            ctrl.deleteButton  = CreateChamferButton("Btn_Apagar",    actRow, "APAGAR",    190f, 50f);
-            ctrl.cancelButton  = CreateChamferButton("Btn_Cancelar",  actRow, "CANCELAR",  190f, 50f);
+            ctrl.confirmButton = CreateChamferButton("Btn_Confirmar", actRow, "CONFIRMAR", 260f, 52f);
+            ctrl.deleteButton  = CreateChamferButton("Btn_Apagar",    actRow, "APAGAR",    260f, 52f);
+            ctrl.cancelButton  = CreateChamferButton("Btn_Cancelar",  actRow, "CANCELAR",  260f, 52f);
         }
 
         /* ── 03. CUTSCENE SYSTEM ────────────────────────────────────────────── */

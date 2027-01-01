@@ -1,9 +1,6 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 
 namespace MolimoByLulucaGameDev
@@ -29,8 +26,6 @@ namespace MolimoByLulucaGameDev
         public string mainMenuSceneName = "UIKit_MainMenu";
         public string registrationSceneName = "UIKit_Registration";
         public string cutsceneSceneName = "UIKit_Cutscene";
-        public string coreSceneName = "Core";
-        public string levelSceneName = "Level_01";
         public string hudSceneName = "UIKit_HUD";
         public string worldMapSceneName = "UIKit_WorldMap";
         public string inventorySceneName = "UIKit_Inventory";
@@ -60,7 +55,6 @@ namespace MolimoByLulucaGameDev
         public event Action<string> OnStatusMessage;
 
         private bool _dataInitialized;
-        private bool _isLoadingGameplay;
 
         private void Awake()
         {
@@ -97,11 +91,6 @@ namespace MolimoByLulucaGameDev
             ApplyAudioSettings();
         }
 
-        private void Start()
-        {
-            EnsureEventSystemActions();
-        }
-
         private void OnDestroy()
         {
             SceneManager.sceneLoaded -= HandleSceneLoaded;
@@ -114,51 +103,14 @@ namespace MolimoByLulucaGameDev
             EnsureEventSystemActions();
         }
 
-        public static void EnsureEventSystemActions()
+        private static void EnsureEventSystemActions()
         {
-            var modules = FindObjectsByType<InputSystemUIInputModule>(FindObjectsSortMode.None);
+            var modules = FindObjectsByType<UnityEngine.InputSystem.UI.InputSystemUIInputModule>(FindObjectsSortMode.None);
             for (int i = 0; i < modules.Length; i++)
             {
-                InputSystemUIInputModule module = modules[i];
-                if (module == null) continue;
-
-                if (module.actionsAsset == null)
-                {
-                    module.AssignDefaultActions();
-                    continue;
-                }
-
-                ConfigureInputModule(module, module.actionsAsset);
+                if (modules[i] != null && (modules[i].actionsAsset == null || modules[i].point == null))
+                    modules[i].AssignDefaultActions();
             }
-        }
-
-        public static void ConfigureInputModule(InputSystemUIInputModule module, InputActionAsset asset)
-        {
-            if (module == null || asset == null) return;
-            module.actionsAsset = asset;
-
-            if (asset.FindAction("UI/Navigate", false) == null)
-            {
-                if (module.point == null) module.AssignDefaultActions();
-                return;
-            }
-
-            module.point = CreateActionReference(asset, "UI/Point");
-            module.move = CreateActionReference(asset, "UI/Navigate");
-            module.submit = CreateActionReference(asset, "UI/Submit");
-            module.cancel = CreateActionReference(asset, "UI/Cancel");
-            module.leftClick = CreateActionReference(asset, "UI/Click");
-            module.middleClick = CreateActionReference(asset, "UI/MiddleClick");
-            module.rightClick = CreateActionReference(asset, "UI/RightClick");
-            module.scrollWheel = CreateActionReference(asset, "UI/ScrollWheel");
-            module.trackedDevicePosition = CreateActionReference(asset, "UI/TrackedDevicePosition");
-            module.trackedDeviceOrientation = CreateActionReference(asset, "UI/TrackedDeviceOrientation");
-        }
-
-        private static InputActionReference CreateActionReference(InputActionAsset asset, string actionPath)
-        {
-            InputAction action = asset.FindAction(actionPath, false);
-            return action != null ? InputActionReference.Create(action) : null;
         }
 
         public void EnsureDatabaseLoaded()
@@ -487,31 +439,6 @@ namespace MolimoByLulucaGameDev
             credits = new UIKitCreditsData();
         }
 
-        public void LoadGameplay()
-        {
-            if (_isLoadingGameplay) return;
-            if (!Application.CanStreamedLevelBeLoaded(coreSceneName) || !Application.CanStreamedLevelBeLoaded(levelSceneName))
-            {
-                Debug.LogWarning($"[MOLIMO UI_Kit] '{coreSceneName}' ou '{levelSceneName}' não está registado em Build Settings.");
-                return;
-            }
-
-            _isLoadingGameplay = true;
-            Time.timeScale = 1f;
-            StartCoroutine(LoadGameplayRoutine());
-        }
-
-        private IEnumerator LoadGameplayRoutine()
-        {
-            AsyncOperation coreLoad = SceneManager.LoadSceneAsync(coreSceneName, LoadSceneMode.Single);
-            while (!coreLoad.isDone) yield return null;
-
-            AsyncOperation levelLoad = SceneManager.LoadSceneAsync(levelSceneName, LoadSceneMode.Additive);
-            while (!levelLoad.isDone) yield return null;
-
-            _isLoadingGameplay = false;
-        }
-
         public void LoadSceneIfAvailable(string sceneName)
         {
             if (string.IsNullOrEmpty(sceneName)) return;
@@ -521,7 +448,7 @@ namespace MolimoByLulucaGameDev
                 return;
             }
 #if UNITY_EDITOR
-            string scenePath = $"Assets/UI_Kit_Molimo_LulucaGamedev/UI_Kit/Scenes/{sceneName}.unity";
+            string scenePath = $"Assets/UI_Kit/Scenes/{sceneName}.unity";
             if (System.IO.File.Exists(scenePath))
             {
                 UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(

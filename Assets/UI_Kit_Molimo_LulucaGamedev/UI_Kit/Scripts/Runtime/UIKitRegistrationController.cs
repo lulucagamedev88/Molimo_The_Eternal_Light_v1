@@ -19,6 +19,7 @@ namespace MolimoByLulucaGameDev
         [Header("Cabeçalho & Entrada")]
         public TextMeshProUGUI tabTitleText;
         public TextMeshProUGUI charCountText;
+        public TextMeshProUGUI inlineCharCountText;
         public TMP_InputField nameInput;
         public Graphic blockCaret;
 
@@ -197,8 +198,11 @@ namespace MolimoByLulucaGameDev
         {
             string current = GetCurrentName();
             _lastLength = current.Length;
+            string countStr = $"{current.Length} / {MaxLength}";
             if (charCountText != null)
-                charCountText.text = $"{current.Length} / {MaxLength}";
+                charCountText.text = countStr;
+            if (inlineCharCountText != null)
+                inlineCharCountText.text = countStr;
             if (confirmButton != null)
                 confirmButton.interactable = IsValid(current);
         }

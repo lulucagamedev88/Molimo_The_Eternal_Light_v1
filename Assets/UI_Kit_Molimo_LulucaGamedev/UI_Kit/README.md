@@ -2,7 +2,7 @@
 
 Namespace obrigatório: **`MolimoByLulucaGameDev`**  
 Resolução de referência: **`1920×1080` (16:9)** · Canvas Scaler `Scale With Screen Size` · Match **`0.5`**  
-Input System: **New Input System** (`Assets/Molimo/Settings/Set_Input/InputSystem_Actions.inputactions`)
+Input System: **New Input System** (`Data/Molimo_UIKit.inputactions`)
 
 ## Estrutura da Pasta
 - `Art/Backgrounds/` — Fundo `desolate_solar_ruins_bg.png` (`Bilinear`, `Clamp`, PPU `100`)
@@ -13,7 +13,7 @@ Input System: **New Input System** (`Assets/Molimo/Settings/Set_Input/InputSyste
 - `Art/Ornaments/` — Diagrama da Guardiã (`equip_guardian_diagram.png`)
 - `Art/UI/` — Sprites geométricos fiéis ao GameView: botões chanfrados 9-slice (`btn_chamfer_*`), abas chanfradas (`panel_tab_*`), rotas tracejadas (`route_dashed.png`), fundo radial do mapa (`map_radial_bg.png`), gradiente de backdrop (`backdrop_gradient.png`), grade sutil (`pixel_grid_tile.png`) e badge circular (`circle_badge.png`)
 - `Art/Veins/` — Textura decorativa opcional (`veins_kingdom_tile.png`, desativada por padrão nos módulos)
-- `Data/` — `items.json`, `shop.json`, `map_regions.json`, `cutscene_cues.json`, `palette.json`
+- `Data/` — `items.json`, `shop.json`, `map_regions.json`, `cutscene_cues.json`, `palette.json`, `Molimo_UIKit.inputactions`
 - `Fonts/` — Guia de importação TextMeshPro (`FONTS_SETUP.md`: Cinzel, Plus Jakarta Sans, JetBrains Mono)
 - `Prefabs/` — **9 Prefabs pré-gerados e prontos a usar** (`UIKit_CoreSystems.prefab` + 8 janelas `UIKit_*.prefab`)
 - `Scenes/` — **8 Scenes completas e abertas diretamente no Unity** (`UIKit_MainMenu.unity` até `UIKit_Shop.unity`), com Câmara, `UIKit_CoreSystems`, `EventSystem` (New Input System) e `Canvas` 1920×1080
