@@ -435,8 +435,13 @@ namespace MolimoByLulucaGameDev
 
         private static void SetEnabled(InputActionReference reference, bool enabled)
         {
-            if (reference != null && reference.action != null)
-                reference.action.enabled = enabled;
+            if (!HasAction(reference))
+                return;
+
+            if (enabled)
+                reference.action.Enable();
+            else
+                reference.action.Disable();
         }
 
         private bool HasScreens()
