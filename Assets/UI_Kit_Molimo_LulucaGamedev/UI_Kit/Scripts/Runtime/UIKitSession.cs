@@ -79,6 +79,7 @@ namespace MolimoByLulucaGameDev
 
         public event Action OnSessionChanged;
         public event Action<string> OnStatusMessage;
+        public event Action OnGameplayLoaded;
 
         private bool _dataInitialized;
         private bool _isLoadingGameplay;
@@ -101,8 +102,11 @@ namespace MolimoByLulucaGameDev
                 return;
             }
             Instance = this;
-            if (dontDestroyOnLoad && transform.parent == null)
+            if (dontDestroyOnLoad)
+            {
+                if (transform.parent != null) transform.SetParent(null);
                 DontDestroyOnLoad(gameObject);
+            }
 
             if (catalog == null)
                 catalog = GetComponent<UIKitAssetCatalog>();
@@ -535,6 +539,7 @@ namespace MolimoByLulucaGameDev
             while (!levelLoad.isDone) yield return null;
 
             _isLoadingGameplay = false;
+            OnGameplayLoaded?.Invoke();
         }
 
         public void LoadSceneIfAvailable(string sceneName)

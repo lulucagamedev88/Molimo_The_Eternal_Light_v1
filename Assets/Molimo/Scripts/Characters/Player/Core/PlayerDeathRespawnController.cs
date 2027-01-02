@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace MolimoByLulucaGameDev
 {
@@ -80,6 +81,7 @@ namespace MolimoByLulucaGameDev
         {
             bool covered = false;
             bool revealed = false;
+            bool resetRequested = false;
             try
             {
                 yield return WaitForDeathAnimation();
@@ -95,6 +97,25 @@ namespace MolimoByLulucaGameDev
                 }
 
                 if (respawnHoldDuration > 0f) yield return new WaitForSecondsRealtime(respawnHoldDuration);
+
+                UIKitSession session = UIKitSession.Instance;
+                if (session != null &&
+                    Application.CanStreamedLevelBeLoaded(session.coreSceneName) &&
+                    Application.CanStreamedLevelBeLoaded(session.levelSceneName))
+                {
+                    GridScreenTransition.RevealAfterNextGameplayLoad = true;
+                    resetRequested = true;
+                    session.RestartCurrentGameplaySession();
+                    yield break;
+                }
+
+                if (session == null)
+                {
+                    GridScreenTransition.RevealAfterNextSingleSceneLoad = true;
+                    resetRequested = true;
+                    SceneManager.LoadSceneAsync(SceneManager.GetActiveScene().name, LoadSceneMode.Single);
+                    yield break;
+                }
 
                 if (covered && screenTransition != null)
                 {
@@ -115,7 +136,7 @@ namespace MolimoByLulucaGameDev
             }
             finally
             {
-                if (covered && screenTransition != null && !revealed)
+                if (covered && screenTransition != null && !revealed && !resetRequested)
                 {
                     try { StartCoroutine(screenTransition.Reveal()); }
                     catch {  }
