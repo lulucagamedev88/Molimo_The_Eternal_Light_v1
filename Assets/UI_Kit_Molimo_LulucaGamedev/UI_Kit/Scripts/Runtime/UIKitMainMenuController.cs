@@ -156,7 +156,7 @@ namespace MolimoByLulucaGameDev
                     {
                         UIKitSession.Instance.activeSlotId = _pendingOverwriteSlot.slotId;
                         UIKitSession.Instance.activePlayerName = _pendingOverwriteSlot.playerName;
-                        UIKitSession.Instance.LoadSceneIfAvailable(UIKitSession.Instance.hudSceneName);
+                        UIKitSession.Instance.LoadGameplay();
                     }
                 });
             }
@@ -284,7 +284,7 @@ namespace MolimoByLulucaGameDev
             {
                 UIKitSession.Instance.activeSlotId = occupied.slotId;
                 UIKitSession.Instance.activePlayerName = occupied.playerName;
-                UIKitSession.Instance.LoadSceneIfAvailable(UIKitSession.Instance.hudSceneName);
+                UIKitSession.Instance.LoadGameplay();
             }
         }
 

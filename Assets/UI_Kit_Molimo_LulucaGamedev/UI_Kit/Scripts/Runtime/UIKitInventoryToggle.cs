@@ -327,7 +327,7 @@ namespace MolimoByLulucaGameDev
         {
             if (string.IsNullOrEmpty(sceneName)) return false;
             string hud = session != null && !string.IsNullOrEmpty(session.hudSceneName) ? session.hudSceneName : "UIKit_HUD";
-            return sceneName == hud;
+            return sceneName == hud || (session != null && session.IsGameplayLoaded);
         }
     }
 }

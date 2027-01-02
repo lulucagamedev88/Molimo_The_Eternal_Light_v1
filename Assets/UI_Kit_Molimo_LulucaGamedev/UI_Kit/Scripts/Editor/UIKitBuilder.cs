@@ -87,7 +87,6 @@ namespace MolimoByLulucaGameDev
                 BuildModule("UIKit_MainMenu",     corePrefab, null,        BuildMainMenu),
                 BuildModule("UIKit_Registration", corePrefab, null,        BuildRegistration),
                 BuildModule("UIKit_Cutscene",     corePrefab, null,        BuildCutscene),
-                BuildModule("UIKit_HUD",          corePrefab, pausePrefab, BuildHud),
                 BuildModule("UIKit_WorldMap",     corePrefab, pausePrefab, BuildWorldMap),
                 BuildModule("UIKit_Inventory",    corePrefab, pausePrefab, BuildInventory),
                 BuildModule("UIKit_Equipment",    corePrefab, pausePrefab, BuildEquipment),
@@ -96,7 +95,7 @@ namespace MolimoByLulucaGameDev
 
             WireWorldMapToggleOnCorePrefab(corePrefab);
 
-            // Regista todas as 8 cenas no Build Settings preservando outras cenas válidas
+            // Regista as cenas de UI preservando Core, Level_01 e outras cenas válidas
             var merged = new List<EditorBuildSettingsScene>();
             var existing = EditorBuildSettings.scenes;
             for (int i = 0; i < existing.Length; i++)
@@ -109,7 +108,7 @@ namespace MolimoByLulucaGameDev
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log($"[MOLIMO UI_Kit] Build concluído! 10 Prefabs (CoreSystems + PauseMenu + 8 janelas) + 8 Scenes criados em {RootDir}/ e registados no Build Settings.");
+            Debug.Log($"[MOLIMO UI_Kit] Build concluído! 9 Prefabs (CoreSystems + PauseMenu + 7 janelas) + 7 Scenes criados em {RootDir}/ e registados no Build Settings. Gameplay em Core + Level_01.");
         }
 
         [MenuItem("Molimo/Configure UI_Kit Sprites", false, 20)]
