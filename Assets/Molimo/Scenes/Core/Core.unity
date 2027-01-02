@@ -170,6 +170,14 @@ MonoBehaviour:
   mapRegionsJson: {fileID: 4900000, guid: 53987840f21c1d945414c3e681ed31ec, type: 3}
   cutsceneCuesJson: {fileID: 4900000, guid: 5913142fa4cc00789519f32f89b1d2b9, type: 3}
   paletteJson: {fileID: 4900000, guid: f6f88afd6f2b8cb41e0ddf82ae8ca97a, type: 3}
+  cinzelRegular: {fileID: 0}
+  cinzelSemiBold: {fileID: 0}
+  cinzelBold: {fileID: 0}
+  jakartaRegular: {fileID: 0}
+  jakartaSemiBold: {fileID: 0}
+  jakartaBold: {fileID: 0}
+  monoRegular: {fileID: 0}
+  monoBold: {fileID: 0}
   sprites:
   - path: Assets/UI_Kit/Art/Backgrounds/desolate_solar_ruins_bg.png
     sprite: {fileID: 21300000, guid: 4d79ddbbe1f188894bc8dd60c324f556, type: 3}
@@ -290,6 +298,8 @@ MonoBehaviour:
   mainMenuSceneName: UIKit_MainMenu
   registrationSceneName: UIKit_Registration
   cutsceneSceneName: UIKit_Cutscene
+  coreSceneName: Core
+  levelSceneName: Level_01
   hudSceneName: UIKit_HUD
   worldMapSceneName: UIKit_WorldMap
   inventorySceneName: UIKit_Inventory
@@ -301,6 +311,7 @@ MonoBehaviour:
   playerStamina: 100
   playerXp: 0
   aurumBalance: 1450
+  hasUnsavedChanges: 0
   saveSlots: []
   settings:
     isGamepad: 0
@@ -4573,8 +4584,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6e8b55716cc1492abb839a2a955fbaa5, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hud: {fileID: 4502180}
   health: {fileID: 976523138}
   progression: {fileID: 0}
@@ -4589,8 +4600,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 611f581631584a9db42d2c02e53b4973, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   pauseMenuPrefab: {fileID: 9000010, guid: 9f14a2b3c4d5e6f708192a3b4c5d6e75, type: 3}
   overlayParent: {fileID: 4500150}
 --- !u!1 &13100914
@@ -50378,7 +50389,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &939002988
 Transform:
   m_ObjectHideFlags: 0
@@ -50751,6 +50762,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 9f0b054d397bf714fa739aceffa3fc39, type: 3}
       insertIndex: -1
       addedObject: {fileID: 976523156}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 9f0b054d397bf714fa739aceffa3fc39, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 976523160}
   m_SourcePrefab: {fileID: 100100000, guid: 9f0b054d397bf714fa739aceffa3fc39, type: 3}
 --- !u!4 &976523129 stripped
 Transform:
@@ -51200,28 +51214,6 @@ MonoBehaviour:
   smartBackUp: 1
   checkpointHistorySize: 5
   debugValidation: 0
---- !u!114 &976523160
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 976523132}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fcad3ef7a7cc4e56a9b093fa83eaf523, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.PlayerDeathRespawnController
-  playerBrain: {fileID: 976523139}
-  playerHealth: {fileID: 976523138}
-  checkpointTracker: {fileID: 976523145}
-  energyContainer: {fileID: 1935214818}
-  screenTransition: {fileID: 1290444968}
-  recoveryOrbPrefab: {fileID: 5018975009117926743, guid: 0fcb69841a26045439f3e140b16fe610, type: 3}
-  fallbackSpawnPoint: {fileID: 0}
-  deathAnimationTimeout: 5
-  respawnHoldDuration: 0.5
-  recoveryOrbHeight: 1
 --- !u!114 &976523146
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -51636,6 +51628,28 @@ MonoBehaviour:
     DissipationDistance: 100
     PropagationSpeed: 343
   DefaultVelocity: {x: 0.1, y: -1, z: 0}
+--- !u!114 &976523160
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 976523132}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fcad3ef7a7cc4e56a9b093fa83eaf523, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.PlayerDeathRespawnController
+  playerBrain: {fileID: 976523139}
+  playerHealth: {fileID: 976523138}
+  checkpointTracker: {fileID: 976523145}
+  energyContainer: {fileID: 1935214818}
+  screenTransition: {fileID: 1290444968}
+  recoveryOrbPrefab: {fileID: 5018975009117926743, guid: 0fcb69841a26045439f3e140b16fe610, type: 3}
+  fallbackSpawnPoint: {fileID: 0}
+  deathAnimationTimeout: 5
+  respawnHoldDuration: 0.5
+  recoveryOrbHeight: 1
 --- !u!1 &999489838
 GameObject:
   m_ObjectHideFlags: 0
