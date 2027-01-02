@@ -81,6 +81,7 @@ namespace MolimoByLulucaGameDev
             yield return new WaitForSecondsRealtime(deathAnimationDelay);
 
             bool covered = false;
+            bool revealed = false;
             try
             {
                 if (screenTransition != null)
@@ -105,10 +106,20 @@ namespace MolimoByLulucaGameDev
                 }
 
                 if (respawnHoldDuration > 0f) yield return new WaitForSecondsRealtime(respawnHoldDuration);
+
+                if (covered && screenTransition != null)
+                {
+                    yield return screenTransition.Reveal();
+                    revealed = true;
+                }
             }
             finally
             {
-                if (covered && screenTransition != null) yield return screenTransition.Reveal();
+                if (covered && screenTransition != null && !revealed)
+                {
+                    try { StartCoroutine(screenTransition.Reveal()); }
+                    catch {  }
+                }
                 _handlingDeath = false;
             }
         }
