@@ -521,6 +521,7 @@ GameObject:
   - component: {fileID: 4500200}
   - component: {fileID: 4502180}
   - component: {fileID: 4502190}
+  - component: {fileID: 4502191}
   m_Layer: 5
   m_Name: UIKit_HUD
   m_TagString: Untagged
@@ -4578,6 +4579,20 @@ MonoBehaviour:
   health: {fileID: 976523138}
   progression: {fileID: 0}
   autoCreateProgression: 1
+--- !u!114 &4502191
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4500190}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 611f581631584a9db42d2c02e53b4973, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  pauseMenuPrefab: {fileID: 9000010, guid: 9f14a2b3c4d5e6f708192a3b4c5d6e75, type: 3}
+  overlayParent: {fileID: 4500150}
 --- !u!1 &13100914
 GameObject:
   m_ObjectHideFlags: 0

@@ -409,6 +409,7 @@ namespace MolimoByLulucaGameDev
 
         public void TickCombat()
         {
+            if (Time.timeScale <= 0f) return;
             if (!isInitialized) return;
 
             // Knockdown interrompe o ataque em curso: o clip de ataque e cortado pelo
@@ -459,7 +460,7 @@ namespace MolimoByLulucaGameDev
 
         public void TickCombatPhysics()
         {
-            if (!isInitialized || !hasWeapon) return;
+            if (!isInitialized || !hasWeapon || Time.timeScale <= 0f) return;
 
             UpdateStepForwardTimers(Time.fixedDeltaTime);
             ApplyStepForwardPhysics();
@@ -467,7 +468,7 @@ namespace MolimoByLulucaGameDev
 
         public void TickCombatLatePhysics()
         {
-            if (!isInitialized || !hasWeapon) return;
+            if (!isInitialized || !hasWeapon || Time.timeScale <= 0f) return;
 
             if (!hardenStepForward) return;
             if (!isStepForwardActive) return;
@@ -1101,7 +1102,7 @@ namespace MolimoByLulucaGameDev
 
         private void OnAttackPerformed(InputAction.CallbackContext context)
         {
-            if (!isInitialized || !hasWeapon || !combatAllowed) return;
+            if (!isInitialized || !hasWeapon || !combatAllowed || Time.timeScale <= 0f) return;
             if (brain != null && !brain.IsAlive) return;
             if (IsBlocking) return;
 
@@ -1128,6 +1129,7 @@ namespace MolimoByLulucaGameDev
 
         private void OnBlockPerformed(InputAction.CallbackContext context)
         {
+            if (Time.timeScale <= 0f) return;
             // O PlayerShieldController é a FONTE ÚNICA DE VERDADE do block:
             // todos os gates (hasShield, CanStartBlock, cancelar ataque/dash) vivem lá.
             if (shield == null) return;

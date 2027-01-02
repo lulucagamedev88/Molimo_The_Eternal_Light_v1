@@ -632,6 +632,7 @@ namespace MolimoByLulucaGameDev
 
         public void TickMovement()
         {
+            if (Time.timeScale <= 0f) return;
             if (PruneInactiveSuspensionOwners()) RefreshSuspendedState();
             if (!isInitialized || !isActive || isSuspended) return;
             if (brain == null || !brain.IsAlive) return;
@@ -653,6 +654,7 @@ namespace MolimoByLulucaGameDev
 
         public void TickPhysics()
         {
+            if (Time.timeScale <= 0f) return;
             if (!isInitialized || !isActive || isSuspended) return;
             if (brain == null || !brain.IsAlive) return;
 
@@ -1525,7 +1527,7 @@ namespace MolimoByLulucaGameDev
 
         private void OnMovePerformed(InputAction.CallbackContext context)
         {
-            if (!isActive) return;
+            if (!isActive || Time.timeScale <= 0f) return;
             moveInput = context.ReadValue<Vector2>();
         }
 
@@ -1537,7 +1539,7 @@ namespace MolimoByLulucaGameDev
 
         private void OnJumpPerformed(InputAction.CallbackContext context)
         {
-            if (!isActive || !isInitialized) return;
+            if (!isActive || !isInitialized || Time.timeScale <= 0f) return;
             TryStartJump();
         }
 
@@ -1547,7 +1549,7 @@ namespace MolimoByLulucaGameDev
         {
             if (debugSprint) Debug.Log("[Movement] Input Sprint: performed", this);
 
-            if (!isActive || !isInitialized) return;
+            if (!isActive || !isInitialized || Time.timeScale <= 0f) return;
             sprintInputPressed = true;
         }
 
@@ -1560,7 +1562,7 @@ namespace MolimoByLulucaGameDev
 
         private void OnRollPerformed(InputAction.CallbackContext context)
         {
-            if (!isActive || !isInitialized) return;
+            if (!isActive || !isInitialized || Time.timeScale <= 0f) return;
             rollBufferTimer = rollInputBufferTime;
             TryStartRoll();
         }
