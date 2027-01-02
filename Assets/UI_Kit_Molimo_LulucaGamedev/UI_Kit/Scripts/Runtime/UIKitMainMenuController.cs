@@ -63,9 +63,14 @@ namespace MolimoByLulucaGameDev
 
         private void Start()
         {
+            if (UIKitSession.Instance != null)
+                UIKitSession.Instance.settings.isGamepad = true;
+
             WireEvents();
             ShowSub(SubState.Main, instant: true);
             RefreshAll();
+            if (settingsController != null) settingsController.RefreshUI();
+            FocusIfGamepad(newGameButton, force: true);
             if (UIKitSession.Instance != null)
                 UIKitSession.Instance.OnSessionChanged += RefreshAll;
         }
@@ -251,9 +256,11 @@ namespace MolimoByLulucaGameDev
             }
         }
 
-        private static void FocusIfGamepad(Button target)
+        private static void FocusIfGamepad(Button target, bool force = false)
         {
-            if (target == null || EventSystem.current == null || Gamepad.current == null) return;
+            if (target == null || EventSystem.current == null) return;
+            if (!force && Gamepad.current == null) return;
+            if (force) EventSystem.current.firstSelectedGameObject = target.gameObject;
             EventSystem.current.SetSelectedGameObject(target.gameObject);
         }
 

@@ -190,7 +190,7 @@ namespace MolimoByLulucaGameDev
     [Serializable]
     public class UIKitSettingsData
     {
-        public bool isGamepad = false;
+        public bool isGamepad = true;
         public float deadzone = 0.15f;
         public float sensitivity = 1.0f;
         public bool vibration = true;
