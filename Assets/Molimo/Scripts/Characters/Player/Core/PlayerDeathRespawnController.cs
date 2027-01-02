@@ -16,7 +16,7 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private Transform fallbackSpawnPoint;
 
         [Header("Flow")]
-        [SerializeField, Min(0f)] private float deathAnimationDelay = 1.5f;
+        [SerializeField, Min(0.1f)] private float deathAnimationTimeout = 5f;
         [SerializeField, Min(0f)] private float respawnHoldDuration = 0.5f;
         [SerializeField] private float recoveryOrbHeight = 1f;
 
@@ -78,12 +78,12 @@ namespace MolimoByLulucaGameDev
 
         private IEnumerator RespawnRoutine()
         {
-            yield return new WaitForSecondsRealtime(deathAnimationDelay);
-
             bool covered = false;
             bool revealed = false;
             try
             {
+                yield return WaitForDeathAnimation();
+
                 if (screenTransition != null)
                 {
                     yield return screenTransition.Cover();
@@ -92,6 +92,14 @@ namespace MolimoByLulucaGameDev
                 else
                 {
                     yield return new WaitForSecondsRealtime(0.5f);
+                }
+
+                if (respawnHoldDuration > 0f) yield return new WaitForSecondsRealtime(respawnHoldDuration);
+
+                if (covered && screenTransition != null)
+                {
+                    yield return screenTransition.Reveal();
+                    revealed = true;
                 }
 
                 if (TryGetRespawnPoint(out Vector3 position, out Quaternion rotation))
@@ -104,14 +112,6 @@ namespace MolimoByLulucaGameDev
                     Debug.LogWarning("[PlayerDeathRespawnController] No respawn point; reviving at current position.", this);
                     if (playerBrain != null && !playerBrain.IsAlive) playerBrain.Revive();
                 }
-
-                if (respawnHoldDuration > 0f) yield return new WaitForSecondsRealtime(respawnHoldDuration);
-
-                if (covered && screenTransition != null)
-                {
-                    yield return screenTransition.Reveal();
-                    revealed = true;
-                }
             }
             finally
             {
@@ -121,6 +121,29 @@ namespace MolimoByLulucaGameDev
                     catch {  }
                 }
                 _handlingDeath = false;
+            }
+        }
+
+        private IEnumerator WaitForDeathAnimation()
+        {
+            Animator animator = playerBrain != null ? playerBrain.GetComponent<Animator>() : null;
+            if (animator == null && playerBrain != null) animator = playerBrain.GetComponentInChildren<Animator>();
+            if (animator == null || !animator.isActiveAndEnabled || animator.runtimeAnimatorController == null)
+                yield break;
+
+            int deathStateHash = Animator.StringToHash("Death");
+            float elapsed = 0f;
+            yield return null;
+
+            while (elapsed < deathAnimationTimeout)
+            {
+                AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+                if (state.shortNameHash == deathStateHash &&
+                    !animator.IsInTransition(0) && state.normalizedTime >= 1f)
+                    yield break;
+
+                elapsed += Time.unscaledDeltaTime;
+                yield return null;
             }
         }
 

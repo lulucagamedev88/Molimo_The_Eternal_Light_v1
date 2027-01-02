@@ -60900,7 +60900,7 @@ MonoBehaviour:
   screenTransition: {fileID: 1449842804}
   recoveryOrbPrefab: {fileID: 5018975009117926743, guid: 0fcb69841a26045439f3e140b16fe610, type: 3}
   fallbackSpawnPoint: {fileID: 0}
-  deathAnimationDelay: 1.5
+  deathAnimationTimeout: 5
   respawnHoldDuration: 0.5
   recoveryOrbHeight: 1
 --- !u!114 &976523146
