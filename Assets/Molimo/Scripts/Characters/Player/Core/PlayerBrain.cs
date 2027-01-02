@@ -580,7 +580,7 @@ namespace MolimoByLulucaGameDev
             RefreshMovementInputLock();
         }
 
-        public void Die()
+        public void Die(bool dropWeapon = false)
         {
             if (!isAlive) return;
 
@@ -606,7 +606,7 @@ namespace MolimoByLulucaGameDev
 
             DeactivateAllSystems();
 
-            if (weaponEquip != null) weaponEquip.DropWeapon();
+            if (dropWeapon && weaponEquip != null) weaponEquip.DropWeapon();
 
             RefreshMovementInputLock();
             if (animator != null) animator.SetTrigger(deathTriggerHash);

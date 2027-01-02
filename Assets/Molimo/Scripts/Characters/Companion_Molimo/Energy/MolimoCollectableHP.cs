@@ -68,6 +68,7 @@ namespace MolimoByLulucaGameDev
         private MolimoHealthContainer _targetContainer;
         private float _pullSpeed;
         private float _seed;
+        private bool _attractionEnabled = true;
 
         private GameObject _activeSfxObject;
         private AudioSource _activeAudioSource;
@@ -106,7 +107,7 @@ namespace MolimoByLulucaGameDev
 
         public void AttractTo(Transform target, float speed = -1f)
         {
-            if (State != ItemState.Idle) return;
+            if (!_attractionEnabled || !isActiveAndEnabled || State != ItemState.Idle) return;
             if (target == null) return;
 
             State = ItemState.Attracted;
@@ -122,6 +123,17 @@ namespace MolimoByLulucaGameDev
                 Destroy(idleAnim);
 
             PlayAttractSound();
+        }
+
+        public void SetHealCharge(int charge)
+        {
+            healCharge = Mathf.Max(1, charge);
+        }
+
+        public void SetAttractionEnabled(bool enabled)
+        {
+            _attractionEnabled = enabled;
+            if (!enabled && State == ItemState.Attracted) State = ItemState.Idle;
         }
 
         #endregion

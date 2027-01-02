@@ -266,8 +266,8 @@ namespace MolimoByLulucaGameDev
 
         private void KillFromFall()
         {
-            if (brain != null) brain.Die();
-            else if (health != null) health.TakeDamage(99999f);
+            if (health != null) health.Kill();
+            else if (brain != null) brain.Die();
         }
 
         private void OnDrawGizmosSelected()

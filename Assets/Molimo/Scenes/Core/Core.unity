@@ -51279,6 +51279,29 @@ MonoBehaviour:
   smartBackUp: 1
   checkpointHistorySize: 5
   debugValidation: 0
+--- !u!114 &976523160
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 976523132}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fcad3ef7a7cc4e56a9b093fa83eaf523, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::MolimoByLulucaGameDev.PlayerDeathRespawnController
+  playerBrain: {fileID: 976523139}
+  playerHealth: {fileID: 976523138}
+  checkpointTracker: {fileID: 976523145}
+  energyContainer: {fileID: 1935214818}
+  screenTransition: {fileID: 1290444968}
+  recoveryOrbPrefab: {fileID: 5018975009117926743, guid: 0fcb69841a26045439f3e140b16fe610, type: 3}
+  fallbackSpawnPoint: {fileID: 0}
+  deathAnimationDelay: 1.5
+  respawnHoldDuration: 0.5
+  recoveryOrbHeight: 1
+  disableLegacyDeathCountdown: 1
 --- !u!114 &976523146
 MonoBehaviour:
   m_ObjectHideFlags: 0

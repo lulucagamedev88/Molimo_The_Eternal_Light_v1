@@ -214,6 +214,15 @@ namespace MolimoByLulucaGameDev
         public bool IsBlocking => combat != null && combat.IsBlocking;
         public bool WasLastHitBlocked { get; private set; }
 
+        public void Kill()
+        {
+            if (brain == null || !brain.IsAlive) return;
+
+            StopHeal();
+            brain.Die();
+            OnDeath?.Invoke();
+        }
+
         /// <summary>
         /// Dano completo. Quando isHeavyAttack é true (ataque pesado da EnemyHeavyAttack):
         ///   - com block: NÃO anula o dano — aplica a redução BlockDamageReduction e causa KNOCKDOWN;
@@ -243,9 +252,7 @@ namespace MolimoByLulucaGameDev
 
                     if (currentHealth <= 0f)
                     {
-                        StopHeal();
-                        brain.Die();
-                        OnDeath?.Invoke();
+                        Kill();
                         return;
                     }
 
@@ -293,9 +300,7 @@ namespace MolimoByLulucaGameDev
 
             if (currentHealth <= 0f)
             {
-                StopHeal();
-                brain.Die();
-                OnDeath?.Invoke();
+                Kill();
                 return;
             }
 
