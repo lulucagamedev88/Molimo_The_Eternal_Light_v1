@@ -19,7 +19,6 @@ namespace MolimoByLulucaGameDev
         [SerializeField, Min(0f)] private float deathAnimationDelay = 1.5f;
         [SerializeField, Min(0f)] private float respawnHoldDuration = 0.5f;
         [SerializeField] private float recoveryOrbHeight = 1f;
-        [SerializeField] private bool disableLegacyDeathCountdown = true;
 
         private bool _handlingDeath;
 
@@ -55,12 +54,6 @@ namespace MolimoByLulucaGameDev
                 checkpointTracker = playerBrain.GetComponentInChildren<PlayerRespawnCheckpointTracker>();
             if (energyContainer == null) energyContainer = FindAnyObjectByType<MolimoHealthContainer>();
             if (screenTransition == null) screenTransition = FindAnyObjectByType<GridScreenTransition>();
-
-            if (disableLegacyDeathCountdown)
-            {
-                PlayerDeathCountdownUI legacy = FindAnyObjectByType<PlayerDeathCountdownUI>();
-                if (legacy != null) legacy.enabled = false;
-            }
         }
 
         private void Subscribe()
