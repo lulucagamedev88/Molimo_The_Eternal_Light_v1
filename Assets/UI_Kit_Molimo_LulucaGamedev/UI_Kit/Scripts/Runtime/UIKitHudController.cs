@@ -105,6 +105,7 @@ namespace MolimoByLulucaGameDev
 
         private void Update()
         {
+            if (UIKitSession.Instance != null && UIKitSession.Instance.IsGameplayPaused) return;
             float dt = Time.unscaledDeltaTime;
 
             if (targetHp < _lastTargetHp)
@@ -217,27 +218,43 @@ namespace MolimoByLulucaGameDev
         {
             targetHp = Mathf.Clamp(targetHp - amount, 0f, 100f);
             if (targetHp <= 25f) UIKitAudioManager.PlaySafe(UIKitSoundId.HealthLow);
-            if (UIKitSession.Instance != null) UIKitSession.Instance.playerHp = targetHp;
+            if (UIKitSession.Instance != null)
+            {
+                UIKitSession.Instance.playerHp = targetHp;
+                UIKitSession.Instance.MarkSessionDirty();
+            }
         }
 
         public void ApplyHeal(float amount)
         {
             targetHp = Mathf.Clamp(targetHp + amount, 0f, 100f);
             UIKitAudioManager.PlaySafe(UIKitSoundId.HealthRestored);
-            if (UIKitSession.Instance != null) UIKitSession.Instance.playerHp = targetHp;
+            if (UIKitSession.Instance != null)
+            {
+                UIKitSession.Instance.playerHp = targetHp;
+                UIKitSession.Instance.MarkSessionDirty();
+            }
         }
 
         public void SpendStamina(float amount)
         {
             targetStamina = Mathf.Clamp(targetStamina - amount, 0f, 100f);
             if (targetStamina <= 20f) UIKitAudioManager.PlaySafe(UIKitSoundId.StaminaLow);
-            if (UIKitSession.Instance != null) UIKitSession.Instance.playerStamina = targetStamina;
+            if (UIKitSession.Instance != null)
+            {
+                UIKitSession.Instance.playerStamina = targetStamina;
+                UIKitSession.Instance.MarkSessionDirty();
+            }
         }
 
         public void AddXp(float amount)
         {
             targetXp = Mathf.Clamp(targetXp + amount, 0f, 100f);
-            if (UIKitSession.Instance != null) UIKitSession.Instance.playerXp = targetXp;
+            if (UIKitSession.Instance != null)
+            {
+                UIKitSession.Instance.playerXp = targetXp;
+                UIKitSession.Instance.MarkSessionDirty();
+            }
         }
     }
 }

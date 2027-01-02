@@ -59,6 +59,13 @@ namespace MolimoByLulucaGameDev
         public Button letterZoomButton;
         public Button letterCloseButton;
 
+        [Header("Integração com Pause Menu (Opcional)")]
+        public Button backButton;
+        public bool allowInputWhilePaused;
+        public event System.Action OnBackRequested;
+
+        public bool IsLetterModalOpen => letterModal != null && letterModal.IsOpen;
+
         private string _selectedSlot = "Arma Principal";
         private bool _hasSelected;
         private int _selectedBagIndex;
@@ -96,19 +103,33 @@ namespace MolimoByLulucaGameDev
 
             if (letterZoomButton != null) letterZoomButton.onClick.AddListener(ToggleLetterZoom);
             if (letterCloseButton != null) letterCloseButton.onClick.AddListener(() => CloseLetter(false));
+            if (backButton != null) backButton.onClick.AddListener(() => OnBackRequested?.Invoke());
             if (letterModal != null) letterModal.Close(true);
 
             RefreshAll();
         }
 
+        public Selectable GetDefaultFocusTarget()
+        {
+            if (weaponSlotButton != null && weaponSlotButton.gameObject.activeInHierarchy) return weaponSlotButton;
+            if (shieldSlotButton != null && shieldSlotButton.gameObject.activeInHierarchy) return shieldSlotButton;
+            if (bagSlotButton != null && bagSlotButton.gameObject.activeInHierarchy) return bagSlotButton;
+            return backButton;
+        }
+
         private void OnDestroy()
         {
             if (UIKitSession.Instance != null)
+            {
+                UIKitSession.Instance.IsExternalModalOpen = false;
                 UIKitSession.Instance.OnSessionChanged -= RefreshAll;
+            }
         }
 
         private void Update()
         {
+            if (!allowInputWhilePaused && UIKitSession.Instance != null && UIKitSession.Instance.IsGameplayPaused) return;
+
             bool modalOpen = letterModal != null && letterModal.IsOpen;
             if (modalOpen)
             {
@@ -223,6 +244,7 @@ namespace MolimoByLulucaGameDev
                 _letterZoomed = false;
                 if (letterFullImage != null)
                     letterFullImage.rectTransform.localScale = Vector3.one;
+                if (UIKitSession.Instance != null) UIKitSession.Instance.IsExternalModalOpen = true;
                 if (letterModal != null) letterModal.Open();
             }
             else if (bagItem.kind == "health_kit")
@@ -251,6 +273,7 @@ namespace MolimoByLulucaGameDev
         private void CloseLetter(bool playSound)
         {
             if (playSound) UIKitAudioManager.PlaySafe(UIKitSoundId.WindowClose);
+            if (UIKitSession.Instance != null) UIKitSession.Instance.IsExternalModalOpen = false;
             if (letterModal != null) letterModal.Close();
         }
 
@@ -268,7 +291,7 @@ namespace MolimoByLulucaGameDev
             }
         }
 
-        private void RefreshAll()
+        public void RefreshAll()
         {
             var session = UIKitSession.Instance;
             if (session == null) return;

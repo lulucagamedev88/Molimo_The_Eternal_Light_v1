@@ -4,8 +4,15 @@ using UnityEngine;
 
 namespace MolimoByLulucaGameDev
 {
+    public enum UIKitFontRole
+    {
+        Display,
+        Body,
+        Mono
+    }
+
     /// <summary>
-    /// Catálogo centralizado de referências de dados JSON e Sprites (atribuído pelo UIKitBuilder).
+    /// Catálogo centralizado de referências de dados JSON, Fontes e Sprites (atribuído pelo UIKitBuilder).
     /// </summary>
     public class UIKitAssetCatalog : MonoBehaviour
     {
@@ -14,25 +21,79 @@ namespace MolimoByLulucaGameDev
         public TextAsset mapRegionsJson;
         public TextAsset cutsceneCuesJson;
         public TextAsset paletteJson;
+
+        [Header("Fontes Oficiais (SIL OFL)")]
+        public Font cinzelRegular;
+        public Font cinzelSemiBold;
+        public Font cinzelBold;
+        public Font jakartaRegular;
+        public Font jakartaSemiBold;
+        public Font jakartaBold;
+        public Font monoRegular;
+        public Font monoBold;
+
         public List<UIKitSpriteEntry> sprites = new List<UIKitSpriteEntry>();
 
         private Dictionary<string, Sprite> _spriteLookup;
+
+        public Font GetFont(UIKitFontRole role, bool isBold, bool isSemiBold)
+        {
+            switch (role)
+            {
+                case UIKitFontRole.Mono:
+                    if (isBold && monoBold != null) return monoBold;
+                    return monoRegular != null ? monoRegular : (cinzelRegular ?? jakartaRegular);
+
+                case UIKitFontRole.Body:
+                    if (isBold && jakartaBold != null) return jakartaBold;
+                    if (isSemiBold && jakartaSemiBold != null) return jakartaSemiBold;
+                    return jakartaRegular != null ? jakartaRegular : (cinzelRegular ?? monoRegular);
+
+                default:
+                    if (isBold && cinzelBold != null) return cinzelBold;
+                    if (isSemiBold && cinzelSemiBold != null) return cinzelSemiBold;
+                    return cinzelRegular != null ? cinzelRegular : (jakartaRegular ?? monoRegular);
+            }
+        }
+
+        private static string ExtractUiKitRelativePath(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return "";
+            string norm = path.Replace('\\', '/');
+            int marker = norm.IndexOf("/UI_Kit/", StringComparison.OrdinalIgnoreCase);
+            if (marker >= 0) return norm.Substring(marker + "/UI_Kit/".Length);
+            if (norm.StartsWith("UI_Kit/", StringComparison.OrdinalIgnoreCase)) return norm.Substring("UI_Kit/".Length);
+            int artMarker = norm.IndexOf("/Art/", StringComparison.OrdinalIgnoreCase);
+            if (artMarker >= 0) return norm.Substring(artMarker + 1);
+            if (norm.StartsWith("Art/", StringComparison.OrdinalIgnoreCase)) return norm;
+            return norm;
+        }
 
         public Sprite FindSprite(string assetPath)
         {
             if (string.IsNullOrEmpty(assetPath)) return null;
             if (_spriteLookup == null)
             {
-                _spriteLookup = new Dictionary<string, Sprite>(sprites.Count, StringComparer.OrdinalIgnoreCase);
+                _spriteLookup = new Dictionary<string, Sprite>(sprites.Count * 2, StringComparer.OrdinalIgnoreCase);
                 for (int i = 0; i < sprites.Count; i++)
                 {
                     if (sprites[i] != null && !string.IsNullOrEmpty(sprites[i].path) && sprites[i].sprite != null)
-                        _spriteLookup[sprites[i].path.Replace('\\', '/')] = sprites[i].sprite;
+                    {
+                        string full = sprites[i].path.Replace('\\', '/');
+                        _spriteLookup[full] = sprites[i].sprite;
+                        string rel = ExtractUiKitRelativePath(full);
+                        if (!string.IsNullOrEmpty(rel) && !_spriteLookup.ContainsKey(rel))
+                            _spriteLookup[rel] = sprites[i].sprite;
+                    }
                 }
             }
             string normalized = assetPath.Replace('\\', '/');
-            _spriteLookup.TryGetValue(normalized, out Sprite result);
-            return result;
+            if (_spriteLookup.TryGetValue(normalized, out Sprite result))
+                return result;
+            string relative = ExtractUiKitRelativePath(normalized);
+            if (!string.IsNullOrEmpty(relative) && _spriteLookup.TryGetValue(relative, out result))
+                return result;
+            return null;
         }
 
         public UIKitItemsDatabase LoadItems()

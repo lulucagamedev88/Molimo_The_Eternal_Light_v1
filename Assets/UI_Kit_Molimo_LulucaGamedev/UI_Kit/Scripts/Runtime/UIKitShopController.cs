@@ -72,6 +72,8 @@ namespace MolimoByLulucaGameDev
 
         private void Update()
         {
+            if (UIKitSession.Instance != null && UIKitSession.Instance.IsGameplayPaused) return;
+
             if (Gamepad.current != null)
             {
                 if (Gamepad.current.leftShoulder.wasPressedThisFrame || Gamepad.current.rightShoulder.wasPressedThisFrame)

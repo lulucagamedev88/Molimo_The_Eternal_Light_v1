@@ -9,20 +9,16 @@ namespace MolimoByLulucaGameDev
 {
     /// <summary>
     /// 01. Main Menu (MOLIMO).
-    /// Espelha fielmente o GameView: Novo Jogo, Continuar, Definições interativas (Controlo, Áudio, Idioma, Ecrã),
+    /// Espelha fielmente o GameView: Novo Jogo, Continuar, Definições partilhadas (UIKitSettingsPanelController),
     /// Créditos editáveis persistentes, Janela Save Slots com Limpar Saves, Sair com modal e rodapé LULUCAGAMEDEV 2027.
     /// </summary>
     public class UIKitMainMenuController : MonoBehaviour
     {
-        private static readonly string[] Languages = { "pt-PT", "en-US", "es-ES" };
-        private static readonly string[] LanguageLabels = { "Português", "English", "Español" };
-        private static readonly string[] Resolutions = { "1920x1080", "1366x768", "2560x1440", "3840x2160", "3440x1440", "2560x1080" };
-        private static readonly string[] DisplayModes = { "Fullscreen", "Windowed", "Borderless" };
-
         [Header("Painéis")]
         public UIKitWindowTransition mainPanel;
         public UIKitWindowTransition saveSlotsPanel;
         public UIKitWindowTransition settingsPanel;
+        public UIKitSettingsPanelController settingsController;
         public UIKitWindowTransition creditsPanel;
         public UIKitWindowTransition quitModal;
         public UIKitWindowTransition overwriteModal;
@@ -50,47 +46,6 @@ namespace MolimoByLulucaGameDev
         public Button overwriteConfirmButton;
         public Button overwriteCloseButton;
 
-        [Header("Definições (4 Secções)")]
-        public Button[] settingsNavButtons = new Button[4];
-        public GameObject[] settingsSectionPanels = new GameObject[4];
-        // Controlo
-        public Button schemePrevButton;
-        public Button schemeNextButton;
-        public TextMeshProUGUI schemeValueText;
-        public GameObject gamepadOptionsGroup;
-        public Slider sensitivitySlider;
-        public TextMeshProUGUI sensitivityValueText;
-        public Slider deadzoneSlider;
-        public TextMeshProUGUI deadzoneValueText;
-        public Toggle vibrationToggle;
-        // Áudio
-        public Toggle mutedToggle;
-        public Slider masterSlider;
-        public TextMeshProUGUI masterValueText;
-        public Slider musicSlider;
-        public TextMeshProUGUI musicValueText;
-        public Slider sfxSlider;
-        public TextMeshProUGUI sfxValueText;
-        public Slider uiSlider;
-        public TextMeshProUGUI uiValueText;
-        // Idioma
-        public Button languagePrevButton;
-        public Button languageNextButton;
-        public TextMeshProUGUI languageValueText;
-        public TextMeshProUGUI languageCodeText;
-        // Ecrã
-        public Button resPrevButton;
-        public Button resNextButton;
-        public TextMeshProUGUI resValueText;
-        public Button modePrevButton;
-        public Button modeNextButton;
-        public TextMeshProUGUI modeValueText;
-        public Toggle vsyncToggle;
-        // Footer
-        public Button settingsResetButton;
-        public Button settingsBackButton;
-        public TextMeshProUGUI settingsMetaText;
-
         [Header("Créditos Editáveis")]
         public Button creditsEditButton;
         public TextMeshProUGUI creditsEditButtonLabel;
@@ -103,7 +58,6 @@ namespace MolimoByLulucaGameDev
 
         private enum SubState { Main, SaveSlots, Settings, Credits }
         private SubState _sub = SubState.Main;
-        private int _settingsSection;
         private bool _editingCredits;
         private UIKitSaveSlotData _pendingOverwriteSlot;
 
@@ -111,7 +65,6 @@ namespace MolimoByLulucaGameDev
         {
             WireEvents();
             ShowSub(SubState.Main, instant: true);
-            SetSettingsSection(0);
             RefreshAll();
             if (UIKitSession.Instance != null)
                 UIKitSession.Instance.OnSessionChanged += RefreshAll;
@@ -121,6 +74,8 @@ namespace MolimoByLulucaGameDev
         {
             if (UIKitSession.Instance != null)
                 UIKitSession.Instance.OnSessionChanged -= RefreshAll;
+            if (settingsController != null)
+                settingsController.OnBackRequested -= HandleSettingsBack;
         }
 
         private void Update()
@@ -144,23 +99,32 @@ namespace MolimoByLulucaGameDev
                 else if (_sub != SubState.Main)
                 {
                     UIKitAudioManager.PlaySafe(UIKitSoundId.Exit);
-                    ShowSub(SubState.Main);
+                    ReturnToMainFromSub(_sub);
                 }
+            }
+        }
+
+        private void HandleSettingsBack()
+        {
+            ReturnToMainFromSub(SubState.Settings);
+        }
+
+        private void ReturnToMainFromSub(SubState fromSub)
+        {
+            if (fromSub == SubState.Credits && _editingCredits)
+            {
+                PersistCredits();
+                _editingCredits = false;
+                ApplyCreditsInteractable();
             }
 
-            if (_sub == SubState.Settings && Gamepad.current != null)
-            {
-                if (Gamepad.current.leftShoulder.wasPressedThisFrame)
-                {
-                    UIKitAudioManager.PlaySafe(UIKitSoundId.TabSwitch);
-                    SetSettingsSection((_settingsSection + 3) % 4);
-                }
-                else if (Gamepad.current.rightShoulder.wasPressedThisFrame)
-                {
-                    UIKitAudioManager.PlaySafe(UIKitSoundId.TabSwitch);
-                    SetSettingsSection((_settingsSection + 1) % 4);
-                }
-            }
+            ShowSub(SubState.Main);
+
+            Button focusTarget = fromSub == SubState.SaveSlots ? newGameButton
+                               : fromSub == SubState.Settings ? settingsButton
+                               : fromSub == SubState.Credits ? creditsButton
+                               : newGameButton;
+            FocusIfGamepad(focusTarget);
         }
 
         private void WireEvents()
@@ -171,7 +135,10 @@ namespace MolimoByLulucaGameDev
             if (creditsButton != null) creditsButton.onClick.AddListener(() => { ShowSub(SubState.Credits); });
             if (quitButton != null) quitButton.onClick.AddListener(() => { if (quitModal != null) quitModal.Open(); FocusIfGamepad(quitNoButton); });
             if (clearSavesButton != null) clearSavesButton.onClick.AddListener(() => { UIKitSession.Instance?.ClearAllSaves(); RefreshAll(); });
-            if (saveSlotsBackButton != null) saveSlotsBackButton.onClick.AddListener(() => { ShowSub(SubState.Main); });
+            if (saveSlotsBackButton != null) saveSlotsBackButton.onClick.AddListener(() => ReturnToMainFromSub(SubState.SaveSlots));
+
+            if (settingsController != null)
+                settingsController.OnBackRequested += HandleSettingsBack;
 
             for (int i = 0; i < slotButtons.Count; i++)
             {
@@ -189,7 +156,7 @@ namespace MolimoByLulucaGameDev
                     {
                         UIKitSession.Instance.activeSlotId = _pendingOverwriteSlot.slotId;
                         UIKitSession.Instance.activePlayerName = _pendingOverwriteSlot.playerName;
-                        UIKitSession.Instance.LoadGameplay();
+                        UIKitSession.Instance.LoadSceneIfAvailable(UIKitSession.Instance.hudSceneName);
                     }
                 });
             }
@@ -207,56 +174,6 @@ namespace MolimoByLulucaGameDev
             }
             if (overwriteCloseButton != null) overwriteCloseButton.onClick.AddListener(() => { if (overwriteModal != null) overwriteModal.Close(); });
 
-            for (int i = 0; i < settingsNavButtons.Length; i++)
-            {
-                int sec = i;
-                if (settingsNavButtons[i] != null)
-                    settingsNavButtons[i].onClick.AddListener(() => SetSettingsSection(sec));
-            }
-
-            // Controlo
-            if (schemePrevButton != null) schemePrevButton.onClick.AddListener(ToggleControlScheme);
-            if (schemeNextButton != null) schemeNextButton.onClick.AddListener(ToggleControlScheme);
-            if (sensitivitySlider != null) sensitivitySlider.onValueChanged.AddListener(v =>
-            {
-                if (UIKitSession.Instance == null) return;
-                UIKitSession.Instance.settings.sensitivity = Mathf.Round(v * 20f) / 20f;
-                UIKitSession.Instance.SaveSettings();
-            });
-            if (deadzoneSlider != null) deadzoneSlider.onValueChanged.AddListener(v =>
-            {
-                if (UIKitSession.Instance == null) return;
-                UIKitSession.Instance.settings.deadzone = Mathf.Round(v * 100f) / 100f;
-                UIKitSession.Instance.SaveSettings();
-            });
-            if (vibrationToggle != null) vibrationToggle.onValueChanged.AddListener(v =>
-            {
-                if (UIKitSession.Instance == null) return;
-                UIKitSession.Instance.settings.vibration = v;
-                UIKitSession.Instance.SaveSettings();
-            });
-
-            // Áudio
-            if (mutedToggle != null) mutedToggle.onValueChanged.AddListener(v => { if (UIKitSession.Instance == null) return; UIKitSession.Instance.settings.muted = v; UIKitSession.Instance.SaveSettings(); });
-            if (masterSlider != null) masterSlider.onValueChanged.AddListener(v => { if (UIKitSession.Instance == null) return; UIKitSession.Instance.settings.masterVolume = Mathf.RoundToInt(v); UIKitSession.Instance.SaveSettings(); });
-            if (musicSlider != null) musicSlider.onValueChanged.AddListener(v => { if (UIKitSession.Instance == null) return; UIKitSession.Instance.settings.musicVolume = Mathf.RoundToInt(v); UIKitSession.Instance.SaveSettings(); });
-            if (sfxSlider != null) sfxSlider.onValueChanged.AddListener(v => { if (UIKitSession.Instance == null) return; UIKitSession.Instance.settings.sfxVolume = Mathf.RoundToInt(v); UIKitSession.Instance.SaveSettings(); });
-            if (uiSlider != null) uiSlider.onValueChanged.AddListener(v => { if (UIKitSession.Instance == null) return; UIKitSession.Instance.settings.uiVolume = Mathf.RoundToInt(v); UIKitSession.Instance.SaveSettings(); });
-
-            // Idioma
-            if (languagePrevButton != null) languagePrevButton.onClick.AddListener(() => StepLanguage(-1));
-            if (languageNextButton != null) languageNextButton.onClick.AddListener(() => StepLanguage(1));
-
-            // Ecrã
-            if (resPrevButton != null) resPrevButton.onClick.AddListener(() => StepResolution(-1));
-            if (resNextButton != null) resNextButton.onClick.AddListener(() => StepResolution(1));
-            if (modePrevButton != null) modePrevButton.onClick.AddListener(() => StepDisplayMode(-1));
-            if (modeNextButton != null) modeNextButton.onClick.AddListener(() => StepDisplayMode(1));
-            if (vsyncToggle != null) vsyncToggle.onValueChanged.AddListener(v => { if (UIKitSession.Instance == null) return; UIKitSession.Instance.settings.vSync = v; UIKitSession.Instance.SaveSettings(false); });
-
-            if (settingsResetButton != null) settingsResetButton.onClick.AddListener(() => { UIKitSession.Instance?.ResetSettings(); RefreshSettingsUI(); });
-            if (settingsBackButton != null) settingsBackButton.onClick.AddListener(() => { ShowSub(SubState.Main); });
-
             // Créditos editáveis
             if (creditsEditButton != null)
             {
@@ -267,16 +184,7 @@ namespace MolimoByLulucaGameDev
                     ApplyCreditsInteractable();
                 });
             }
-            if (creditsBackButton != null) creditsBackButton.onClick.AddListener(() =>
-            {
-                if (_editingCredits)
-                {
-                    PersistCredits();
-                    _editingCredits = false;
-                    ApplyCreditsInteractable();
-                }
-                ShowSub(SubState.Main);
-            });
+            if (creditsBackButton != null) creditsBackButton.onClick.AddListener(() => ReturnToMainFromSub(SubState.Credits));
 
             if (UIKitSession.Instance != null && UIKitSession.Instance.credits != null)
             {
@@ -304,40 +212,6 @@ namespace MolimoByLulucaGameDev
             ApplyCreditsInteractable();
         }
 
-        private void ToggleControlScheme()
-        {
-            if (UIKitSession.Instance == null) return;
-            UIKitSession.Instance.settings.isGamepad = !UIKitSession.Instance.settings.isGamepad;
-            UIKitSession.Instance.SaveSettings();
-        }
-
-        private void StepLanguage(int step)
-        {
-            if (UIKitSession.Instance == null) return;
-            int idx = System.Array.IndexOf(Languages, UIKitSession.Instance.settings.languageCode);
-            if (idx < 0) idx = 0;
-            UIKitSession.Instance.settings.languageCode = Languages[(idx + step + Languages.Length) % Languages.Length];
-            UIKitSession.Instance.SaveSettings();
-        }
-
-        private void StepResolution(int step)
-        {
-            if (UIKitSession.Instance == null) return;
-            int idx = System.Array.IndexOf(Resolutions, UIKitSession.Instance.settings.resolution);
-            if (idx < 0) idx = 0;
-            UIKitSession.Instance.settings.resolution = Resolutions[(idx + step + Resolutions.Length) % Resolutions.Length];
-            UIKitSession.Instance.SaveSettings(true);
-        }
-
-        private void StepDisplayMode(int step)
-        {
-            if (UIKitSession.Instance == null) return;
-            int idx = System.Array.IndexOf(DisplayModes, UIKitSession.Instance.settings.displayMode);
-            if (idx < 0) idx = 0;
-            UIKitSession.Instance.settings.displayMode = DisplayModes[(idx + step + DisplayModes.Length) % DisplayModes.Length];
-            UIKitSession.Instance.SaveSettings(true);
-        }
-
         private void PersistCredits()
         {
             var s = UIKitSession.Instance;
@@ -356,6 +230,8 @@ namespace MolimoByLulucaGameDev
             TogglePanel(saveSlotsPanel, next == SubState.SaveSlots, instant);
             TogglePanel(settingsPanel, next == SubState.Settings, instant);
             TogglePanel(creditsPanel, next == SubState.Credits, instant);
+            if (resolutionMetaText != null)
+                resolutionMetaText.gameObject.SetActive(next == SubState.Main);
             if (instant)
             {
                 if (quitModal != null) quitModal.Close(true);
@@ -365,7 +241,12 @@ namespace MolimoByLulucaGameDev
             {
                 if (next == SubState.Main) FocusIfGamepad(newGameButton);
                 else if (next == SubState.SaveSlots && slotButtons.Count > 0) FocusIfGamepad(slotButtons[0]);
-                else if (next == SubState.Settings && settingsNavButtons.Length > 0) FocusIfGamepad(settingsNavButtons[_settingsSection]);
+                else if (next == SubState.Settings && settingsController != null)
+                {
+                    settingsController.SetSection(settingsController.ActiveSection, playSound: false);
+                    settingsController.RefreshUI();
+                    FocusIfGamepad(settingsController.GetDefaultFocusTarget());
+                }
                 else if (next == SubState.Credits) FocusIfGamepad(creditsEditButton);
             }
         }
@@ -376,26 +257,11 @@ namespace MolimoByLulucaGameDev
             EventSystem.current.SetSelectedGameObject(target.gameObject);
         }
 
-        private void TogglePanel(UIKitWindowTransition panel, bool open, bool instant)
+        private static void TogglePanel(UIKitWindowTransition panel, bool open, bool instant)
         {
             if (panel == null) return;
             if (open) panel.Open(instant);
             else panel.Close(instant);
-        }
-
-        private void SetSettingsSection(int index)
-        {
-            _settingsSection = Mathf.Clamp(index, 0, settingsSectionPanels.Length - 1);
-            for (int i = 0; i < settingsSectionPanels.Length; i++)
-            {
-                if (settingsSectionPanels[i] != null)
-                    settingsSectionPanels[i].SetActive(i == _settingsSection);
-                if (i < settingsNavButtons.Length && settingsNavButtons[i] != null)
-                {
-                    var fx = settingsNavButtons[i].GetComponent<UIKitButtonFX>();
-                    if (fx != null) fx.SetSelected(i == _settingsSection);
-                }
-            }
         }
 
         private void ApplyCreditsInteractable()
@@ -418,7 +284,7 @@ namespace MolimoByLulucaGameDev
             {
                 UIKitSession.Instance.activeSlotId = occupied.slotId;
                 UIKitSession.Instance.activePlayerName = occupied.playerName;
-                UIKitSession.Instance.LoadGameplay();
+                UIKitSession.Instance.LoadSceneIfAvailable(UIKitSession.Instance.hudSceneName);
             }
         }
 
@@ -454,61 +320,55 @@ namespace MolimoByLulucaGameDev
                     var slot = session.saveSlots[i];
                     if (slot.isOccupied) hasOccupied = true;
                     if (i < slotTitleTexts.Count && slotTitleTexts[i] != null)
-                        slotTitleTexts[i].text = slot.isOccupied
+                    {
+                        var st = slotTitleTexts[i];
+                        st.text = slot.isOccupied
                             ? $"SLOT 0{slot.slotId} · {slot.playerName}"
                             : $"SLOT 0{slot.slotId} · VAZIO";
+                        var srt = st.rectTransform;
+                        if (slot.isOccupied)
+                        {
+                            st.alignment = TextAlignmentOptions.Left;
+                            srt.anchorMin = new Vector2(0f, 0.5f);
+                            srt.anchorMax = new Vector2(0.76f, 1f);
+                            srt.pivot = new Vector2(0f, 0.5f);
+                            srt.offsetMin = new Vector2(28f, 2f);
+                            srt.offsetMax = new Vector2(-8f, -6f);
+                        }
+                        else
+                        {
+                            st.alignment = TextAlignmentOptions.Center;
+                            srt.anchorMin = Vector2.zero;
+                            srt.anchorMax = Vector2.one;
+                            srt.pivot = new Vector2(0.5f, 0.5f);
+                            srt.offsetMin = new Vector2(20f, 0f);
+                            srt.offsetMax = new Vector2(-20f, 0f);
+                        }
+                    }
                     if (i < slotMetaTexts.Count && slotMetaTexts[i] != null)
+                    {
                         slotMetaTexts[i].text = slot.isOccupied
                             ? $"{slot.currentLevelDisplayName} · {slot.FormatPlaytime()}"
                             : "";
+                        slotMetaTexts[i].gameObject.SetActive(slot.isOccupied);
+                    }
                     if (i < slotPctTexts.Count && slotPctTexts[i] != null)
+                    {
                         slotPctTexts[i].text = slot.isOccupied ? $"{slot.progressPercent}%" : "";
+                        slotPctTexts[i].gameObject.SetActive(slot.isOccupied);
+                    }
                 }
             }
 
             if (continueButton != null) continueButton.gameObject.SetActive(hasOccupied);
             if (clearSavesButton != null) clearSavesButton.gameObject.SetActive(hasOccupied);
-            RefreshSettingsUI();
-        }
 
-        private void RefreshSettingsUI()
-        {
-            var s = UIKitSession.Instance != null ? UIKitSession.Instance.settings : new UIKitSettingsData();
+            var s = session != null ? session.settings : new UIKitSettingsData();
             string modeLabel = s.displayMode == "Fullscreen" ? "Ecrã Inteiro" : s.displayMode == "Windowed" ? "Janela" : "Sem Bordas";
-            string meta = $"{s.resolution} · {modeLabel}";
-            if (resolutionMetaText != null) resolutionMetaText.text = meta;
-            if (settingsMetaText != null) settingsMetaText.text = meta;
-
-            // Controlo
-            if (schemeValueText != null) schemeValueText.text = s.isGamepad ? "GAMEPAD" : "TECLADO + RATO";
-            if (gamepadOptionsGroup != null) gamepadOptionsGroup.SetActive(s.isGamepad);
-            if (sensitivitySlider != null) sensitivitySlider.SetValueWithoutNotify(s.sensitivity);
-            if (sensitivityValueText != null) sensitivityValueText.text = $"{s.sensitivity:0.00}x";
-            if (deadzoneSlider != null) deadzoneSlider.SetValueWithoutNotify(s.deadzone);
-            if (deadzoneValueText != null) deadzoneValueText.text = $"{s.deadzone:0.00}";
-            if (vibrationToggle != null) vibrationToggle.SetIsOnWithoutNotify(s.vibration);
-
-            // Áudio
-            if (mutedToggle != null) mutedToggle.SetIsOnWithoutNotify(s.muted);
-            if (masterSlider != null) masterSlider.SetValueWithoutNotify(s.masterVolume);
-            if (masterValueText != null) masterValueText.text = $"{s.masterVolume}%";
-            if (musicSlider != null) musicSlider.SetValueWithoutNotify(s.musicVolume);
-            if (musicValueText != null) musicValueText.text = $"{s.musicVolume}%";
-            if (sfxSlider != null) sfxSlider.SetValueWithoutNotify(s.sfxVolume);
-            if (sfxValueText != null) sfxValueText.text = $"{s.sfxVolume}%";
-            if (uiSlider != null) uiSlider.SetValueWithoutNotify(s.uiVolume);
-            if (uiValueText != null) uiValueText.text = $"{s.uiVolume}%";
-
-            // Idioma
-            int langIdx = System.Array.IndexOf(Languages, s.languageCode);
-            if (langIdx < 0) langIdx = 0;
-            if (languageValueText != null) languageValueText.text = LanguageLabels[langIdx].ToUpperInvariant();
-            if (languageCodeText != null) languageCodeText.text = Languages[langIdx];
-
-            // Ecrã
-            if (resValueText != null) resValueText.text = s.resolution;
-            if (modeValueText != null) modeValueText.text = modeLabel.ToUpperInvariant();
-            if (vsyncToggle != null) vsyncToggle.SetIsOnWithoutNotify(s.vSync);
+            if (resolutionMetaText != null)
+                resolutionMetaText.text = $"{s.resolution} · {modeLabel}";
+            if (settingsController != null)
+                settingsController.RefreshUI();
         }
     }
 }

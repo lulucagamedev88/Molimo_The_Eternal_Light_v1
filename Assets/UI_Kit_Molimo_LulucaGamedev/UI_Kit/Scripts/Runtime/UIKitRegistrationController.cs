@@ -203,6 +203,15 @@ namespace MolimoByLulucaGameDev
                 charCountText.text = countStr;
             if (inlineCharCountText != null)
                 inlineCharCountText.text = countStr;
+            if (nameInput != null)
+            {
+                bool showNativeCaret = current.Length > 0;
+                nameInput.customCaretColor = true;
+                nameInput.caretWidth = showNativeCaret ? 2 : 0;
+                nameInput.caretColor = showNativeCaret
+                    ? UIKitPalette.Champagne
+                    : new Color(UIKitPalette.Champagne.r, UIKitPalette.Champagne.g, UIKitPalette.Champagne.b, 0f);
+            }
             if (confirmButton != null)
                 confirmButton.interactable = IsValid(current);
         }

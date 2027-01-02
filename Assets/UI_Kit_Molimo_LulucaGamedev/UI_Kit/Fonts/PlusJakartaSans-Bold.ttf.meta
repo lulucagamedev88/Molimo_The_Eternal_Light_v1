@@ -1,0 +1,20 @@
+fileFormatVersion: 2
+guid: cfe0f2deee387f1f8b1707dfcc32ff82
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontName: Plus Jakarta Sans Bold
+  fontNames:
+  - Plus Jakarta Sans Bold
+  fallbackFontReferences: []
+  customCharacters: 
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

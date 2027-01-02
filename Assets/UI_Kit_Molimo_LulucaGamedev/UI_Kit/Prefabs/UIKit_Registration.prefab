@@ -177,7 +177,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.58, g: 0.58, b: 0.58, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -252,14 +252,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.043, g: 0.035, b: 0.027, a: 0.56}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: 024d484d24611e02535eb21f6f017236, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -446,7 +446,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2000240
 RectTransform:
   m_ObjectHideFlags: 0
@@ -772,7 +772,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2000380
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1000,8 +1000,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 242}
-  m_SizeDelta: {x: 720, y: 44}
+  m_AnchoredPosition: {x: 0, y: 268}
+  m_SizeDelta: {x: 900, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2000470
 CanvasRenderer:
@@ -1058,8 +1058,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 32
-  m_fontSizeBase: 32
+  m_fontSize: 36
+  m_fontSizeBase: 36
   m_fontWeight: 700
   m_enableAutoSizing: 0
   m_fontSizeMin: 10
@@ -1068,7 +1068,7 @@ MonoBehaviour:
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
-  m_characterSpacing: 8
+  m_characterSpacing: 9.5
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -1141,8 +1141,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 175}
-  m_SizeDelta: {x: 680, y: 58}
+  m_AnchoredPosition: {x: 0, y: 182}
+  m_SizeDelta: {x: 896, y: 76}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2000510
 CanvasRenderer:
@@ -1165,7 +1165,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.0431, g: 0.0353, b: 0.0275, a: 0.45}
+  m_Color: {r: 0.0431, g: 0.0353, b: 0.0275, a: 0.72}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1265,12 +1265,12 @@ MonoBehaviour:
   m_OnTouchScreenKeyboardStatusChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_CaretColor: {r: 0.902, g: 0.8275, b: 0.6392, a: 1}
+  m_CaretColor: {r: 0.902, g: 0.8275, b: 0.6392, a: 0}
   m_CustomCaretColor: 1
   m_SelectionColor: {r: 0.784, g: 0.635, b: 0.353, a: 0.35}
   m_Text: 
   m_CaretBlinkRate: 0.85
-  m_CaretWidth: 1
+  m_CaretWidth: 0
   m_ReadOnly: 0
   m_RichText: 0
   m_GlobalFontAsset: {fileID: 0}
@@ -1390,8 +1390,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -24, y: 0}
-  m_SizeDelta: {x: -88, y: -10}
+  m_AnchoredPosition: {x: -58, y: 0}
+  m_SizeDelta: {x: -164, y: -12}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2000590
 MonoBehaviour:
@@ -1575,10 +1575,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2000500}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 40, y: 0}
-  m_SizeDelta: {x: 10, y: 26}
+  m_AnchorMin: {x: 1, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: -124, y: 0}
+  m_SizeDelta: {x: 13, y: 36}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2000670
 CanvasRenderer:
@@ -1601,7 +1601,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.902, g: 0.8275, b: 0.6392, a: 1}
+  m_Color: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1654,8 +1654,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -16}
-  m_SizeDelta: {x: 920, y: 228}
+  m_AnchoredPosition: {x: 0, y: -38}
+  m_SizeDelta: {x: 1100, y: 276}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2000710
 MonoBehaviour:
@@ -1679,7 +1679,7 @@ MonoBehaviour:
   m_ChildForceExpandWidth: 0
   m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 0
-  m_ChildControlHeight: 0
+  m_ChildControlHeight: 1
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
@@ -1728,7 +1728,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 900, y: 72}
+  m_SizeDelta: {x: 1100, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2000740
 MonoBehaviour:
@@ -1743,10 +1743,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 900
-  m_MinHeight: 72
-  m_PreferredWidth: 900
-  m_PreferredHeight: 72
+  m_MinWidth: 1100
+  m_MinHeight: 92
+  m_PreferredWidth: 1100
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -1815,7 +1815,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2000780
 CanvasRenderer:
@@ -1838,7 +1838,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1868,10 +1868,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -1934,10 +1934,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2000840}
   targetBorder: {fileID: 2000790}
   targetLabel: {fileID: 2000890}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -2203,7 +2203,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2000930
 CanvasRenderer:
@@ -2226,7 +2226,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2256,10 +2256,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -2322,10 +2322,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2000990}
   targetBorder: {fileID: 2000940}
   targetLabel: {fileID: 2001040}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -2591,7 +2591,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2001080
 CanvasRenderer:
@@ -2614,7 +2614,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2644,10 +2644,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -2710,10 +2710,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2001140}
   targetBorder: {fileID: 2001090}
   targetLabel: {fileID: 2001190}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -2979,7 +2979,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2001230
 CanvasRenderer:
@@ -3002,7 +3002,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3032,10 +3032,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -3098,10 +3098,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2001290}
   targetBorder: {fileID: 2001240}
   targetLabel: {fileID: 2001340}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -3367,7 +3367,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2001380
 CanvasRenderer:
@@ -3390,7 +3390,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3420,10 +3420,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -3486,10 +3486,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2001440}
   targetBorder: {fileID: 2001390}
   targetLabel: {fileID: 2001490}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -3755,7 +3755,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2001530
 CanvasRenderer:
@@ -3778,7 +3778,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3808,10 +3808,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -3874,10 +3874,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2001590}
   targetBorder: {fileID: 2001540}
   targetLabel: {fileID: 2001640}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -4143,7 +4143,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2001680
 CanvasRenderer:
@@ -4166,7 +4166,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -4196,10 +4196,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -4262,10 +4262,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2001740}
   targetBorder: {fileID: 2001690}
   targetLabel: {fileID: 2001790}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -4531,7 +4531,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2001830
 CanvasRenderer:
@@ -4554,7 +4554,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -4584,10 +4584,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -4650,10 +4650,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2001890}
   targetBorder: {fileID: 2001840}
   targetLabel: {fileID: 2001940}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -4919,7 +4919,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2001980
 CanvasRenderer:
@@ -4942,7 +4942,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -4972,10 +4972,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -5038,10 +5038,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2002040}
   targetBorder: {fileID: 2001990}
   targetLabel: {fileID: 2002090}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -5307,7 +5307,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2002130
 CanvasRenderer:
@@ -5330,7 +5330,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -5360,10 +5360,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -5426,10 +5426,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2002190}
   targetBorder: {fileID: 2002140}
   targetLabel: {fileID: 2002240}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -5700,7 +5700,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 900, y: 72}
+  m_SizeDelta: {x: 1100, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2002280
 MonoBehaviour:
@@ -5715,10 +5715,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 900
-  m_MinHeight: 72
-  m_PreferredWidth: 900
-  m_PreferredHeight: 72
+  m_MinWidth: 1100
+  m_MinHeight: 92
+  m_PreferredWidth: 1100
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -5735,7 +5735,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Padding:
-    m_Left: 22
+    m_Left: 27
     m_Right: 0
     m_Top: 0
     m_Bottom: 0
@@ -5787,7 +5787,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2002320
 CanvasRenderer:
@@ -5810,7 +5810,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -5840,10 +5840,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -5906,10 +5906,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2002380}
   targetBorder: {fileID: 2002330}
   targetLabel: {fileID: 2002430}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -6175,7 +6175,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2002470
 CanvasRenderer:
@@ -6198,7 +6198,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -6228,10 +6228,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -6294,10 +6294,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2002530}
   targetBorder: {fileID: 2002480}
   targetLabel: {fileID: 2002580}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -6563,7 +6563,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2002620
 CanvasRenderer:
@@ -6586,7 +6586,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -6616,10 +6616,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -6682,10 +6682,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2002680}
   targetBorder: {fileID: 2002630}
   targetLabel: {fileID: 2002730}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -6951,7 +6951,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2002770
 CanvasRenderer:
@@ -6974,7 +6974,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -7004,10 +7004,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -7070,10 +7070,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2002830}
   targetBorder: {fileID: 2002780}
   targetLabel: {fileID: 2002880}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -7339,7 +7339,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2002920
 CanvasRenderer:
@@ -7362,7 +7362,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -7392,10 +7392,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -7458,10 +7458,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2002980}
   targetBorder: {fileID: 2002930}
   targetLabel: {fileID: 2003030}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -7727,7 +7727,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2003070
 CanvasRenderer:
@@ -7750,7 +7750,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -7780,10 +7780,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -7846,10 +7846,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2003130}
   targetBorder: {fileID: 2003080}
   targetLabel: {fileID: 2003180}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -8115,7 +8115,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2003220
 CanvasRenderer:
@@ -8138,7 +8138,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -8168,10 +8168,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -8234,10 +8234,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2003280}
   targetBorder: {fileID: 2003230}
   targetLabel: {fileID: 2003330}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -8503,7 +8503,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2003370
 CanvasRenderer:
@@ -8526,7 +8526,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -8556,10 +8556,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -8622,10 +8622,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2003430}
   targetBorder: {fileID: 2003380}
   targetLabel: {fileID: 2003480}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -8891,7 +8891,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2003520
 CanvasRenderer:
@@ -8914,7 +8914,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -8944,10 +8944,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -9010,10 +9010,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2003580}
   targetBorder: {fileID: 2003530}
   targetLabel: {fileID: 2003630}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -9284,7 +9284,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 900, y: 72}
+  m_SizeDelta: {x: 1100, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2003670
 MonoBehaviour:
@@ -9299,10 +9299,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 900
-  m_MinHeight: 72
-  m_PreferredWidth: 900
-  m_PreferredHeight: 72
+  m_MinWidth: 1100
+  m_MinHeight: 92
+  m_PreferredWidth: 1100
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -9319,7 +9319,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Padding:
-    m_Left: 54
+    m_Left: 65
     m_Right: 0
     m_Top: 0
     m_Bottom: 0
@@ -9371,7 +9371,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2003710
 CanvasRenderer:
@@ -9394,7 +9394,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -9424,10 +9424,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -9490,10 +9490,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2003770}
   targetBorder: {fileID: 2003720}
   targetLabel: {fileID: 2003820}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -9759,7 +9759,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2003860
 CanvasRenderer:
@@ -9782,7 +9782,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -9812,10 +9812,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -9878,10 +9878,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2003920}
   targetBorder: {fileID: 2003870}
   targetLabel: {fileID: 2003970}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -10147,7 +10147,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2004010
 CanvasRenderer:
@@ -10170,7 +10170,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -10200,10 +10200,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -10266,10 +10266,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2004070}
   targetBorder: {fileID: 2004020}
   targetLabel: {fileID: 2004120}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -10535,7 +10535,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2004160
 CanvasRenderer:
@@ -10558,7 +10558,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -10588,10 +10588,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -10654,10 +10654,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2004220}
   targetBorder: {fileID: 2004170}
   targetLabel: {fileID: 2004270}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -10923,7 +10923,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2004310
 CanvasRenderer:
@@ -10946,7 +10946,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -10976,10 +10976,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -11042,10 +11042,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2004370}
   targetBorder: {fileID: 2004320}
   targetLabel: {fileID: 2004420}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -11311,7 +11311,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2004460
 CanvasRenderer:
@@ -11334,7 +11334,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -11364,10 +11364,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -11430,10 +11430,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2004520}
   targetBorder: {fileID: 2004470}
   targetLabel: {fileID: 2004570}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -11699,7 +11699,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2004610
 CanvasRenderer:
@@ -11722,7 +11722,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -11752,10 +11752,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -11818,10 +11818,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2004670}
   targetBorder: {fileID: 2004620}
   targetLabel: {fileID: 2004720}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -12087,7 +12087,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 82, y: 72}
+  m_SizeDelta: {x: 104, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2004760
 CanvasRenderer:
@@ -12110,7 +12110,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -12140,10 +12140,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 82
-  m_MinHeight: 72
-  m_PreferredWidth: 82
-  m_PreferredHeight: 72
+  m_MinWidth: 104
+  m_MinHeight: 92
+  m_PreferredWidth: 104
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -12206,10 +12206,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2004820}
   targetBorder: {fileID: 2004770}
   targetLabel: {fileID: 2004870}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -12475,7 +12475,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 128, y: 72}
+  m_SizeDelta: {x: 161, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2004910
 CanvasRenderer:
@@ -12498,7 +12498,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  m_Color: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -12528,10 +12528,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 128
-  m_MinHeight: 72
-  m_PreferredWidth: 128
-  m_PreferredHeight: 72
+  m_MinWidth: 161
+  m_MinHeight: 92
+  m_PreferredWidth: 161
+  m_PreferredHeight: 92
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -12594,10 +12594,10 @@ MonoBehaviour:
   targetBackground: {fileID: 2004970}
   targetBorder: {fileID: 2004920}
   targetLabel: {fileID: 2005020}
-  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.98}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
-  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.14}
+  normalBorder: {r: 0.651, g: 0.5843, b: 0.4706, a: 0.04}
   hoverBorder: {r: 0.9373, g: 0.8902, b: 0.7843, a: 1}
   normalLabel: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   hoverLabel: {r: 0.051, g: 0.0431, b: 0.0353, a: 1}
@@ -12860,8 +12860,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -210}
-  m_SizeDelta: {x: 840, y: 54}
+  m_AnchoredPosition: {x: 0, y: -262}
+  m_SizeDelta: {x: 1094, y: 68}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2005060
 MonoBehaviour:
@@ -12881,7 +12881,7 @@ MonoBehaviour:
     m_Top: 0
     m_Bottom: 0
   m_ChildAlignment: 4
-  m_Spacing: 24
+  m_Spacing: 31
   m_ChildForceExpandWidth: 0
   m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 0
@@ -12928,7 +12928,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 260, y: 52}
+  m_SizeDelta: {x: 344, y: 68}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2005090
 MonoBehaviour:
@@ -12943,10 +12943,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 260
-  m_MinHeight: 52
-  m_PreferredWidth: 260
-  m_PreferredHeight: 52
+  m_MinWidth: 344
+  m_MinHeight: 68
+  m_PreferredWidth: 344
+  m_PreferredHeight: 68
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -13009,7 +13009,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2005130}
   targetBorder: {fileID: 2005170}
   targetLabel: {fileID: 2005220}
-  normalBg: {r: 0.078, g: 0.067, b: 0.055, a: 0.94}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
   normalBorder: {r: 0.784, g: 0.635, b: 0.353, a: 0.68}
@@ -13352,7 +13352,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 260, y: 52}
+  m_SizeDelta: {x: 344, y: 68}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2005260
 MonoBehaviour:
@@ -13367,10 +13367,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 260
-  m_MinHeight: 52
-  m_PreferredWidth: 260
-  m_PreferredHeight: 52
+  m_MinWidth: 344
+  m_MinHeight: 68
+  m_PreferredWidth: 344
+  m_PreferredHeight: 68
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -13433,7 +13433,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2005300}
   targetBorder: {fileID: 2005340}
   targetLabel: {fileID: 2005390}
-  normalBg: {r: 0.078, g: 0.067, b: 0.055, a: 0.94}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
   normalBorder: {r: 0.784, g: 0.635, b: 0.353, a: 0.68}
@@ -13776,7 +13776,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 260, y: 52}
+  m_SizeDelta: {x: 344, y: 68}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2005430
 MonoBehaviour:
@@ -13791,10 +13791,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_IgnoreLayout: 0
-  m_MinWidth: 260
-  m_MinHeight: 52
-  m_PreferredWidth: 260
-  m_PreferredHeight: 52
+  m_MinWidth: 344
+  m_MinHeight: 68
+  m_PreferredWidth: 344
+  m_PreferredHeight: 68
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -13857,7 +13857,7 @@ MonoBehaviour:
   targetBackground: {fileID: 2005470}
   targetBorder: {fileID: 2005510}
   targetLabel: {fileID: 2005560}
-  normalBg: {r: 0.078, g: 0.067, b: 0.055, a: 0.94}
+  normalBg: {r: 0.0471, g: 0.0392, b: 0.0314, a: 0.96}
   hoverBg: {r: 0.8745, g: 0.8118, b: 0.651, a: 1}
   pressedBg: {r: 0.8601, g: 0.7836, b: 0.6033, a: 1}
   normalBorder: {r: 0.784, g: 0.635, b: 0.353, a: 0.68}
@@ -14195,8 +14195,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0.5}
   m_AnchorMax: {x: 1, y: 0.5}
-  m_AnchoredPosition: {x: -18, y: 0}
-  m_SizeDelta: {x: 80, y: 24}
+  m_AnchoredPosition: {x: -22, y: 0}
+  m_SizeDelta: {x: 92, y: 28}
   m_Pivot: {x: 1, y: 0.5}
 --- !u!222 &2005620
 CanvasRenderer:
@@ -14253,8 +14253,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 15
-  m_fontSizeBase: 15
+  m_fontSize: 19
+  m_fontSizeBase: 19
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 10
@@ -14263,7 +14263,7 @@ MonoBehaviour:
   m_HorizontalAlignment: 4
   m_VerticalAlignment: 512
   m_textAlignment: 65535
-  m_characterSpacing: 0
+  m_characterSpacing: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -14314,7 +14314,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2005650
 RectTransform:
   m_ObjectHideFlags: 0
@@ -14389,7 +14389,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2005690
 RectTransform:
   m_ObjectHideFlags: 0
@@ -14464,7 +14464,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2005730
 RectTransform:
   m_ObjectHideFlags: 0
@@ -14539,7 +14539,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2005770
 RectTransform:
   m_ObjectHideFlags: 0

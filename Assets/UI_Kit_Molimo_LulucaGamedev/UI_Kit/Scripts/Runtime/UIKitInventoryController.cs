@@ -100,6 +100,8 @@ namespace MolimoByLulucaGameDev
 
         private void Update()
         {
+            if (UIKitSession.Instance != null && UIKitSession.Instance.IsPauseMenuOpen) return;
+
             if (Gamepad.current != null)
             {
                 if (Gamepad.current.leftShoulder.wasPressedThisFrame) { UIKitAudioManager.PlaySafe(UIKitSoundId.TabSwitch); StepCategory(-1); }

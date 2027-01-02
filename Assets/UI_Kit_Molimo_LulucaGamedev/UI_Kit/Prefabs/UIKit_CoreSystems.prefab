@@ -12,6 +12,8 @@ GameObject:
   - component: {fileID: 200030}
   - component: {fileID: 200040}
   - component: {fileID: 200050}
+  - component: {fileID: 200060}
+  - component: {fileID: 200070}
   m_Layer: 0
   m_Name: "UIKit_CoreSystems"
   m_TagString: Untagged
@@ -51,6 +53,14 @@ MonoBehaviour:
   mapRegionsJson: {fileID: 4900000, guid: 53987840f21c1d945414c3e681ed31ec, type: 3}
   cutsceneCuesJson: {fileID: 4900000, guid: 5913142fa4cc00789519f32f89b1d2b9, type: 3}
   paletteJson: {fileID: 4900000, guid: f6f88afd6f2b8cb41e0ddf82ae8ca97a, type: 3}
+  cinzelRegular: {fileID: 12800000, guid: 4998c72c9cc7bd6d80fd35287b3c21a1, type: 3}
+  cinzelSemiBold: {fileID: 12800000, guid: 1a8ee4b44356ab7631f783a23ee223b9, type: 3}
+  cinzelBold: {fileID: 12800000, guid: 1bb22f70a369369dec453316d555de82, type: 3}
+  jakartaRegular: {fileID: 12800000, guid: c7fac15a7b0aa2861b3ec10152b1961b, type: 3}
+  jakartaSemiBold: {fileID: 12800000, guid: 4cff2cd45a4caf3499d423339aae8090, type: 3}
+  jakartaBold: {fileID: 12800000, guid: cfe0f2deee387f1f8b1707dfcc32ff82, type: 3}
+  monoRegular: {fileID: 12800000, guid: f0b0d00b33032e46f49f2d8b97efebc4, type: 3}
+  monoBold: {fileID: 12800000, guid: a8d236c4e1ba436fe0ba9b3c39e0f8af, type: 3}
   sprites:
   - path: "Assets/UI_Kit/Art/Backgrounds/desolate_solar_ruins_bg.png"
     sprite: {fileID: 21300000, guid: 4d79ddbbe1f188894bc8dd60c324f556, type: 3}
@@ -126,6 +136,10 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 37cefe8a88fcb8a33f147692f14bb403, type: 3}
   - path: "Assets/UI_Kit/Art/UI/circle_badge.png"
     sprite: {fileID: 21300000, guid: bea7d8b51ad37e5732d7352a65f4b53a, type: 3}
+  - path: "Assets/UI_Kit/Art/UI/gamepad_diagram.png"
+    sprite: {fileID: 21300000, guid: 7e263ee0df2901a8a14409152e91ec14, type: 3}
+  - path: "Assets/UI_Kit/Art/UI/keyboard_mouse_diagram.png"
+    sprite: {fileID: 21300000, guid: 5ac055a280c2f986179087a39973b694, type: 3}
   - path: "Assets/UI_Kit/Art/UI/map_radial_bg.png"
     sprite: {fileID: 21300000, guid: 974a0282b9fc5878c95a59204660aab1, type: 3}
   - path: "Assets/UI_Kit/Art/UI/panel_tab_border.png"
@@ -182,6 +196,41 @@ MonoBehaviour:
   playerStamina: 62
   playerXp: 65
   aurumBalance: 1450
+  hasUnsavedChanges: 0
   equippedShieldId: egide-guardia
   equippedWeaponId: lamina-aurora
   sellPriceMultiplier: 0.6
+--- !u!114 &200060
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 200010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f14a2b3c4d5e6f708192a3b4c5d6e8f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  inputActions: {fileID: 0}
+  actionPath: UI/MapToggle
+  worldMapPrefab: {fileID: 5000010, guid: 43440f49b70ffae2a477bba41c7bae83, type: 3}
+  overlaySortingOrder: 50
+  useInstantTransition: 0
+--- !u!114 &200070
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 200010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f14a2b3c4d5e6f708192a3b4c5d6e90, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  inputActions: {fileID: 0}
+  actionPath: UI/InventoryToggle
+  inventoryPrefab: {fileID: 6000010, guid: cfbe9c885f7e445108924a559bb72f39, type: 3}
+  overlaySortingOrder: 51
+  useInstantTransition: 0

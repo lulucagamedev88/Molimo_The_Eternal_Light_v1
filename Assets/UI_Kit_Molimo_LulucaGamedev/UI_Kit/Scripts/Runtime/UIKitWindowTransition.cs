@@ -22,6 +22,7 @@ namespace MolimoByLulucaGameDev
         private RectTransform _rect;
         private Vector2 _openAnchoredPos;
         private bool _posCaptured;
+        private bool _initialized;
         private float _progress;
         private bool _targetOpen;
 
@@ -30,9 +31,13 @@ namespace MolimoByLulucaGameDev
         private void Awake()
         {
             EnsureRefs();
-            _targetOpen = startOpen;
-            _progress = startOpen ? 1f : 0f;
-            ApplyVisuals(_progress);
+            if (!_initialized)
+            {
+                _initialized = true;
+                _targetOpen = startOpen;
+                _progress = startOpen ? 1f : 0f;
+                ApplyVisuals(_progress);
+            }
         }
 
         private void EnsureRefs()
@@ -89,6 +94,7 @@ namespace MolimoByLulucaGameDev
                 gameObject.SetActive(true);
 
             bool wasClosed = !_targetOpen || _progress < 0.05f;
+            _initialized = true;
             _targetOpen = true;
             if (instant)
             {
@@ -105,6 +111,7 @@ namespace MolimoByLulucaGameDev
         {
             EnsureRefs();
             bool wasOpen = _targetOpen && _progress > 0.05f;
+            _initialized = true;
             _targetOpen = false;
 
             if (instant)

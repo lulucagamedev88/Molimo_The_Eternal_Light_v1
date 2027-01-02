@@ -207,6 +207,8 @@ namespace MolimoByLulucaGameDev
             _dirty = false;
         }
 
+        public void ApplyImmediate() => ApplyInstant();
+
         private void HandleClickSound()
         {
             if (!playSounds) return;

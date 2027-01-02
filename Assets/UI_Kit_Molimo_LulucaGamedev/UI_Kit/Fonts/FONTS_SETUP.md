@@ -1,16 +1,13 @@
-# Configuração de Fontes — MOLIMO (TextMeshPro)
+# Configuração de Fontes — MOLIMO (TextMeshPro · Unity 6.5)
 
-O protótipo web oficial alinhado à prancha **Desolate Royal Fantasy** utiliza três famílias tipográficas com suporte completo a acentuação portuguesa (`á, é, í, ó, ú, ã, õ, ç`):
+O sistema de UI oficial do **MOLIMO** já inclui **todas as 8 fontes oficiais (SIL Open Font License)** em `Assets/UI_Kit/Fonts/`:
 
-1. **Cinzel** (Regular 400, SemiBold 600, Bold 700) — Títulos principais (`MOLIMO`), subtítulos (`A LUZ ETERNA`), abas chanfradas (`HUD`, `MENU PRINCIPAL`, `INVENTÁRIO`, `EQUIPAMENTO`, `LOJA`, `MAPA`, `DIÁLOGO`) e rótulos de botões.
-2. **Plus Jakarta Sans** (Regular 400, Medium 500, SemiBold 600) — Descrições de itens, diálogos e textos secundários legíveis sobre fundo escuro.
-3. **JetBrains Mono** (Regular 400, SemiBold 600) — Contadores tabulares (`120/120`, `1.450`, preços, temporizadores de save e coordenadas).
+1. **Cinzel** (`Cinzel-Regular.ttf`, `Cinzel-SemiBold.ttf`, `Cinzel-Bold.ttf`) — Títulos de janelas (`DEFINIÇÕES`, `PAUSA`, `INSERIR NOME`, `CRÉDITOS`), abas chanfradas, labels de navegação e botões.
+2. **Plus Jakarta Sans** (`PlusJakartaSans-Regular.ttf`, `PlusJakartaSans-SemiBold.ttf`, `PlusJakartaSans-Bold.ttf`) — Descrições de itens, legendas de cutscene, diálogos, avisos e textos informativos.
+3. **JetBrains Mono** (`JetBrainsMono-Regular.ttf`, `JetBrainsMono-Bold.ttf`) — Leituras numéricas tabulares (`1920x1080`, `1.00x`, `85%`, `0 / 16`, `1.450 AURUM`, `SEC-01`, `1.8s / 12s`, teclas de comando).
 
-*(Opcional para o teclado virtual retro `ENTER NAME`: `Pixelify Sans` pode ser mantida se desejado.)*
+## Aplicação Automática em Runtime e Editor
 
-## Como importar para a Unity 6.5
-
-1. Descarregue os ficheiros `.ttf` oficiais (Google Fonts — licença SIL Open Font License) e coloque-os nesta pasta `Assets/UI_Kit/Fonts/`.
-2. Na Unity 6.5, clique com o botão direito em cada `.ttf` > `Create > TextMeshPro > Font Asset`.
-3. Em **Generation Settings**, utilize `SDFAA` (Signed Distance Field) para **Cinzel** e **Plus Jakarta Sans** garantirem traços finos nítidos em 1080p e 21:9 ultrawide.
-4. Atribua o `TMP_FontAsset` de **Cinzel** como fonte principal dos cabeçalhos, botões e abas chanfradas em `TMP Settings` ou nos objetos `TextMeshProUGUI` dos prefabs.
+- Os 8 ficheiros `.ttf` estão ligados ao `UIKitAssetCatalog` em `UIKit_CoreSystems.prefab`.
+- O `UIKitFontManager` cria `TMP_FontAsset` dinâmicos em runtime (`AtlasPopulationMode.Dynamic`) com suporte completo a acentuação portuguesa (`á, é, í, ó, ú, ã, õ, ç`) e aplica automaticamente a família tipográfica certa a cada `TextMeshProUGUI` e `TMP_InputField` ao carregar qualquer cena ou abrir o Pause Menu.
+- Se desejar gerar assets SDF estáticos no projeto Unity, pode também usar `Right-Click > Create > TextMeshPro > Font Asset` nos ficheiros `.ttf` desta pasta usando `SDFAA`.

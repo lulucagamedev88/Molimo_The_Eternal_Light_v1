@@ -82,6 +82,8 @@ namespace MolimoByLulucaGameDev
 
         private void Update()
         {
+            if (UIKitSession.Instance != null && UIKitSession.Instance.IsGameplayPaused) return;
+
             if (Keyboard.current != null)
             {
                 if (Keyboard.current.spaceKey.wasPressedThisFrame) TogglePlay();
@@ -121,7 +123,7 @@ namespace MolimoByLulucaGameDev
         {
             RefreshUI(force: true);
             if (UIKitSession.Instance != null)
-                UIKitSession.Instance.LoadGameplay();
+                UIKitSession.Instance.LoadSceneIfAvailable(UIKitSession.Instance.hudSceneName);
         }
 
         private void RefreshUI(bool force)

@@ -17,6 +17,7 @@
         { "name": "ActionY", "type": "Button", "id": "b1a7c4d0-6f2a-4c3b-9e21-81a0f1000019", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
         { "name": "MapPan", "type": "Value", "id": "b1a7c4d0-6f2a-4c3b-9e21-81a0f100001a", "expectedControlType": "Vector2", "processors": "", "interactions": "", "initialStateCheck": true },
         { "name": "MapToggle", "type": "Button", "id": "b1a7c4d0-6f2a-4c3b-9e21-81a0f100001b", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+        { "name": "InventoryToggle", "type": "Button", "id": "b1a7c4d0-6f2a-4c3b-9e21-81a0f100001d", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
         { "name": "Pause", "type": "Button", "id": "b1a7c4d0-6f2a-4c3b-9e21-81a0f100001c", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
       ],
       "bindings": [
@@ -47,7 +48,9 @@
         { "name": "", "id": "b1a7c4d0-6f2a-4c3b-9e21-81a0f100011d", "path": "<Gamepad>/buttonNorth", "interactions": "", "processors": "", "groups": "Gamepad", "action": "ActionY", "isComposite": false, "isPartOfComposite": false },
         { "name": "", "id": "b1a7c4d0-6f2a-4c3b-9e21-81a0f100011e", "path": "<Keyboard>/y", "interactions": "", "processors": "", "groups": "KeyboardMouse", "action": "ActionY", "isComposite": false, "isPartOfComposite": false },
         { "name": "", "id": "b1a7c4d0-6f2a-4c3b-9e21-81a0f100011f", "path": "<Gamepad>/rightStick", "interactions": "", "processors": "", "groups": "Gamepad", "action": "MapPan", "isComposite": false, "isPartOfComposite": false },
-        { "name": "", "id": "b1a7c4d0-6f2a-4c3b-9e21-81a0f1000120", "path": "<Gamepad>/select", "interactions": "", "processors": "", "groups": "Gamepad", "action": "MapToggle", "isComposite": false, "isPartOfComposite": false },
+        { "name": "", "id": "b1a7c4d0-6f2a-4c3b-9e21-81a0f1000120", "path": "<Gamepad>/select", "interactions": "", "processors": "", "groups": "Gamepad", "action": "InventoryToggle", "isComposite": false, "isPartOfComposite": false },
+        { "name": "", "id": "b1a7c4d0-6f2a-4c3b-9e21-81a0f1000125", "path": "<Keyboard>/i", "interactions": "", "processors": "", "groups": "KeyboardMouse", "action": "InventoryToggle", "isComposite": false, "isPartOfComposite": false },
+        { "name": "", "id": "b1a7c4d0-6f2a-4c3b-9e21-81a0f1000124", "path": "<Gamepad>/dpad/up", "interactions": "", "processors": "", "groups": "Gamepad", "action": "MapToggle", "isComposite": false, "isPartOfComposite": false },
         { "name": "", "id": "b1a7c4d0-6f2a-4c3b-9e21-81a0f1000121", "path": "<Keyboard>/m", "interactions": "", "processors": "", "groups": "KeyboardMouse", "action": "MapToggle", "isComposite": false, "isPartOfComposite": false },
         { "name": "", "id": "b1a7c4d0-6f2a-4c3b-9e21-81a0f1000122", "path": "<Gamepad>/start", "interactions": "", "processors": "", "groups": "Gamepad", "action": "Pause", "isComposite": false, "isPartOfComposite": false },
         { "name": "", "id": "b1a7c4d0-6f2a-4c3b-9e21-81a0f1000123", "path": "<Keyboard>/escape", "interactions": "", "processors": "", "groups": "KeyboardMouse", "action": "Pause", "isComposite": false, "isPartOfComposite": false }

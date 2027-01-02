@@ -10,17 +10,18 @@ namespace MolimoByLulucaGameDev
     /// </summary>
     public class UIKitSpriteImportPostprocessor : AssetPostprocessor
     {
-        private const string RootPrefix = "Assets/UI_Kit/";
-        private const string ArtPrefix = RootPrefix + "Art/";
+        private const string ArtMarker = "/UI_Kit/Art/";
 
         private void OnPreprocessTexture()
         {
-            if (assetPath == null || !assetPath.StartsWith(ArtPrefix)) return;
+            if (string.IsNullOrEmpty(assetPath)) return;
+            string normalized = assetPath.Replace('\\', '/');
+            if (normalized.IndexOf(ArtMarker, System.StringComparison.OrdinalIgnoreCase) < 0) return;
 
             var importer = assetImporter as TextureImporter;
             if (importer == null) return;
 
-            ApplyTextureSettings(importer, assetPath);
+            ApplyTextureSettings(importer, normalized);
         }
 
         public static void ApplyTextureSettings(TextureImporter importer, string path)
@@ -36,7 +37,8 @@ namespace MolimoByLulucaGameDev
             bool isSmoothUi = isBg || isPhotoJpg || isChamferBtn || isPanelTab ||
                               path.EndsWith("/map_radial_bg.png") ||
                               path.EndsWith("/backdrop_gradient.png") ||
-                              path.EndsWith("/circle_badge.png");
+                              path.EndsWith("/circle_badge.png") ||
+                              path.EndsWith("_diagram.png");
 
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
