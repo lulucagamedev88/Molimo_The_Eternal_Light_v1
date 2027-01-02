@@ -925,10 +925,10 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: 
-  - {fileID: 2505820}
-  - {fileID: 2505860}
-  - {fileID: 2505900}
-  - {fileID: 2505940}
+  - {fileID: 2505830}
+  - {fileID: 2505870}
+  - {fileID: 2505910}
+  - {fileID: 2505950}
   - {fileID: 2500380}
   - {fileID: 2500420}
   - {fileID: 2500560}
