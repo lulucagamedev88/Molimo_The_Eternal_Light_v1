@@ -19,9 +19,11 @@ namespace MolimoByLulucaGameDev
 
         private string _currentAttackName;
         private bool _currentIsHeavy;
+        private bool _currentAttackAllowsClash = true;
 
         public string CurrentAttackName => _currentAttackName;
         public bool IsHeavyAttackActive => _currentIsHeavy;
+        public bool IsClashAllowed => _currentAttackAllowsClash;
 
         /// <summary>Adiciona um nome sem apagar a configuração existente no Inspector.</summary>
         public void AddHeavyAttackName(string attackName)
@@ -37,10 +39,11 @@ namespace MolimoByLulucaGameDev
             heavyAttackNames[heavyAttackNames.Length - 1] = attackName;
         }
 
-        public void SetAttackName(string attackName)
+        public void SetAttackName(string attackName, bool allowClash = true)
         {
             _currentAttackName = attackName;
             _currentIsHeavy = MatchesHeavyAttack(attackName);
+            _currentAttackAllowsClash = allowClash;
 
             if (debugLogs)
                 Debug.Log($"[{nameof(EnemyHeavyAttack)}] Ataque '{attackName}' iniciado. Heavy={_currentIsHeavy}.", this);
@@ -50,6 +53,7 @@ namespace MolimoByLulucaGameDev
         {
             _currentAttackName = null;
             _currentIsHeavy = false;
+            _currentAttackAllowsClash = true;
         }
 
         private bool MatchesHeavyAttack(string attackName)

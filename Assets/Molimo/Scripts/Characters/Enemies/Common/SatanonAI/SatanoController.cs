@@ -142,11 +142,10 @@ namespace MolimoByLulucaGameDev
                  "(campo Damage no Inspector dela) — quem causa dano ao Player é a hitbox, não este controller.")]
         [SerializeField] private EnemyWeaponHitbox weaponHitbox;
 
-        [Header("Sword VFX (Animation Events)")]
-        [Tooltip("ParticleSystem do efeito da espada (na lâmina). PlaySwordVFX / StopSwordVFX via " +
-                 "Animation Events nos clips de ataque — Play na frame do golpe, Stop no fim, sem loop. " +
-                 "Se vazio, auto-resolvido em children.")]
-        [SerializeField] private ParticleSystem swordVFX;
+        [Header("Sword VFX (cortes estilizados — igual ao Zakar)")]
+        [Tooltip("SlashVFXController na raiz do Satanon (mesmo sistema do Zakar). Os Animation Events " +
+                 "SpawnSlash / SpawnSlashFlipped nos clips resolvem diretamente no controller.")]
+        [SerializeField] private SlashVFXController slashVfxController;
 
         [Header("Death — Loot & VFX de Almas")]
         [Tooltip("Prefab do VFX de morte (almas a sair do corpo para o ar). É instanciado NO MOMENTO em " +
@@ -155,9 +154,15 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private GameObject vfxDied;
         [Tooltip("Offset de spawn do VFX de morte, somado à posição do corpo.")]
         [SerializeField] private Vector3 vfxDiedOffset = new Vector3(0f, 1f, 0f);
-        [Tooltip("LootDropper que larga o drop para o Molimo quando a morte termina. " +
+        [Tooltip("LootDropper que larga o drop (vida/cura) para o Molimo quando a morte termina. " +
                  "Se vazio, é auto-resolvido em children.")]
         [SerializeField] private LootDropper lootDropper;
+
+        [Header("XP")]
+        [Tooltip("XP concedido diretamente ao Player quando o Satanon morre (sem loot de XP).")]
+        [SerializeField, Min(0)] private int xpOnDeath = 45;
+
+        private PlayerProgression _progressionCache;
 
         [Header("Blood VFX (Hit)")]
         [Tooltip("Prefab do VFX de sangue (com ParticleSystem) instanciado TODA VEZ que o Satanon leva " +
@@ -477,12 +482,10 @@ namespace MolimoByLulucaGameDev
             if (weaponHitbox == null) weaponHitbox = GetComponentInChildren<EnemyWeaponHitbox>();
             if (heavyAttack == null) heavyAttack = GetComponentInChildren<EnemyHeavyAttack>();
             if (impulseSource == null) impulseSource = GetComponent<CinemachineImpulseSource>();
-            if (swordVFX == null) swordVFX = GetComponentInChildren<ParticleSystem>();
+            if (slashVfxController == null) slashVfxController = GetComponent<SlashVFXController>();
             if (lootDropper == null) lootDropper = GetComponentInChildren<LootDropper>();
 
             // Dano da espada: configurado na própria EnemyWeaponHitbox (Inspector).
-
-            ConfigureSwordVFX();
 
             knockback = GetComponent<KnockbackReceiver>();
             if (knockback == null)
@@ -877,9 +880,6 @@ namespace MolimoByLulucaGameDev
             // Nunca deixar um trigger pendente: dispararia um ataque fora de hora.
             ClearAttackTriggers();
 
-            // Segurança: se faltar o Animation Event Stop, o VFX nunca fica a emitir.
-            StopSwordVFX();
-
             if (weaponHitbox != null)
                 weaponHitbox.EndSwing();
 
@@ -1017,6 +1017,9 @@ namespace MolimoByLulucaGameDev
         // Larga o loot para o Molimo e faz nascer as partículas do corpo para o ar.
         private void BeginDeathCleanup()
         {
+            // XP direto por abate (sem loot) — uma única vez na morte.
+            AwardKillXp();
+
             DropLoot();
 
             if (enableDebugLogs)
@@ -1039,6 +1042,22 @@ namespace MolimoByLulucaGameDev
             }
 
             lootDropper.DropLoot();
+        }
+
+        // XP direto por abate (sem orbe/Loot): resolve o PlayerProgression com fallback
+        // seguro (pai → cena) e soma o XP. Chamado uma única vez na morte.
+        private void AwardKillXp()
+        {
+            if (xpOnDeath <= 0) return;
+
+            if (_progressionCache == null)
+                _progressionCache = GetComponentInParent<PlayerProgression>()
+                    ?? FindAnyObjectByType<PlayerProgression>(FindObjectsInactive.Include);
+
+            if (_progressionCache != null)
+                _progressionCache.AddXp(xpOnDeath);
+            else
+                Debug.LogWarning($"{name}: PlayerProgression não encontrado — XP do abate não aplicado.", this);
         }
 
         // Instancia o VFX de almas SEM parent — vive independentemente da carcaça — e limpa-se
@@ -1229,39 +1248,6 @@ namespace MolimoByLulucaGameDev
         private void PlaySwordSound()
         {
             PlayRandomSound(swordSounds);
-        }
-
-        // Garante comportamento de burst por golpe: sem loop, sem auto-play.
-        private void ConfigureSwordVFX()
-        {
-            if (swordVFX == null) return;
-
-            var main = swordVFX.main;
-            main.playOnAwake = false;
-            main.loop = false;
-        }
-
-        /// <summary>
-        /// VFX DA ESPADA — chamar por Animation Event no clip de ataque, na frame em que a lâmina
-        /// começa a golpear. Limpa partículas antigas antes de tocar (burst sempre igual).
-        /// </summary>
-        public void PlaySwordVFX()
-        {
-            if (swordVFX == null) return;
-
-            swordVFX.Clear(true);
-            swordVFX.Play(true);
-        }
-
-        /// <summary>
-        /// VFX DA ESPADA — chamar por Animation Event no fim do golpe. Para de emitir e limpa,
-        /// garantindo que nunca fica em loop.
-        /// </summary>
-        public void StopSwordVFX()
-        {
-            if (swordVFX == null) return;
-
-            swordVFX.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         }
 
         // Cria a AudioSource se não existir (3D, playOnAwake off) — mesmo padrão da EnemySpiderAI.

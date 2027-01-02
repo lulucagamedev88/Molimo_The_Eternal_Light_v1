@@ -47,6 +47,10 @@ namespace MolimoByLulucaGameDev
         private int _progressId;
         private int _angleId;
         private bool _isBusy;
+        private UIKitSession _gameplaySession;
+
+        public static bool RevealAfterNextGameplayLoad { get; set; }
+        public static bool RevealAfterNextSingleSceneLoad { get; set; }
 
         public bool IsBusy => _isBusy;
         public float CoverDuration => coverDuration;
@@ -67,12 +71,33 @@ namespace MolimoByLulucaGameDev
             _progressId = Shader.PropertyToID("_Progress");
             _angleId = Shader.PropertyToID("_Angle");
 
+            if (RevealAfterNextGameplayLoad || RevealAfterNextSingleSceneLoad)
+            {
+                bool singleSceneLoad = RevealAfterNextSingleSceneLoad;
+                RevealAfterNextGameplayLoad = false;
+                RevealAfterNextSingleSceneLoad = false;
+                CoverInstant();
+                _gameplaySession = UIKitSession.Instance;
+                if (!singleSceneLoad && _gameplaySession != null)
+                {
+                    _gameplaySession.OnGameplayLoaded += HandleGameplayLoaded;
+                    return;
+                }
+                if (singleSceneLoad)
+                {
+                    StartCoroutine(RevealAfterSingleSceneLoad());
+                    return;
+                }
+            }
+
             SetProgressInstant(revealedProgress);
             if (targetImage != null) targetImage.enabled = false;
         }
 
         private void OnDestroy()
         {
+            if (_gameplaySession != null)
+                _gameplaySession.OnGameplayLoaded -= HandleGameplayLoaded;
             if (_instanceMat != null) Destroy(_instanceMat);
         }
 
@@ -88,9 +113,30 @@ namespace MolimoByLulucaGameDev
                 _instanceMat.SetFloat(_angleId, value);
         }
 
+        public void CoverInstant()
+        {
+            if (targetImage != null) targetImage.enabled = true;
+            SetAngleInstant(coverAngle);
+            SetProgressInstant(coveredProgress);
+        }
+
         public float GetProgress()
         {
             return _instanceMat != null ? _instanceMat.GetFloat(_progressId) : 0f;
+        }
+
+        private IEnumerator RevealAfterSingleSceneLoad()
+        {
+            yield return null;
+            yield return Reveal();
+        }
+
+        private void HandleGameplayLoaded()
+        {
+            if (_gameplaySession != null)
+                _gameplaySession.OnGameplayLoaded -= HandleGameplayLoaded;
+            _gameplaySession = null;
+            StartCoroutine(Reveal());
         }
 
         public IEnumerator Cover()

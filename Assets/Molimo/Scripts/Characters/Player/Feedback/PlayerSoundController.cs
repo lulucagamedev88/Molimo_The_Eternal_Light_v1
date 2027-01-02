@@ -27,6 +27,9 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private SoundData[] climbSounds;
 
         [Header("combat")]
+        [Tooltip("Impacto do golpe no CORPO da Kim (batida seca) — tocado automaticamente sempre que recebe dano (evento Health.OnDamaged).")]
+        [SerializeField] private SoundData[] impactSounds;
+
         [SerializeField] private SoundData[] hurtSounds;
 
         [Tooltip("sounds specific of Kip Up (levantar after knockdown). if empty, cai automatically is hurtSounds.")]
@@ -74,12 +77,19 @@ namespace MolimoByLulucaGameDev
 
                 health.OnHealingStarted -= HandleHealingStarted;
                 health.OnHealingStarted += HandleHealingStarted;
+
+                health.OnDamaged -= HandleDamaged;
+                health.OnDamaged += HandleDamaged;
             }
         }
 
         private void OnDisable()
         {
-            if (health != null) health.OnHealingStarted -= HandleHealingStarted;
+            if (health != null)
+            {
+                health.OnHealingStarted -= HandleHealingStarted;
+                health.OnDamaged -= HandleDamaged;
+            }
         }
 
         private void Start()
@@ -102,6 +112,15 @@ namespace MolimoByLulucaGameDev
                 Debug.Log("[PlayerSoundController] Heal → start of healing.");
 
             PlayRandomSoundFromList(healSounds);
+        }
+
+        // Impacto no corpo: dispara no instante exato do dano (antes da reação da animação).
+        private void HandleDamaged(float amount)
+        {
+            if (logPlayedCategories)
+                Debug.Log("[PlayerSoundController] Impact → dano recebido.");
+
+            PlayRandomSoundFromList(impactSounds);
         }
 
         private void EnsureSFXContainer()
@@ -128,7 +147,7 @@ namespace MolimoByLulucaGameDev
         {
             SFXPool.Preload(
                 stepSounds, stepSoundsGrass, jumpSounds, rollSounds, climbSounds,
-                hurtSounds, kipUpSounds,
+                impactSounds, hurtSounds, kipUpSounds,
                 blockSounds, deathSounds, respawnSounds, healSounds, voiceSounds);
         }
 
@@ -139,7 +158,7 @@ namespace MolimoByLulucaGameDev
 
             _sfxPool.Warmup(
                 stepSounds, stepSoundsGrass, jumpSounds, rollSounds, climbSounds,
-                hurtSounds, kipUpSounds,
+                impactSounds, hurtSounds, kipUpSounds,
                 blockSounds, deathSounds, respawnSounds, healSounds, voiceSounds);
         }
 
@@ -163,6 +182,7 @@ namespace MolimoByLulucaGameDev
                 case "roll": case "rollsounds": PlayRandomSoundFromList(rollSounds); break;
                 case "climb": case "climbsounds": PlayRandomSoundFromList(climbSounds); break;
 
+                case "impact": case "impactsounds": PlayRandomSoundFromList(impactSounds); break;
                 case "hurt": case "hurtsounds": PlayRandomSoundFromList(hurtSounds); break;
                 case "voice": case "voicesounds": PlayRandomSoundFromList(voiceSounds); break;
                 case "kipup": case "kipupsounds": HandleKipUpSound(); break;
@@ -173,7 +193,7 @@ namespace MolimoByLulucaGameDev
 
                 default:
                     Debug.LogWarning($"[PlayerSoundController] category '{categoryName}' not encontrada! " +
-                                     $"categories valid: step, stepgrass, jump, roll, climb, hurt, voice, kipup, block, death, respawn, heal.");
+                                     $"categories valid: step, stepgrass, jump, roll, climb, impact, hurt, voice, kipup, block, death, respawn, heal.");
                     break;
             }
         }

@@ -144,6 +144,24 @@ namespace MolimoByLulucaGameDev
             if (brain != null) brain.OnWeaponUnequipped();
         }
 
+        /// <summary>
+        /// Larga apenas a espada. Usado no primeiro knockdown para preservar o escudo
+        /// e permitir que o Player continue a defender-se após recuperar.
+        /// </summary>
+        public void DropSwordOnly()
+        {
+            if (!isWeaponEquipped) return;
+
+            Transform origin = weaponDropPoint != null
+                ? weaponDropPoint
+                : (isClimbing && hipSword != null
+                    ? hipSword.transform
+                    : (handSword != null ? handSword.transform : transform));
+
+            SpawnDrop(swordPickupPrefab, ref heldSwordPickup, origin, "sword");
+            UnequipWeapon();
+        }
+
         public void DropWeapon()
         {
             if (isWeaponEquipped)

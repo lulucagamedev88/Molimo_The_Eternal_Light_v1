@@ -18,11 +18,11 @@ namespace MolimoByLulucaGameDev
 
             if ((playerLayer.value & (1 << other.gameObject.layer)) != 0 || other.CompareTag("Player"))
             {
-                Pickup(other.gameObject);
+                Pickup(other);
             }
         }
 
-        private void Pickup(GameObject player)
+        private void Pickup(Collider player)
         {
             if (lootItemData == null)
             {
@@ -32,7 +32,9 @@ namespace MolimoByLulucaGameDev
 
             Debug.Log($"Item coletado: {lootItemData.itemName}");
 
-            var playerInventory = player.GetComponent<PlayerInventory>();
+            // Loot de vida/cura: entra no inventário do Player.
+            // (XP é concedido diretamente no Die() dos inimigos — não passa por loot.)
+            var playerInventory = player.GetComponentInParent<PlayerInventory>();
             if (playerInventory != null)
             {
                 playerInventory.AddItem(lootItemData);

@@ -63,6 +63,12 @@ namespace MolimoByLulucaGameDev
         private int _clashTriggerHash;
         private int _clashStateHash;
 
+        // Verificação ÚNICA (no Awake): o componente é auto-adicionado a QUALQUER enemy
+        // com EnemyWeaponHitbox (com default "Z_Clash", que só existe no controller do
+        // Zakar). Sem o estado, o watchdog abstém-se em silêncio — sem log repetitivo
+        // em combate.
+        private bool _canForceClashState;
+
         private void Awake()
         {
             _clashTriggerHash = Animator.StringToHash(clashTriggerName);
@@ -78,6 +84,10 @@ namespace MolimoByLulucaGameDev
                                  "o Clash não consegue validar a janela de ataque do enemy.", this);
             if (animator == null)
                 Debug.LogWarning($"[{nameof(EnemySwordClashController)}] Animator não encontrado nos pais — sem animação de Clash.", this);
+
+            // Verificação única do estado de Clash (silenciosa): enemies sem animação de
+            // Clash (ex.: spiders) simplesmente não forçam o Play no watchdog.
+            _canForceClashState = animator != null && animator.HasState(0, _clashStateHash);
 
             BindRelays();
         }
@@ -131,6 +141,9 @@ namespace MolimoByLulucaGameDev
 
             WeaponHitBox playerHit = other.GetComponentInParent<WeaponHitBox>();
             if (playerHit == null || contactingWeapon == null) return;
+
+            // Alguns golpes (ex.: Kick do Zakar) não são confrontos de espada.
+            if (!contactingWeapon.CanClash) return;
 
             if (requireBothAttacking && !(contactingWeapon.IsActive && playerHit.IsHitWindowActive))
             {
@@ -205,6 +218,12 @@ namespace MolimoByLulucaGameDev
             // impacto — re-validar as janelas aqui falharia em silêncio (fecham em poucas
             // frames).
             animator.ResetTrigger(_clashTriggerHash);
+
+            // Sem o estado no controller (verificado UMA vez no Awake) não forçamos o
+            // Play — a FSM do enemy corre normal. Silencioso: o trigger já foi desarmado.
+            if (!_canForceClashState)
+                yield break;
+
             animator.Play(_clashStateHash, 0, 0f);
         }
     }

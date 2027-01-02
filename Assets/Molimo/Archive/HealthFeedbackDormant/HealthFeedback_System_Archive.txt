@@ -1,0 +1,879 @@
+MOLIMO — ARQUIVO DO SISTEMA DE FEEDBACK DE VIDA
+Estado: ARQUIVADO / INATIVO NA JOGABILIDADE
+Branch: refactor/zakar-combat-rework
+Commit de origem: 5ba27bf5d9a778aa379408fceaaa647aa6a147b9
+
+OBJETIVO DO ARQUIVO
+Preservar o código e a especificação do antigo sistema de batimento cardíaco,
+vinheta e veias para eventual reutilização futura. Os scripts abaixo estão
+guardados como texto e NÃO são compilados pelo Unity. O PlayerHealth continua
+responsável por dano, HP, cura, morte e eventos sem qualquer dependência deste
+sistema.
+
+ESTADO ATUAL
+- Não existe controlador de batimento ativo nas cenas Core e Prologue.
+- As referências do PlayerDeathCountdownUI ao controlador foram removidas.
+- Os AudioSources dedicados ao batimento nas duas cenas estão desativados.
+- As imagens VeinsVignette/Vignette já estavam com os componentes Image
+  desativados; permanecem sem controlador e sem atualização de material.
+- O shader e os materiais originais permanecem no projecto como recursos
+  inativos, preservados para uma futura reativação.
+- A contagem de morte, pulso de escala do texto, derrota, revive, BGM e áudio
+  ambiente continuam independentes e preservados.
+- PlayerHealth.cs NÃO foi alterado.
+
+DEPENDÊNCIAS IDENTIFICADAS NA AUDITORIA
+1. PlayerHealthVignetteController.cs — subscrevia OnDamaged, OnHealthChanged
+   e OnDeath; calculava vinheta, batimento e som.
+2. LowHealthFeedback.cs — subscrevia os eventos de PlayerHealth e comandava
+   o nível de perigo do controlador.
+3. PlayerDeathCountdownUI.cs — tinha uma referência ao controlador para
+   silenciar/restaurar o batimento e a vinheta. Essa dependência foi removida;
+   o resto do fluxo de morte/revive foi preservado.
+4. Core.unity — continha PlayerVeinsVignette, VeinsVignette, Vignette,
+   o controlador e o AudioSource dedicado.
+5. Prologue.unity — continha a mesma estrutura.
+6. HealthVeinVignette.shader, M_VeinVignette.mat, M_Vignette.mat e os clips
+   sd_player_heartbeatlub_02 / sd_player_heartbeatdub_01 — recursos visuais
+   e sonoros exclusivos do sistema identificado.
+
+COMO REATIVAR NO FUTURO
+1. Criar novamente LowHealthFeedback.cs e PlayerHealthVignetteController.cs
+   a partir das secções de código arquivadas abaixo.
+2. Restaurar as referências e componentes de cena com cuidado; não reutilizar
+   IDs antigos manualmente. Adicionar os componentes no Inspector e ligar
+   PlayerHealth, imagens, materiais e AudioSource.
+3. Reintroduzir no PlayerDeathCountdownUI apenas as integrações de morte/revive
+   que forem realmente desejadas.
+4. Testar em Play Mode: dano normal, HP crítico, morte, revive e mudança de cena.
+5. Não alterar a lógica de dano/HP do PlayerHealth para reativar o feedback.
+
+======================================================================
+CÓDIGO ORIGINAL — LowHealthFeedback.cs
+======================================================================
+
+using UnityEngine;
+
+namespace MolimoByLulucaGameDev
+{
+    /// <summary>
+    /// LowHealthFeedback — pulsar de HP crítico por TEMPO desde o último hit.
+    ///
+    /// Regras (SEM qualquer lógica de distância ao inimigo):
+    ///   1. ATIVAÇÃO IMEDIATA: hit recebido com HP <= criticalThreshold (25%) →
+    ///      o pulsar (vinheta + batimento) sobe JÁ ao máximo.
+    ///   2. Manter: outro hit reinicia a contagem e mantém o pulsar no máximo
+    ///      (a vida está no limite).
+    ///   3. EXPIRAÇÃO: sem novos hits durante pulseDurationAfterHit (3 s) →
+    ///      o pulsar desce com fade-out suave (Mathf.MoveTowards, sem corte seco).
+    ///      A vida NÃO regenera — isto é só feedback.
+    ///   4. REATIVAÇÃO: novo hit com HP ainda crítico → pulsar volta imediatamente.
+    ///
+    /// Integração: alimenta o PlayerHealthVignetteController existente via
+    /// SetDangerLevel() — nada de vinheta/áudio duplicados. Os eventos do
+    /// PlayerHealth (OnDamaged / OnHealthChanged / OnDeath) alimentam este
+    /// componente automaticamente; os métodos públicos existem para dirigir à mão.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public class LowHealthFeedback : MonoBehaviour
+    {
+        // ---------------------------------------------------------------
+        // REFERÊNCIAS (auto-resolvidas se ficarem vazias)
+        // ---------------------------------------------------------------
+
+        [Header("Referências (auto-resolvidas se ficarem vazias)")]
+        [Tooltip("PlayerHealth da Kim. Vazio = procurado na cena.")]
+        [SerializeField] private PlayerHealth health;
+
+        [Tooltip("Controlador da vinheta + batimento. Vazio = procurado na cena. " +
+                 "O nível do pulsar é entregue via SetDangerLevel() — NADA é duplicado.")]
+        [SerializeField] private PlayerHealthVignetteController vignetteController;
+
+        // ---------------------------------------------------------------
+        // REGRAS DO PULSAR
+        // ---------------------------------------------------------------
+
+        [Header("Regras do pulsar")]
+        [Tooltip("Fração de vida abaixo da qual o pulsar pode ativar (0.25 = 25%).")]
+        [SerializeField, Range(0.01f, 1f)] private float criticalThreshold = 0.25f;
+
+        [Tooltip("Segundos sem levar dano para o pulsar expirar (a partir do ÚLTIMO hit).")]
+        [SerializeField, Min(0.5f)] private float pulseDurationAfterHit = 3f;
+
+        [Tooltip("Velocidade do fade-OUT quando os segundos expiram (volume/intensidade por " +
+                 "segundo). 0.6 = descida suave ~1.7 s, sem corte seco. A SUBIDA é imediata.")]
+        [SerializeField, Min(0.05f)] private float fadeSpeed = 0.6f;
+
+        // ---------------------------------------------------------------
+        // RESPIRAÇÃO OFEGANTE (opcional — HP crítico fora do pulsar)
+        // ---------------------------------------------------------------
+
+        [Header("Respiração ofegante (opcional)")]
+        [Tooltip("AudioSource em LOOP (2D) com som de respiração. Vazio = sem respiração. " +
+                 "Toca só com HP crítico e pulsar já expirado (tensão sem cansar).")]
+        [SerializeField] private AudioSource breathingSource;
+        [Tooltip("Volume máximo da respiração (sussurro, não alarme).")]
+        [SerializeField, Range(0f, 1f)] private float breathingMaxVolume = 0.35f;
+        [Tooltip("Velocidade do fade da respiração (volume por segundo).")]
+        [SerializeField, Min(0.05f)] private float breathingFadeSpeed = 0.8f;
+        [Tooltip("Nível do pulsar abaixo do qual a respiração pode soar (durante o pulsar, o batimento domina).")]
+        [SerializeField, Range(0.05f, 1f)] private float breathingWhilePulseBelow = 0.5f;
+
+        // ---------------------------------------------------------------
+        // ESTADO RUNTIME
+        // ---------------------------------------------------------------
+
+        private float pulseLevel;        // 0..1 — intensidade atual do pulsar
+        private float timeSinceHit = 999f;
+        private float hpRatio = 1f;
+        private bool  dying;
+
+        /// <summary>Intensidade atual do pulsar (0 = calado, 1 = a fundo).</summary>
+        public float DangerLevel => pulseLevel;
+        /// <summary>True quando o HP está abaixo do limiar crítico.</summary>
+        public bool IsHpCritical => hpRatio <= criticalThreshold;
+
+        // ---------------------------------------------------------------
+        // CICLO
+        // ---------------------------------------------------------------
+
+        private void Awake()
+        {
+            if (!Application.isPlaying) return;
+
+            if (health == null) health = FindAnyObjectByType<PlayerHealth>();
+            if (health == null)
+            {
+                Debug.LogError("[LowHealthFeedback] PlayerHealth não encontrado na cena!", this);
+                enabled = false;
+                return;
+            }
+
+            if (vignetteController == null)
+            {
+                vignetteController = FindAnyObjectByType<PlayerHealthVignetteController>();
+                if (vignetteController == null)
+                    Debug.LogWarning("[LowHealthFeedback] PlayerHealthVignetteController não encontrado — o pulsar não vai chegar à vinheta/batimento.", this);
+            }
+
+            SetupBreathingSource();
+
+            hpRatio = health.MaxHealth > 0f ? Mathf.Clamp01(health.CurrentHealth / health.MaxHealth) : 1f;
+
+            // Eventos da PlayerHealth alimentam o componente automaticamente.
+            health.OnDamaged += HandleDamaged;
+            health.OnHealthChanged += HandleHealthChanged;
+            health.OnDeath += HandleDeath;
+        }
+
+        private void OnDestroy()
+        {
+            if (health != null)
+            {
+                health.OnDamaged -= HandleDamaged;
+                health.OnHealthChanged -= HandleHealthChanged;
+                health.OnDeath -= HandleDeath;
+            }
+        }
+
+        private void Update()
+        {
+            if (health == null) return;
+
+            timeSinceHit += Time.deltaTime;
+
+            // Pulsar ativo = HP crítico E ainda dentro da janela desde o último hit.
+            bool pulseActive = !dying && hpRatio <= criticalThreshold && timeSinceHit < pulseDurationAfterHit;
+
+            if (pulseActive)
+            {
+                // ATIVAÇÃO IMEDIATA: no hit o pulsar sobe já ao máximo (sem subida lenta).
+                pulseLevel = 1f;
+            }
+            else if (pulseLevel > 0f)
+            {
+                // EXPIRAÇÃO: descida suave, sem corte seco.
+                pulseLevel = Mathf.MoveTowards(pulseLevel, 0f, fadeSpeed * Time.deltaTime);
+            }
+
+            UpdateBreathing();
+        }
+
+        // ---------------------------------------------------------------
+        // API PÚBLICA (já chamada automaticamente pelos eventos do PlayerHealth)
+        // ---------------------------------------------------------------
+
+        /// <summary>Atualiza o HP monitorizado (chamado pelo evento OnHealthChanged;
+        /// disponível para dirigir o componente à mão).</summary>
+        public void UpdateHealth(float current, float max)
+        {
+            hpRatio = max > 0f ? Mathf.Clamp01(current / max) : 0f;
+        }
+
+        /// <summary>Regista um hit: reinicia a contagem e liga o pulsar IMEDIATAMENTE
+        /// se o HP estiver crítico (chamado pelo evento OnDamaged).</summary>
+        public void OnPlayerDamaged()
+        {
+            timeSinceHit = 0f;
+            if (!dying && hpRatio <= criticalThreshold)
+            {
+                pulseLevel = 1f; // ativação imediata — sem subida lenta
+
+            }
+        }
+
+        /// <summary>Alias de OnPlayerDamaged para outros sistemas.</summary>
+        public void RegisterHit() => OnPlayerDamaged();
+
+        /// <summary>Desliga o pulsar com fade (morte/reset) — sem cortes secos.</summary>
+        public void FadeOutAll()
+        {
+            dying = true;
+        }
+
+        // ---------------------------------------------------------------
+        // INTERNO
+        // ---------------------------------------------------------------
+
+        private void HandleDamaged(float amount)
+        {
+            // PlayerHealth atualiza CurrentHealth antes de disparar OnDamaged.
+            // Ler o valor diretamente evita avaliar o HP antigo (OnHealthChanged
+            // é emitido depois de OnDamaged em TakeDamage).
+            if (health != null)
+                UpdateHealth(health.CurrentHealth, health.MaxHealth);
+
+            OnPlayerDamaged();
+        }
+
+        private void HandleHealthChanged(float current, float max)
+        {
+            UpdateHealth(current, max);
+
+            // Permite reativar o feedback depois de revive/reset.
+            if (current > 0f && dying)
+            {
+                dying = false;
+                timeSinceHit = 999f;
+                pulseLevel = 0f;
+            }
+        }
+
+        private void HandleDeath()
+        {
+            dying = true; // o Update desce o pulsLevel em fade até 0
+        }
+
+        private void SetupBreathingSource()
+        {
+            if (breathingSource == null) return;
+            breathingSource.playOnAwake = false;
+            breathingSource.loop = true;
+            breathingSource.spatialBlend = 0f; // 2D — feedback de estado, não som de mundo
+            breathingSource.volume = 0f;
+        }
+
+        private void UpdateBreathing()
+        {
+            if (breathingSource == null) return;
+
+            // Respira só com HP crítico, viva e pulsar já esvanecido
+            // (enquanto o batimento domina, a respiração fica em silêncio).
+            bool wantBreathing = !dying && hpRatio <= criticalThreshold && pulseLevel < breathingWhilePulseBelow;
+            float targetVolume = wantBreathing ? breathingMaxVolume : 0f;
+
+            float newVolume = Mathf.MoveTowards(breathingSource.volume, targetVolume, breathingFadeSpeed * Time.deltaTime);
+            breathingSource.volume = newVolume;
+
+            if (newVolume > 0.001f && !breathingSource.isPlaying)
+                breathingSource.Play();
+            else if (newVolume <= 0.001f && breathingSource.isPlaying)
+                breathingSource.Stop(); // já está inaudível (volume 0) — sem corte audível
+        }
+
+        // ===============================================================
+        // GUIA RÁPIDO (Inspector)
+        // ===============================================================
+        //
+        // 1. HUD → GameObject do PlayerHealthVignetteController → Add Component →
+        //    Low Health Feedback (se ainda não estiver; o controller também o
+        //    adiciona sozinho em Play).
+        // 2. Referências auto-resolvem (Health + Vignette Controller). NADA de
+        //    Boss/Transform para arrastar — a distância foi removida por design.
+        // 3. Respiração (opcional): AudioSource em LOOP 2D com o clip de respiração
+        //    ofegante → arrasta para "Breathing Source". Volume sugerido 0.3-0.4.
+        // 4. Ajusta: Critical Threshold (0.25), Pulse Duration After Hit (3 s),
+        //    Fade Speed (0.6 = saída suave ~1.7 s).
+        //
+        // Chamadas públicas (opcional — os eventos do PlayerHealth já fazem tudo):
+        //   feedback.UpdateHealth(current, max);   // dirigir o HP à mão
+        //   feedback.OnPlayerDamaged();            // = RegisterHit()
+        //   feedback.DangerLevel;                  // 0..1 para HUD/áudio externos
+        // ===============================================================
+    }
+}
+
+
+======================================================================
+CÓDIGO ORIGINAL — PlayerHealthVignetteController.cs
+======================================================================
+
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace MolimoByLulucaGameDev
+{
+    [System.Serializable]
+
+    public class VignetteLayer
+    {
+        [Header("Image")]
+        public Image image;
+
+        [Header("visibility")]
+        [Range(0f, 1f)] public float startHealth = 0.4f;
+        public bool useFadeIn = true;
+
+        [Header("Buraco")]
+        public AnimationCurve holeSizeByHealth = AnimationCurve.Linear(0f, 0f, 1f, 1f);
+        [Range(0.01f, 0.5f)] public float holeFeather = 0.08f;
+
+        [Header("pulse of the Buraco")]
+        public bool pulseHoleWithBeat = true;
+        [Range(0f, 0.3f)] public float holePulseAmount = 0.05f;
+
+        [Header("pulse (Alpha)")]
+        [Range(0f, 1f)] public float minPulseAlpha = 0f;
+
+        [HideInInspector] public Material runtimeMaterial;
+    }
+
+    [ExecuteAlways]
+
+    public class PlayerHealthVignetteController : MonoBehaviour
+    {
+        [Header("reference of the player")]
+        [SerializeField] private PlayerHealth health;
+
+        [Header("Materiais (is visualization in the Editor)")]
+        [SerializeField] private Material forceVeinsMaterial;
+        [SerializeField] private Material forcePlainMaterial;
+
+        [Header("vignette of Veias (M_VeinsVignette)")]
+        [SerializeField] private VignetteLayer veinsLayer = new VignetteLayer { startHealth = 0.4f, useFadeIn = true, holeFeather = 0.08f, minPulseAlpha = 0f };
+
+        [Header("vignette without Veias (M_Vignette)")]
+        [SerializeField] private VignetteLayer plainLayer = new VignetteLayer { startHealth = 0.3f, useFadeIn = true, holeFeather = 0.10f, minPulseAlpha = 0f };
+
+        [Header("effect of damage (Knockback)")]
+        [SerializeField, Range(0f, 1f)] private float hitVignetteBoost = 0.5f;
+        [SerializeField, Min(0.1f)] private float hitVignetteFadeSpeed = 1.5f;
+
+        [Header("smoothing of healing (Fade Out)")]
+        [Tooltip("how fast the vignette and the sound reagem to the healing. (smaller = fades more devagar).")]
+        [SerializeField, Min(0.1f)] private float healFadeSpeed = 0.5f;
+
+        [Header("pulse cardiac (shared)")]
+        [SerializeField] private AnimationCurve bpmByHealth = new AnimationCurve(new Keyframe(0f, 30f), new Keyframe(0.05f, 180f), new Keyframe(0.2f, 140f), new Keyframe(0.5f, 90f), new Keyframe(1f, 65f));
+        [SerializeField, Range(0f, 1f)] private float dubIntensity = 0.65f;
+
+        [Header("sound of the pulse (Heartbeat)")]
+        [SerializeField] private bool enablePulseSound = true;
+        [SerializeField] private SoundData pulseSound;
+        [SerializeField] private SoundData dubSound;
+        [SerializeField] private AudioSource pulseAudioSource;
+
+
+        private static readonly int HoleRadiusID = Shader.PropertyToID("_HoleRadius");
+        private static readonly int FeatherID = Shader.PropertyToID("_Feather");
+        private static readonly int HoleAspectID = Shader.PropertyToID("_HoleAspect");
+        private static readonly int PulseIntensityID = Shader.PropertyToID("_PulseIntensity");
+
+        private const float LUB_CYCLE = 0.15f;
+        private const float DUB_CYCLE = 0.35f;
+
+        // O próprio controlador é a única autoridade do tempo do batimento.
+        // Um hit em HP crítico abre a janela por 3 s; depois o gate desce até zero.
+        [Header("Critical heartbeat timing")]
+        [SerializeField, Range(0.01f, 1f)] private float criticalHeartbeatThreshold = 0.25f;
+        [SerializeField, Min(0.1f)] private float heartbeatDurationAfterHit = 3f;
+        [SerializeField, Min(0.05f)] private float heartbeatFadeSpeed = 0.6f;
+        private float dangerGate;
+        private float lastCriticalHitTime = -999f;
+
+        private float healthRatio = 1f;
+        private float smoothedHealthRatio = 1f;
+        private float pulsePhase;
+        private float previousCycle;
+        private bool lubFiredThisCycle;
+        private bool dubFiredThisCycle;
+        private float currentHitBoost = 0f;
+
+        private float heartbeatOriginalVolume = 1f;
+        private bool heartbeatMuted;
+        private bool heartbeatFading;
+        private float heartbeatFadeTimer;
+        private float heartbeatFadeDuration = 1f;
+
+        private bool vignetteRestoring;
+        private float vignetteRestoreTimer;
+        private float vignetteRestoreDuration = 1f;
+        private float vignetteRestoreStartRatio;
+
+        private void Awake()
+        {
+            if (!Application.isPlaying) return;
+
+            if (health == null) health = FindAnyObjectByType<PlayerHealth>();
+            if (health == null)
+            {
+                Debug.LogError("[PHVC] Health not found!", this);
+                enabled = false;
+                return;
+            }
+
+            if (veinsLayer.image != null) veinsLayer.image.raycastTarget = false;
+            if (plainLayer.image != null) plainLayer.image.raycastTarget = false;
+
+            SetupAudioSource();
+
+            healthRatio = health.MaxHealth > 0f ? health.CurrentHealth / health.MaxHealth : 1f;
+            smoothedHealthRatio = healthRatio;
+
+            health.OnHealthChanged += HandleHealthChanged;
+            health.OnDeath += HandleDied;
+            health.OnDamaged += HandleDamaged;
+
+            dangerGate = 0f;
+            SetImagesEnabled(false);
+        }
+
+        private void Update()
+        {
+            if (!Application.isPlaying) return;
+            if (heartbeatFading) TickHeartbeatFade();
+            if (health == null) return;
+
+            healthRatio = health.MaxHealth > 0f ? Mathf.Clamp01(health.CurrentHealth / health.MaxHealth) : 0f;
+
+            // O batimento depende apenas do HP crítico e do tempo desde o último hit.
+            // Não depende de distância, cura ou de outro componente atualizar o gate.
+            bool criticalHitWindow = healthRatio <= criticalHeartbeatThreshold &&
+                                     Time.time - lastCriticalHitTime < heartbeatDurationAfterHit;
+            float targetDanger = criticalHitWindow ? 1f : 0f;
+            dangerGate = Mathf.MoveTowards(dangerGate, targetDanger, heartbeatFadeSpeed * Time.deltaTime);
+
+            if (vignetteRestoring)
+                TickVignetteRestore();
+            else if (healthRatio < smoothedHealthRatio)
+                smoothedHealthRatio = healthRatio;
+            else if (healthRatio > smoothedHealthRatio)
+                smoothedHealthRatio = Mathf.MoveTowards(smoothedHealthRatio, healthRatio, healFadeSpeed * Time.deltaTime);
+
+            if (currentHitBoost > 0f)
+                currentHitBoost = Mathf.MoveTowards(currentHitBoost, 0f, hitVignetteFadeSpeed * Time.deltaTime);
+
+            float bpm = Mathf.Max(1f, bpmByHealth.Evaluate(smoothedHealthRatio));
+            pulsePhase += Time.deltaTime * (bpm / 60f);
+
+            float beat = ComputeHeartbeat(pulsePhase);
+            float visVeins = ComputeVisibility(smoothedHealthRatio, veinsLayer);
+            float visPlain = ComputeVisibility(smoothedHealthRatio, plainLayer);
+
+            bool showVeins = (visVeins > 0.01f) || (currentHitBoost > 0.01f);
+            bool showPlain = (visPlain > 0.01f) || (currentHitBoost > 0.01f);
+
+            if (veinsLayer.image != null) veinsLayer.image.enabled = showVeins;
+            if (plainLayer.image != null) plainLayer.image.enabled = showPlain;
+
+            ApplyLayer(veinsLayer, beat, visVeins, forceVeinsMaterial);
+            ApplyLayer(plainLayer, beat, visPlain, forcePlainMaterial);
+
+            // Rede de segurança contra mute preso (morte/contagem que nunca
+            // restoreu): com a Player viva e com vida, o batimento volta a poder soar.
+            if (heartbeatMuted && health != null && health.CurrentHealth > 0f)
+                RestoreHeartbeat();
+
+            bool isVignetteVisible = showVeins || showPlain;
+            DetectAndPlayPulseSound(pulsePhase % 1f,
+                isVignetteVisible && dangerGate > 0.02f);
+        }
+
+        /// <summary>
+        /// Compatibilidade com chamadas antigas. O gate agora é calculado
+        /// exclusivamente neste controlador a partir do último dano recebido.
+        /// </summary>
+        public void SetDangerLevel(float level) { }
+
+        private void ApplyLayer(VignetteLayer layer, float beat, float visibility, Material forceMat)
+        {
+            // O nível de perigo vem exclusivamente do LowHealthFeedback:
+            // HP crítico + janela desde o último hit + fade-out.
+            float finalVisibility = Mathf.Clamp01((visibility + currentHitBoost) * dangerGate);
+
+            float hole = layer.holeSizeByHealth.Evaluate(smoothedHealthRatio);
+            if (layer.pulseHoleWithBeat) hole *= 1f + beat * layer.holePulseAmount;
+
+            float pulseAlpha = Mathf.Lerp(1f, layer.minPulseAlpha, beat);
+            float finalIntensity = pulseAlpha * finalVisibility;
+
+            if (layer.image != null && layer.image.material != null)
+            {
+                layer.image.material.SetFloat(HoleRadiusID, Mathf.Clamp01(hole));
+                layer.image.material.SetFloat(FeatherID, layer.holeFeather);
+                layer.image.material.SetFloat(PulseIntensityID, finalIntensity);
+                layer.image.SetMaterialDirty();
+            }
+
+            if (forceMat != null)
+            {
+                forceMat.SetFloat(HoleRadiusID, Mathf.Clamp01(hole));
+                forceMat.SetFloat(FeatherID, layer.holeFeather);
+                forceMat.SetFloat(PulseIntensityID, finalIntensity);
+            }
+        }
+
+        private void HandleHealthChanged(float current, float max) => healthRatio = max > 0f ? Mathf.Clamp01(current / max) : 0f;
+        private void HandleDamaged(float amount)
+        {
+            currentHitBoost = hitVignetteBoost;
+
+            // PlayerHealth já atualizou CurrentHealth antes de emitir OnDamaged.
+            float currentRatio = health != null && health.MaxHealth > 0f
+                ? Mathf.Clamp01(health.CurrentHealth / health.MaxHealth)
+                : 1f;
+
+            if (currentRatio <= criticalHeartbeatThreshold)
+            {
+                lastCriticalHitTime = Time.time;
+                dangerGate = 1f; // ativa imediatamente no próprio evento do hit
+            }
+        }
+
+        private void HandleDied()
+        {
+            pulsePhase = 0f;
+            currentHitBoost = 0f;
+            dangerGate = 0f;
+            lastCriticalHitTime = -999f;
+            smoothedHealthRatio = 0f;
+            vignetteRestoring = false;
+        }
+
+        private void DetectAndPlayPulseSound(float currentCycle, bool isVignetteVisible)
+        {
+            if (!enablePulseSound || !isVignetteVisible)
+            {
+                previousCycle = currentCycle;
+                return;
+            }
+
+            if (heartbeatMuted)
+            {
+                previousCycle = currentCycle;
+                return;
+            }
+
+            bool wrapped = currentCycle < previousCycle;
+            if (wrapped) { lubFiredThisCycle = false; dubFiredThisCycle = false; }
+
+            if (!lubFiredThisCycle && CrossedThreshold(previousCycle, currentCycle, LUB_CYCLE, wrapped))
+            {
+                PlayPulseSound(false); lubFiredThisCycle = true;
+            }
+            if (!dubFiredThisCycle && dubSound != null && CrossedThreshold(previousCycle, currentCycle, DUB_CYCLE, wrapped))
+            {
+                PlayPulseSound(true); dubFiredThisCycle = true;
+            }
+            previousCycle = currentCycle;
+        }
+
+        private static bool CrossedThreshold(float prev, float curr, float threshold, bool wrapped)
+            => wrapped ? (threshold > prev || threshold <= curr) : (prev < threshold && threshold <= curr);
+
+        public void PlayPulseSound(bool isDub = false)
+        {
+            SoundData sound = isDub ? dubSound : pulseSound;
+            if (sound == null || sound.GetClip() == null || pulseAudioSource == null) return;
+            pulseAudioSource.pitch = sound.GetPitch();
+            // O volume escala com o envelope: no fade-out cada batimento sucessivo
+            // soa mais baixo — fade suave sem cortar a fonte.
+            pulseAudioSource.PlayOneShot(sound.GetClip(), sound.GetVolume() * dangerGate);
+        }
+
+        private void SetupAudioSource()
+        {
+            if (pulseAudioSource == null) pulseAudioSource = GetComponent<AudioSource>() ?? gameObject.AddComponent<AudioSource>();
+            pulseAudioSource.playOnAwake = false;
+            pulseAudioSource.loop = false;
+            pulseAudioSource.spatialBlend = 0f;
+            heartbeatOriginalVolume = pulseAudioSource.volume;
+        }
+
+        // ---------------- Heartbeat mute (death / game over flow) ----------------
+
+        /// <summary>Blocks new heartbeat sounds and fades the source volume to 0 (unscaled time). Used when the countdown reaches 00.</summary>
+        public void FadeOutAndMuteHeartbeat(float fadeDuration = 1f)
+        {
+            if (pulseAudioSource == null) return;
+
+            heartbeatMuted = true;
+            heartbeatFading = true;
+            heartbeatFadeDuration = Mathf.Max(0.01f, fadeDuration);
+            heartbeatFadeTimer = 0f;
+        }
+
+        /// <summary>Restores the heartbeat to its normal state (used on revive/reset).</summary>
+        public void RestoreHeartbeat()
+        {
+            heartbeatMuted = false;
+            heartbeatFading = false;
+            if (pulseAudioSource != null) pulseAudioSource.volume = heartbeatOriginalVolume;
+        }
+
+        /// <summary>
+        /// Fades the death vignette back to the player's current (alive) health smoothly
+        /// using unscaled time, instead of waiting for the slow heal fade. Used on revive.
+        /// A new death cancels this fade automatically (HandleDied).
+        /// </summary>
+        public void FadeToAliveHealth(float fadeDuration)
+        {
+            if (health != null && health.MaxHealth > 0f)
+            {
+                healthRatio = Mathf.Clamp01(health.CurrentHealth / health.MaxHealth);
+                vignetteRestoreStartRatio = Mathf.Min(smoothedHealthRatio, healthRatio);
+            }
+            else
+            {
+                healthRatio = 1f;
+                vignetteRestoreStartRatio = Mathf.Min(smoothedHealthRatio, 1f);
+            }
+
+            vignetteRestoreDuration = Mathf.Max(0.01f, fadeDuration);
+            vignetteRestoreTimer = 0f;
+            vignetteRestoring = true;
+        }
+
+        /// <summary>
+        /// Snaps the vignette back to the player's current (alive) health immediately,
+        /// instead of waiting for the slow heal fade. Used on reset/disable.
+        /// </summary>
+        public void ResetVignetteToAlive()
+        {
+            vignetteRestoring = false;
+            RestoreHeartbeat();
+            currentHitBoost = 0f;
+
+            if (health != null && health.MaxHealth > 0f)
+            {
+                healthRatio = Mathf.Clamp01(health.CurrentHealth / health.MaxHealth);
+                smoothedHealthRatio = healthRatio;
+            }
+            else
+            {
+                healthRatio = 1f;
+                smoothedHealthRatio = 1f;
+            }
+
+            SetImagesEnabled(false);
+        }
+
+        private void TickHeartbeatFade()
+        {
+            heartbeatFadeTimer += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(heartbeatFadeTimer / heartbeatFadeDuration);
+
+            if (pulseAudioSource != null)
+                pulseAudioSource.volume = Mathf.Lerp(heartbeatOriginalVolume, 0f, t);
+
+            if (t >= 1f) heartbeatFading = false;
+        }
+
+        private void TickVignetteRestore()
+        {
+            vignetteRestoreTimer += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(vignetteRestoreTimer / vignetteRestoreDuration);
+
+            float target = health != null && health.MaxHealth > 0f
+                ? Mathf.Clamp01(health.CurrentHealth / health.MaxHealth)
+                : 1f;
+
+            smoothedHealthRatio = Mathf.Lerp(vignetteRestoreStartRatio, target, t);
+            healthRatio = target;
+
+            if (t >= 1f) vignetteRestoring = false;
+        }
+
+        private float ComputeVisibility(float ratio, VignetteLayer layer)
+        {
+            if (ratio >= layer.startHealth) return 0f;
+            if (!layer.useFadeIn) return 1f;
+
+            float t = Mathf.InverseLerp(layer.startHealth, 0f, ratio);
+
+            return Mathf.SmoothStep(0.2f, 1f, t);
+        }
+
+        private float ComputeHeartbeat(float phase)
+        {
+            float cycle = phase % 1f;
+            float lub = Mathf.Exp(-Mathf.Pow((cycle - LUB_CYCLE) / 0.08f, 2f));
+            float dub = dubIntensity * Mathf.Exp(-Mathf.Pow((cycle - DUB_CYCLE) / 0.08f, 2f));
+            return Mathf.Clamp01(Mathf.Max(lub, dub));
+        }
+
+        private void SetImagesEnabled(bool value)
+        {
+            if (veinsLayer?.image != null) veinsLayer.image.enabled = value;
+            if (plainLayer?.image != null) plainLayer.image.enabled = value;
+        }
+
+        private void OnDestroy()
+        {
+            if (!Application.isPlaying) return;
+            if (health != null)
+            {
+                health.OnHealthChanged -= HandleHealthChanged;
+                health.OnDeath -= HandleDied;
+                health.OnDamaged -= HandleDamaged;
+            }
+        }
+    }
+}
+
+
+======================================================================
+SHADER ORIGINAL — HealthVeinVignette.shader
+======================================================================
+
+﻿Shader "Molimo/UI/HealthVeinVignette"
+{
+    Properties
+    {
+        [PerRendererData] _MainTex ("Texture", 2D) = "white" {}
+        _Color ("Tint", Color) = (1,1,1,1)
+
+        [Header(Vignette Hole)]
+        _HoleRadius   ("Hole Radius - 0 closed, 1 open", Range(0, 1))   = 1
+        _Feather      ("Feather", Range(0, 0.5))                        = 0.08
+        _HoleAspect   ("Hole Aspect", Float)                            = 1.0
+
+        [Header(Pulse)]
+        _PulseIntensity ("Pulse Intensity", Range(0, 2))                = 1
+
+        // Propriedades internas exigidas pelo sistema de UI do Unity.
+        [HideInInspector] _StencilComp   ("Stencil Comparison", Float) = 8
+        [HideInInspector] _Stencil       ("Stencil ID",         Float) = 0
+        [HideInInspector] _StencilOp     ("Stencil Operation",  Float) = 0
+        [HideInInspector] _StencilWriteMask ("Stencil Write Mask", Float) = 255
+        [HideInInspector] _StencilReadMask  ("Stencil Read Mask",  Float) = 255
+        [HideInInspector] _ColorMask     ("Color Mask",         Float) = 15
+    }
+
+    SubShader
+    {
+        Tags
+        {
+            "Queue"             = "Transparent"
+            "RenderType"        = "Transparent"
+            "IgnoreProjector"   = "True"
+            "PreviewType"       = "Plane"
+            "CanUseSpriteAtlas" = "True"
+            "RenderPipeline"    = "UniversalPipeline" // URP
+        }
+
+        Stencil
+        {
+            Ref   [_Stencil]
+            Comp  [_StencilComp]
+            Pass  [_StencilOp]
+            ReadMask  [_StencilReadMask]
+            WriteMask [_StencilWriteMask]
+        }
+
+        Cull Off
+        Lighting Off
+        ZWrite Off
+        ZTest [unity_GUIZTestMode]
+        Blend SrcAlpha OneMinusSrcAlpha
+        ColorMask [_ColorMask]
+
+        Pass
+        {
+            Name "HealthVeinVignette"
+
+            HLSLPROGRAM
+            #pragma vertex   vert
+            #pragma fragment frag
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float2 uv         : TEXCOORD0;
+                float4 color      : COLOR;
+            };
+
+            struct Varyings
+            {
+                float4 positionHCS : SV_POSITION;
+                float2 uv          : TEXCOORD0;
+                float4 color       : COLOR;
+            };
+
+            TEXTURE2D(_MainTex);
+            SAMPLER(sampler_MainTex);
+
+            // TODAS as propriedades dinâmicas devem estar neste bloco (Regra do URP)
+            CBUFFER_START(UnityPerMaterial)
+                float4 _MainTex_ST;
+                float  _HoleRadius;
+                float  _Feather;
+                float  _HoleAspect;
+                float  _PulseIntensity;
+                
+                float  _StencilComp;
+                float  _Stencil;
+                float  _StencilOp;
+                float  _StencilWriteMask;
+                float  _StencilReadMask;
+                float  _ColorMask;
+            CBUFFER_END
+
+            // O _Color tem que ficar FORA do UnityPerMaterial na UI
+            float4 _Color;
+
+            Varyings vert(Attributes v)
+            {
+                Varyings o;
+                o.positionHCS = TransformObjectToHClip(v.positionOS.xyz);
+                
+                // CORREÇÃO AQUI: TRANSFORM_TEX em vez de TRANSFORM_UV
+                o.uv          = TRANSFORM_TEX(v.uv, _MainTex); 
+                
+                o.color       = v.color * _Color;
+                return o;
+            }
+
+            float4 frag(Varyings i) : SV_Target
+            {
+                float4 tex = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv) * i.color;
+
+                float2 c = i.uv - 0.5;
+                c.x *= _HoleAspect;
+                float d = length(c);
+
+                float r    = _HoleRadius * 0.5;
+                float mask = smoothstep(r - _Feather, r + _Feather, d);
+
+                float  alpha = tex.a * mask * _PulseIntensity;
+                float3 rgb   = tex.rgb * (1.0 + (_PulseIntensity - 1.0) * 0.4);
+
+                return float4(rgb, saturate(alpha));
+            }
+            ENDHLSL
+        }
+    }
+    Fallback "UI/Default"
+}

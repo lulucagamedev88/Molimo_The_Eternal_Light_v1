@@ -113,6 +113,20 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private float blockRecoilSpeed = 3.5f;
         [SerializeField] private float blockRecoilDuration = 0.12f;
 
+        [Header("Zakar Attack Recoil Settings")]
+        [Tooltip("Velocidade do empurrão recebido quando o Zakar acerta um combo (recuo forte — reposiciona a Player para a Zona Média).")]
+        [SerializeField, Min(0f)] private float zakarComboRecoilSpeed = 11f;
+        [Tooltip("Duração do empurrão recebido quando o Zakar acerta um combo.")]
+        [SerializeField, Min(0.01f)] private float zakarComboRecoilDuration = 0.32f;
+        [Tooltip("Velocidade do empurrão recebido nos ataques NORMAIS do Zakar (Attack_01/02/03 — recuo leve: conecta visualmente sem tirar a Player da Zona Média).")]
+        [SerializeField, Min(0f)] private float zakarNormalRecoilSpeed = 6f;
+        [Tooltip("Duração do empurrão recebido nos ataques NORMAIS do Zakar.")]
+        [SerializeField, Min(0.01f)] private float zakarNormalRecoilDuration = 0.25f;
+        [Tooltip("Velocidade do empurrão recebido quando o Zakar acerta com o Kick.")]
+        [SerializeField, Min(0f)] private float zakarKickRecoilSpeed = 3.5f;
+        [Tooltip("Duração do empurrão recebido quando o Zakar acerta com o Kick.")]
+        [SerializeField, Min(0.01f)] private float zakarKickRecoilDuration = 0.12f;
+
         [Header("Clash Pushback Settings")]
         [Tooltip("Empurrão leve no Player ao fazer Clash com a espada de um enemy — separa os " +
                  "dois lutadores para não ficarem colados. Reusa o estado de knockback.")]
@@ -154,6 +168,8 @@ namespace MolimoByLulucaGameDev
 
         private bool isMovementInputLocked = false;
         private bool isSuspended = false;
+        private bool legacySuspended;
+        private readonly Dictionary<EntityId, Object> suspensionOwners = new Dictionary<EntityId, Object>();
 
         private bool sprintInputPressed = false;
         private bool isSprinting = false;
@@ -516,7 +532,43 @@ namespace MolimoByLulucaGameDev
 
         public void SetSuspended(bool suspended)
         {
-            isSuspended = suspended;
+            legacySuspended = suspended;
+            RefreshSuspendedState();
+        }
+
+        public void SetSuspended(bool suspended, Object owner)
+        {
+            if (owner == null) return;
+            EntityId ownerId = owner.GetEntityId();
+            if (suspended) suspensionOwners[ownerId] = owner;
+            else suspensionOwners.Remove(ownerId);
+            RefreshSuspendedState();
+        }
+
+        private bool PruneInactiveSuspensionOwners()
+        {
+            List<EntityId> staleOwners = null;
+            foreach (KeyValuePair<EntityId, Object> pair in suspensionOwners)
+            {
+                Object owner = pair.Value;
+                bool inactive = owner == null || (owner is Behaviour behaviour && !behaviour.isActiveAndEnabled);
+                if (!inactive) continue;
+                if (staleOwners == null) staleOwners = new List<EntityId>();
+                staleOwners.Add(pair.Key);
+                string ownerDescription = owner != null ? owner.GetType().Name + " (" + owner.name + ")" : "destroyed owner";
+                Debug.LogWarning("[PlayerMovement] Stale suspension released automatically: " + ownerDescription + ".", this);
+            }
+
+            if (staleOwners == null) return false;
+            for (int i = 0; i < staleOwners.Count; i++) suspensionOwners.Remove(staleOwners[i]);
+            return staleOwners.Count > 0;
+        }
+
+        private void RefreshSuspendedState()
+        {
+            bool shouldSuspend = legacySuspended || suspensionOwners.Count > 0;
+            if (isSuspended == shouldSuspend) return;
+            isSuspended = shouldSuspend;
 
             if (isSuspended)
             {
@@ -537,7 +589,6 @@ namespace MolimoByLulucaGameDev
                     if (isLandingParameterHash != 0) animator.SetBool(isLandingParameterHash, false);
                     if (isSprintingParameterHash != 0) animator.SetBool(isSprintingParameterHash, false);
                 }
-
                 ForceRemoveRollCollisionExclusion();
                 return;
             }
@@ -546,7 +597,6 @@ namespace MolimoByLulucaGameDev
             isFalling = false;
             isLanding = false;
             landingTimer = 0f;
-
             CheckGrounded();
             UpdateAnimator();
         }
@@ -582,6 +632,8 @@ namespace MolimoByLulucaGameDev
 
         public void TickMovement()
         {
+            if (Time.timeScale <= 0f) return;
+            if (PruneInactiveSuspensionOwners()) RefreshSuspendedState();
             if (!isInitialized || !isActive || isSuspended) return;
             if (brain == null || !brain.IsAlive) return;
 
@@ -602,6 +654,7 @@ namespace MolimoByLulucaGameDev
 
         public void TickPhysics()
         {
+            if (Time.timeScale <= 0f) return;
             if (!isInitialized || !isActive || isSuspended) return;
             if (brain == null || !brain.IsAlive) return;
 
@@ -1344,6 +1397,52 @@ namespace MolimoByLulucaGameDev
             landingTimer = 0f;
         }
 
+        /// <summary>
+        /// Empurra o Player para longe do Zakar. Combos usam um perfil forte;
+        /// Kick usa um perfil ligeiro. Ataques simples não chamam este método.
+        /// </summary>
+        /// <summary>Força do recuo causado por um golpe do Zakar: Normal (Attack_01/02/03,
+        /// leve), Combo (forte — reposiciona para a Zona Média) ou Kick (knockdown).
+        /// </summary>
+        public enum ZakarRecoilStrength { Normal, Combo, Kick }
+
+        public void ApplyZakarAttackRecoil(Vector3 attackerPosition, ZakarRecoilStrength strength)
+        {
+            if (rb == null || rb.isKinematic) return;
+
+            Vector3 dir = transform.position - attackerPosition;
+            dir.y = 0f;
+            if (dir.sqrMagnitude < 0.001f) dir = -transform.forward;
+            else dir.Normalize();
+
+            knockbackDirection = GetEightDirection(dir);
+            if (knockbackDirection == Vector3.zero) knockbackDirection = dir;
+
+            switch (strength)
+            {
+                case ZakarRecoilStrength.Combo:
+                    currentKnockbackMaxSpeed = zakarComboRecoilSpeed;
+                    currentKnockbackMaxDuration = zakarComboRecoilDuration;
+                    break;
+                case ZakarRecoilStrength.Kick:
+                    currentKnockbackMaxSpeed = zakarKickRecoilSpeed;
+                    currentKnockbackMaxDuration = zakarKickRecoilDuration;
+                    break;
+                default: // Normal
+                    currentKnockbackMaxSpeed = zakarNormalRecoilSpeed;
+                    currentKnockbackMaxDuration = zakarNormalRecoilDuration;
+                    break;
+            }
+            knockbackTimer = currentKnockbackMaxDuration;
+            isKnockedBack = true;
+
+            isRolling = false;
+            isJumping = false;
+            isFalling = false;
+            isLanding = false;
+            landingTimer = 0f;
+        }
+
         public void ApplyBlockRecoil(Vector3 attackerPosition)
         {
             if (rb == null) return;
@@ -1428,7 +1527,7 @@ namespace MolimoByLulucaGameDev
 
         private void OnMovePerformed(InputAction.CallbackContext context)
         {
-            if (!isActive) return;
+            if (!isActive || Time.timeScale <= 0f) return;
             moveInput = context.ReadValue<Vector2>();
         }
 
@@ -1440,7 +1539,7 @@ namespace MolimoByLulucaGameDev
 
         private void OnJumpPerformed(InputAction.CallbackContext context)
         {
-            if (!isActive || !isInitialized) return;
+            if (!isActive || !isInitialized || Time.timeScale <= 0f) return;
             TryStartJump();
         }
 
@@ -1450,7 +1549,7 @@ namespace MolimoByLulucaGameDev
         {
             if (debugSprint) Debug.Log("[Movement] Input Sprint: performed", this);
 
-            if (!isActive || !isInitialized) return;
+            if (!isActive || !isInitialized || Time.timeScale <= 0f) return;
             sprintInputPressed = true;
         }
 
@@ -1463,7 +1562,7 @@ namespace MolimoByLulucaGameDev
 
         private void OnRollPerformed(InputAction.CallbackContext context)
         {
-            if (!isActive || !isInitialized) return;
+            if (!isActive || !isInitialized || Time.timeScale <= 0f) return;
             rollBufferTimer = rollInputBufferTime;
             TryStartRoll();
         }

@@ -136,6 +136,7 @@ namespace MolimoByLulucaGameDev
 
         private void Update()
         {
+            if (Time.timeScale <= 0f) return;
 
             if (_isWaitingForPhysics)
             {

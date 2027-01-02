@@ -32,7 +32,7 @@ Material:
     - _ColorMask: 15
     - _Feather: 0.35
     - _HoleAspect: 0.95
-    - _HoleRadius: 1
+    - _HoleRadius: 0.43131566
     - _PulseIntensity: 0
     - _Stencil: 0
     - _StencilComp: 8

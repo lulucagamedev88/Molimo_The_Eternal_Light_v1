@@ -1,4 +1,5 @@
 using System;
+using Unity.Cinemachine;
 using UnityEngine;
 
 namespace MolimoByLulucaGameDev
@@ -19,6 +20,12 @@ namespace MolimoByLulucaGameDev
         [Header("Health Settings")]
         [SerializeField] private float maxHealth = 100f;
         [SerializeField] private float currentHealth = 100f;
+
+        [Header("Hit Camera Shake (Cinemachine Impulse)")]
+        [Tooltip("CinemachineImpulseSource na Kim — gera o tremor da câmara quando ela RECEBE um hit (ataques não bloqueados). Se ficar vazio, é resolvido automaticamente nos filhos deste GameObject.")]
+        [SerializeField] private CinemachineImpulseSource hitShakeImpulseSource;
+        [Tooltip("Multiplicador do shake quando o hit é PESADO (knockdown) — o golpe tem mais peso visual.")]
+        [SerializeField, Min(1f)] private float heavyHitShakeMultiplier = 1.6f;
 
         [Header("Knockdown Trigger")]
         [Range(0f, 1f)]
@@ -51,8 +58,8 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private float maxStamina = 100f;
         [SerializeField] private float currentStamina = 100f;
         [SerializeField] private float staminaRegenRate = 15f;
-        [SerializeField] private float staminaRegenDelay = 1.5f;
-        [SerializeField] private float exhaustedStaminaRegenRate = 8f;
+        [SerializeField] private float staminaRegenDelay = 1.0f;
+        [SerializeField] private float exhaustedStaminaRegenRate = 16f;
 
         [Header("Stamina Costs")]
         [SerializeField] private float sprintStaminaCostPerSecond = 15f;
@@ -205,6 +212,16 @@ namespace MolimoByLulucaGameDev
 
         /// <summary>Indica se o Player está em block neste momento (usado pela EnemyWeaponHitbox para o som do escudo).</summary>
         public bool IsBlocking => combat != null && combat.IsBlocking;
+        public bool WasLastHitBlocked { get; private set; }
+
+        public void Kill()
+        {
+            if (brain == null || !brain.IsAlive) return;
+
+            StopHeal();
+            brain.Die();
+            OnDeath?.Invoke();
+        }
 
         /// <summary>
         /// Dano completo. Quando isHeavyAttack é true (ataque pesado da EnemyHeavyAttack):
@@ -213,12 +230,17 @@ namespace MolimoByLulucaGameDev
         /// </summary>
         public void TakeDamage(float amount, GameObject damageSource, bool isHeavyAttack)
         {
+            WasLastHitBlocked = false;
             if (brain == null || !brain.IsAlive) return;
 
             bool isMotherSpiderDamage = IsBossSource(damageSource);
+            bool blockAccepted = combat != null && combat.IsBlocking;
+            if (blockAccepted && damageSource != null)
+                blockAccepted = combat.CanBlockAttackFrom(damageSource.transform);
 
-            if (combat != null && combat.IsBlocking)
+            if (blockAccepted)
             {
+                WasLastHitBlocked = true;
                 if (isHeavyAttack)
                 {
                     // Ataque pesado: o block não anula — reduz e causa knockdown.
@@ -230,14 +252,21 @@ namespace MolimoByLulucaGameDev
 
                     if (currentHealth <= 0f)
                     {
-                        StopHeal();
-                        brain.Die();
-                        OnDeath?.Invoke();
+                        Kill();
                         return;
                     }
 
                     if (_haptics == null) _haptics = GetComponentInParent<PlayerHaptics>();
                     _haptics?.PlayBlockImpact();
+
+                    // Block quebrou com golpe pesado: shake forte (o escudo normal já
+                    // treme via ShieldFeedbackController — aqui não duplicamos).
+                    TriggerHitShake(true);
+
+                    // Knockdown QUEBRA A GUARDA: sem isto, o block ficava preso ligado
+                    // (a input de Block desativa durante o knockdown e o release nunca
+                    // chegava) e a Player ficava invulnerável a todos os golpes.
+                    if (combat != null) combat.ForceReleaseBlock();
 
                     brain.TriggerKnockdown();
                     return;
@@ -266,17 +295,21 @@ namespace MolimoByLulucaGameDev
             OnDamaged?.Invoke(amount);
             OnHealthChanged?.Invoke(currentHealth, maxHealth);
 
+            // Hit recebido (não bloqueado): shake da câmara — pesado treme mais.
+            TriggerHitShake(isHeavyAttack);
+
             if (currentHealth <= 0f)
             {
-                StopHeal();
-                brain.Die();
-                OnDeath?.Invoke();
+                Kill();
                 return;
             }
 
             // Ataque pesado sem block: knockdown garantido, mesmo acima do threshold de vida.
             if (isHeavyAttack)
             {
+                // Knockdown quebra a guarda (ver comentário no path de block acima).
+                if (combat != null) combat.ForceReleaseBlock();
+
                 brain.TriggerKnockdown();
             }
 
@@ -284,14 +317,61 @@ namespace MolimoByLulucaGameDev
             if (!hasKnockdownTriggered && currentHealth <= thresholdHP)
             {
                 hasKnockdownTriggered = true;
+
+                // Knockdown quebra a guarda (ver comentário no path de block acima).
+                if (combat != null) combat.ForceReleaseBlock();
+
                 brain.TriggerKnockdown();
             }
         }
 
+        /// <summary>Shake de câmara quando a Kim recebe hit: usa o CinemachineImpulseSource
+        /// dela (DefaultVelocity). Golpes pesados multiplicam a amplitude. Se o campo
+        /// estiver vazio, resolve automaticamente nos filhos (o componente que a Luluca
+        /// adicionou vive na Kim).</summary>
+        private void TriggerHitShake(bool heavy)
+        {
+            if (hitShakeImpulseSource == null)
+                hitShakeImpulseSource = GetComponentInChildren<CinemachineImpulseSource>(true);
+            if (hitShakeImpulseSource == null) return;
+
+            if (heavy)
+                hitShakeImpulseSource.GenerateImpulse(hitShakeImpulseSource.DefaultVelocity * heavyHitShakeMultiplier);
+            else
+                hitShakeImpulseSource.GenerateImpulse();
+        }
+
         /// <summary>
-        /// Recuo do Player ao bloquear um golpe (ATAQUES NORMAIS — os pesados fazem knockdown).
-        /// Chama o ApplyBlockRecoil do PlayerMovement: empurrão curto na direção do atacante
-        /// (Block Recoil Speed / Block Recoil Duration, ajustáveis no Inspector do PlayerMovement).
+        /// Recuo exclusivo dos ataques do Zakar. O perfil é escolhido pelo nome
+        /// do ataque ativo, publicado em EnemyHeavyAttack antes de abrir a hitbox.
+        /// </summary>
+        public void ApplyZakarAttackRecoil(GameObject source, string attackName)
+        {
+            if (brain == null || string.IsNullOrWhiteSpace(attackName)) return;
+
+            PlayerMovement movement = brain.MovementState;
+            if (movement == null) return;
+
+            Vector3 attackerPosition = source != null
+                ? source.transform.position
+                : transform.position + transform.forward;
+
+            // Recuo por força do golpe: Combo = forte (reposiciona para a Zona Média),
+            // Kick = knockdown, ataques normais (Attack_01/02/03) = leve — conecta
+            // visualmente sem tirar a Player da Zona Média (só um "tromp" pequeno).
+            // (Antes o Attack_01 tinha um early return sem recuo; Attack_02/03 também
+            // não caiam em nenhum branch e não empurravam.)
+            if (attackName.IndexOf("Combo", StringComparison.OrdinalIgnoreCase) >= 0)
+                movement.ApplyZakarAttackRecoil(attackerPosition, PlayerMovement.ZakarRecoilStrength.Combo);
+            else if (attackName.IndexOf("Kick", StringComparison.OrdinalIgnoreCase) >= 0)
+                movement.ApplyZakarAttackRecoil(attackerPosition, PlayerMovement.ZakarRecoilStrength.Kick);
+            else
+                movement.ApplyZakarAttackRecoil(attackerPosition, PlayerMovement.ZakarRecoilStrength.Normal);
+        }
+
+        /// <summary>
+        /// Recuo do Player ao bloquear um golpe. Usa Block Recoil Speed/Duration
+        /// configurados no Inspector do PlayerMovement.
         /// </summary>
         private void TriggerBlockRecoil(GameObject source)
         {

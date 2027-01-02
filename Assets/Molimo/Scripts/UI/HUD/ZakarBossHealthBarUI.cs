@@ -32,36 +32,97 @@ namespace MolimoByLulucaGameDev
         private float nextPlayerResolveTime;
         private bool bossDead;
         private bool shownOnce;
+        private float nextBossResolveTime;
 
         private void Awake()
         {
             if (group == null) group = GetComponent<CanvasGroup>();
-            if (fill == null) fill = GetComponentInChildren<Image>(true);
+            ResolveFillImage();
+        }
+
+        /// <summary>
+        /// Resolve the actual fill image instead of accidentally selecting the
+        /// background/border image based on hierarchy order.
+        /// </summary>
+        private void ResolveFillImage()
+        {
+            if (fill != null) return;
+
+            Image[] images = GetComponentsInChildren<Image>(true);
+            // Prefer a Filled Image named Fill (or HealthFill), regardless of hierarchy order.
+            for (int i = 0; i < images.Length; i++)
+            {
+                if (images[i] == null) continue;
+                string imageName = images[i].name;
+                if (images[i].type == Image.Type.Filled &&
+                    (imageName.Equals("Fill", System.StringComparison.OrdinalIgnoreCase) ||
+                     imageName.Equals("HealthFill", System.StringComparison.OrdinalIgnoreCase)))
+                {
+                    fill = images[i];
+                    return;
+                }
+            }
+
+            // Otherwise prefer any Filled Image before falling back to the first Image.
+            for (int i = 0; i < images.Length; i++)
+            {
+                if (images[i] != null && images[i].type == Image.Type.Filled)
+                {
+                    fill = images[i];
+                    return;
+                }
+            }
+
+            if (images.Length > 0) fill = images[0];
         }
 
         private void Start()
         {
-            if (boss == null) boss = FindAnyObjectByType<ZakarBossController>();
-            if (boss != null)
-            {
-                boss.OnHealthChanged += HandleHealthChanged;
-                boss.OnDeath += HandleDeath;
-                HandleHealthChanged(boss.CurrentHealth, boss.MaxHealth);
-            }
-
             if (group != null) group.alpha = 0f;
+            TryBindBoss();
         }
 
         private void OnDestroy()
         {
+            UnbindBoss();
+        }
+
+        private void TryBindBoss()
+        {
+            if (boss != null && boss.gameObject.activeInHierarchy) return;
+            if (Time.unscaledTime < nextBossResolveTime) return;
+
+            nextBossResolveTime = Time.unscaledTime + 0.5f;
+            UnbindBoss();
+
+            boss = FindAnyObjectByType<ZakarBossController>();
             if (boss == null) return;
-            boss.OnHealthChanged -= HandleHealthChanged;
-            boss.OnDeath -= HandleDeath;
+
+            bossDead = !boss.IsAlive;
+            boss.OnHealthChanged += HandleHealthChanged;
+            boss.OnDeath += HandleDeath;
+            HandleHealthChanged(boss.CurrentHealth, boss.MaxHealth);
+        }
+
+        private void UnbindBoss()
+        {
+            if (boss != null)
+            {
+                boss.OnHealthChanged -= HandleHealthChanged;
+                boss.OnDeath -= HandleDeath;
+            }
+            boss = null;
         }
 
         private void Update()
         {
             ResolvePlayerThrottled();
+            TryBindBoss();
+
+            // Keep the visual value synchronized with the authoritative boss health.
+            // This also recovers automatically if an event was missed or binding happened late.
+            if (!bossDead && boss != null && boss.IsAlive)
+                HandleHealthChanged(boss.CurrentHealth, boss.MaxHealth);
 
             bool inRange = false;
             if (!bossDead && player != null && boss != null && boss.IsAlive &&

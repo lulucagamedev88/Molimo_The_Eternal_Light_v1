@@ -18,15 +18,31 @@ namespace MolimoByLulucaGameDev
         [Min(0f)][SerializeField] private float damage = 10f;
         [SerializeField] private LayerMask targetLayers;
 
+        // Multiplicador do golpe atual (ex.: Combo_All enfurecido, Kick de punição).
+        // O dano base fica aqui; o controller do boss só ajusta o multiplicador por golpe.
+        private float _damageMultiplier = 1f;
+
+        [Header("Segurança")]
+        [Tooltip("Tempo máximo (s) que a janela de dano pode ficar aberta. 0 = sem limite. " +
+                 "Rede de segurança contra clips cujo estado sai do Animator ANTES do evento " +
+                 "HitDisable/KickDisable — nesse caso a espada ficava a causar dano com o boss " +
+                 "parado/em locomoção, sem executar ataques. As janelas legítimas duram < 1s.")]
+        [Min(0f)][SerializeField] private float maxWindowSeconds = 3f;
+
         [Header("Debug")]
         [SerializeField] private bool debugLogs = false;
 
+        private float _windowOpenTime;
+
         public event Action<PlayerHealth, Vector3> Hit;
         public bool IsActive => _active;
+        public bool CanClash => _heavyAttack == null || _heavyAttack.IsClashAllowed;
         public float Damage => damage;
 
         private readonly HashSet<PlayerHealth> _alreadyHit = new HashSet<PlayerHealth>();
         private readonly HashSet<Collider> _reportedWhileClosed = new HashSet<Collider>();
+        private readonly Collider[] _overlapBuffer = new Collider[64];
+        private Collider[] _ownColliders;
         private GameObject _ownerObject;
         private bool _active;
         private EnemyHeavyAttack _heavyAttack;
@@ -40,6 +56,7 @@ namespace MolimoByLulucaGameDev
         {
             _ownerObject = owner != null ? owner.gameObject : transform.root.gameObject;
             _heavyAttack = GetComponentInParent<EnemyHeavyAttack>();
+            _ownColliders = GetComponentsInChildren<Collider>(true);
             BindChildTriggerRelays();
 
             // Só ativa o sistema de Clash em inimigos cujo Animator tenha o Trigger
@@ -85,27 +102,39 @@ namespace MolimoByLulucaGameDev
 
         private void FixedUpdate()
         {
+            // Rede de segurança: janela aberta há demasiado tempo fecha sozinha.
+            // Acontece quando o estado de ataque sai do clip antes do HitDisable
+            // (Exit Time do Animator antes do evento) — a espada ficava "ligada".
+            if (_active && maxWindowSeconds > 0f && Time.time - _windowOpenTime >= maxWindowSeconds)
+            {
+                Debug.LogWarning($"[{nameof(EnemyWeaponHitbox)}] Janela de dano de '{name}' aberta há mais de " +
+                                 $"{maxWindowSeconds}s — fechada automaticamente. Verifica os Animation Events " +
+                                 "HitEnable/HitDisable (ou KickEnable/KickDisable) do clip e o Exit Time do estado.", this);
+                EndSwing();
+            }
+
             if (!_active) return;
 
             // Fallback determinístico para armas que se deslocam por Transform
             // durante coroutines. Não depende de OnTriggerEnter nem da matriz
             // de colisões entre Layers; continua a respeitar Target Layers.
-            Collider[] ownColliders = GetComponentsInChildren<Collider>(true);
-            for (int i = 0; i < ownColliders.Length; i++)
+            if (_ownColliders == null || _ownColliders.Length == 0) return;
+            int mask = targetLayers.value == 0 ? Physics.AllLayers : targetLayers.value;
+
+            for (int i = 0; i < _ownColliders.Length; i++)
             {
-                Collider own = ownColliders[i];
+                Collider own = _ownColliders[i];
                 if (own == null || !own.enabled || !own.isTrigger) continue;
 
                 Vector3 center = own.bounds.center;
                 Vector3 halfExtents = own.bounds.extents;
-                int mask = targetLayers.value == 0 ? Physics.AllLayers : targetLayers.value;
-                Collider[] overlaps = Physics.OverlapBox(
-                    center, halfExtents, Quaternion.identity, mask,
+                int overlapCount = Physics.OverlapBoxNonAlloc(
+                    center, halfExtents, _overlapBuffer, Quaternion.identity, mask,
                     QueryTriggerInteraction.Collide);
 
-                for (int j = 0; j < overlaps.Length; j++)
+                for (int j = 0; j < overlapCount; j++)
                 {
-                    Collider other = overlaps[j];
+                    Collider other = _overlapBuffer[j];
                     if (other == null || other == own) continue;
                     TryHit(other);
                 }
@@ -153,9 +182,14 @@ namespace MolimoByLulucaGameDev
             Vector3 hitPoint = col.bounds.ClosestPoint(transform.position);
             bool isHeavy = _heavyAttack != null && _heavyAttack.IsHeavyAttackActive;
 
-            health.TakeDamage(damage, _ownerObject, isHeavy);
+            health.TakeDamage(damage * _damageMultiplier, _ownerObject, isHeavy);
 
-            if (health.IsBlocking)
+            // Recuo específico do Zakar: apenas combos e Kick. Ataques simples
+            // continuam sem empurrar o Player.
+            if (_heavyAttack != null)
+                health.ApplyZakarAttackRecoil(_ownerObject, _heavyAttack.CurrentAttackName);
+
+            if (health.WasLastHitBlocked)
             {
                 ShieldFeedbackController shieldFeedback = health.GetComponentInChildren<ShieldFeedbackController>();
                 shieldFeedback?.PlayBlockedImpact(hitPoint);
@@ -177,6 +211,7 @@ namespace MolimoByLulucaGameDev
         {
             _alreadyHit.Clear();
             _reportedWhileClosed.Clear();
+            _windowOpenTime = Time.time;
             _active = true;
             if (debugLogs) Debug.Log($"[{nameof(EnemyWeaponHitbox)}] Janela ABERTA ('{name}').", this);
         }
@@ -189,6 +224,9 @@ namespace MolimoByLulucaGameDev
         }
 
         public void SetDamage(float value) => damage = Mathf.Max(0f, value);
+
+        /// <summary>Multiplicador do golpe atual (Combo_All/Kick). Repor em 1 no fim do golpe.</summary>
+        public void SetDamageMultiplier(float value) => _damageMultiplier = Mathf.Max(0f, value);
 
         private bool HasTriggerCollider()
         {

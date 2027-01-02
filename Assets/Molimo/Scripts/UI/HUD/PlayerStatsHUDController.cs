@@ -11,6 +11,10 @@ namespace MolimoByLulucaGameDev
         [Tooltip("leave empty is localizar the Health of the object with the tag Player.")]
         [SerializeField] private PlayerHealth health;
 
+        [Header("reference of the progression (XP)")]
+        [Tooltip("Progressão do Player (XP / desbloqueio do Combo04). Resolve-se automaticamente se ficar vazio.")]
+        [SerializeField] private PlayerProgression progression;
+
         [Header("reference of Molimo")]
         [Tooltip("leave empty is localizar the MolimoHealthContainer in the scene.")]
         [SerializeField] private MolimoHealthContainer healthContainer;
@@ -18,6 +22,12 @@ namespace MolimoByLulucaGameDev
         [Header("Barras")]
         [SerializeField] private Image healthFillImage;
         [SerializeField] private Image staminaFillImage;
+
+        [Tooltip("Barra de XP (Filled). Alimenta pela PlayerProgression.OnXpChanged.")]
+        [SerializeField] private Image xpFillImage;
+
+        [Tooltip("Nome do objeto da barra de XP — usado no auto-vínculo se o campo acima estiver vazio.")]
+        [SerializeField] private string xpFillObjectName = "XP_Fill";
 
         [Header("Barras of energy")]
         [Tooltip("the Image (Filled) by layer of the Heal, by order of the layers (1.ª, 2.ª, 3.ª).")]
@@ -47,6 +57,7 @@ namespace MolimoByLulucaGameDev
 
         private float targetHealth = 1f;
         private float targetStamina = 1f;
+        private float targetXp = 0f;
         private float[] targetHealLayers;
         private float targetContainer;
 
@@ -62,11 +73,41 @@ namespace MolimoByLulucaGameDev
             if (healthContainer == null)
                 healthContainer = FindAnyObjectByType<MolimoHealthContainer>();
 
+            // Auto-vínculo da barra de XP: se o campo não foi arrastado no Inspector,
+            // procura o objeto 'XP_Fill' sob o mesmo canvas — a barra nunca fica "morta".
+            if (xpFillImage == null)
+                xpFillImage = FindXpFillImage();
+
+            if (progression == null)
+            {
+                progression = health.GetComponentInParent<PlayerProgression>();
+                if (progression == null) progression = FindAnyObjectByType<PlayerProgression>(FindObjectsInactive.Include);
+            }
+
+            // Auto-bootstrap: se NINGUÉM adicionou o PlayerProgression em cena, criámos
+            // nós próprios no root do Player — o XP (e a barra) funcionam sem vínculo manual.
+            if (progression == null)
+            {
+                progression = health.gameObject.AddComponent<PlayerProgression>();
+                Debug.Log("[HUD] PlayerProgression não existia em cena — auto-criado no Player.", progression);
+            }
+
             targetHealLayers = new float[healLayerFillImages != null ? healLayerFillImages.Length : 0];
 
             health.OnHealthChanged += HandleHealthChanged;
             health.OnStaminaChanged += HandleStaminaChanged;
             health.OnHealReserveChanged += HandleHealReserveChanged;
+
+            if (progression != null)
+            {
+                progression.OnXpChanged += HandleXpChanged;
+
+                // Sincroniza JÁ com o estado inicial (currentXp=0) — a barra começa
+                // vazia mesmo que o OnEnable da Progression tenha corrido antes
+                // desta subscrição (ordem de Awake não é garantida).
+                HandleXpChanged(progression.CurrentXp, progression.MaxXp);
+                if (xpFillImage != null) xpFillImage.fillAmount = targetXp;
+            }
         }
 
         private void OnDestroy()
@@ -77,6 +118,9 @@ namespace MolimoByLulucaGameDev
                 health.OnStaminaChanged -= HandleStaminaChanged;
                 health.OnHealReserveChanged -= HandleHealReserveChanged;
             }
+
+            if (progression != null)
+                progression.OnXpChanged -= HandleXpChanged;
         }
 
         private void Start() => SnapBars();
@@ -88,6 +132,9 @@ namespace MolimoByLulucaGameDev
 
             if (staminaFillImage != null)
                 staminaFillImage.fillAmount = Smooth(staminaFillImage.fillAmount, targetStamina);
+
+            if (xpFillImage != null)
+                xpFillImage.fillAmount = Smooth(xpFillImage.fillAmount, targetXp);
 
             if (healLayerFillImages != null)
             {
@@ -116,6 +163,31 @@ namespace MolimoByLulucaGameDev
 
         private void HandleStaminaChanged(float current, float max)
             => targetStamina = max > 0f ? Mathf.Clamp01(current / max) : 0f;
+
+        private void HandleXpChanged(float current, float max)
+            => targetXp = max > 0f ? Mathf.Clamp01(current / max) : 0f;
+
+        /// <summary>Procura a barra de XP por nome (filho direto do canvas; fallback: descendentes).</summary>
+        private Image FindXpFillImage()
+        {
+            if (string.IsNullOrEmpty(xpFillObjectName)) return null;
+
+            Transform rootT = transform.root;
+            Transform t = rootT.Find(xpFillObjectName);
+
+            if (t == null)
+            {
+                foreach (Transform child in rootT.GetComponentsInChildren<Transform>(true))
+                {
+                    if (child.name == xpFillObjectName) { t = child; break; }
+                }
+            }
+
+            Image img = t != null ? t.GetComponent<Image>() : null;
+            if (img != null)
+                Debug.Log($"[HUD] Barra de XP auto-vinculada ao objeto '{xpFillObjectName}'.", img);
+            return img;
+        }
 
         private void HandleHealReserveChanged(float current, float max)
             => RefreshHealLayerTargets();
@@ -211,6 +283,13 @@ namespace MolimoByLulucaGameDev
 
         public void SnapBars()
         {
+            // XP é independente do health: snap SEMPRE (mesmo sem health ligado),
+            // senão a barra ficava com o fillAmount residual (1) da cena.
+            targetXp = progression != null && progression.MaxXp > 0f
+                ? Mathf.Clamp01(progression.CurrentXp / progression.MaxXp)
+                : 0f;
+            if (xpFillImage != null) xpFillImage.fillAmount = targetXp;
+
             if (health == null) return;
 
             targetHealth = health.MaxHealth > 0f ? Mathf.Clamp01(health.CurrentHealth / health.MaxHealth) : 0f;

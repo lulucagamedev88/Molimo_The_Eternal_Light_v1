@@ -25,8 +25,15 @@ namespace MolimoByLulucaGameDev
             Combo1 = 3,
             Combo2 = 4,
             Combo3 = 5,
-            Combo4 = 6
+            Combo4 = 6,
+            Combo5 = 7,
+            Combo6 = 8
         }
+
+        [Header("Progressão / Combo 04")]
+        [Tooltip("Fonte de verdade do XP e do desbloqueio do segundo combo (K_Combo04_1/2/3).\n" +
+                 "Resolve-se automaticamente se ficar vazio.")]
+        [SerializeField] private PlayerProgression progression;
 
         [Header("Animation")]
         [SerializeField] private Animator animator;
@@ -36,6 +43,9 @@ namespace MolimoByLulucaGameDev
         [SerializeField] private string attack1TriggerName = "Attack1";
         [SerializeField] private string attack2TriggerName = "Attack2";
         [SerializeField] private string comboTriggerName = "Combo";
+        [Tooltip("Trigger de ENTRADA direta no Combo04 (K_Combo04_1) a partir de Idle/Move — " +
+                 "usado quando há carga de barra cheia, substituindo o Combo01.")]
+        [SerializeField] private string combo04TriggerName = "Combo04";
         [Tooltip("Nome of the state of locomotion (Base Layer) used when the attack is cancelado.")]
         [SerializeField] private string locomotionStateName = "Locomotion";
 
@@ -162,16 +172,26 @@ namespace MolimoByLulucaGameDev
         private float currentStepSpeed = 0f;
         private Vector3 stepDirection = Vector3.forward;
 
+        // Guarda anti-gasto-duplo da carga do Combo04 dentro da mesma cadeia.
+        private bool combo04ChargeSpentThisChain = false;
+
+        // Indica que a cadeia ativa é a do Combo04 (K_Combo04_1/2/3, stages Combo4..Combo6).
+        // O Combo01 (K_Combo01_1..4) NUNCA avança para o Combo04 — este substitui-o
+        // apenas na entrada direta com carga de barra cheia.
+        private bool inCombo04Chain = false;
+
         private int isAttackingParameterHash;
         private int attack1TriggerHash;
         private int attack2TriggerHash;
         private int comboTriggerHash;
+        private int combo04TriggerHash;
         private int locomotionStateHash;
 
         private bool hasIsAttackingParameter = false;
         private bool hasAttack1TriggerParameter = false;
         private bool hasAttack2TriggerParameter = false;
         private bool hasComboTriggerParameter = false;
+        private bool hasCombo04TriggerParameter = false;
 
         private static readonly Collider[] targetScanBuffer = new Collider[24];
 
@@ -187,10 +207,28 @@ namespace MolimoByLulucaGameDev
 
         public Vector3 BlockFacingDirection => shield != null ? shield.BlockFacingDirection : transform.forward;
 
+        /// <summary>Orienta o Player para uma direção horizontal específica.</summary>
+        public void FaceDirection(Vector3 direction)
+        {
+            direction.y = 0f;
+            if (direction.sqrMagnitude <= 0.001f) return;
+            SetRotation(Quaternion.LookRotation(direction.normalized));
+        }
+
+        /// <summary>
+        /// O primeiro impacto recebido durante um block fixa a direção da defesa.
+        /// Impactos posteriores só são bloqueados dentro do arco frontal do escudo.
+        /// </summary>
+        public bool CanBlockAttackFrom(Transform attacker)
+        {
+            return shield != null && shield.CanBlockAttackFrom(attacker);
+        }
+
         /// <summary>
         /// Gates de entrada do block, consultados pelo PlayerShieldController (dono do block).
         /// </summary>
         public bool CanStartBlock => isInitialized && combatAllowed && (brain == null || brain.IsAlive);
+        public bool CombatAllowed => combatAllowed;
 
         public void Initialize(PlayerBrain brainReference, Rigidbody rigidbody)
         {
@@ -215,6 +253,9 @@ namespace MolimoByLulucaGameDev
 
             if (shield == null) shield = GetComponentInChildren<PlayerShieldController>(true);
 
+            if (progression == null) progression = GetComponentInParent<PlayerProgression>();
+            if (progression == null) progression = GetComponentInChildren<PlayerProgression>();
+
             EnsureStepForwardArrayShape();
 
             isInitialized = true;
@@ -230,6 +271,7 @@ namespace MolimoByLulucaGameDev
             attack1TriggerHash = Animator.StringToHash(attack1TriggerName);
             attack2TriggerHash = Animator.StringToHash(attack2TriggerName);
             comboTriggerHash = Animator.StringToHash(comboTriggerName);
+            combo04TriggerHash = Animator.StringToHash(combo04TriggerName);
             locomotionStateHash = Animator.StringToHash(locomotionStateName);
         }
 
@@ -263,16 +305,18 @@ namespace MolimoByLulucaGameDev
             hasAttack1TriggerParameter = HasAnimatorParameter(attack1TriggerHash);
             hasAttack2TriggerParameter = HasAnimatorParameter(attack2TriggerHash);
             hasComboTriggerParameter = HasAnimatorParameter(comboTriggerHash);
+            hasCombo04TriggerParameter = HasAnimatorParameter(combo04TriggerHash);
 
             if (!hasIsAttackingParameter) Debug.LogWarning($"[Combat] parameter '{isAttackingParameterName}' does not exist in the Animator.", this);
             if (!hasAttack1TriggerParameter) Debug.LogWarning($"[Combat] parameter '{attack1TriggerName}' does not exist in the Animator.", this);
             if (!hasAttack2TriggerParameter) Debug.LogWarning($"[Combat] parameter '{attack2TriggerName}' does not exist in the Animator.", this);
             if (!hasComboTriggerParameter) Debug.LogWarning($"[Combat] parameter '{comboTriggerName}' does not exist in the Animator.", this);
+            if (!hasCombo04TriggerParameter) Debug.LogWarning($"[Combat] parameter '{combo04TriggerName}' does not exist in the Animator — Combo04 não arranca com a barra cheia.", this);
         }
 
         private static StepForwardData[] DefaultStepForward()
         {
-            return new StepForwardData[6]
+            return new StepForwardData[8]
             {
                 new StepForwardData { speed = 4f, duration = 0.15f, delay = 0.05f },
                 new StepForwardData { speed = 5f, duration = 0.15f, delay = 0.05f },
@@ -280,12 +324,14 @@ namespace MolimoByLulucaGameDev
                 new StepForwardData { speed = 6f, duration = 0.18f, delay = 0.05f },
                 new StepForwardData { speed = 7f, duration = 0.20f, delay = 0.05f },
                 new StepForwardData { speed = 7f, duration = 0.20f, delay = 0.05f },
+                new StepForwardData { speed = 7f, duration = 0.20f, delay = 0.05f },
+                new StepForwardData { speed = 8f, duration = 0.20f, delay = 0.05f },
             };
         }
 
         private void EnsureStepForwardArrayShape()
         {
-            if (stepForwardData == null || stepForwardData.Length != 6)
+            if (stepForwardData == null || stepForwardData.Length < 8)
                 stepForwardData = DefaultStepForward();
         }
 
@@ -351,6 +397,11 @@ namespace MolimoByLulucaGameDev
 
         private void OnDisable()
         {
+            StopStepForward();
+            isAttacking = false;
+            currentStage = AttackStage.None;
+            movementLockTimer = 0f;
+            brain?.ReleaseMovementInputLock(this);
             if (inputActions == null) return;
             inputActions.Player.Attack.Disable();
             inputActions.Player.Block.Disable();
@@ -358,7 +409,25 @@ namespace MolimoByLulucaGameDev
 
         public void TickCombat()
         {
+            if (Time.timeScale <= 0f) return;
             if (!isInitialized) return;
+
+            // Knockdown interrompe o ataque em curso: o clip de ataque e cortado pelo
+            // Knockdown, o Animation Event AE_EndAttack nunca dispara e o ResetAttackState()
+            // (unica libertacao do lock sem timer) nunca corre — o Player ficava imovel
+            // no Idle apos o KipUp. Pior: no 1.o knockdown o DropSwordOnly() poe
+            // hasWeapon=false, o early-return abaixo matava o UpdateAttackSafetyTimeout()
+            // e o lock ficava preso para sempre. Por isso este check vive ANTES desse
+            // early-return, ao lado do check de morte.
+            if (brain != null && brain.IsKnockedDown && isAttacking)
+            {
+                // forceReturnToLocomotion=false: nao fazer CrossFade para o Locomotion —
+                // durante o knockdown isso cortaria a animacao a meio. A propria FSM
+                // (Knockdown -> KipUp -> Idle) trata da volta visual ao estado normal;
+                // aqui basta libertar o lock, fechar a hitbox e resetar o estado.
+                CancelAttack(false);
+            }
+
             if (!hasWeapon && !hasShield) return;
 
             if (shield == null) shield = GetComponentInChildren<PlayerShieldController>(true);
@@ -372,6 +441,14 @@ namespace MolimoByLulucaGameDev
                 return;
             }
 
+            // Defesa extra: se o ataque foi cancelado acima no knockdown, garantir que a
+            // janela de hit nao sobrevive ate ao fim do knockdown (CancelAttack ja fecha,
+            // isto cobre reentradas raras em que isAttacking foi limpo por outro caminho).
+            if (brain != null && brain.IsKnockedDown && weaponHitBox != null && weaponHitBox.IsHitWindowActive)
+            {
+                weaponHitBox.DisableHit();
+            }
+
             if (attackStartupGraceTimer > 0f)
                 attackStartupGraceTimer -= Time.deltaTime;
 
@@ -383,7 +460,7 @@ namespace MolimoByLulucaGameDev
 
         public void TickCombatPhysics()
         {
-            if (!isInitialized || !hasWeapon) return;
+            if (!isInitialized || !hasWeapon || Time.timeScale <= 0f) return;
 
             UpdateStepForwardTimers(Time.fixedDeltaTime);
             ApplyStepForwardPhysics();
@@ -391,7 +468,7 @@ namespace MolimoByLulucaGameDev
 
         public void TickCombatLatePhysics()
         {
-            if (!isInitialized || !hasWeapon) return;
+            if (!isInitialized || !hasWeapon || Time.timeScale <= 0f) return;
 
             if (!hardenStepForward) return;
             if (!isStepForwardActive) return;
@@ -507,9 +584,22 @@ namespace MolimoByLulucaGameDev
             }
         }
 
-        private static bool CanAdvanceFrom(AttackStage stage)
+        /// <summary>
+        /// Gate de avanço da cadeia. Combo01 (e os estágios de entrada) é sempre livre;
+        /// a partir do Combo4 o avanço exige carga de barra cheia (combo consumível).
+        /// </summary>
+        private bool CanAdvanceFrom(AttackStage stage)
         {
-            return stage >= AttackStage.Attack1 && stage <= AttackStage.Combo3;
+            if (stage >= AttackStage.Attack1 && stage <= AttackStage.Combo3)
+                return true;
+
+            // Combo04 (K_Combo04_1/2/3) — só avança DENTRO da cadeia do Combo04 com carga.
+            // A partir do K_Combo01_4 (fora da cadeia) o Combo01 termina: o Combo04
+            // substitui-o apenas na entrada direta com a barra cheia.
+            if (stage >= AttackStage.Combo4 && stage <= AttackStage.Combo5)
+                return inCombo04Chain && progression != null && progression.HasCombo04Charge;
+
+            return false;
         }
 
         private static bool IsTargetAlive(Collider col)
@@ -774,7 +864,12 @@ namespace MolimoByLulucaGameDev
         {
             if (currentStage == AttackStage.None)
             {
-                EnterStage(AttackStage.Attack1, faceTarget: true);
+                // Barra cheia (carga do Combo04 disponível): o Combo04 SUBSTITUI o Combo01 —
+                // entra diretamente em K_Combo04_1 (stage Combo4) via trigger 'Combo04'.
+                if (progression != null && progression.HasCombo04Charge)
+                    EnterStage(AttackStage.Combo4, faceTarget: true, enterCombo04: true);
+                else
+                    EnterStage(AttackStage.Attack1, faceTarget: true);
                 return;
             }
 
@@ -803,13 +898,24 @@ namespace MolimoByLulucaGameDev
             EnterStage(nextStage, faceTarget: nextStage == AttackStage.Combo1);
         }
 
-        private void EnterStage(AttackStage stage, bool faceTarget)
+        private void EnterStage(AttackStage stage, bool faceTarget, bool enterCombo04 = false)
         {
             if (animator == null) return;
 
             currentStage = stage;
             isAttacking = true;
             stageStartTime = Time.time;
+
+            // Marca a cadeia ativa: o Combo04 (K_Combo04_1/2/3) só é alcançável pela
+            // entrada direta com carga (enterCombo04) ou continuando a própria cadeia.
+            if (stage >= AttackStage.Combo4 && stage <= AttackStage.Combo6)
+                inCombo04Chain = enterCombo04 || inCombo04Chain;
+            else
+                inCombo04Chain = false;
+
+            // Nova cadeia do Combo04: rearma a guarda de consumo da carga.
+            if (stage == AttackStage.Combo4)
+                combo04ChargeSpentThisChain = false;
 
             comboWindowOpen = false;
             attackInputBuffered = false;
@@ -824,7 +930,7 @@ namespace MolimoByLulucaGameDev
             if (lockMovementForWholeAttack)
             {
                 movementLockTimer = 0f;
-                brain?.SetMovementInputLocked(true);
+                brain?.AcquireMovementInputLock(this);
             }
             else
             {
@@ -835,7 +941,12 @@ namespace MolimoByLulucaGameDev
 
             if (hasIsAttackingParameter) animator.SetBool(isAttackingParameterHash, true);
             ResetAttackTriggers();
-            if (hasTrigger) animator.SetTrigger(triggerHash);
+            // Entrada direta no Combo04 usa o trigger dedicado 'Combo04' (AnyState →
+            // K_Combo04_1); os avanços internos da cadeia continuam a usar 'Combo'.
+            if (enterCombo04 && hasCombo04TriggerParameter)
+                animator.SetTrigger(combo04TriggerHash);
+            else if (hasTrigger)
+                animator.SetTrigger(triggerHash);
         }
 
         private void GetStageSettings(AttackStage stage, out float lockDuration, out int triggerHash, out bool hasTrigger)
@@ -856,6 +967,8 @@ namespace MolimoByLulucaGameDev
                 case AttackStage.Combo2:
                 case AttackStage.Combo3:
                 case AttackStage.Combo4:
+                case AttackStage.Combo5:
+                case AttackStage.Combo6:
                     lockDuration = comboMovementLockDuration;
                     triggerHash = comboTriggerHash;
                     hasTrigger = hasComboTriggerParameter;
@@ -875,6 +988,7 @@ namespace MolimoByLulucaGameDev
             if (hasAttack1TriggerParameter) animator.ResetTrigger(attack1TriggerHash);
             if (hasAttack2TriggerParameter) animator.ResetTrigger(attack2TriggerHash);
             if (hasComboTriggerParameter) animator.ResetTrigger(comboTriggerHash);
+            if (hasCombo04TriggerParameter) animator.ResetTrigger(combo04TriggerHash);
         }
 
         private void UpdateAttackSafetyTimeout()
@@ -889,7 +1003,7 @@ namespace MolimoByLulucaGameDev
 
         private void LockMovement(float duration)
         {
-            brain?.SetMovementInputLocked(true);
+            brain?.AcquireMovementInputLock(this);
             movementLockTimer = duration;
         }
 
@@ -900,15 +1014,22 @@ namespace MolimoByLulucaGameDev
             if (movementLockTimer <= 0f)
             {
                 movementLockTimer = 0f;
-                if (!IsBlocking) brain?.SetMovementInputLocked(false);
+                brain?.ReleaseMovementInputLock(this);
             }
         }
 
+        /// <summary>Disparado quando uma CADEIA DE COMBOS conclui (terminou em Combo2 ou
+        /// superior). Usado pelo Zakar: combo completa do Player conta para o Enrage dele.</summary>
+        public event System.Action ComboChainFinished;
+
         private void ResetAttackState()
         {
+            bool finishedChain = currentStage >= AttackStage.Combo2;
+
             isAttacking = false;
             currentStage = AttackStage.None;
             stageStartTime = 0f;
+            inCombo04Chain = false;
 
             comboWindowOpen = false;
             attackInputBuffered = false;
@@ -917,11 +1038,23 @@ namespace MolimoByLulucaGameDev
             StopStepForward();
 
             movementLockTimer = 0f;
-            if (!IsBlocking) brain?.SetMovementInputLocked(false);
+            brain?.ReleaseMovementInputLock(this);
+
+            if (finishedChain) ComboChainFinished?.Invoke();
         }
 
         private void FinishAttack()
         {
+            // Consumo da carga do Combo04: só quando a cadeia termina NORMALMENTE
+            // (AE_EndAttack do K_Combo04_3 — stage 8). Cancelar a meio NÃO gasta a carga.
+            // A guarda combo04ChargeSpentThisChain impede gasto duplo (ex.: safety timeout
+            // a correr depois do evento).
+            if (currentStage == AttackStage.Combo6 && !combo04ChargeSpentThisChain
+                && progression != null && progression.TryConsumeCombo04Charge())
+            {
+                combo04ChargeSpentThisChain = true;
+            }
+
             ResetAttackState();
 
             if (animator != null)
@@ -957,9 +1090,19 @@ namespace MolimoByLulucaGameDev
             }
         }
 
+        /// <summary>Quebra a guarda (knockdown): solta o block mesmo que a input de Block
+        /// esteja desativada — durante o knockdown o evento de "soltar o botão" nunca
+        /// chegava e o escudo ficava PRESO, tornando a Player invulnerável a todos os
+        /// golpes (tudo era bloqueado).</summary>
+        public void ForceReleaseBlock()
+        {
+            if (shield == null) shield = GetComponentInChildren<PlayerShieldController>(true);
+            if (shield != null) shield.CancelBlock();
+        }
+
         private void OnAttackPerformed(InputAction.CallbackContext context)
         {
-            if (!isInitialized || !hasWeapon || !combatAllowed) return;
+            if (!isInitialized || !hasWeapon || !combatAllowed || Time.timeScale <= 0f) return;
             if (brain != null && !brain.IsAlive) return;
             if (IsBlocking) return;
 
@@ -986,6 +1129,7 @@ namespace MolimoByLulucaGameDev
 
         private void OnBlockPerformed(InputAction.CallbackContext context)
         {
+            if (Time.timeScale <= 0f) return;
             // O PlayerShieldController é a FONTE ÚNICA DE VERDADE do block:
             // todos os gates (hasShield, CanStartBlock, cancelar ataque/dash) vivem lá.
             if (shield == null) return;
